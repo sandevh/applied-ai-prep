@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w00.js"></script><script src="assets/q-w01.js"></script><script src="assets/q-w02.js"></script><script src="assets/q-w03.js"></script><script src="assets/q-w04.js"></script><script src="assets/q-w05.js"></script>
+<script src="assets/q-w07.js"></script><script src="assets/q-w08.js"></script><script src="assets/q-w09.js"></script><script src="assets/q-w10.js"></script><script src="assets/q-w11.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="home"><main><div class="wrap prose">
+<div class="kicker">6COSC020W · Applied AI · In-Class Test preparation</div>
+<h1>Applied AI, taught from zero</h1>
+<p class="lead">A complete course for the Applied AI In-Class Test, written so that someone who has never studied AI, or the maths behind it, can learn everything from scratch. It starts with a maths toolkit. Every week is then a teaching chapter: plain-language explanations, analogies, step-by-step worked examples, interactive tools, and theory questions with full answers. After that come exam-style questions (including a set that is harder than the mocks) and both mocks with worked solutions.</p>
+
+<div class="box exam"><span class="t">The exam</span>In-Class Test on Blackboard, in person · <b>30 questions in 90 minutes</b> · multiple choice, true/false and numeric entry · all topics up to Week 11 · 50% of the module. The heavy marks (4–7 each) go to calculations: alpha-beta, minimax, A*, CNF, resolution, perceptron, convolution, pooling, metrics.</div>
+
+<h2 id="chapters" class="nodone">Chapters</h2>
+<div class="box ok"><span class="t">Start here</span>New to the maths, or rusty? Begin with the <a href="w00.html"><b>Maths toolkit</b></a> (2–3 hours). It explains every symbol and calculation the module uses (Σ, powers, e and ln, slopes, the chain rule, the dot product, probability) from primary-school arithmetic upwards. Each chapter also links back to the exact maths it needs.</div>
+<div class="box idea"><span class="t">Then: the big ideas</span>The <a href="ideas.html"><b>Big ideas</b></a> lesson shows the eight ideas that run through every week (looking ahead, learning by shrinking an error, the weighted sum, and more). Skim it before Week 1 as a map, and read it properly after Week 11 to join everything up. This is what turns ten topics into one subject.</div>
+<div class="cards" id="cards"></div>
+
+<h2 id="practice" class="nodone">Exam practice</h2>
+<div class="cards">
+<a class="card" href="mocks.html"><div class="n">Mocks</div><h3>Mock Tests 1 &amp; 2</h3><p>Both Blackboard mocks, rebuilt with worked answers and explanations of every distractor.</p></a>
+<a class="card" href="practice.html"><div class="n">Question bank</div><h3>Exam-style questions</h3><p>Realistic MCQs with tricky distractors, numeric questions, a “harder than the mocks” set, and a timed 30-question practice ICT generator.</p></a>
+<a class="card" href="cheatsheet.html"><div class="n">Revision</div><h3>Cheat sheet</h3><p>Every formula, table and key fact on one page, for the last few days.</p></a>
+</div>
+
+<h2 id="how" class="nodone">How to use this guide</h2>
+<ol class="steps">
+<li><b>Start with the Maths toolkit</b> if any symbol in a formula is unfamiliar. You can always come back to it: every chapter links to the sections it uses.</li>
+<li><b>Skim the Big ideas lesson</b> so you know where the module is going.</li>
+<li><b>Read the chapters in order.</b> Later weeks build on earlier ones (Week 8 builds on Week 7, Week 9 on Week 8, Week 11 on Weeks 4 and 7).</li>
+<li><b>Read a chapter properly</b>, top to bottom. Do every “Try it yourself” box before opening the answer: that's where the learning happens.</li>
+<li><b>Use the interactive tools</b> to check your hand calculations, never instead of doing them.</li>
+<li><b>Do the theory questions</b> at the end of the chapter. Answer first, then reveal, then mark yourself honestly. The sidebar shows your progress.</li>
+<li><b>Tick “studied”</b> next to each section heading once you could explain it to a friend.</li>
+<li>After finishing a block of weeks, do the matching <b>mock</b>, then drill the <b>question bank</b>, filtering by week or by “only questions I missed”.</li>
+<li><b>Reread the Big ideas lesson after Week 11.</b> The connections it shows are what “why” questions test.</li>
+<li><b>Finish with the “harder than the mocks” set</b> in the question bank (source filter). The real test can be harder than the mocks, so if you can do these, you are ready.</li>
+</ol>
+<p class="small muted">Your progress is saved in this browser only (nothing is sent anywhere). Use the Theme button in the sidebar for dark mode.</p>
+
+<div class="box trap"><span class="t">About Week 11</span>No Week 11 slides were available when this guide was made, so that chapter is built from the Week 7 RL material and the standard textbook (Russell &amp; Norvig; Sutton &amp; Barto). It covers more than the slides are likely to, so you won't be caught short, but check it against the real Week 11 slides when they appear and focus on what they emphasise.</div>
+</div></main>
+<script>
+document.addEventListener("prep-ready",()=>{
+  const info=[["w00","00","Maths toolkit","Notation, Σ, powers, e and ln, slopes, chain rule, dot product, probability",0],["w01","01","Intro & History of AI","Definitions, history, booms and winters, sub-fields, ethics",1],["w02","02","Search","BFS, DFS, IDS, UCS, greedy, A*, heuristics",2],["w03","03","Adversarial Games","Minimax, alpha-beta, evaluation, expectiminimax",3],["w04","04","Agents & Environments","Rationality, PEAS, environment types, agent designs",4],["w05","05","Logic","Truth tables, CNF, resolution, chaining, FOL, Prolog",5],["w07","07","Machine Learning","Pipeline, regression, gradient descent, trees, k-means, metrics",7],["w08","08","Neural Networks","Perceptron, learning rule, XOR, backpropagation",8],["w09","09","Deep Learning & Vision","Convolution, pooling, CNNs, architectures",9],["w10","10","Generative AI & LLMs","Tokens, embeddings, attention, transformers, risks",10],["w11","11","Reinforcement Learning","Rewards, returns, Q-learning, exploration",11]];
+  const c=document.getElementById("cards");
+  info.forEach(([id,n,t,d,wk])=>{ const st=weekStats(wk); const pct=st.total?Math.round(100*st.correct/st.total):0;
+    const bar=h("div",{class:"bar"},h("i",{style:`width:${pct}%`}));
+    c.append(h("a",{class:"card",href:id+".html"},h("div",{class:"n"},wk===0?"Start here":"Week "+n),h("h3",{},t),h("p",{},d),bar,h("p",{class:"small"},st.total?`${st.correct} of ${st.total} ${wk===0?"practice":"theory"} questions marked “got it”`:""))); });
+});
+</script>
+</body></html>

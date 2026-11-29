@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 Machine Learning · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w07.js"></script>
+<script src="assets/x-w07.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
+</head>
+<body data-page="w07"><main><div class="wrap prose">
+<div class="kicker">Week 7 · Machine learning fundamentals (Iris dataset) · approx. 100 minutes</div>
+<h1>Machine learning: teaching computers from examples</h1>
+<p class="lead">Until now, humans wrote the intelligence: search rules, heuristics, logic. Machine learning flips that around: we show the computer <b>examples</b> and it <b>works out the rules itself</b>. This chapter teaches the whole toolkit from zero, using one small dataset of flowers throughout: how data is prepared, how a model learns a straight line (linear regression and gradient descent), how a decision tree chooses its questions (Gini), how k-means finds groups without labels, and how we measure whether a model is any good.</p>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Explain what ML is (Mitchell's T, E, P), and the words feature, label, independent and dependent variable.</li>
+<li>Tell supervised, unsupervised and reinforcement learning apart, and classification from regression.</li>
+<li>Describe the ML pipeline: cleaning, splitting into train/validation/test, scaling, and avoiding data leakage.</li>
+<li>Fit a line by hand (OLS), and explain the loss function, gradient descent and learning rate.</li>
+<li>Calculate Gini impurity and choose the best decision-tree split.</li>
+<li>Run k-means by hand and choose K with the elbow method.</li>
+<li>Calculate accuracy, precision, recall and F1 from a confusion matrix, and know which to trust.</li>
+</ul></div>
+
+<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#sigma">Σ notation and averages</a> (every loss and metric)</li><li><a href="w00.html#functions">straight lines y = β₀ + β₁x</a></li><li><a href="w00.html#slope">slopes</a> and <a href="w00.html#partial">partial derivatives</a> (gradient descent)</li><li><a href="w00.html#stats">mean, standard deviation and proportions</a> (scaling, outliers, Gini, precision and recall)</li></ul></div>
+
+<!-- ============================================================ -->
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> the Maths toolkit (Σ, slopes) and Week 5 (the “write it down” alternative).<br><b>Leads to</b> Week 8 (a perceptron is a linear model plus a threshold), Weeks 9–10 (same training idea) and Week 11.<br><b>Big ideas in this chapter</b>: <a href="ideas.html#learning">3 · learning = shrinking an error</a>, <a href="ideas.html#generalise">7 · generalise, don't memorise</a>, <a href="ideas.html#weightedsum">4 · the weighted sum</a>.</div>
+<div class="box deep"><span class="t">Watch</span><a href="https://www.youtube.com/watch?v=sDv4f4s2SB8" target="_blank" rel="noopener"><b>Gradient Descent, Step-by-Step (StatQuest)</b></a>. Josh Starmer fits a line one small step at a time, exactly like Part 3 of this chapter. Videos are optional extras; this chapter has everything you need.</div>
+
+<div class="part">Part 1 · Foundations</div>
+<h2 id="foundations" data-short="What is ML?">What is machine learning?</h2>
+<p>Suppose you want a program that names the species of an iris flower from its measurements. The traditional way: an expert studies flowers and you write rules by hand: “IF petal length &lt; 2.5 cm THEN Setosa…”. That works for easy cases, but for subtle differences you'd need hundreds of rules, and you might not even know what they are.</p>
+<p>Machine learning does it differently: you give the computer <b>lots of flowers whose species is already known</b>, and an algorithm discovers the rules (the <span class="term">model</span>) by itself.</p>
+<div class="two">
+<div class="box"><span class="t">Traditional programming</span>Rules + Data → Answers</div>
+<div class="box idea"><span class="t">Machine learning</span>Data + Answers → Rules (a model)</div>
+</div>
+<p>Tom Mitchell's definition (from Week 1) makes “learning” precise: a program learns from experience <b>E</b> at task <b>T</b>, measured by <b>P</b>, if P improves with E. For our flowers: <b>T</b> = predict the species from 4 measurements; <b>E</b> = 150 flowers measured and labelled by botanists; <b>P</b> = accuracy (the share of <i>unseen</i> flowers it gets right).</p>
+<h3>The Iris dataset (our running example)</h3>
+<p>Collected by Edgar Anderson and made famous by statistician Ronald Fisher in 1936. It has <b>150 flowers</b>, 50 each of three species (Setosa, Versicolor, Virginica), and for each flower <b>4 measurements in cm</b>: sepal length, sepal width, petal length, petal width. (A sepal is the leafy part under the petals.) It's small, clean (no missing values) and easy to plot, which makes it perfect for learning.</p>
+<div class="tbl-wrap"><table class="mono"><tr><th>sepal length</th><th>sepal width</th><th>petal length</th><th>petal width</th><th>species</th></tr>
+<tr><td>5.1</td><td>3.5</td><td>1.4</td><td>0.2</td><td>Setosa</td></tr><tr><td>6.0</td><td>2.9</td><td>4.5</td><td>1.5</td><td>Versicolor</td></tr><tr><td>6.3</td><td>3.3</td><td>6.0</td><td>2.5</td><td>Virginica</td></tr></table></div>
+<h3>Key vocabulary, using that table</h3>
+<ul>
+<li>Each <b>row</b> is one <span class="term">observation</span> (one flower).</li>
+<li>Each measurement <b>column</b> is a <span class="term">feature</span> (also called an attribute, predictor or input variable): a measurable property used as input.</li>
+<li>The thing we want to predict (species) is the <span class="term">label</span> or <span class="term">target</span>.</li>
+<li>The inputs are the <span class="term">independent variables</span>, written <b>X</b> (here a 150 × 4 table). The output is the <span class="term">dependent variable</span>, written <b>y</b>, because its value <i>depends</i> on X.</li>
+</ul>
+<div class="formula">y = f(X) + ε<span class="cap">the model f turns the inputs into a prediction; ε is the random noise no model can explain</span></div>
+
+<h2 id="types" data-short="Types of learning">Three kinds of machine learning</h2>
+<p>The kind of learning depends on what feedback the data gives you.</p>
+<ul>
+<li><b>Supervised learning</b>: every training example comes with the <b>correct answer</b> (a label), as if a teacher supervised. The model learns to predict y from X. Examples: predict iris species, filter spam, predict house prices.</li>
+<li><b>Unsupervised learning</b>: <b>no labels</b> at all. The algorithm must find structure on its own, e.g. group flowers without being told any species, or segment customers into types.</li>
+<li><b>Reinforcement learning</b>: no dataset of answers. An <b>agent</b> acts in an environment and gets <b>rewards or penalties</b>, learning by trial and error. Examples: game-playing agents, robot navigation, traffic-light control.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+<tr><td>Training data</td><td>features + labels (X, y)</td><td>features only (X)</td><td>states, actions, rewards</td></tr>
+<tr><td>Goal</td><td>predict y for new inputs</td><td>find hidden structure</td><td>learn a policy maximising reward</td></tr>
+<tr><td>Feedback</td><td>the correct answer for every example</td><td>none</td><td>delayed reward signal</td></tr>
+<tr><td>Tasks</td><td>classification, regression</td><td>clustering, dimensionality reduction</td><td>control, games, robotics</td></tr>
+<tr><td>This week's algorithms</td><td>linear regression, decision tree</td><td>k-means</td><td>Q-learning (concept)</td></tr>
+</table></div>
+<div class="box idea"><span class="t">Rule of thumb</span>Have labels → supervised. No labels → unsupervised. Learning by trial and error with rewards → reinforcement.</div>
+<p>Supervised learning itself comes in two flavours, depending on what kind of thing you predict:</p>
+<div class="two">
+<div class="box"><span class="t">Classification: predict a category</span>spam / not spam · disease yes / no · Iris species (one of 3)</div>
+<div class="box"><span class="t">Regression: predict a number</span>house price £245,000 · temperature 17.8 °C · petal width 1.5 cm</div>
+</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Which type is each? (a) Predicting tomorrow's rainfall in mm from today's weather records. (b) Grouping news articles into topics without any topic labels. (c) A program learning to play a video game from its score.</p>
+<details><summary></summary><div>(a) Supervised regression: the past records include the true rainfall, which is a number. (b) Unsupervised clustering: no labels. (c) Reinforcement learning: the score is the reward.</div></details></div></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Preparing data</div>
+<h2 id="pipeline" data-short="The ML pipeline">The machine learning pipeline</h2>
+<p>A surprising fact: most of the work in a real project happens <b>before</b> any model is trained. A typical project goes through eight steps:</p>
+<ol class="steps">
+<li><b>Define the problem</b>: e.g. classify iris species.</li>
+<li><b>Collect data</b>: load the 150 flowers.</li>
+<li><b>Explore (EDA, exploratory data analysis)</b>: make plots and summaries. Plotting petal length against petal width shows that all 50 Setosa have petals under 2 cm (easy to separate), while Versicolor and Virginica overlap (that's where models will make mistakes).</li>
+<li><b>Clean</b>: fix missing values and duplicates, encode text.</li>
+<li><b>Engineer features</b>: create or select useful inputs.</li>
+<li><b>Split and scale</b>: training / validation / test sets; put features on similar scales.</li>
+<li><b>Train and tune</b>: fit the model, tune its settings.</li>
+<li><b>Evaluate and deploy</b>: measure on test data, then monitor in use.</li>
+</ol>
+<h3>Cleaning the data</h3>
+<ul>
+<li><b>Missing values</b>: drop those rows, or <i>impute</i> (fill in) with the mean, median or mode. Iris has none.</li>
+<li><b>Duplicates</b>: identical rows can bias training and may end up in both training and test sets, which inflates the score. Iris has 1.</li>
+<li><b>Outliers</b>: unusually extreme values. A common test is the <b>IQR rule</b>: find Q1 (the 25th percentile) and Q3 (the 75th); IQR = Q3 − Q1; anything below Q1 − 1.5·IQR or above Q3 + 1.5·IQR is flagged. Investigate before deleting: it might be a typo, or a genuinely rare case. Iris sepal width has 4.</li>
+<li><b>Encoding</b>: models need numbers, so text categories become numbers. <i>Label encoding</i> gives setosa → 0, versicolor → 1, virginica → 2; <i>one-hot encoding</i> creates one 0/1 column per category.</li>
+</ul>
+<h3>Splitting: training, validation and test sets</h3>
+<p>The most important idea in all of ML: <b>you must test a model on data it has never seen</b>. A model that memorised its training flowers could score 100% on them and still be useless on new flowers. So we split the data:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Set</th><th>Used for</th><th>Iris (60/20/20)</th></tr>
+<tr><td><b>Training set</b></td><td>the model learns its parameters (the slope of a line, the splits of a tree, the centroids)</td><td>90 flowers</td></tr>
+<tr><td><b>Validation set</b></td><td>comparing models and tuning <span class="term">hyperparameters</span> (settings you choose, like tree depth)</td><td>30 flowers</td></tr>
+<tr><td><b>Test set</b></td><td>locked away until the very end, for an honest estimate of performance on unseen data</td><td>30 flowers</td></tr>
+</table></div>
+<div class="analogy">Training data is the textbook exercises. Validation data is the practice papers you use to decide how to revise. The test set is the real exam: if you peek at it while studying, your score no longer shows how much you actually know.</div>
+<p>A <b>stratified</b> split keeps the class proportions the same in every set (here, a third of each species in each set).</p>
+<h3>Feature engineering</h3>
+<p>A <span class="term">feature</span> is one input column. <span class="term">Feature engineering</span> means improving those inputs before training. Often, better inputs help more than a cleverer model. There are four things you can do:</p>
+<ul>
+<li><b>Create</b> a new feature from old ones. Multiply petal length by petal width and you get petal area. Petal area alone separates the three species very well.</li>
+<li><b>Transform</b> a feature, for example take its logarithm or square root, so a very stretched-out column becomes easier to use.</li>
+<li><b>Encode</b> text categories as numbers (see “Encoding” above).</li>
+<li><b>Select</b> the useful features and drop the ones that only add noise.</li>
+</ul>
+<h3>Scaling: why and how</h3>
+<p>Petal length ranges over 5.9 cm, but petal width over only 2.4 cm. Algorithms that measure <b>distances</b> (KNN, k-means, SVM, PCA) or use <b>gradients</b> (gradient descent, neural networks) would be dominated by whichever feature has the biggest numbers, so we put features on a common scale. Tree-based models (decision trees, random forests, boosted trees) and Naive Bayes <b>don't</b> need scaling: they look at one feature at a time.</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Standardisation</th><th>Min-max normalisation</th></tr>
+<tr><td>Formula</td><td class="math">z = (x − μ) / σ</td><td class="math">x′ = (x − min) / (max − min)</td></tr>
+<tr><td>In words</td><td>how many standard deviations away from the mean</td><td>where the value sits between the smallest and largest</td></tr>
+<tr><td>Result</td><td>mean 0, standard deviation 1 (values mostly between −3 and 3)</td><td>squeezed into [0, 1]</td></tr>
+<tr><td>Notes</td><td>default choice; less affected by outliers</td><td>good for neural nets and pixels; sensitive to extreme values</td></tr>
+</table></div>
+<details class="qa worked" open><summary>Worked: the first flower's sepal length, 5.1 cm (mean 5.84, std 0.83, min 4.3, max 7.9)</summary><div>Standardised: (5.1 − 5.84) / 0.83 ≈ <b>−0.89</b>, i.e. a bit below average (with unrounded numbers it is −0.90). Min-max: (5.1 − 4.3) / (7.9 − 4.3) = 0.8 / 3.6 = <b>0.22</b>, i.e. 22% of the way from the smallest to the largest.</div></details>
+<div class="box trap"><span class="t">Data leakage: the classic mistake</span>The scaler learns the mean and standard deviation from data. If you fit it on <i>all</i> 150 flowers, information about the test flowers leaks into training, and your test score comes out too optimistic. The correct order is: <b>split first, then fit the scaler on the training set only</b>, and just apply (transform) it to the test set. A scikit-learn <code>Pipeline</code> enforces this automatically.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Linear regression and gradient descent</div>
+<h2 id="linreg" data-short="Linear regression">Linear regression: fitting a straight line</h2>
+<p>Our first model predicts a <b>number</b>: petal width from petal length. If you plot the flowers, they lie almost on a straight line: long petals tend to be wide (the correlation is r = 0.963). So let's describe that relationship with a line:</p>
+<div class="formula">ŷ = β₀ + β₁x<span class="cap">ŷ (“y-hat”) = predicted width · x = petal length · β₁ = slope · β₀ = intercept</span></div>
+<ul>
+<li>The <b>slope β₁</b> says how much ŷ changes when x increases by 1. Iris: β₁ = 0.413, so each extra 1 cm of petal length adds about 0.41 cm of predicted width.</li>
+<li>The <b>intercept β₀</b> is the predicted value when x = 0. Iris: β₀ = −0.357. A negative width makes no physical sense; it just positions the line.</li>
+</ul>
+<p><b>Using the model:</b> a flower with petal length 4.5 cm gets ŷ = −0.357 + 0.413 × 4.5 ≈ <b>1.50 cm</b>. With several features it's the same idea: ŷ = β₀ + β₁x₁ + β₂x₂ + …</p>
+<h3>What does “best line” mean? Residuals and loss</h3>
+<p>Many lines could be drawn through the points. We want the one with the smallest errors. For each flower, the <span class="term">residual</span> is the vertical gap between the real value and the line:</p>
+<div class="formula">residual e = y − ŷ<span class="cap">positive: the point is above the line (the model under-predicted) · negative: below the line (over-predicted)</span></div>
+<p>To score a line we combine all the residuals into one number, the <span class="term">loss function</span>. Linear regression uses the <b>mean squared error</b>:</p>
+<div class="formula">MSE = (1/n) Σ (yᵢ − ŷᵢ)²</div>
+<p>Why square? Two reasons. Without squaring, positive and negative errors would <b>cancel out</b>, and a terrible line could score zero. And squaring <b>punishes big errors more</b>: an error of 2 costs 4, but an error of 0.5 costs only 0.25. As a bonus, the MSE as a function of the slope is a smooth bowl with one lowest point, which is easy to find.</p>
+<h3>Finding the best line directly: ordinary least squares (OLS)</h3>
+<p>Using calculus (setting the slope of the loss to zero), you get a formula for the best line directly:</p>
+<div class="formula">β₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)² &nbsp;&nbsp;&nbsp;&nbsp; β₀ = ȳ − β₁x̄<span class="cap">x̄, ȳ are the means. In words: slope = how x and y vary together ÷ how much x varies alone. The line always passes through (x̄, ȳ).</span></div>
+<details class="qa worked" open><summary>Worked example: five flowers by hand</summary><div>
+<ol class="steps">
+<li><b>Means.</b> x̄ = (1.4 + 3.5 + 3.8 + 5.1 + 5.6)/5 = 3.88. ȳ = (0.2 + 1.0 + 1.1 + 2.0 + 2.4)/5 = 1.34.</li>
+<li><b>Deviations.</b> Subtract the mean from each value (columns 3 and 4 below).</li>
+<li><b>Multiply and square.</b> For each flower compute (x − x̄)(y − ȳ) and (x − x̄)².</li>
+<li><b>Add up</b> and divide.</li>
+</ol>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)(y − ȳ)</th><th>(x − x̄)²</th></tr>
+<tr><td>1.4</td><td>0.2</td><td>−2.48</td><td>−1.14</td><td>2.827</td><td>6.150</td></tr>
+<tr><td>3.5</td><td>1.0</td><td>−0.38</td><td>−0.34</td><td>0.129</td><td>0.144</td></tr>
+<tr><td>3.8</td><td>1.1</td><td>−0.08</td><td>−0.24</td><td>0.019</td><td>0.006</td></tr>
+<tr><td>5.1</td><td>2.0</td><td>1.22</td><td>0.66</td><td>0.805</td><td>1.488</td></tr>
+<tr><td>5.6</td><td>2.4</td><td>1.72</td><td>1.06</td><td>1.823</td><td>2.958</td></tr>
+<tr><td colspan="4">sums</td><td>5.604</td><td>10.748</td></tr></table></div>
+<p>Slope β₁ = 5.604 / 10.748 = <b>0.521</b>. Intercept β₀ = 1.34 − 0.521 × 3.88 = <b>−0.681</b>. Line: ŷ = −0.681 + 0.521x.</p></div></details>
+
+<h2 id="gd" data-short="Gradient descent">Gradient descent: learning by walking downhill</h2>
+<p>OLS gives a formula, but most models (neural networks especially) have no such formula. So we need a general method for finding the bottom of a loss function: <span class="term">gradient descent</span>.</p>
+<div class="analogy">You're on a hillside in thick fog and want to reach the valley floor. You can't see the valley, but you can feel which way the ground slopes under your feet. So you take a step downhill, feel again, take another step… and eventually you reach the bottom.</div>
+<ol class="steps">
+<li><b>Start anywhere</b>, e.g. β₀ = 0, β₁ = 0.</li>
+<li><b>Measure the slope</b> of the loss at that point: the <span class="term">gradient</span>. It points in the direction where the loss rises fastest.</li>
+<li><b>Take a small step the opposite way</b> (downhill).</li>
+<li><b>Repeat</b> until the loss stops going down (<span class="term">convergence</span>).</li>
+</ol>
+<p>For linear regression, the slopes (gradients) of the MSE with respect to each parameter are:</p>
+<div class="formula">∂J/∂β₀ = (2/n) Σ(ŷᵢ − yᵢ) &nbsp;&nbsp;&nbsp; ∂J/∂β₁ = (2/n) Σ(ŷᵢ − yᵢ)·xᵢ</div>
+<p>…and each step updates both parameters:</p>
+<div class="formula">β₀ ← β₀ − α·∂J/∂β₀ &nbsp;&nbsp;&nbsp; β₁ ← β₁ − α·∂J/∂β₁<span class="cap">α (alpha) is the learning rate: the size of each step. The minus sign means we go against the gradient, i.e. downhill.</span></div>
+<details class="qa worked" open><summary>Worked: one step by hand</summary><div>Points (1, 2), (2, 4), (3, 6) (the true line is y = 2x). Start β₀ = β₁ = 0, α = 0.1.
+<ol class="steps"><li>Predictions are all 0, so the errors ŷ − y are −2, −4, −6.</li>
+<li>∂J/∂β₀ = (2/3)(−2 − 4 − 6) = (2/3)(−12) = <b>−8</b>.</li>
+<li>∂J/∂β₁ = (2/3)(−2·1 − 4·2 − 6·3) = (2/3)(−28) = <b>−18.67</b>.</li>
+<li>Update: β₀ = 0 − 0.1·(−8) = <b>0.8</b>; β₁ = 0 − 0.1·(−18.67) = <b>1.867</b>.</li></ol>
+After one step the slope has jumped from 0 to 1.87, close to the true 2. More steps refine it further.</div></details>
+<p>On the full Iris training data with α = 0.02, gradient descent reaches β₀ = −0.357, β₁ = 0.413 after about 1,000 iterations, <b>exactly</b> the OLS answer. (scikit-learn's <code>LinearRegression</code> just uses the OLS formula, so it needs no learning rate.)</p>
+<h3>Choosing the learning rate</h3>
+<div class="tbl-wrap"><table><tr><th>Learning rate</th><th>What happens</th><th>Hillside picture</th></tr>
+<tr><td>Too small (0.002)</td><td>very slow: still far from the minimum after 60 steps</td><td>baby steps; it takes forever</td></tr>
+<tr><td>About right (0.02)</td><td>fast, steady decrease to the minimum</td><td>sensible strides</td></tr>
+<tr><td>Too large (0.07)</td><td><b>overshoots</b> the minimum; the loss bounces and explodes (diverges)</td><td>giant leaps that jump right over the valley onto the opposite hillside, higher each time</td></tr></table></div>
+<div class="widget" data-widget="gd"><span class="wt">Gradient descent on the five flowers</span><p class="small muted" style="margin:.2em 0">Left: the line and its residuals (red). Right: the loss going down. Try each learning rate. With 0.09 the line goes wild.</p></div>
+<h3>How good is the line? Regression metrics</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Metric</th><th>Formula</th><th>Meaning</th><th>Iris (30 test flowers)</th></tr>
+<tr><td><b>MAE</b></td><td>Σ|y − ŷ| / n</td><td>the average size of an error, in the original units</td><td>0.168 cm</td></tr>
+<tr><td><b>MSE</b></td><td>Σ(y − ŷ)² / n</td><td>like MAE but punishes big errors more</td><td>0.046</td></tr>
+<tr><td><b>RMSE</b></td><td>√MSE</td><td>MSE converted back to the original units</td><td>0.214 cm</td></tr>
+<tr><td><b>R²</b></td><td>1 − SS<sub>res</sub> / SS<sub>tot</sub></td><td>the share of the variation in y that the model explains. 1 = perfect, 0 = no better than always predicting the mean</td><td>0.928 (explains about 93%)</td></tr>
+</table></div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Actual values y = [3, 5, 2, 7], predictions ŷ = [2.5, 5, 4, 8]. Compute MAE and MSE.</p>
+<details><summary></summary><div>Errors: 0.5, 0, −2, −1. MAE = (0.5 + 0 + 2 + 1)/4 = <b>0.875</b>. MSE = (0.25 + 0 + 4 + 1)/4 = <b>1.3125</b>. The single error of 2 dominates the MSE: that's squaring at work.</div></details></div></div>
+<details class="qa worked" open><summary>Worked: computing R² for the same data, step by step</summary><div>
+<p>R² compares your model with the laziest possible model, one that always predicts the <b>average</b> of y.</p>
+<ol class="steps">
+<li><b>Mean of the actual values:</b> ȳ = (3 + 5 + 2 + 7)/4 = 4.25.</li>
+<li><b>SS<sub>tot</sub></b> (total squared error of the “always predict the mean” model): (3 − 4.25)² + (5 − 4.25)² + (2 − 4.25)² + (7 − 4.25)² = 1.5625 + 0.5625 + 5.0625 + 7.5625 = <b>14.75</b>.</li>
+<li><b>SS<sub>res</sub></b> (total squared error of our model, i.e. the residuals): 0.25 + 0 + 4 + 1 = <b>5.25</b>.</li>
+<li><b>R²</b> = 1 − SS<sub>res</sub>/SS<sub>tot</sub> = 1 − 5.25/14.75 = 1 − 0.356 = <b>0.644</b>.</li>
+</ol>
+<p>In words: our model removes about 64% of the error that the lazy mean-predictor makes, i.e. it “explains 64% of the variance”. R² = 1 would mean zero residuals; R² = 0 would mean no better than the mean. (It can even go negative if a model is worse than predicting the mean.)</p></div></details>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Decision trees</div>
+<h2 id="trees" data-short="Decision trees & Gini">Decision trees: learning a flowchart of questions</h2>
+<p>A decision tree is like the game “20 questions”: a flowchart of yes/no questions about the features, ending in a prediction.</p>
+<figure class="fig"><svg viewBox="0 0 600 230" style="max-width:600px;font-family:var(--font)" font-size="12">
+<g stroke="var(--line2)" stroke-width="1.5"><line x1="300" y1="45" x2="140" y2="105"/><line x1="300" y1="45" x2="420" y2="105"/><line x1="420" y1="125" x2="330" y2="185"/><line x1="420" y1="125" x2="510" y2="185"/></g>
+<rect x="215" y="20" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="42" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal length ≤ 2.45?</text>
+<rect x="85" y="105" width="110" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="140" y="127" text-anchor="middle" fill="var(--ink)">Setosa</text>
+<rect x="335" y="105" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="420" y="127" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal width ≤ 1.75?</text>
+<rect x="270" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="330" y="207" text-anchor="middle" fill="var(--ink)">Versicolor</text>
+<rect x="450" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="510" y="207" text-anchor="middle" fill="var(--ink)">Virginica</text>
+<g fill="var(--muted)"><text x="200" y="75">yes</text><text x="370" y="75">no</text><text x="355" y="160">yes</text><text x="470" y="160">no</text></g>
+</svg><figcaption>A simplified version of the tree learned from Iris. Blue boxes are questions (nodes); green are predictions (leaves).</figcaption></figure>
+<p>Parts of a tree: the <b>root node</b> is the first and most informative question; <b>internal nodes</b> are further questions; <b>branches</b> are the answers (yes / no); <b>leaves</b> give the final prediction, the majority class of the training flowers that end up there.</p>
+<p>The interesting part is: <b>how does the algorithm choose which question to ask?</b></p>
+<h3>Measuring “mixed-up-ness”: Gini impurity</h3>
+<p>A good question splits the flowers into groups that are each as <b>pure</b> as possible (ideally one species per group). We measure how mixed a group is with the <span class="term">Gini impurity</span>:</p>
+<div class="formula">Gini = 1 − Σₖ pₖ²<span class="cap">pₖ = the fraction of the group belonging to class k</span></div>
+<p>Intuition: Gini is the chance that you'd mislabel a randomly picked flower if you labelled it randomly according to the group's mix. A pure group can't be mislabelled, so its Gini is 0.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Group (Setosa / Versicolor / Virginica)</th><th>Calculation</th><th>Gini</th></tr>
+<tr><td>50 / 0 / 0 (all one species)</td><td>1 − (1² + 0² + 0²)</td><td>0 (pure)</td></tr>
+<tr><td>0 / 50 / 50 (half and half)</td><td>1 − (0.5² + 0.5²) = 1 − 0.5</td><td>0.5</td></tr>
+<tr><td>50 / 50 / 50 (the full dataset)</td><td>1 − 3 × (1/3)² = 1 − 1/3</td><td>0.667 (the maximum for 3 classes)</td></tr>
+</table></div>
+<h3>Scoring a split: weighted Gini and gain</h3>
+<p>A split produces two child groups, usually of different sizes. We average their Gini values, <b>weighted by how many flowers each holds</b>:</p>
+<div class="formula">Weighted Gini = (n<sub>L</sub>/n)·Gini<sub>L</sub> + (n<sub>R</sub>/n)·Gini<sub>R</sub> &nbsp;&nbsp;&nbsp; Gain = Gini(parent) − Weighted Gini</div>
+<p>The tree tries <b>every feature and every possible threshold</b>, and picks the split with the <b>lowest weighted Gini</b> (equivalently, the highest gain).</p>
+<details class="qa worked" open><summary>Worked example: choosing the first question for all 150 flowers</summary><div>
+<p>Parent Gini = 0.667.</p>
+<p><b>Split A: “petal length ≤ 2.45?”</b> Left: 50 / 0 / 0 (Gini 0). Right: 0 / 50 / 50 (Gini 0.5).<br>Weighted = (50/150)·0 + (100/150)·0.5 = <b>0.333</b>. Gain = 0.667 − 0.333 = <b>0.333</b>.</p>
+<p><b>Split B: “sepal length ≤ 5.45?”</b> Left: 45 / 6 / 1 (52 flowers). Gini = 1 − (45/52)² − (6/52)² − (1/52)² = <b>0.237</b>. Right: 5 / 44 / 49 (98 flowers). Gini = <b>0.546</b>.<br>Weighted = (52/150)·0.237 + (98/150)·0.546 = <b>0.439</b>. Gain = <b>0.228</b>.</p>
+<p>Split A has the lower weighted Gini, so the tree asks “petal length ≤ 2.45?” first. It separates every Setosa perfectly. (“Petal width ≤ 0.80” ties with it at 0.333, so either could be chosen.) Then the tree repeats the same process inside each child.</p></div></details>
+<div class="widget" data-widget="gini"><span class="wt">Gini split calculator</span><p class="small muted" style="margin:.2em 0">Enter class counts for the two children; it shows all the working.</p></div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>A parent node has 40 A and 20 B. A split gives left = (30 A, 5 B) and right = (10 A, 15 B). Compute the weighted Gini.</p>
+<details><summary></summary><div>Left (35): 1 − (30/35)² − (5/35)² = 1 − 0.735 − 0.020 = 0.245. Right (25): 1 − 0.4² − 0.6² = 0.48. Weighted = (35/60)·0.245 + (25/60)·0.48 = 0.143 + 0.200 = <b>0.343</b>. Parent = 1 − (2/3)² − (1/3)² = 0.444, so gain ≈ 0.10.</div></details></div></div>
+<h3>When to stop: depth and overfitting</h3>
+<p>If you keep splitting, the tree eventually makes a leaf for almost every training flower and gets 100% right on the training data. But it has <b>memorised</b> rather than learned, and does <i>worse</i> on new flowers. On Iris: at depth 5, training accuracy is 100% but test accuracy drops to 0.933; the best test score (0.967) is at <b>depth 3</b>. This is <span class="term">overfitting</span>.</p>
+<p>How do we stop a tree from memorising? We set some limits before training. Settings that <b>we</b> choose, rather than ones the model learns, are called <span class="term">hyperparameters</span>. For a decision tree, the main ones (with their names in scikit-learn, the Python library) are:</p>
+<ul>
+<li><code>max_depth</code>: the most levels of questions the tree may ask. Depth 3 is best for Iris.</li>
+<li><code>min_samples_split</code>: a group must have at least this many flowers before it may be split again.</li>
+<li><code>min_samples_leaf</code>: every final group (leaf) must keep at least this many flowers.</li>
+<li><code>criterion</code>: how “mixed up” is measured: “gini” (the default) or “entropy” (a similar measure).</li>
+</ul>
+<p>You choose them by trying a few values and comparing scores on the <b>validation</b> set, never the test set.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 5 · Learning without labels</div>
+<h2 id="unsupervised" data-short="Unsupervised & k-means">Unsupervised learning and k-means</h2>
+<p>Now remove the species column. All we have is measurements. Can a computer still discover that there are natural groups? That's <span class="term">unsupervised learning</span>. It comes in three main kinds:</p>
+<ul>
+<li><b>Clustering</b>: put similar items into groups. Example: grouping shoppers by what they buy. Methods: k-means (below), hierarchical clustering, DBSCAN.</li>
+<li><b>Dimension reduction</b>: squeeze many columns into a few while keeping most of the information, often so data can be plotted. Methods: PCA, t-SNE.</li>
+<li><b>Anomaly detection</b>: spot the odd one out. Examples: a fraudulent payment, a faulty sensor reading.</li>
+</ul>
+<h3>The k-means algorithm</h3>
+<ol class="steps">
+<li><b>Choose K</b>, the number of clusters you want (e.g. 3).</li>
+<li><b>Initialise</b>: place K <span class="term">centroids</span> (cluster centres), often on randomly chosen data points.</li>
+<li><b>Assign</b>: each point joins the cluster of its <b>nearest</b> centroid, measured by <b>Euclidean distance</b>, the straight-line distance √((x₁ − c₁)² + (x₂ − c₂)² + …).</li>
+<li><b>Update</b>: move each centroid to the <b>mean</b> (average position) of the points assigned to it.</li>
+</ol>
+<p>Repeat steps 3 and 4 until the assignments stop changing: the algorithm has <b>converged</b>. What k-means is trying to minimise is the <b>WCSS</b> (within-cluster sum of squares, also called inertia): the total squared distance from each point to its centroid. Tight clusters give a small WCSS.</p>
+<details class="qa worked" open><summary>Worked example in one dimension</summary><div>Points: 1, 2, 3, 8, 9, 10. K = 2. Initial centroids at 1 and 2.
+<ol class="steps">
+<li><b>Assign.</b> 1 is nearest centroid 1. Everything else (2, 3, 8, 9, 10) is nearer centroid 2. Clusters: {1} and {2, 3, 8, 9, 10}.</li>
+<li><b>Update.</b> New centroids are the means: 1 and (2+3+8+9+10)/5 = 6.4.</li>
+<li><b>Assign.</b> 1, 2, 3 are nearer 1 than 6.4. Is 3 nearer 1 (distance 2) or 6.4 (distance 3.4)? Nearer 1. 8, 9, 10 are nearer 6.4. Clusters: {1, 2, 3} and {8, 9, 10}.</li>
+<li><b>Update.</b> Centroids become 2 and 9.</li>
+<li><b>Assign.</b> Nothing changes, so it has converged. Final centroids: <b>2 and 9</b>.</li>
+</ol></div></details>
+<div class="widget" data-widget="kmeans"><span class="wt">k-means step by step</span><p class="small muted" style="margin:.2em 0">Diamonds are centroids. Press “Next step” to alternate between assigning and updating. Watch the WCSS fall.</p></div>
+<h3>How many clusters? The elbow method</h3>
+<p>We usually don't know K in advance. Could we just pick the K with the lowest WCSS? No: WCSS <b>always</b> goes down as K grows (with one cluster per point it would be 0). On Iris: 681.4 (K = 1) → 152.3 (K = 2) → 78.9 (K = 3) → 57.2 (K = 4)…</p>
+<p>Instead, plot WCSS against K and look for the <b>elbow</b>: the point where adding another cluster stops giving a big improvement. For Iris it's at <b>K = 3</b>, which happens to match the 3 species.</p>
+<p><b>Did k-means rediscover the species?</b> Mostly: 134 of 150 flowers landed in the cluster matching their species (adjusted Rand index 0.73, where 1 = perfect agreement). Setosa came out perfectly; Versicolor and Virginica overlap, so 16 flowers were grouped “wrongly”. k-means only sees distances, never the species names.</p>
+
+<h2 id="rl" data-short="Reinforcement learning">Reinforcement learning: a first look</h2>
+<p>(Week 11 covers this properly.) In reinforcement learning there's no dataset of right answers. An <span class="term">agent</span> sits in a <span class="term">state</span>, takes an <span class="term">action</span>, and the <span class="term">environment</span> responds with a new state and a <span class="term">reward</span> (a number: good or bad). Over many tries the agent learns a <span class="term">policy</span>, a rule for which action to take in each state, that maximises <b>total reward over time</b>. Examples: AlphaGo; robots learning to walk or grasp; controlling traffic lights, data-centre cooling, trading.</p>
+<div class="formula">Q(s, a) ← Q(s, a) + α [ r + γ · max<sub>a′</sub> Q(s′, a′) − Q(s, a) ]<span class="cap">Q(s, a) = how good action a is in state s · α = learning rate · γ = discount (how much future rewards count) · r = reward received</span></div>
+<details class="qa worked" open><summary>Worked: one Q-learning update</summary><div>
+<p>The agent is in state s, its current estimate is Q(s, a) = 2, it takes action a, receives reward r = 5, and lands in state s′, where its best action is currently estimated at max Q(s′, a′) = 10. Use α = 0.5 and γ = 0.9.</p>
+<ol class="steps">
+<li><b>What did this experience suggest the value should be?</b> The reward now, plus the discounted value of where we ended up: r + γ · max Q(s′, a′) = 5 + 0.9 × 10 = <b>14</b>. This is called the <i>target</i>.</li>
+<li><b>How wrong was the old estimate?</b> target − Q(s, a) = 14 − 2 = <b>12</b>. (This is the “surprise”.)</li>
+<li><b>Move part of the way towards the target:</b> Q(s, a) ← 2 + 0.5 × 12 = <b>8</b>.</li>
+</ol>
+<p>With α = 0.5 the estimate moves halfway from 2 towards 14. Repeated over many experiences, Q-values settle on the true long-term value of each action. Week 11 builds this up fully.</p></div></details>
+<p><b>Exploration vs exploitation:</b> should the agent take the action it already knows is good (<b>exploit</b>), or try something new that might be better (<b>explore</b>)? An <b>ε-greedy</b> agent explores randomly with a small probability ε (e.g. 10% of the time) and exploits otherwise.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 6 · Is the model any good?</div>
+<h2 id="eval" data-short="Evaluating classifiers">Evaluating classifiers: beyond accuracy</h2>
+<h3>First, the classifier we'll evaluate: k-nearest neighbours (KNN)</h3>
+<p>The confusion matrix below comes from a <span class="term">k-nearest neighbours</span> classifier, so here's how it works. It may be the simplest classifier there is: it doesn't build a model at all. It just <b>remembers all the training flowers</b>. To classify a new flower:</p>
+<ol class="steps">
+<li>Measure the (Euclidean) distance from the new flower to <b>every</b> training flower.</li>
+<li>Take the <b>k closest</b> ones (its “nearest neighbours”). Here we use k = 5.</li>
+<li><b>Vote</b>: predict whichever species is most common among those k neighbours.</li>
+</ol>
+<details class="qa worked" open><summary>Worked: KNN with k = 3</summary><div>A new flower has (petal length, petal width) = (4.8, 1.6). Its distances to five training flowers:
+<div class="tbl-wrap"><table class="mono"><tr><th>training flower</th><th>species</th><th>distance to (4.8, 1.6)</th></tr>
+<tr><td>(4.7, 1.4)</td><td>Versicolor</td><td>√(0.01 + 0.04) = 0.22</td></tr>
+<tr><td>(5.0, 1.7)</td><td>Virginica</td><td>√(0.04 + 0.01) = 0.22</td></tr>
+<tr><td>(4.5, 1.5)</td><td>Versicolor</td><td>√(0.09 + 0.01) = 0.32</td></tr>
+<tr><td>(5.6, 2.1)</td><td>Virginica</td><td>√(0.64 + 0.25) = 0.94</td></tr>
+<tr><td>(1.4, 0.2)</td><td>Setosa</td><td>√(11.56 + 1.96) = 3.68</td></tr></table></div>
+The 3 nearest are Versicolor (0.22), Virginica (0.22) and Versicolor (0.32). The vote is 2 to 1, so the prediction is <b>Versicolor</b>.</div></details>
+<p>Because KNN is entirely based on distances, it <b>needs feature scaling</b> (that's why a KNN pipeline should always include a scaler, such as scikit-learn's StandardScaler). Flowers near the Versicolor/Virginica border, where the species overlap, are exactly where it makes mistakes, as you'll see in the matrix.</p>
+<h3>The confusion matrix</h3>
+<p>For classification, the obvious score is <b>accuracy</b>: the fraction of predictions that are correct. But accuracy alone can badly mislead (more on that below). The <span class="term">confusion matrix</span> shows exactly which mistakes a model makes. <b>Rows are the true class, columns are the predicted class</b>, so the diagonal holds the correct predictions.</p>
+<figure class="fig" aria-label="confusion matrix precision recall"><svg viewBox="0 0 600 232" style="max-width:600px;font-family:var(--font)" role="img"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><text x="250" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600">predicted</text><text x="190" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">positive</text><text x="310" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">negative</text><text x="40" y="110" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600" transform="rotate(-90 40 110)">actual</text><text x="100" y="82" font-size="12.5" fill="var(--ink)" text-anchor="end">positive</text><text x="100" y="152" font-size="12.5" fill="var(--ink)" text-anchor="end">negative</text><rect x="130" y="50" width="120" height="64" rx="0" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="190" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TP</text><text x="190" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">hit</text><rect x="250" y="50" width="120" height="64" rx="0" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="1"/><text x="310" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FN</text><text x="310" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">miss</text><rect x="130" y="114" width="120" height="64" rx="0" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="1"/><text x="190" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FP</text><text x="190" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">false alarm</text><rect x="250" y="114" width="120" height="64" rx="0" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="310" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TN</text><text x="310" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">correct reject</text><rect x="126" y="46" width="128" height="136" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><rect x="124" y="44" width="252" height="74" rx="4" fill="none" stroke="var(--purple)" stroke-width="2.5"/><text x="392" y="70" font-size="13" fill="var(--purple)" text-anchor="start" font-weight="600">recall = TP / (TP + FN)</text><text x="392" y="88" font-size="11.5" fill="var(--muted)" text-anchor="start">of all real positives,</text><text x="392" y="103" font-size="11.5" fill="var(--muted)" text-anchor="start">how many did it find?</text><text x="190" y="206" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">precision = TP / (TP + FP)</text><text x="190" y="222" font-size="11.5" fill="var(--muted)" text-anchor="middle">of everything it flagged, how much was right?</text></svg><figcaption>Rows = actual, columns = predicted (the usual layout, and the one this course uses). Precision reads down the predicted-positive column (dashed); recall reads along the actual-positive row (solid).</figcaption></figure>
+
+<div class="tbl-wrap"><table class="mono center" style="max-width:540px">
+<tr><th>KNN on 30 test flowers</th><th>predicted Setosa</th><th>predicted Versicolor</th><th>predicted Virginica</th></tr>
+<tr><th>actually Setosa</th><td><b>10</b></td><td>0</td><td>0</td></tr>
+<tr><th>actually Versicolor</th><td>0</td><td><b>10</b></td><td>0</td></tr>
+<tr><th>actually Virginica</th><td>0</td><td>2</td><td><b>8</b></td></tr>
+</table></div>
+<p>Reading it: 28 of 30 are on the diagonal (correct). The 2 mistakes were Virginica flowers predicted as Versicolor.</p>
+<h3>TP, FP, FN, TN: one class at a time</h3>
+<p>To get the detailed metrics, pick one class as “positive” and lump everything else together as “negative”. Take <b>Versicolor</b> as positive:</p>
+<ul>
+<li><b>True positives (TP) = 10</b>: Versicolor correctly called Versicolor.</li>
+<li><b>False negatives (FN) = 0</b>: Versicolor the model missed.</li>
+<li><b>False positives (FP) = 2</b>: other species wrongly called Versicolor (the two Virginica).</li>
+<li><b>True negatives (TN) = 18</b>: other species correctly not called Versicolor.</li>
+</ul>
+<div class="analogy">Memory aid: the second word is what the model <b>said</b> (positive or negative); the first word is whether it was <b>right</b> (true or false). A “false positive” is a false alarm; a “false negative” is a miss.</div>
+<h3>The four metrics</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Metric</th><th>The question it answers</th><th>Formula</th><th>Versicolor</th></tr>
+<tr><td><b>Accuracy</b></td><td>How often is the model right overall?</td><td>(TP + TN) / total</td><td>28 / 30 = 0.933</td></tr>
+<tr><td><b>Precision</b></td><td>When it says “Versicolor”, how often is it right?</td><td>TP / (TP + FP)</td><td>10 / 12 = 0.833</td></tr>
+<tr><td><b>Recall</b></td><td>Of all the real Versicolor, how many did it find?</td><td>TP / (TP + FN)</td><td>10 / 10 = 1.000</td></tr>
+<tr><td><b>F1-score</b></td><td>A single balance of precision and recall (their harmonic mean)</td><td>2·P·R / (P + R)</td><td>2 × 0.833 × 1 / 1.833 = 0.909</td></tr>
+</table></div>
+<div class="widget" data-widget="metrics"><span class="wt">Metrics calculator</span><p class="small muted" style="margin:.2em 0">Type any confusion-matrix numbers to see all four metrics with working.</p></div>
+<h3>The classification report: all classes at once</h3>
+<p>We computed the metrics with Versicolor as positive. Repeat the same procedure with Setosa as positive, then with Virginica, and you get one row per class. scikit-learn's <code>classification_report</code> prints exactly this:</p>
+<div class="tbl-wrap"><table class="mono"><tr><th>class</th><th>precision</th><th>recall</th><th>F1</th><th>support</th></tr>
+<tr><td>Setosa</td><td>1.000</td><td>1.000</td><td>1.000</td><td>10</td></tr>
+<tr><td>Versicolor</td><td>0.833</td><td>1.000</td><td>0.909</td><td>10</td></tr>
+<tr><td>Virginica</td><td>1.000</td><td>0.800</td><td>0.889</td><td>10</td></tr>
+<tr><td>macro average</td><td>0.944</td><td>0.933</td><td>0.933</td><td>30</td></tr>
+<tr><td>accuracy</td><td colspan="3">0.933</td><td>30</td></tr></table></div>
+<ol class="steps">
+<li><b>Virginica's row.</b> As the positive class: TP = 8 (the diagonal), FN = 2 (the two Virginica called Versicolor), FP = 0 (nothing else was called Virginica). Precision = 8/8 = <b>1.0</b>: whenever it said Virginica it was right. Recall = 8/10 = <b>0.8</b>: it found only 8 of the 10. F1 = 2 × 1 × 0.8 / 1.8 = <b>0.889</b>.</li>
+<li><b>Support</b> is simply how many true examples of that class there are (10 each).</li>
+<li><b>Macro average</b> = the plain average of the per-class values, treating every class equally. Precision: (1 + 0.833 + 1)/3 = <b>0.944</b>. Recall: (1 + 1 + 0.8)/3 = <b>0.933</b>.</li>
+</ol>
+<p>Notice the two mistakes show up twice: as lower <b>precision for Versicolor</b> (it received two wrong predictions) and lower <b>recall for Virginica</b> (it lost two). One error always hurts one class's precision and another class's recall.</p>
+<h3>Which metric should you trust?</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Use…</th><th>When</th><th>Example</th></tr>
+<tr><td>Accuracy</td><td>classes are balanced and all mistakes cost the same</td><td>Iris</td></tr>
+<tr><td><b>Precision</b></td><td><b>false positives</b> are costly</td><td>a spam filter: hiding a real email is bad</td></tr>
+<tr><td><b>Recall</b></td><td><b>false negatives</b> are costly</td><td>cancer screening: missing a real case is bad</td></tr>
+<tr><td>F1</td><td>classes are imbalanced and you need both</td><td>fraud detection</td></tr>
+</table></div>
+<div class="box trap"><span class="t">Why accuracy can lie</span>Suppose 99 of 100 emails are not spam. A “model” that <b>always</b> says “not spam” is 99% accurate, and catches zero spam (recall = 0). With imbalanced classes, always look at the confusion matrix, precision and recall.</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>TP = 40, FP = 10, FN = 20, TN = 30. Compute accuracy, precision, recall and F1.</p>
+<details><summary></summary><div>Accuracy = 70/100 = 0.70. Precision = 40/50 = 0.80. Recall = 40/60 = 0.667. F1 = 2 × 0.8 × 0.667 / (0.8 + 0.667) = 1.067 / 1.467 = <b>0.727</b>.</div></details></div></div>
+
+<h2 id="summary" data-short="Summary & exam guide">Summary and exam guide</h2>
+<ul>
+<li>ML learns rules from data (E) to improve at a task (T), measured by P. Features X are the inputs; the target y is the output.</li>
+<li>Supervised (labels): classification or regression. Unsupervised (no labels): clustering, etc. Reinforcement: rewards.</li>
+<li>Pipeline: define → collect → explore → clean → engineer → split &amp; scale → train → evaluate. Split before scaling; fit the scaler on training data only.</li>
+<li>Linear regression ŷ = β₀ + β₁x minimises MSE, either by OLS (formula) or gradient descent (steps of size α against the gradient). Too large an α diverges; too small is slow.</li>
+<li>Decision trees choose splits with the lowest weighted Gini; limit depth to prevent overfitting.</li>
+<li>k-means: assign to the nearest centroid, move centroids to the means, repeat; choose K at the elbow.</li>
+<li>Confusion matrix → accuracy, precision (false alarms matter), recall (misses matter), F1 (balance).</li>
+</ul>
+<div class="box exam"><span class="t">Calculation types to practise</span>Prediction from a line · OLS slope and intercept · one gradient-descent update · z-score and min-max · MAE/MSE · Gini and weighted Gini · one k-means iteration · Euclidean distance · accuracy, precision, recall, F1 from a confusion matrix. All of these appear in the questions below.</div>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Why don't decision trees need feature scaling?</summary><div>Each split compares one feature with a threshold. Rescaling that feature just moves the threshold; it doesn't change which flowers go left or right. No distances or gradients are involved.</div></details>
+<details class="qa"><summary>Your loss goes up and down wildly and then shoots to infinity. What do you change?</summary><div>Lower the learning rate: the steps are overshooting the minimum.</div></details>
+<details class="qa"><summary>Why must the test set stay untouched until the end?</summary><div>If you use it to make decisions, its information leaks into your model choices, and the final score no longer estimates performance on genuinely new data.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 7</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<p>42 questions, including every calculation type. Numbers were verified by computer.</p>
+<div class="quiz" data-week="7" data-mode="open"></div>
+</div></main>
+</body></html>

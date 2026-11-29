@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 Logic & Knowledge Representation · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w05.js"></script>
+<script src="assets/x-w05.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/logic.js"></script>
+</head>
+<body data-page="w05"><main><div class="wrap prose">
+<div class="kicker">Week 5 · Knowledge representation and reasoning · approx. 90 minutes</div>
+<h1>Logic: writing knowledge down and reasoning with it</h1>
+<p class="lead">So far our agents only knew “states” and “actions”. Humans know <i>facts</i>, “if it rains the grass gets wet”, and draw conclusions from them. This chapter teaches how to write facts in a precise language a computer can use (<b>logic</b>) and how a computer can <b>derive new facts</b> automatically. It starts from zero: you don't need to have seen any logic before. CNF and resolution questions carry some of the highest marks in the test, so we will go slowly there.</p>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Read and write propositional logic, and evaluate any sentence with a truth table.</li>
+<li>Explain models, entailment (⊨), validity and satisfiability, with examples.</li>
+<li>Use the standard equivalences to rewrite sentences, and convert any sentence to <b>CNF</b> in four steps.</li>
+<li>Prove things with <b>resolution</b> (proof by contradiction), and with forward and backward chaining.</li>
+<li>Read and write first-order logic with ∀ and ∃, avoiding the two classic mistakes.</li>
+<li>Explain what logic programming and Prolog are.</li>
+</ul></div>
+
+<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#logic-sets">true/false values, AND, OR, NOT</a> (the starting point)</li><li><a href="w00.html#powers">powers of 2</a> (a truth table with n symbols has 2<sup>n</sup> rows)</li></ul></div>
+
+<!-- ============================================================ -->
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Week 4's knowledge-based agents.<br><b>Leads to</b> Week 1's story of expert systems, and the contrast with learning in Weeks 7–10.<br><b>Big ideas in this chapter</b>: <a href="ideas.html#knowledge">2 · write it down or learn it</a>, <a href="ideas.html#representation">5 · representation</a>.</div>
+
+<div class="part">Part 1 · Why logic?</div>
+<h2 id="kr" data-short="Representing knowledge">Representing knowledge</h2>
+<p>A <span class="term">knowledge-based agent</span> keeps a <b>knowledge base (KB)</b>: a collection of facts about the world, written as sentences. It then uses <b>inference</b> (reasoning) to work out new facts it wasn't told directly. For example:</p>
+<p style="margin-left:1em">KB: “All birds have feathers.” “Tweety is a bird.”<br>Inference: “Tweety has feathers.”</p>
+<p>Nobody told the agent Tweety has feathers; it worked it out. That's reasoning.</p>
+<p>How should we write knowledge down so a computer can use it? There is more than one way. Think of how you might store facts about animals:</p>
+<ul>
+<li><b>Logical</b>: write precise sentences such as “every bird has feathers”. Because the meaning is exact, a computer can <b>prove</b> new facts from them. Examples: propositional logic and first-order logic. <b>This chapter is about this family.</b></li>
+<li><b>Rule-based</b>: write “if… then…” rules that trigger an action, such as “if the animal has feathers, then label it a bird”. Examples: production rules, and constraint satisfaction problems (a set of variables plus rules they must obey, like a Sudoku grid).</li>
+<li><b>Graphical</b>: draw a diagram. Each concept is a dot (a node), and each relationship is a line between dots (an edge): “canary → is a → bird → has → feathers”. Examples: semantic networks; Bayesian networks, whose arrows carry probabilities (“rain makes wet grass likely”); Markov networks, which are similar but with lines that have no direction.</li>
+<li><b>Structured</b>: fill in a form with labelled slots, like a record card. A “bird” card has slots for “covering: feathers” and “moves by: flying”. Examples: frames, and ontologies (organised dictionaries of concepts and how they relate).</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>The lecture lists these four families. You only need to recognise them, for example: Bayesian networks belong to the <b>graphical</b> family.</div>
+
+<h2 id="basics" data-short="Syntax, semantics, entailment">The three ideas every logic has</h2>
+<p>A <span class="term">logic</span> is a formal language for writing information so that conclusions can be drawn. Every logic has three ingredients. Arithmetic, which you already know, is a good illustration:</p>
+<ol class="steps">
+<li><b>Syntax</b>: the grammar, deciding which strings of symbols are proper sentences. “x + 2 ≥ y” is a sentence. “x2 + y &gt;” is not; it's gibberish.</li>
+<li><b>Semantics</b>: the meaning, deciding when a sentence is <b>true</b>. “x + 2 ≥ y” is true when x = 7 and y = 1, but false when x = 0 and y = 6. Truth always depends on the <i>world</i> you're in.</li>
+<li><b>Entailment</b>: when one thing follows from another. “x + y = 4” entails “4 = x + y”: whenever the first is true, the second must be too.</li>
+</ol>
+<p>A possible world is called a <span class="term">model</span>. In propositional logic a model is simply a choice of true or false for every basic statement.</p>
+<div class="box ok"><span class="t">Entailment, precisely</span>The knowledge base KB <b>entails</b> a sentence α, written <b>KB ⊨ α</b>, if α is true in <b>every</b> model where KB is true. In words: there's no possible world where KB holds but α fails.</div>
+<p>For example, if the KB says “it is raining” and “the grass is wet”, then KB ⊨ “it is raining <i>or</i> the grass is wet”. In every world where both are true, the “or” sentence is certainly true.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Propositional logic</div>
+<h2 id="prop" data-short="Propositional logic">Propositional logic: the simplest logic</h2>
+<p>In <span class="term">propositional logic</span> the basic building blocks are <span class="term">proposition symbols</span>, like P, Q, Rain, Wet, each standing for a statement that is either true or false. (“P = it is raining.”) We build bigger sentences by joining them with five <span class="term">connectives</span>:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>Read as</th><th>True when…</th></tr>
+<tr><td>¬P</td><td>negation</td><td>not P</td><td>P is false</td></tr>
+<tr><td>P ∧ Q</td><td>conjunction</td><td>P and Q</td><td>both are true</td></tr>
+<tr><td>P ∨ Q</td><td>disjunction</td><td>P or Q</td><td>at least one is true</td></tr>
+<tr><td>P ⇒ Q</td><td>implication</td><td>if P then Q</td><td>it is false only when P is true and Q is false</td></tr>
+<tr><td>P ⇔ Q</td><td>biconditional</td><td>P if and only if Q</td><td>P and Q have the same truth value</td></tr>
+</table></div>
+<h3>The truth table</h3>
+<p>A <span class="term">truth table</span> lists every combination of truth values and shows the result. With two symbols there are 2 × 2 = 4 combinations (rows):</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>P</th><th>Q</th><th>¬P</th><th>P ∧ Q</th><th>P ∨ Q</th><th>P ⇒ Q</th><th>P ⇔ Q</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td><b>F</b></td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+</table></div>
+<h3>Understanding ⇒ (the one that confuses everyone)</h3>
+<p>Think of P ⇒ Q as a <b>promise</b>: “If you pass the exam (P), I'll buy you dinner (Q).” When have I broken my promise?</p>
+<ul>
+<li>You pass, I buy dinner: promise kept (T).</li>
+<li>You pass, I don't buy dinner: <b>promise broken</b> (F). This is the only false row.</li>
+<li>You don't pass, I still buy dinner: I didn't break anything (T).</li>
+<li>You don't pass, no dinner: no promise was triggered (T).</li>
+</ul>
+<p>So an implication is <b>automatically true when its “if” part is false</b>. This is called being <i>vacuously true</i>, and it causes many exam mistakes.</p>
+<details class="qa worked" open><summary>Worked evaluation: P₁ ∧ (¬P₂ ∨ ¬P₃) when P₁ = T, P₂ = T, P₃ = F</summary><div>Work from the inside out, just like arithmetic: ¬P₂ = F, ¬P₃ = T. Then (F ∨ T) = T. Then T ∧ T = <b>T</b>.</div></details>
+
+<h3>Checking entailment with a truth table</h3>
+<p>To check KB ⊨ α: list every row, find the rows where KB is true, and check that α is true in <b>all</b> of them. This is <span class="term">inference by enumeration</span> (or model checking). It always gives the right answer (it's complete), but it's slow: n symbols means 2<sup>n</sup> rows.</p>
+<details class="qa worked" open><summary>Worked: KB = P ∧ Q. Does KB ⊨ P? Does KB ⊨ ¬P?</summary><div>KB is true in only one row: P = T, Q = T. In that row P is true, so <b>KB ⊨ P</b>. ¬P is false in that row, so <b>KB ⊭ ¬P</b>.</div></details>
+<div class="widget" data-widget="truthtable"><span class="wt">Truth-table entailment checker</span><p class="small muted" style="margin:.2em 0">Type any KB and query. You can use ~ &amp; | =&gt; &lt;=&gt; instead of the symbols. Try KB = “A ⇒ B, A” and α = “B” (modus ponens).</p></div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Does {A ⇒ B, B} entail A? Think of a counter-example first, then check with the tool.</p>
+<details><summary></summary><div><b>No.</b> Take A = F, B = T: “A ⇒ B” is true (vacuously), B is true, but A is false. This mistake is called “affirming the consequent”. (In words: “if it rains the grass is wet; the grass is wet; so it rained”? No: a sprinkler could have done it.)</div></details></div></div>
+
+<h2 id="equiv" data-short="Equivalences, validity">Rewriting sentences: logical equivalences</h2>
+<p>Two sentences are <span class="term">logically equivalent</span> (α ≡ β) if they are true in exactly the same models. They say the same thing in different words, so you can always swap one for the other. These are the tools you'll use to convert sentences to CNF:</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>Equivalence</th><th style="font-family:var(--font)">Name</th><th style="font-family:var(--font)">In words</th></tr>
+<tr><td>(α ∧ β) ≡ (β ∧ α), (α ∨ β) ≡ (β ∨ α)</td><td>commutativity</td><td style="font-family:var(--font)">order doesn't matter</td></tr>
+<tr><td>((α ∧ β) ∧ γ) ≡ (α ∧ (β ∧ γ)), same for ∨</td><td>associativity</td><td style="font-family:var(--font)">grouping doesn't matter</td></tr>
+<tr><td>¬(¬α) ≡ α</td><td>double negation</td><td style="font-family:var(--font)">“not not raining” = raining</td></tr>
+<tr><td>(α ⇒ β) ≡ (¬β ⇒ ¬α)</td><td>contraposition</td><td style="font-family:var(--font)">“if rain then wet” = “if not wet then not rain”</td></tr>
+<tr><td>(α ⇒ β) ≡ (¬α ∨ β)</td><td><b>implication elimination</b></td><td style="font-family:var(--font)">either the “if” is false, or the “then” is true</td></tr>
+<tr><td>(α ⇔ β) ≡ ((α ⇒ β) ∧ (β ⇒ α))</td><td><b>biconditional elimination</b></td><td style="font-family:var(--font)">“iff” = implication both ways</td></tr>
+<tr><td>¬(α ∧ β) ≡ (¬α ∨ ¬β)</td><td><b>De Morgan</b></td><td style="font-family:var(--font)">“not both” = “at least one isn't”</td></tr>
+<tr><td>¬(α ∨ β) ≡ (¬α ∧ ¬β)</td><td><b>De Morgan</b></td><td style="font-family:var(--font)">“neither” = “not this and not that”</td></tr>
+<tr><td>(α ∨ (β ∧ γ)) ≡ ((α ∨ β) ∧ (α ∨ γ))</td><td><b>distributivity of ∨ over ∧</b></td><td style="font-family:var(--font)">like 2 + (3 × 4) can't be expanded… but in logic it can</td></tr>
+<tr><td>(α ∧ (β ∨ γ)) ≡ ((α ∧ β) ∨ (α ∧ γ))</td><td>distributivity of ∧ over ∨</td><td style="font-family:var(--font)">like a × (b + c) = ab + ac</td></tr>
+</table></div>
+<p>Watch out: (α ⇒ β) is <b>not</b> equivalent to (β ⇒ α), the “converse”. “If it's a dog, it's an animal” is true; “if it's an animal, it's a dog” is not.</p>
+
+<h3>Valid, satisfiable, unsatisfiable</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Word</th><th>Meaning</th><th>Examples</th></tr>
+<tr><td><b>Valid</b> (a tautology)</td><td>true in <b>every</b> model, no matter what</td><td>A ∨ ¬A (“it's raining or it isn't”); A ⇒ A; (A ∧ (A ⇒ B)) ⇒ B</td></tr>
+<tr><td><b>Satisfiable</b></td><td>true in <b>at least one</b> model</td><td>A ∨ B; C</td></tr>
+<tr><td><b>Unsatisfiable</b> (a contradiction)</td><td>true in <b>no</b> model</td><td>A ∧ ¬A (“raining and not raining”)</td></tr>
+</table></div>
+<p>These connect to entailment in two ways, and the second one is the foundation of resolution:</p>
+<div class="two">
+<div class="box idea"><span class="t">Deduction theorem</span>KB ⊨ α exactly when the sentence (KB ⇒ α) is <b>valid</b>.</div>
+<div class="box idea"><span class="t">Proof by contradiction</span>KB ⊨ α exactly when (KB ∧ ¬α) is <b>unsatisfiable</b>.</div>
+</div>
+<p>Why does the second one hold? If KB really entails α, then there's no world where KB is true and α is false. So “KB and not-α” can never be true: it's unsatisfiable. Here is the idea with Tweety, step by step:</p>
+<ol class="steps"><li>KB: all birds have feathers; Tweety is a bird. We want to show α: Tweety has feathers.</li><li><b>Assume the opposite</b>, ¬α: Tweety does not have feathers.</li><li>Put it together: “all birds have feathers, Tweety is a bird, and Tweety has no feathers.” That contradicts itself, so it's unsatisfiable.</li><li>So the assumption was impossible, and α must be true.</li></ol>
+
+<h3>Two ways to prove things</h3>
+<ul>
+<li><b>Model checking</b>: try every possible world (truth tables). Always exponential in the number of symbols. There are also heuristic versions (e.g. hill-climbing) that are sound but incomplete.</li>
+<li><b>Inference rules</b>: start from the KB and apply rules that produce new true sentences, step by step. A proof is a chain of rule applications. These methods usually need sentences in a standard shape (a <span class="term">normal form</span>): <b>Horn clauses</b> for chaining, <b>CNF</b> for resolution.</li>
+</ul>
+<p>Two properties we want from any inference method:</p>
+<div class="two">
+<div class="box"><span class="t">Sound</span>Only derives things that are actually entailed: it never proves anything false.</div>
+<div class="box"><span class="t">Complete</span>Can derive <b>everything</b> that is entailed: it never misses a true conclusion.</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Reasoning with rules: chaining</div>
+<h2 id="chaining" data-short="Forward & backward chaining">Forward and backward chaining</h2>
+<p>Many knowledge bases consist of simple rules like “if A and B then L” plus plain facts like “A”. Sentences of this shape are called <span class="term">Horn clauses</span>. For these there are two fast and natural ways to reason. We'll use this example KB (it is the standard one from the textbook):</p>
+<pre>P ⇒ Q        L ∧ M ⇒ P        B ∧ L ⇒ M        A ∧ P ⇒ L        A ∧ B ⇒ L        A        B</pre>
+<p>The question: does this KB entail <b>Q</b>?</p>
+<h3>Forward chaining: start from the facts</h3>
+<p>Idea: look for any rule whose conditions are <b>all</b> known to be true, “fire” it (add its conclusion to the known facts), and repeat until the query appears or nothing new can be added.</p>
+<ol class="steps">
+<li>Known facts: <b>A, B</b>.</li>
+<li>Which rules have all their conditions known? A ∧ B ⇒ L does (A and B are both known). Fire it: now we know <b>L</b>.</li>
+<li>With L known, B ∧ L ⇒ M can fire: now <b>M</b>.</li>
+<li>With L and M known, L ∧ M ⇒ P fires: now <b>P</b>.</li>
+<li>With P known, P ⇒ Q fires: now <b>Q</b>. That's our query: proved.</li>
+</ol>
+<p>Forward chaining is <span class="term">data-driven</span>: it starts from what it knows and sees where that leads. That's like automatic, unconscious thinking (recognising a face). The downside: it may derive lots of facts that have nothing to do with your question.</p>
+<h3>Backward chaining: start from the question</h3>
+<p>Idea: to prove the query q, either q is already known, or find a rule that concludes q and prove <b>all its conditions</b> the same way (backwards).</p>
+<ol class="steps">
+<li>Goal: <b>Q</b>. Not known. The rule P ⇒ Q concludes Q, so the new goal is <b>P</b>.</li>
+<li>Goal: <b>P</b>. Rule L ∧ M ⇒ P, so the new goals are <b>L</b> and <b>M</b>.</li>
+<li>Goal: <b>L</b>. Try A ∧ P ⇒ L: needs P, but P is <i>already on our list of goals we're trying to prove</i>. Following it would go round in a circle, so skip this rule. Try A ∧ B ⇒ L: A and B are both known facts, so <b>L is proved</b>.</li>
+<li>Goal: <b>M</b>. Rule B ∧ L ⇒ M: B is known and L was just proved, so <b>M is proved</b>.</li>
+<li>So P is proved, and so Q is proved.</li>
+</ol>
+<p>Backward chaining is <span class="term">goal-driven</span>, like problem-solving: “Where are my keys?” or “How do I get into a PhD programme?” It only looks at rules relevant to the question, so its cost can be <b>much less than linear</b> in the size of the KB. It needs two safeguards: avoid loops (don't pursue a goal already on the goal stack) and avoid repeated work (remember goals already proved or already failed).</p>
+<div class="box ok"><span class="t">Key fact</span>Forward and backward chaining are both <b>linear-time and complete</b> for Horn-clause knowledge bases.</div>
+<h3>How a computer runs forward chaining efficiently</h3>
+<p>Checking every rule against every fact over and over would be slow. The standard algorithm keeps two simple records:</p>
+<ul>
+<li>For each rule, a <b>count</b> of how many of its premises are not yet known. A ∧ B ⇒ L starts with count 2.</li>
+<li>An <b>agenda</b>: a queue of facts that have just become known and haven't been processed yet. It starts with the given facts.</li>
+</ul>
+<ol class="steps">
+<li>Take a fact off the agenda (say A) and mark it known.</li>
+<li>For every rule that has A as a premise, <b>reduce its count by 1</b>. A ∧ P ⇒ L goes from 2 to 1; A ∧ B ⇒ L goes from 2 to 1.</li>
+<li>Take B off the agenda. A ∧ B ⇒ L goes from 1 to <b>0</b>: all its premises are known, so the rule fires and its conclusion <b>L</b> joins the agenda. (B ∧ L ⇒ M also goes from 2 to 1.)</li>
+<li>Take L: B ∧ L ⇒ M reaches 0, so M joins the agenda; L ∧ M ⇒ P goes from 2 to 1. Take M: L ∧ M ⇒ P reaches 0, so P joins. Take P: P ⇒ Q reaches 0, so <b>Q</b> joins. That's the query: done.</li>
+</ol>
+<p>Each fact is processed once and each premise is counted down once, which is why forward chaining runs in <b>linear time</b>. The tool below prints exactly these steps (“premises left = …”).</p>
+<div class="widget" data-widget="fc"><span class="wt">Forward chaining step by step</span></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Resolution</div>
+<h2 id="cnf" data-short="CNF conversion">Conjunctive normal form (CNF)</h2>
+<p>Chaining only works for Horn clauses. <b>Resolution</b> works for <i>any</i> propositional sentence, but it needs every sentence in one standard shape first: <span class="term">conjunctive normal form</span>.</p>
+<p>Some vocabulary first:</p>
+<ul>
+<li>A <span class="term">literal</span> is a symbol or its negation: A, ¬B.</li>
+<li>A <span class="term">clause</span> is literals joined by <b>OR</b>: (A ∨ ¬B ∨ C).</li>
+<li><b>CNF</b> is clauses joined by <b>AND</b>: (A ∨ ¬B) ∧ (B ∨ C) ∧ (¬A).</li>
+</ul>
+<p>So CNF is “an AND of ORs”. Every sentence can be converted to CNF using the equivalences above, always in the same four steps:</p>
+<div class="box ok"><span class="t">The CNF recipe (memorise the order)</span>
+<ol style="margin:.3em 0"><li><b>Get rid of ⇔</b>: α ⇔ β becomes (α ⇒ β) ∧ (β ⇒ α).</li>
+<li><b>Get rid of ⇒</b>: α ⇒ β becomes ¬α ∨ β.</li>
+<li><b>Push ¬ inwards</b> until it sits directly on symbols, using De Morgan (¬(α ∧ β) → ¬α ∨ ¬β; ¬(α ∨ β) → ¬α ∧ ¬β) and double negation (¬¬α → α).</li>
+<li><b>Distribute ∨ over ∧</b>: α ∨ (β ∧ γ) becomes (α ∨ β) ∧ (α ∨ γ).</li></ol>
+The order matters: step 1 creates ⇒ signs that step 2 removes, and step 2 creates ¬ signs that step 3 moves.</div>
+<details class="qa worked" open><summary>Worked example: B₁ ⇔ (P₁ ∨ P₂)</summary><div>
+<ol class="steps">
+<li><b>Remove ⇔.</b> It becomes two implications: (B₁ ⇒ (P₁ ∨ P₂)) ∧ ((P₁ ∨ P₂) ⇒ B₁).</li>
+<li><b>Remove both ⇒</b> with ¬α ∨ β. First half: ¬B₁ ∨ P₁ ∨ P₂. Second half: ¬(P₁ ∨ P₂) ∨ B₁. Together: (¬B₁ ∨ P₁ ∨ P₂) ∧ (¬(P₁ ∨ P₂) ∨ B₁).</li>
+<li><b>Push ¬ in.</b> ¬(P₁ ∨ P₂) becomes ¬P₁ ∧ ¬P₂ (De Morgan). Now: (¬B₁ ∨ P₁ ∨ P₂) ∧ ((¬P₁ ∧ ¬P₂) ∨ B₁).</li>
+<li><b>Distribute.</b> The second part has an ∧ inside an ∨, which CNF doesn't allow. (¬P₁ ∧ ¬P₂) ∨ B₁ becomes (¬P₁ ∨ B₁) ∧ (¬P₂ ∨ B₁).</li>
+</ol>
+Final CNF: <b>(¬B₁ ∨ P₁ ∨ P₂) ∧ (¬P₁ ∨ B₁) ∧ (¬P₂ ∨ B₁)</b>, three clauses.</div></details>
+<details class="qa worked"><summary>Worked example (an exam question, Mock 1 Q13): (P ⇒ P) ⇔ Q</summary><div>
+<ol class="steps">
+<li>Remove ⇔: ((P ⇒ P) ⇒ Q) ∧ (Q ⇒ (P ⇒ P)).</li>
+<li>Remove ⇒ (three of them). P ⇒ P becomes ¬P ∨ P. So: (¬(¬P ∨ P) ∨ Q) ∧ (¬Q ∨ ¬P ∨ P).</li>
+<li>Push ¬ in: ¬(¬P ∨ P) becomes P ∧ ¬P. So: ((P ∧ ¬P) ∨ Q) ∧ (¬Q ∨ ¬P ∨ P).</li>
+<li>Distribute: (P ∧ ¬P) ∨ Q becomes (P ∨ Q) ∧ (¬P ∨ Q).</li>
+</ol>
+Result: (P ∨ Q) ∧ (¬P ∨ Q) ∧ (¬Q ∨ ¬P ∨ P), which is option A. Sanity check: P ⇒ P is always true, so the whole sentence just means “Q”. And indeed (¬Q ∨ ¬P ∨ P) is always true, while (P ∨ Q) ∧ (¬P ∨ Q) simplifies to Q.</div></details>
+<div class="widget" data-widget="cnf"><span class="wt">Step-by-step CNF converter</span><p class="small muted" style="margin:.2em 0">Type any sentence and see all four steps. Use it to check your own conversions.</p>
+<figure class="fig" aria-label="CNF conversion steps"><svg viewBox="0 0 680 130" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="8" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="83" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1 · remove ⇔</text><text x="83" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇔ β becomes</text><text x="83" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ⇒ β) ∧ (β ⇒ α)</text><line x1="160" y1="54" x2="174" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5a)"/><rect x="176" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="251" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2 · remove ⇒</text><text x="251" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇒ β becomes</text><text x="251" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬α ∨ β</text><line x1="328" y1="54" x2="342" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5a)"/><rect x="344" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="419" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3 · push ¬ inwards</text><text x="419" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">De Morgan, and</text><text x="419" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬¬α becomes α</text><line x1="496" y1="54" x2="510" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5a)"/><rect x="512" y="14" width="150" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="587" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4 · distribute ∨</text><text x="587" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ∨ (β ∧ γ) becomes</text><text x="587" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ∨ β) ∧ (α ∨ γ)</text><text x="340" y="118" font-size="12.5" fill="var(--ink2)" text-anchor="middle">the result is an AND of ORs: (… ∨ …) ∧ (… ∨ …) ∧ …</text></svg><figcaption>The CNF recipe. Each step creates something the next step removes, so the order is fixed.</figcaption></figure>
+</div>
+<div class="box trap"><span class="t">Spotting CNF in multiple choice</span>The <b>outermost</b> connective must be ∧, and every bracket must contain only ∨ and literals. Options shaped like (… ∧ …) ∨ (… ∧ …) are the opposite form (DNF) and can be crossed out immediately.</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Convert (A ∨ B) ⇒ C to CNF.</p>
+<details><summary></summary><div>Remove ⇒: ¬(A ∨ B) ∨ C. Push ¬ in: (¬A ∧ ¬B) ∨ C. Distribute: <b>(¬A ∨ C) ∧ (¬B ∨ C)</b>. In words: “if A then C” and “if B then C”.</div></details></div></div>
+
+<h2 id="resolution" data-short="Resolution">Resolution: proof by contradiction, mechanically</h2>
+<h3>The resolution rule</h3>
+<p>Resolution has just one rule. Take two clauses where one contains a literal and the other contains its <b>opposite</b>. Cancel that pair, and join everything left over with OR:</p>
+<div class="formula">(A ∨ B) &nbsp;and&nbsp; (¬B ∨ C) &nbsp;⟹&nbsp; (A ∨ C)</div>
+<p>Why is that valid? Think about B. Either B is false, in which case the first clause forces A to be true; or B is true, in which case ¬B is false and the second clause forces C to be true. Either way, <b>A or C</b> must be true.</p>
+<p>Two special cases: resolving (P) with (¬P) leaves <b>nothing</b>, the <span class="term">empty clause</span>, written □. The empty clause means a contradiction: P and not-P can't both be true.</p>
+<h3>The resolution algorithm</h3>
+<p>We use the proof-by-contradiction idea: to prove α, assume ¬α and show that leads to a contradiction (the empty clause).</p>
+<ol class="steps">
+<li>Convert the KB to CNF. <b>Add the negation of what you want to prove</b> (¬α), also in CNF.</li>
+<li>Pick two clauses with a complementary pair that you haven't resolved before.</li>
+<li>If there are none left, stop: α is <b>not</b> entailed.</li>
+<li>Otherwise compute the resolvent and add it to your list.</li>
+<li>If the resolvent is the <b>empty clause</b>, stop: you've found a contradiction, so KB ∧ ¬α is unsatisfiable, so <b>KB ⊨ α</b>.</li>
+<li>Otherwise go back to step 2.</li>
+</ol>
+<details class="qa worked" open><summary>Worked example: KB = {A ∨ B, A ⇒ C, B ⇒ C}. Prove C.</summary><div>
+<p>In words: “A or B is true; A causes C; B causes C.” So whichever of A or B holds, C follows. Let's prove it mechanically.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>#</th><th>Clause</th><th style="font-family:var(--font)">Where it came from</th></tr>
+<tr><td>1</td><td>A ∨ B</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>2</td><td>¬A ∨ C</td><td style="font-family:var(--font)">given: A ⇒ C in CNF</td></tr>
+<tr><td>3</td><td>¬B ∨ C</td><td style="font-family:var(--font)">given: B ⇒ C in CNF</td></tr>
+<tr><td>4</td><td>¬C</td><td style="font-family:var(--font)">negation of the query (assume C is false)</td></tr>
+<tr><td>5</td><td>B ∨ C</td><td style="font-family:var(--font)">resolve 1 and 2: cancel A / ¬A</td></tr>
+<tr><td>6</td><td>¬A</td><td style="font-family:var(--font)">resolve 2 and 4: cancel C / ¬C</td></tr>
+<tr><td>7</td><td>¬B</td><td style="font-family:var(--font)">resolve 3 and 4: cancel C / ¬C</td></tr>
+<tr><td>8</td><td>C</td><td style="font-family:var(--font)">resolve 5 and 7: cancel B / ¬B</td></tr>
+<tr><td>9</td><td>□</td><td style="font-family:var(--font)">resolve 4 and 8: C and ¬C, a contradiction</td></tr>
+</table></div>
+
+<figure class="fig" aria-label="resolution proof tree"><svg viewBox="0 0 600 286" style="max-width:600px;font-family:var(--font)" role="img"><defs><marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="70" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><text x="97.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel A</text><line x1="210" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><line x1="370" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><text x="397.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><line x1="140" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><text x="207.0" y="149.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel B</text><line x1="440" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><line x1="290" y1="194" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><text x="337.0" y="216.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m5b)"/><rect x="24" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="70" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">A ∨ B</text><rect x="164" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬A ∨ C</text><rect x="324" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="370" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B ∨ C</text><rect x="464" y="15" width="92" height="30" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><text x="510" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬C</text><rect x="94" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="140" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">B ∨ C</text><rect x="394" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="440" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B</text><rect x="244" y="165" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="290" y="185" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">C</text><rect x="354" y="229" width="92" height="30" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="400" y="249" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">□</text><text x="560" y="54" font-size="11" fill="var(--warn)" text-anchor="middle">negated query</text><text x="400" y="276" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">empty clause: contradiction, so KB ⊨ C</text></svg><figcaption>The same proof as a tree. Each step cancels exactly one complementary pair; ¬C is used twice, which is allowed.</figcaption></figure>
+<p>Assuming ¬C led to a contradiction, so the KB entails C. Step 6 turned out not to be needed, and that's fine: resolution often derives some clauses that don't end up in the final proof. A shorter route also works: 1 + 2 → B ∨ C, then with 3 → C ∨ C = C, then with 4 → □.</p></div></details>
+<details class="qa worked" open><summary>Worked example (an exam question, Mock 1 Q14): which conclusion follows from ¬A ∨ B, A ∨ C, ¬B ∨ D?</summary><div>
+<p>Here you're asked what can be <i>derived</i>, so just resolve forward:</p>
+<ol class="steps"><li>Clauses 1 and 2 share A / ¬A. Cancel them: <b>B ∨ C</b>.</li><li>That result and clause 3 share B / ¬B. Cancel them: <b>C ∨ D</b>.</li></ol>
+<p>Answer: <b>C ∨ D</b>. In plain words: “if A then B, A or C, if B then D”. Either C holds, or A holds, which gives B and then D. So C or D.</p>
+<p>The distractors “A ∧ B” and “¬C ∧ D” are ANDs, and resolution only ever produces ORs (clauses), so they can be eliminated on sight.</p></div></details>
+<div class="widget" data-widget="resolution"><span class="wt">Resolution prover</span><p class="small muted" style="margin:.2em 0">Write any KB and query. It converts to CNF, adds ¬query, and shows the clauses used to reach □.</p></div>
+<div class="box ok"><span class="t">Key facts</span>Resolution is <b>sound and complete for propositional logic</b>: it proves exactly the things that are entailed.</div>
+
+<h2 id="proscons" data-short="Limits of propositional logic">What propositional logic is good and bad at</h2>
+<p><b>Good:</b> it's <b>declarative</b> (pieces of syntax correspond to facts); it can express <b>partial, disjunctive and negated</b> information (“A or B”, “not C”), which most databases can't; it's <b>compositional</b> (the meaning of “B ∧ P” comes from the meanings of B and P); and meaning is <b>context-independent</b>, unlike natural language.</p>
+<p><b>Bad:</b> <b>very limited expressive power</b>. You can't talk about “all” or “some”. To say “pits cause breezes in adjacent squares” in a grid game you'd have to write a separate sentence for every square. That's why we need a richer logic.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 5 · First-order logic</div>
+<h2 id="fol" data-short="First-order logic">First-order logic (FOL): objects, relations, “all” and “some”</h2>
+<p>Propositional logic treats the world as a bag of <b>facts</b>. <span class="term">First-order logic</span> sees the world the way language does, as made of:</p>
+<ul>
+<li><b>Objects</b>: people, houses, numbers, colours, wars…</li>
+<li><b>Relations</b> between them, or properties of them: is red, is prime, brother of, bigger than, owns…</li>
+<li><b>Functions</b>: things that point to exactly one object: father of, best friend of, one more than…</li>
+</ul>
+<h3>The pieces</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Piece</th><th>What it is</th><th>Examples</th></tr>
+<tr><td>Constants</td><td>names of specific objects</td><td>KingJohn, Richard, 2</td></tr>
+<tr><td>Predicates</td><td>relations or properties: true or false</td><td>Brother(x, y), Smart(x), &gt;</td></tr>
+<tr><td>Functions</td><td>map objects to an object</td><td>LeftLegOf(x), Sqrt(x)</td></tr>
+<tr><td>Variables</td><td>placeholders for objects</td><td>x, y, a, b</td></tr>
+<tr><td>Connectives</td><td>as before</td><td>¬ ∧ ∨ ⇒ ⇔</td></tr>
+<tr><td>Equality</td><td>two terms name the same object</td><td>=</td></tr>
+<tr><td>Quantifiers</td><td>“for all” and “there exists”</td><td>∀, ∃</td></tr>
+</table></div>
+<ul>
+<li>A <span class="term">term</span> names an object: a constant, a variable, or a function applied to terms, e.g. <b>LeftLegOf(Richard)</b> (it refers to a leg; it's not true or false).</li>
+<li>An <span class="term">atomic sentence</span> is a predicate applied to terms, e.g. <b>Brother(KingJohn, Richard)</b>. That <i>is</i> true or false.</li>
+<li>Complex sentences combine these with connectives, e.g. Sibling(KingJohn, Richard) ⇒ Sibling(Richard, KingJohn).</li>
+</ul>
+<p>Truth is judged against a <b>model</b> (a set of objects and the relations between them) plus an <b>interpretation</b> saying which object each constant names, which relation each predicate means, and so on. Because there are infinitely many possible models, checking FOL entailment by listing models (like truth tables) isn't practical.</p>
+<details class="qa worked" open><summary>Worked: a small world, and checking sentences in it (King John and Richard)</summary><div>
+<p><b>The model</b> contains five objects: Richard the Lionheart (call him R), King John (J), R's left leg, J's left leg, and a crown. In this world:</p>
+<ul>
+<li><b>Brother</b> holds for the pairs (R, J) and (J, R).</li>
+<li><b>OnHead</b> holds for (crown, J): the crown is on John's head.</li>
+<li><b>Person</b> holds for R and J. <b>King</b> holds for J only. <b>Crown</b> holds for the crown.</li>
+<li>The function <b>LeftLeg</b> maps R to R's left leg and J to J's left leg.</li>
+</ul>
+<p><b>The interpretation</b> links our symbols to this world: the constant <i>Richard</i> refers to R, <i>John</i> refers to J, the predicate symbol <i>Brother</i> refers to the brother relation above, and so on.</p>
+<p><b>Now check some sentences:</b></p>
+<ol class="steps">
+<li><span class="mono">Brother(Richard, John)</span>: is the pair (R, J) in the Brother relation? Yes, so <b>true</b>.</li>
+<li><span class="mono">King(Richard)</span>: is R in the King relation? No (only J is), so <b>false</b>.</li>
+<li><span class="mono">OnHead(Crown, John) ∧ Person(John)</span>: both hold, so <b>true</b>.</li>
+<li><span class="mono">∀x King(x) ⇒ Person(x)</span>: check every object. For J: King(J) is true and Person(J) is true, so ✓. For every other object, King(x) is false, so the implication is vacuously true ✓. All objects pass, so <b>true</b>.</li>
+<li><span class="mono">∃x Crown(x) ∧ OnHead(x, Richard)</span>: is there an object that is a crown and on R's head? The only crown is on J's head, so <b>false</b>.</li>
+</ol>
+<p>That is all “truth in FOL” means: plug the objects in and look them up in the model's relations. The difficulty is that a KB has infinitely many possible models, so we can't check them all; that's why we prove things with inference rules instead.</p></div></details>
+
+<h3>Quantifiers: the real power</h3>
+<p><b>∀ (“for all”)</b>. <b>∀x P</b> is true if P holds for <b>every</b> object x. It's like a giant AND over all objects.</p>
+<p><b>∃ (“there exists”)</b>. <b>∃x P</b> is true if P holds for <b>at least one</b> object x. It's like a giant OR.</p>
+<details class="qa worked" open><summary>Worked: “Everyone at Berkeley is smart”</summary><div>
+<p>Correct: <span class="mono">∀x At(x, Berkeley) ⇒ Smart(x)</span>, “for every x, <i>if</i> x is at Berkeley, <i>then</i> x is smart.”</p>
+<p>Why ⇒? Because the sentence is about every object in the universe, including people not at Berkeley. For them, “At(x, Berkeley)” is false, so the implication is (vacuously) true, which is fine: the sentence says nothing about them.</p>
+<p>Wrong: <span class="mono">∀x At(x, Berkeley) ∧ Smart(x)</span> says “everyone in the universe is at Berkeley, <i>and</i> everyone is smart”. Far too strong.</p></div></details>
+<details class="qa worked" open><summary>Worked: “Someone at Stanford is smart”</summary><div>
+<p>Correct: <span class="mono">∃x At(x, Stanford) ∧ Smart(x)</span>, “there's some x who is at Stanford <i>and</i> smart.”</p>
+<p>Wrong: <span class="mono">∃x At(x, Stanford) ⇒ Smart(x)</span>. This is true as soon as there's <i>anyone</i> not at Stanford (false “if”, so the implication is vacuously true). It says almost nothing.</p></div></details>
+<div class="box trap"><span class="t">The rule of thumb</span><b>∀ goes with ⇒. ∃ goes with ∧.</b> It catches most FOL mistakes.</div>
+<h4>Order of quantifiers</h4>
+<ul>
+<li>Two of the same kind can swap: ∀x ∀y = ∀y ∀x, and ∃x ∃y = ∃y ∃x.</li>
+<li><b>Mixed ones cannot.</b> ∃x ∀y Loves(x, y) says “there's one person who loves everyone”. ∀y ∃x Loves(x, y) says “everyone is loved by at least one person (possibly different people)”.</li>
+<li>∀ and ∃ are linked through ¬: “everyone likes ice cream” = “nobody dislikes ice cream”: ∀x Likes(x, IceCream) ≡ ¬∃x ¬Likes(x, IceCream).</li>
+</ul>
+<h4>Translating English into FOL: examples</h4>
+<div class="tbl-wrap"><table>
+<tr><th>English</th><th>FOL</th><th>How to read it</th></tr>
+<tr><td>Brothers are siblings</td><td class="mono">∀x,y Brother(x,y) ⇒ Sibling(x,y)</td><td>for any pair, if brothers then siblings</td></tr>
+<tr><td>“Sibling” is symmetric</td><td class="mono">∀x,y Sibling(x,y) ⇔ Sibling(y,x)</td><td>it works both ways round</td></tr>
+<tr><td>One's mother is one's female parent</td><td class="mono">∀x,y Mother(x,y) ⇔ (Female(x) ∧ Parent(x,y))</td><td>a definition: both directions</td></tr>
+<tr><td>A first cousin is a child of a parent's sibling</td><td class="mono">∀x,y FirstCousin(x,y) ⇔ ∃p,ps Parent(p,x) ∧ Sibling(ps,p) ∧ Parent(ps,y)</td><td>there's a parent p of x, whose sibling ps is a parent of y</td></tr>
+</table></div>
+<h4>Equality</h4>
+<p>term₁ = term₂ is true when both terms refer to the <b>same object</b>. It lets us say “at most one” or “different”. Here is a good example:</p>
+<p class="mono" style="margin-left:1em">∀x,y,z Spouse(x,z) ∧ Spouse(y,z) ⇒ x = y</p>
+<p>Read it: “for any x, y, z: if x is z's spouse and y is z's spouse, then x and y are the same person.” So <b>each person has at most one spouse</b>. It certainly doesn't say “everyone can be the spouse of anyone”.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q3 gave this formula and the statement “it means everyone can be the spouse of any given person”. That is <b>false</b>: it means each person has at most one spouse.</div>
+<h4>Commitments of different logics</h4>
+<p>Different logics see the world differently. We can compare them with two simple questions. The long official names are in brackets.</p>
+<ul>
+<li><b>What does this logic say the world is made of?</b> (its <span class="term">ontological commitment</span>). Propositional logic sees only facts, like “it is raining”. First-order logic sees objects, and relations between them. Temporal logic adds times.</li>
+<li><b>What can you believe about a sentence?</b> (its <span class="term">epistemological commitment</span>). In ordinary logic a sentence is true, false or unknown to you. In probability theory you hold a degree of belief, a number from 0 to 1, like “I am 70% sure it will rain”.</li>
+</ul>
+<p>The table puts the answers side by side:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Logic</th><th>What exists (ontological)</th><th>What you can believe (epistemological)</th></tr>
+<tr><td>Propositional</td><td>facts</td><td>true / false / unknown</td></tr>
+<tr><td>First-order</td><td>facts, objects, relations</td><td>true / false / unknown</td></tr>
+<tr><td>Temporal</td><td>facts, objects, relations, times</td><td>true / false / unknown</td></tr>
+<tr><td>Probability theory</td><td>facts</td><td>degree of belief in [0, 1]</td></tr>
+<tr><td>Fuzzy logic</td><td>facts with a degree of truth</td><td>known interval value</td></tr>
+</table></div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Translate: (a) “Every student who studies passes.” (b) “Some cat is black.”</p>
+<details><summary></summary><div>(a) ∀x (Student(x) ∧ Studies(x)) ⇒ Passes(x). (b) ∃x Cat(x) ∧ Black(x). Remember: ∀ with ⇒, ∃ with ∧.</div></details></div></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 6 · Logic as programming</div>
+<h2 id="prolog" data-short="Logic programming & Prolog">Logic programming and Prolog</h2>
+<p>Normally, to solve a problem you write step-by-step instructions (a procedure). <span class="term">Logic programming</span> works differently: you write down <b>facts and rules</b> about the problem, then <b>ask questions</b>, and the system works out the answers by inference. Computation becomes reasoning.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Logic programming</th><th>Ordinary programming</th></tr>
+<tr><td>Identify the problem</td><td>Identify the problem</td></tr>
+<tr><td>Assemble information</td><td>Assemble information</td></tr>
+<tr><td>(Tea break: you don't have to work out how to solve it)</td><td>Figure out the solution</td></tr>
+<tr><td>Encode the information in a KB</td><td>Program the solution</td></tr>
+<tr><td>Encode the problem instance as facts</td><td>Encode the problem instance as data</td></tr>
+<tr><td>Ask queries</td><td>Apply the program to the data</td></tr>
+<tr><td>Find false facts</td><td>Debug procedural errors</td></tr>
+</table></div>
+<p>Read the two columns side by side. The big difference is the third row. In ordinary programming <b>you</b> must work out how to solve the problem. In logic programming you only describe the problem, and the reasoning engine finds the solution. Mistakes are different too: instead of hunting for a wrong line of code, like <code>x := x + 2</code>, you look for a wrong fact, like Capital(NewYork, US). A wrong fact is usually easier to spot.</p>
+<h3>Prolog</h3>
+<p><b>Prolog</b> is the best-known logic programming language (widely used in Europe and Japan; it was the basis of Japan's “5th Generation” computer project). How it works:</p>
+<ul>
+<li>A program is a set of <b>Horn clauses</b> written <code>head :- condition1, condition2, … .</code>, read “head is true if all the conditions are true”. Facts have no conditions.</li>
+<li>It answers queries by <b>backward chaining</b>, trying rules <b>depth-first and left to right</b>.</li>
+<li>It finds values for variables by <b>unification</b> (pattern matching): e.g. <code>trades(X) :- person(X), item(Y), sells(X,Y,Z), has_relation(X,Z).</code></li>
+<li>Built-in arithmetic: <code>X is Y*Z+3</code>.</li>
+<li><b>Negation as failure</b> (the closed-world assumption): <code>not P</code> succeeds if P <b>cannot be proved</b>. Given <code>alive(X) :- not dead(X).</code>, the query <code>alive(joe)</code> succeeds if <code>dead(joe)</code> can't be proved. Anything not known is assumed false, which is different from logical ¬.</li>
+</ul>
+<pre>% depth-first search, in two lines
+dfs(X) :- goal(X).
+dfs(X) :- successor(X, S), dfs(S).
+
+% joining two lists
+append([], Y, Y).
+append([X|L], Y, [X|Z]) :- append(L, Y, Z).
+
+?- append(A, B, [1,2]).
+A = [],    B = [1,2] ;
+A = [1],   B = [2] ;
+A = [1,2], B = []</pre>
+<p>Notice the last query runs “backwards”: instead of joining two lists, Prolog finds <i>every way to split</i> [1, 2]. That's the power of describing relationships instead of procedures. You can try SWI-Prolog or SWISH online.</p>
+<h3>How Prolog actually answers a query: a full trace</h3>
+<p>Two ideas do all the work:</p>
+<ul>
+<li><span class="term">Unification</span> is matching two terms by finding values for their variables that make them identical. <code>parent(tom, Y)</code> unifies with <code>parent(tom, bob)</code> by setting <b>Y = bob</b>. <code>parent(tom, Y)</code> does <i>not</i> unify with <code>parent(ann, bob)</code>, because tom ≠ ann.</li>
+<li><b>Backward chaining, depth-first, left to right</b>: to prove a goal, find the first clause whose head unifies with it, then prove that clause's conditions one by one from left to right. If something fails, <b>backtrack</b> to the most recent choice and try the next option.</li>
+</ul>
+<pre>parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+
+?- grandparent(tom, W).</pre>
+<ol class="steps">
+<li><b>Goal:</b> grandparent(tom, W). It unifies with the rule head grandparent(X, Z) with <b>X = tom, Z = W</b>. New goals (left to right): <code>parent(tom, Y)</code>, then <code>parent(Y, W)</code>.</li>
+<li><b>Goal:</b> parent(tom, Y). The first matching fact is parent(tom, bob), so <b>Y = bob</b>. (Prolog remembers there's another option, parent(tom, liz), in case it needs to backtrack.)</li>
+<li><b>Goal:</b> parent(bob, W), now with Y filled in. Search the facts: parent(bob, ann) matches, so <b>W = ann</b>.</li>
+<li>All goals are proved. Answer: <b>W = ann</b>. Tom is Ann's grandparent.</li>
+<li>If you ask for more answers (by typing “;”), Prolog <b>backtracks</b> to the last choice point: it retries step 2 with parent(tom, liz), so Y = liz. Then the goal parent(liz, W) has no matching facts, so it fails. No more choices, so the final answer is “false” (no more solutions).</li>
+</ol>
+<p>That's backward chaining (from Part 3) with variables: unification fills in the variables, depth-first search explores the rules, and backtracking tries the alternatives.</p>
+
+<h2 id="summary" data-short="Summary & exam guide">Summary and exam guide</h2>
+<ul>
+<li>Syntax = grammar; semantics = truth in a model; entailment KB ⊨ α = α is true in every model of KB.</li>
+<li>Valid = always true; satisfiable = sometimes true; unsatisfiable = never true. KB ⊨ α iff KB ∧ ¬α is unsatisfiable.</li>
+<li>Sound = proves only true things; complete = proves all true things.</li>
+<li>Forward chaining (data-driven) and backward chaining (goal-driven) are linear-time and complete for Horn clauses.</li>
+<li>CNF in four steps: remove ⇔, remove ⇒, push ¬ in, distribute ∨ over ∧.</li>
+<li>Resolution: add ¬query, resolve complementary pairs, and reaching □ means proved. Sound and complete for propositional logic.</li>
+<li>FOL adds objects, relations, functions and quantifiers. ∀ goes with ⇒, ∃ with ∧, and the order of mixed quantifiers matters.</li>
+<li>Prolog = backward chaining on Horn clauses, depth-first left-to-right, with negation as failure.</li>
+</ul>
+<div class="box exam"><span class="t">How to attack logic questions</span><ul>
+<li><b>“CNF of …”</b>: do the four steps in order, then cross out any option that isn't an AND of ORs.</li>
+<li><b>“Which conclusion can be derived?”</b>: resolve pairs that share an opposite literal; the answer is always a clause (ORs).</li>
+<li><b>“Does KB entail α?”</b>: look for a counter-example row (KB true, α false). If there isn't one, it's entailed.</li>
+<li><b>“What does this FOL mean?”</b>: read it aloud slowly (“for every x, if… then…”), and look for uniqueness patterns like “⇒ x = y”.</li>
+</ul></div>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Is (A ∧ (A ⇒ B)) ⇒ B valid, satisfiable or unsatisfiable?</summary><div>Valid. It's modus ponens, true in all four rows.</div></details>
+<details class="qa"><summary>Convert ¬(P ⇒ Q) to CNF.</summary><div>¬(¬P ∨ Q) → P ∧ ¬Q: two one-literal clauses. (An implication is false only when P is true and Q is false.)</div></details>
+<details class="qa"><summary>Resolve (P ∨ Q ∨ R) with (¬Q ∨ S).</summary><div>Cancel Q / ¬Q: (P ∨ R ∨ S).</div></details>
+<details class="qa"><summary>Why is Prolog's “not” different from logical negation?</summary><div>It means “cannot be proved from what I know” (closed-world assumption), not “is definitely false”.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 5</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<p>45 questions. All truth-table answers were checked by computer.</p>
+<div class="quiz" data-week="5" data-mode="open"></div>
+</div></main>
+</body></html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question Bank · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w01.js"></script><script src="assets/q-w02.js"></script><script src="assets/q-w03.js"></script><script src="assets/q-w04.js"></script><script src="assets/q-w05.js"></script>
+<script src="assets/q-w07.js"></script><script src="assets/q-w08.js"></script><script src="assets/q-w09.js"></script><script src="assets/q-w10.js"></script><script src="assets/q-w11.js"></script>
+<script src="assets/exam-a.js"></script><script src="assets/exam-b.js"></script><script src="assets/exam-c.js"></script>
+<script src="assets/x-w01.js"></script><script src="assets/x-w02.js"></script><script src="assets/x-w03.js"></script><script src="assets/x-w04.js"></script><script src="assets/x-w05.js"></script><script src="assets/x-w07.js"></script><script src="assets/x-w08.js"></script><script src="assets/x-w09.js"></script><script src="assets/x-w10.js"></script><script src="assets/x-w11.js"></script><script src="assets/x-exam.js"></script>
+<script src="assets/mocks.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="practice"><main><div class="wrap">
+<div class="kicker">Exam practice</div>
+<h1>Question bank</h1>
+<p class="lead">Exam-style questions in the ICT's formats. The multiple-choice questions are written so that every wrong option is a mistake students really make (wrong tree level, g instead of g + h, average instead of max pooling, rows vs columns…), so you have to actually work them out. Numeric questions have no options at all, just like the mock's entry boxes.</p>
+
+<div class="box exam"><span class="t">How to use this page</span><ul>
+<li><b>Practice ICT</b>: 30 random questions in the real proportions. Do it in 90 minutes without looking anything up, then check every answer.</li>
+<li><b>Hard practice ICT</b>: 30 questions drawn only from the stretch-level questions and the “harder than the mocks” set: longer multi-step calculations and “which is NOT” wording. The real test may be harder than the mocks, so finish with these.</li>
+<li><b>Browse</b>: filter by week and type to drill a weak topic.</li>
+<li>Every answer has a full explanation, including why each wrong option is wrong. Read them even when you're right.</li></ul></div>
+
+<h2 id="ict" class="nodone">Practice ICT (30 questions)</h2>
+<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button class="primary" id="genICT">Generate a new practice ICT</button>
+<button id="genHard">Generate a hard practice ICT</button>
+<span class="small muted" id="ictInfo">Mix: weighted towards Weeks 2, 3, 5, 7, 8, 9 (the calculation-heavy topics), like the mocks.</span>
+<span id="timer" class="pill" style="display:none"></span>
+</div>
+<div id="ictBox"></div>
+
+<h2 id="browse" class="nodone">Browse all questions</h2>
+<div class="filters">
+<label>Week <select id="fWeek"><option value="">All</option></select></label>
+<label>Type <select id="fType"><option value="">All</option><option value="mcq">Multiple choice</option><option value="num">Numeric</option><option value="tf">True / false</option><option value="multi">Select all</option></select></label>
+<label>Source <select id="fSrc"><option value="">All</option><option value="exam">Exam-grade bank</option><option value="hard">Harder than the mocks</option><option value="calc">Calculations from week pages</option><option value="mock">Mocks 1 &amp; 2</option></select></label>
+<label><input type="checkbox" id="fMissed"> only questions I missed</label>
+<span class="small muted" id="fCount"></span>
+</div>
+<div id="bank"></div>
+</div></main>
+<script>
+document.addEventListener("prep-ready",()=>{
+  // Bank = exam-grade MCQs + all numeric/calculation questions from week pages + mocks
+  const calc=QB.filter(q=>q.type==="num").map(q=>({...q,_src:"calc"}));
+  const tf=QB.filter(q=>q.type==="tf"&&q.diff>=2).map(q=>({...q,_src:"calc"}));
+  const exam=EXAM.map(q=>({...q,_src:q.set==="hard"?"hard":"exam"}));
+  const mock=[...MOCK1,...MOCK2].map(q=>({...q,_src:"mock"}));
+  const ALL=[...exam,...calc,...tf,...mock];
+  const weeks=[...new Set(ALL.map(q=>q.week))].sort((a,b)=>a-b);
+  const fW=document.getElementById("fWeek"); weeks.forEach(w=>fW.append(h("option",{value:w},"Week "+w)));
+  const bank=document.getElementById("bank"), cnt=document.getElementById("fCount");
+  function apply(){
+    const w=fW.value, t=document.getElementById("fType").value, s=document.getElementById("fSrc").value, missed=document.getElementById("fMissed").checked;
+    const st=Store.get();
+    const qs=ALL.filter(q=>(!w||q.week==w)&&(!t||q.type===t)&&(!s||q._src===s)&&(!missed||st.q[q.id]==="w")).sort((a,b)=>a.week-b.week);
+    cnt.textContent=qs.length+" questions"; renderQuizInto(bank,qs);
+  }
+  ["fWeek","fType","fSrc","fMissed"].forEach(id=>document.getElementById(id).onchange=apply); apply();
+
+  // Practice ICT generator
+  const WEIGHT={1:1,2:4,3:4,4:3,5:4,7:4,8:4,9:3,10:2,11:1};
+  let tInt;
+  const gen=(hard)=>{
+    const pool=[...exam,...calc,...tf].filter(q=>!hard||q._src==="hard"||q.diff>=3); const picked=[]; const used=new Set();
+    const byWeek={}; pool.forEach(q=>(byWeek[q.week]=byWeek[q.week]||[]).push(q));
+    Object.entries(WEIGHT).forEach(([w,n])=>{ const arr=(byWeek[w]||[]).slice().sort(()=>Math.random()-.5); arr.slice(0,n).forEach(q=>{ picked.push(q); used.add(q.id); }); });
+    while(picked.length<30){ const q=pool[Math.floor(Math.random()*pool.length)]; if(!used.has(q.id)){ used.add(q.id); picked.push(q);} }
+    picked.sort((a,b)=>a.week-b.week);
+    const box=document.getElementById("ictBox"); renderQuizInto(box,picked.slice(0,30));
+    box.querySelectorAll(".quiz-head button").forEach(b=>{ if(b.textContent==="Reveal all") b.textContent="Finish & reveal all"; });
+    clearInterval(tInt); let left=90*60; const tm=document.getElementById("timer"); tm.style.display="";
+    const tick=()=>{ const m=Math.floor(left/60), s=left%60; tm.textContent=`Time left ${m}:${String(s).padStart(2,"0")}`; if(left--<=0){ clearInterval(tInt); tm.textContent="Time is up"; } };
+    tick(); tInt=setInterval(tick,1000); box.scrollIntoView({behavior:"smooth"});
+  };
+  document.getElementById("genICT").onclick=()=>gen(false);
+  document.getElementById("genHard").onclick=()=>gen(true);
+});
+</script>
+</body></html>

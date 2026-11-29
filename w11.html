@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 Reinforcement Learning · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w11.js"></script>
+<script src="assets/x-w11.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="w11"><main><div class="wrap prose">
+<div class="kicker">Week 11 · Reinforcement learning · approx. 100 minutes</div>
+<h1>Reinforcement learning: learning by trial and reward</h1>
+<div class="box exam"><span class="t">In the exam: read this first</span>The Week 11 slides weren't available when this guide was written. This chapter is built from the reinforcement-learning part of the Week 7 lecture (agent loop, policy, Q-learning update, ε-greedy) and the standard textbooks (Russell &amp; Norvig; Sutton &amp; Barto). Parts 1 and 2 are the core that any course on this covers. Part 3 goes further (value iteration, SARSA, reward design). The test covers topics up to Week 11, so learn this, but <b>check it against the Week 11 slides when they appear</b> and focus on whatever they emphasise.</div>
+<p class="lead">How do you learn to ride a bike? Nobody gives you a table of correct handlebar angles. You try, wobble, fall (bad), stay upright a bit longer (good), and slowly improve. <b>Reinforcement learning (RL)</b> is that idea made precise: an agent learns what to do purely from the <b>rewards and penalties</b> its actions produce. It's how AlphaGo learned Go and how robots learn to walk, and it's part of how chatbots are tuned (RLHF, Week 10).</p>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Describe the RL loop: agent, environment, state, action, reward, policy.</li>
+<li>Explain how RL differs from supervised and unsupervised learning.</li>
+<li>Compute a discounted return and explain what the discount factor γ does.</li>
+<li>Explain value functions and Q-values, and the idea behind the Bellman equation.</li>
+<li>Perform Q-learning updates by hand and trace how values spread through states.</li>
+<li>Explain exploration vs exploitation and compute ε-greedy probabilities.</li>
+<li>Read a policy off a Q-table, and handle terminal states, step costs and stochastic moves in calculations.</li>
+<li>Explain model-based vs model-free learning, run value iteration by hand, and tell SARSA from Q-learning.</li>
+<li>Explain how a badly designed reward makes an agent learn the wrong thing.</li>
+</ul></div>
+
+<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#powers">powers of γ</a> (discounted return)</li><li><a href="w00.html#functions">max and argmax</a> (the Q-learning update and choosing actions)</li><li><a href="w00.html#probability">probability and expected value</a> (ε-greedy, stochastic transitions)</li></ul></div>
+
+<!-- ============================================================ -->
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Week 4 (agents), Weeks 2–3 (looking ahead) and Week 7 (the first look at RL).<br><b>Leads to</b> everything: it combines search, learning and uncertainty.<br><b>Big ideas in this chapter</b>: <a href="ideas.html#lookahead">1 · looking ahead</a>, <a href="ideas.html#learning">3 · learning = shrinking an error</a>, <a href="ideas.html#uncertainty">6 · uncertainty</a>, <a href="ideas.html#tradeoffs">8 · trade-offs</a>.</div>
+
+<div class="part">Part 1 · The setting</div>
+<h2 id="loop" data-short="The RL loop">The agent–environment loop</h2>
+<p>RL uses the agent vocabulary from Week 4. At each time step:</p>
+<ol class="steps">
+<li>The <span class="term">agent</span> observes the current <span class="term">state</span> s of the <span class="term">environment</span> (e.g. its position in a maze).</li>
+<li>It chooses an <span class="term">action</span> a (e.g. move right).</li>
+<li>The environment responds with a <b>new state</b> s′ and a <span class="term">reward</span> r: a number saying how good that step was (+10 for reaching the exit, −1 for bumping a wall, 0 otherwise).</li>
+<li>Repeat.</li>
+</ol>
+<figure class="fig" aria-label="agent environment loop"><svg viewBox="0 0 580 228" style="max-width:580px;font-family:var(--font)" role="img"><defs><marker id="m11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="190" y="14" width="200" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="290" y="40" font-size="15" fill="var(--ink)" text-anchor="middle" font-weight="600">Agent</text><text x="290" y="60" font-size="12" fill="var(--muted)" text-anchor="middle">policy π: state → action</text><rect x="190" y="150" width="200" height="64" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="290" y="176" font-size="15" fill="var(--ink)" text-anchor="middle" font-weight="600">Environment</text><text x="290" y="196" font-size="12" fill="var(--muted)" text-anchor="middle">the world: maze, game, road</text><path d="M392,46 C470,46 470,182 394,182" fill="none" stroke="var(--ink2)" stroke-width="1.6" marker-end="url(#m11a)"/><text x="478" y="118" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600">action aₜ</text><path d="M188,182 C110,182 110,46 186,46" fill="none" stroke="var(--ink2)" stroke-width="1.6" marker-end="url(#m11a)"/><text x="102" y="108" font-size="13" fill="var(--ink)" text-anchor="end" font-weight="600">new state sₜ₊₁</text><text x="102" y="126" font-size="13" fill="var(--ok)" text-anchor="end" font-weight="600">reward rₜ₊₁</text></svg><figcaption>The RL loop. The agent never sees “the right answer”, only rewards, often long after the actions that earned them.</figcaption></figure>
+
+<p>The agent's goal is to <b>maximise the total reward over time</b>, not just the next reward. What it learns is a <span class="term">policy</span>, written π: a rule that says which action to take in each state.</p>
+<div class="analogy">Training a dog: it doesn't understand words at first. It tries things; sitting when told gets a treat (positive reward), jumping on guests gets a firm “no” (negative). Over time it learns a policy: in the state “owner says sit”, the best action is to sit.</div>
+<h3>How RL differs from the other kinds of learning</h3>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+<tr><td>Feedback</td><td>the correct answer for every example</td><td>none</td><td><b>a reward signal, often delayed</b></td></tr>
+<tr><td>Data</td><td>a fixed labelled dataset</td><td>a fixed unlabelled dataset</td><td>generated by the agent's own actions</td></tr>
+<tr><td>Goal</td><td>predict labels</td><td>find structure</td><td>a policy that maximises long-term reward</td></tr>
+</table></div>
+<p>Two things make RL hard: (1) <b>delayed reward</b>: in chess you only learn whether you won at the very end, so which of your 40 moves deserves the credit? (2) The agent's own choices decide what data it sees, so it must <b>explore</b> to discover good options.</p>
+<p>Where is RL used? Game-playing agents (AlphaGo learned to beat world champions), robot navigation and grasping, staying in lane, traffic-light control, data-centre cooling, trading. Iris is not a natural fit, since there are no actions.</p>
+
+<h2 id="return" data-short="Return & discount">What “total reward” means: return and discounting</h2>
+<p>If the agent collects rewards r₁, r₂, r₃, … over time, the simplest total would be their sum. But we usually <b>discount</b> future rewards, making them worth a little less than immediate ones:</p>
+<div class="formula">Return G = r₁ + γ·r₂ + γ²·r₃ + γ³·r₄ + …<span class="cap">γ (gamma), the discount factor, between 0 and 1</span></div>
+<p>Why discount? A reward now is more certain than one far in the future (things can go wrong), and discounting stops endless tasks from having an infinite total. It also encourages <b>reaching goals sooner</b>.</p>
+<ul><li>γ close to 0: the agent is “short-sighted”, caring almost only about the next reward.</li><li>γ close to 1: the agent is “far-sighted”, valuing future rewards almost as much as immediate ones.</li></ul>
+<details class="qa worked" open><summary>Worked: the same rewards with different γ</summary><div>Rewards over four steps: 1, 1, 1, 10.
+<ol class="steps"><li><b>γ = 0.9:</b> 1 + 0.9×1 + 0.81×1 + 0.729×10 = 1 + 0.9 + 0.81 + 7.29 = <b>10.0</b>.</li>
+<li><b>γ = 0.5:</b> 1 + 0.5 + 0.25 + 0.125×10 = 1 + 0.5 + 0.25 + 1.25 = <b>3.0</b>.</li></ol>
+With γ = 0.5 the big reward at step 4 is worth only 1.25 today, so a short-sighted agent might prefer a path with small immediate rewards.</div></details>
+<figure class="fig" aria-label="discounting bar chart"><svg viewBox="0 0 540 210" style="max-width:540px;font-family:var(--font)" role="img"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><text x="120" y="18" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">γ = 0.9 (far-sighted)</text><rect x="30" y="147.0" width="36" height="13.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="48" y="141.0" font-size="12" fill="var(--ink)" text-anchor="middle">1</text><text x="48" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r1=1</text><rect x="82" y="148.3" width="36" height="11.700000000000001" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="100" y="142.3" font-size="12" fill="var(--ink)" text-anchor="middle">0.9</text><text x="100" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r2=1</text><rect x="134" y="149.47" width="36" height="10.530000000000001" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="152" y="143.47" font-size="12" fill="var(--ink)" text-anchor="middle">0.81</text><text x="152" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r3=1</text><rect x="186" y="65.22999999999999" width="36" height="94.77000000000001" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="204" y="59.22999999999999" font-size="12" fill="var(--ink)" text-anchor="middle">7.29</text><text x="204" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r4=10</text><line x1="22" y1="160" x2="236" y2="160" stroke="var(--line2)"/><text x="130" y="198" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">G = 10.0</text><text x="400" y="18" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">γ = 0.5 (short-sighted)</text><rect x="310" y="147.0" width="36" height="13.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="328" y="141.0" font-size="12" fill="var(--ink)" text-anchor="middle">1</text><text x="328" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r1=1</text><rect x="362" y="153.5" width="36" height="6.5" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="380" y="147.5" font-size="12" fill="var(--ink)" text-anchor="middle">0.5</text><text x="380" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r2=1</text><rect x="414" y="156.75" width="36" height="3.25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="432" y="150.75" font-size="12" fill="var(--ink)" text-anchor="middle">0.25</text><text x="432" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r3=1</text><rect x="466" y="143.75" width="36" height="16.25" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="484" y="137.75" font-size="12" fill="var(--ink)" text-anchor="middle">1.25</text><text x="484" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r4=10</text><line x1="302" y1="160" x2="516" y2="160" stroke="var(--line2)"/><text x="410" y="198" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">G = 3.0</text></svg><figcaption>Each bar is a reward × γ<sup>step − 1</sup>. With γ = 0.5 the big final reward shrinks to 1.25.</figcaption></figure>
+
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>With γ = 0.9, which is worth more today: a reward of 10 received in 3 steps' time (after rewards 0, 0, 0), or a reward of 7 right now?</p>
+<details><summary></summary><div>10 in 3 steps: 0 + 0.9×0 + 0.81×0 + 0.729×10 = <b>7.29</b>. That's slightly more than 7 now, so the agent should wait. With γ = 0.8 it would be 0.512 × 10 = 5.12 &lt; 7, and it should take the 7 now.</div></details></div></div>
+
+<h2 id="mdp" data-short="MDPs">The formal model: Markov decision processes</h2>
+<p>RL problems are usually described as a <span class="term">Markov decision process (MDP)</span>, which appeared in Week 1 under “planning and decision making”. It has:</p>
+<ul>
+<li>a set of <b>states</b> S and <b>actions</b> A;</li>
+<li>a <b>transition model</b> P(s′ | s, a): the probability of reaching s′ when doing a in s (the world can be <b>stochastic</b>: you try to move right but slip with some probability);</li>
+<li>a <b>reward function</b> R(s, a, s′);</li>
+<li>a discount factor γ.</li>
+</ul>
+<p>“Markov” means <b>the next state depends only on the current state and action, not on the history</b>. The current state tells you everything you need.</p>
+<p>If the agent <i>knew</i> P and R, it could plan a best policy without acting at all (that's dynamic programming, a model-based approach). In RL the agent typically <b>doesn't know</b> them, and must learn from experience. Q-learning is <b>model-free</b>: it learns good actions directly, without ever building a model of P and R.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Learning values</div>
+<h2 id="values" data-short="Values & Q-values">Values: how good is a state or an action?</h2>
+<p>To choose well, the agent needs to know how good each option is <b>in the long run</b>, not just the immediate reward. Two related quantities:</p>
+<div class="two">
+<div class="box"><span class="t">State value V(s)</span>The expected return if you start in state s and act well from then on. “How good is it to be here?”</div>
+<div class="box"><span class="t">Q-value Q(s, a)</span>The expected return if you take action a in state s, then act well afterwards. “How good is doing <i>this</i> here?” This is the one Q-learning uses.</div>
+</div>
+<p>If you know the Q-values, choosing is easy: in each state, <b>pick the action with the highest Q</b>. That's the greedy policy.</p>
+<h3>The key idea (Bellman): value = reward now + discounted value of where you land</h3>
+<div class="formula">Q(s, a) = r + γ · max<sub>a′</sub> Q(s′, a′)<span class="cap">the value of an action is its immediate reward plus the discounted value of the best action from the next state (for a deterministic world)</span></div>
+<p>This links each state's value to its neighbours' values, so value information can <b>flow backwards</b> from rewarding states to the states that lead to them. That's exactly what Q-learning exploits.</p>
+<h3>When moves can go wrong: the expected-value version</h3>
+<p>In a stochastic world, the same action can land you in different states. Then the value of an action is an <b>expected value</b> (<a href="w00.html#probability">Maths toolkit</a>): average “reward now + discounted value of where you land” over every place you might land, weighted by its probability.</p>
+<div class="formula">Q(s, a) = Σ<sub>s′</sub> P(s′ | s, a) · [ r + γ · V(s′) ]<span class="cap">V(s′) = max<sub>a′</sub> Q(s′, a′), the value of acting well from s′</span></div>
+<details class="qa worked" open><summary>Worked: a slippery move</summary><div>Action Right from s reaches s₁ (V = 10) with probability 0.8, slips to s₂ (V = 0) with probability 0.1, and stays in s (V = 4) with probability 0.1. Every move costs r = −1, and γ = 0.9.
+<ol class="steps"><li>Land in s₁: −1 + 0.9 × 10 = 8, weighted 0.8 → 6.4.</li>
+<li>Land in s₂: −1 + 0.9 × 0 = −1, weighted 0.1 → −0.1.</li>
+<li>Stay in s: −1 + 0.9 × 4 = 2.6, weighted 0.1 → 0.26.</li></ol>
+Q(s, Right) = 6.4 − 0.1 + 0.26 = <b>6.56</b>. Compare: if Right always worked, it would be 8. The risk of slipping costs 1.44.</div></details>
+
+<h2 id="qlearning" data-short="Q-learning">Q-learning: learning Q-values from experience</h2>
+<p>Q-learning keeps a <b>table</b> of Q(s, a) for every state–action pair, starting at 0. Each time the agent takes an action and sees what happens, it nudges one entry towards a better estimate:</p>
+<div class="formula">Q(s, a) ← Q(s, a) + α [ r + γ · max<sub>a′</sub> Q(s′, a′) − Q(s, a) ]<span class="cap">α = learning rate (how far to move) · the bracket is the “surprise”: target minus old estimate</span></div>
+<p>Read it in three parts:</p>
+<ol class="steps">
+<li><b>Target</b>: r + γ · max Q(s′, a′), what this one experience suggests the value should be.</li>
+<li><b>Surprise</b> (temporal-difference error): target − Q(s, a), i.e. how wrong the old estimate was.</li>
+<li><b>Update</b>: move the old estimate a fraction α of the way towards the target.</li>
+</ol>
+<details class="qa worked" open><summary>Worked: one update (the Week 7 example)</summary><div>Q(s, a) = 2, reward r = 5, best next value max Q(s′, a′) = 10, α = 0.5, γ = 0.9.<br>Target = 5 + 0.9 × 10 = 14. Surprise = 14 − 2 = 12. New Q = 2 + 0.5 × 12 = <b>8</b>.</div></details>
+<h3>Worked: watching values spread through a corridor</h3>
+<p>A corridor of three states S1 → S2 → S3 → Goal. Moving right from S3 into the Goal gives reward <b>+10</b>; every other move gives 0. The episode ends at the Goal. We use α = 0.5, γ = 0.9, all Q-values start at 0, and we track Q(·, Right) as the agent walks right each episode.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>after episode</th><th>Q(S1, Right)</th><th>Q(S2, Right)</th><th>Q(S3, Right)</th></tr>
+<tr><td>0 (start)</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>5</td></tr>
+<tr><td>2</td><td>0</td><td>2.25</td><td>7.5</td></tr>
+<tr><td>3</td><td>1.01</td><td>4.5</td><td>8.75</td></tr>
+<tr><td>…</td><td>→ 8.1</td><td>→ 9</td><td>→ 10</td></tr>
+</table></div>
+<figure class="fig" aria-label="Q values spreading through corridor"><svg viewBox="0 0 580 220" style="max-width:580px;font-family:var(--font)" role="img"><defs><marker id="m11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="140" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="185" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S1</text><line x1="232" y1="26" x2="248" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="250" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="295" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S2</text><line x1="342" y1="26" x2="358" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="360" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="405" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S3</text><line x1="452" y1="26" x2="468" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="470" y="10" width="96" height="32" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="518" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">Goal +10</text><text x="124" y="77" font-size="12" fill="var(--muted)" text-anchor="end">after episode 1</text><rect x="140" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="185" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="250" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="295" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="360" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.42"/><text x="405" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">5</text><text x="124" y="111" font-size="12" fill="var(--muted)" text-anchor="end">after episode 2</text><rect x="140" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="185" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="250" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.22"/><text x="295" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2.25</text><rect x="360" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.61"/><text x="405" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">7.5</text><text x="124" y="145" font-size="12" fill="var(--muted)" text-anchor="end">after episode 3</text><rect x="140" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.13"/><text x="185" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1.01</text><rect x="250" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.39"/><text x="295" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4.5</text><rect x="360" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.71"/><text x="405" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8.75</text><text x="124" y="179" font-size="12" fill="var(--muted)" text-anchor="end">converged</text><rect x="140" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.66"/><text x="185" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8.1</text><rect x="250" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.73"/><text x="295" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">9</text><rect x="360" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.80"/><text x="405" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">10</text><text x="330" y="210" font-size="12.5" fill="var(--accent)" text-anchor="middle">← values flow backwards from the reward, one step per episode</text></svg><figcaption>Q(state, Right) in the corridor (α = 0.5, γ = 0.9). Darker = larger value. Converged values are 10 discounted once per step away.</figcaption></figure>
+
+<ol class="steps">
+<li><b>Episode 1.</b> S1 → S2: r = 0 and Q(S2) is still 0, so the target is 0 and nothing changes. Same for S2 → S3. S3 → Goal: r = 10, and the Goal has no future, so the target is 10. Q(S3) = 0 + 0.5 × (10 − 0) = <b>5</b>. Only the last state learned anything.</li>
+<li><b>Episode 2.</b> S1 → S2: still 0. S2 → S3: target = 0 + 0.9 × Q(S3) = 0.9 × 5 = 4.5, so Q(S2) = 0 + 0.5 × 4.5 = <b>2.25</b>. The value has spread back one step. S3 → Goal: Q(S3) = 5 + 0.5 × (10 − 5) = <b>7.5</b>.</li>
+<li><b>Episode 3.</b> S1 → S2: target = 0.9 × 2.25 = 2.025, so Q(S1) = 0.5 × 2.025 ≈ <b>1.01</b>. Now even the start state “knows” that going right is good. Q(S2) = 2.25 + 0.5 × (0.9 × 7.5 − 2.25) = <b>4.5</b>. Q(S3) = 7.5 + 0.5 × 2.5 = <b>8.75</b>.</li>
+<li>Repeating, the values converge to Q(S3) = 10, Q(S2) = 0.9 × 10 = 9, Q(S1) = 0.9 × 9 = 8.1, exactly “reward discounted by the number of steps away”.</li>
+</ol>
+<p>This is how RL solves the <b>delayed reward</b> problem: the +10 at the end gradually propagates backwards to the earlier decisions that led to it.</p>
+<div class="widget" id="rlwidget"><span class="wt">Q-learning on the corridor</span><p class="small muted" style="margin:.2em 0">Each click runs one episode (walking right from S1 to the Goal) and applies the update at each step. Change α and γ and see how the values evolve.</p></div>
+
+<h2 id="qtable" data-short="Reading a Q-table">Reading a Q-table: from values to a policy</h2>
+<p>The Q-table has one row per state and one column per action, so its size is <b>(number of states) × (number of actions)</b>. A 5-state world with 4 moves has 20 entries; a 10 × 10 grid with 4 moves has 400. This is why tables stop working for big problems and get replaced by neural networks (deep RL).</p>
+<p>Once the table is learned, the <b>policy</b> is: in each state, take the action with the biggest Q (the argmax, <a href="w00.html#functions">Maths toolkit</a>).</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>state</th><th>Up</th><th>Down</th><th>Left</th><th>Right</th><th>greedy action</th></tr>
+<tr><td>s₁</td><td>3.2</td><td>−1.0</td><td><b>3.5</b></td><td>0.0</td><td>Left</td></tr>
+<tr><td>s₂</td><td>0.4</td><td><b>2.0</b></td><td>1.1</td><td><b>2.0</b></td><td>Down or Right (a tie)</td></tr>
+<tr><td>s₃</td><td>−2.0</td><td>−0.5</td><td>−3.0</td><td><b>−0.1</b></td><td>Right</td></tr>
+</table></div>
+<ul>
+<li>The greedy action is about the <b>largest</b> value, even if all the values are negative (s₃): “least bad” is still best.</li>
+<li>The value of a state is the best Q in its row: V(s₁) = 3.5, V(s₃) = −0.1.</li>
+<li>Exam questions about ε-greedy start here: find the greedy action first, then add the exploration share (see below).</li>
+</ul>
+
+<h2 id="worked2" data-short="Step costs & terminals">A second worked example: step costs and terminal states</h2>
+<p>Two details trip people up in Q-learning calculations.</p>
+<ol class="steps">
+<li><b>Terminal states have no future.</b> When the move ends the episode (reaching the goal, falling in a pit), there is no next action, so the target is just r. Don't add γ × anything.</li>
+<li><b>Step costs.</b> Many tasks give a small negative reward (e.g. −1) for every move. Wandering is then expensive, so the agent learns <i>short</i> routes, not just any route.</li>
+</ol>
+<details class="qa worked" open><summary>Worked: two updates in a row</summary><div>States A → B → Goal. α = 0.5, γ = 0.9. Current table: Q(A, Right) = 0, Q(B, Left) = 2, Q(B, Right) = 5. Each move costs −1 except entering the Goal, which gives +10 and ends the episode.
+<ol class="steps"><li><b>A → B</b>, r = −1. Target = −1 + 0.9 × max(2, 5) = −1 + 4.5 = 3.5. Q(A, Right) = 0 + 0.5 × (3.5 − 0) = <b>1.75</b>.</li>
+<li><b>B → Goal</b>, r = +10, terminal. Target = 10 (no future). Q(B, Right) = 5 + 0.5 × (10 − 5) = <b>7.5</b>.</li></ol>
+Notice step 1 uses the <b>old</b> Q(B, Right) = 5, because that update happened first. Order matters: do the updates in the order the agent actually moved.</div></details>
+
+<h2 id="explore" data-short="Exploration vs exploitation">Exploration vs exploitation</h2>
+<p>In the corridor the agent always walked right. In general it doesn't know which actions are good, so it faces a dilemma every step:</p>
+<ul>
+<li><b>Exploit</b>: take the action with the highest current Q-value, cashing in on what it already knows.</li>
+<li><b>Explore</b>: try a different action that might turn out better, gathering information.</li>
+</ul>
+<p>Only exploiting can lock the agent into a mediocre habit it never discovers is mediocre. Only exploring means it never uses what it learned.</p>
+<div class="analogy">Your favourite restaurant is good (exploit). But if you never try new ones (explore), you'll never find out there's a better place round the corner.</div>
+<p>The simple, standard solution is the <span class="term">ε-greedy</span> policy: with probability <b>ε</b> (say 0.1) pick a <b>random</b> action; otherwise pick the best-known action. Often ε starts high (lots of exploring) and is reduced over time.</p>
+<details class="qa worked" open><summary>Worked: ε-greedy probabilities</summary><div>4 actions, ε = 0.2. With probability 0.8 the agent exploits (takes the best action). With probability 0.2 it picks uniformly at random from all 4 actions, which <i>includes</i> the best one with chance 1/4. So P(best action) = 0.8 + 0.2 × ¼ = <b>0.85</b>, and each other action has 0.2 × ¼ = <b>0.05</b>.</div></details>
+<h3>Exploring less as you learn more</h3>
+<p>Early on the Q-values are guesses, so exploring is cheap and useful. Later they're reliable, so exploring mostly wastes reward. A common fix is to <b>decay</b> ε, e.g. multiply it by 0.9 after every episode: 1 → 0.59 after 5 episodes → 0.35 after 10 → 0.12 after 20 → almost 0 after 50. The agent starts curious and ends up mostly exploiting.</p>
+<div class="box trap"><span class="t">Check the wording</span>“ε = 0.1” means a 10% chance of a <b>random</b> action, not a 10% chance of the best one. And if the random choice is over <i>all</i> actions, the best action can also be picked by chance, so P(best) = (1 − ε) + ε / (number of actions).</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Beyond the basics (textbook material)</div>
+<h2 id="valueiter" data-short="Value iteration">If you know the rules: value iteration</h2>
+<p>Q-learning is <b>model-free</b>: it never needs to know the transition probabilities P or the rewards R in advance; it learns from experience. If you <i>do</i> know P and R (a full model, like the rules of a board game), you can compute the values directly without acting at all. That's <b>model-based</b> planning, and the classic method is <span class="term">value iteration</span>: start with all values at 0 and repeatedly apply the Bellman equation to every state.</p>
+<div class="formula">V(s) ← max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) · [ r + γ · V(s′) ]<span class="cap">use the old values on the right-hand side; repeat until the values stop changing</span></div>
+<details class="qa worked" open><summary>Worked: a slippery corridor</summary><div>S1 → S2 → Goal. The only action is Right; it succeeds with probability 0.8 and otherwise leaves you where you are. Entering the Goal gives +10 (the episode ends); everything else gives 0. γ = 0.9.
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>iteration</th><th>V(S1)</th><th>V(S2)</th></tr>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>8</td></tr>
+<tr><td>2</td><td>5.76</td><td>9.44</td></tr>
+<tr><td>3</td><td>7.83</td><td>9.70</td></tr>
+<tr><td>…</td><td>→ 8.57</td><td>→ 9.76</td></tr>
+</table></div>
+<ol class="steps"><li><b>Iteration 1.</b> V(S2) = 0.8 × (10 + 0) + 0.2 × (0 + 0.9 × 0) = 8. V(S1) = 0.8 × (0 + 0.9 × 0) + 0.2 × (0 + 0.9 × 0) = 0, because it uses the <i>old</i> V(S2) = 0.</li>
+<li><b>Iteration 2.</b> V(S2) = 8 + 0.2 × 0.9 × 8 = 9.44. V(S1) = 0.8 × 0.9 × 8 + 0.2 × 0.9 × 0 = 5.76.</li>
+<li>The values creep up and converge, just like the Q-values spreading back down the corridor earlier. Here no episodes were needed: the model was enough.</li></ol></div></details>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Model-based (e.g. value iteration)</th><th>Model-free (e.g. Q-learning)</th></tr>
+<tr><td>Needs P and R in advance?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Learns from</td><td>calculation over the model</td><td>trial and error</td></tr>
+<tr><td>Good when</td><td>the rules are known (games, simulators)</td><td>the world is unknown or too complex to model</td></tr>
+</table></div>
+
+<h2 id="sarsa" data-short="SARSA vs Q-learning">On-policy vs off-policy: SARSA and Q-learning</h2>
+<p>Q-learning's target uses <b>max</b> Q(s′, a′): the value of the <i>best</i> next action, even if the agent is about to explore and do something else. It learns about the greedy policy while behaving ε-greedily, so it's called <span class="term">off-policy</span>.</p>
+<p><span class="term">SARSA</span> (named after the five things it uses: <b>S</b>tate, <b>A</b>ction, <b>R</b>eward, next <b>S</b>tate, next <b>A</b>ction) uses the Q-value of the action the agent <b>actually takes next</b>. It learns about the policy it's really following, exploration included: <span class="term">on-policy</span>.</p>
+<div class="formula">Q-learning: Q(s, a) ← Q(s, a) + α [ r + γ · <b>max<sub>a′</sub></b> Q(s′, a′) − Q(s, a) ]<br>SARSA: Q(s, a) ← Q(s, a) + α [ r + γ · Q(s′, <b>a′ actually taken</b>) − Q(s, a) ]</div>
+<details class="qa worked" open><summary>Worked: same experience, two answers</summary><div>Q(s, a) = 2, r = 0, α = 0.5, γ = 0.9. In s′ the Q-values are Up = 6 and Down = 1, and the agent (exploring) actually picks <b>Down</b> next.
+<ul><li><b>Q-learning</b>: target = 0 + 0.9 × max(6, 1) = 5.4. New Q = 2 + 0.5 × (5.4 − 2) = <b>3.7</b>.</li>
+<li><b>SARSA</b>: target = 0 + 0.9 × Q(s′, Down) = 0.9. New Q = 2 + 0.5 × (0.9 − 2) = <b>1.45</b>.</li></ul>
+SARSA “knows” the agent sometimes explores into bad actions, so it's more cautious. In the classic cliff-walking task, SARSA learns a safe path away from the cliff edge; Q-learning learns the shortest path right along the edge, and its exploring agent sometimes falls off.</div></details>
+
+<h2 id="rewards" data-short="Reward design">Designing rewards (and how it goes wrong)</h2>
+<p>The agent maximises exactly the reward you give it, not what you <i>meant</i>. If the two differ, it will find the gap. This is called <span class="term">reward hacking</span> (or specification gaming).</p>
+<details class="qa worked" open><summary>Worked: the agent that refuses to finish</summary><div>From S1 the agent can <b>Stay</b> (reward +1, stays in S1) or go <b>Right</b> twice to reach the Goal (0 for the first step, +10 on arrival, episode ends). γ = 0.9.
+<ul><li>Go to the Goal: 0 + 0.9 × 10 = <b>9</b>.</li>
+<li>Stay forever: 1 + 0.9 + 0.81 + … = 1 / (1 − 0.9) = <b>10</b>.</li></ul>
+The “rational” policy is to loiter forever collecting +1s. The designer wanted the goal reached; the reward said otherwise. (With γ = 0.5, staying is worth only 1 / (1 − 0.5) = 2 and the goal 5, so the agent goes. The discount factor changes the behaviour too.)</div></details>
+<ul>
+<li><b>Sparse rewards</b> (only at the very end, like winning a game) are honest but slow to learn from: most episodes give no signal at all.</li>
+<li><b>Shaped rewards</b> (small rewards for progress) speed learning up, but every extra reward is a new way to be gamed.</li>
+<li>A well-known example: a boat-racing agent learned to circle forever, hitting the same reward targets, instead of finishing the race.</li>
+</ul>
+
+<h2 id="connections" data-short="Connections">Where RL shows up elsewhere in the module</h2>
+<ul>
+<li><b>Week 1</b>: AlphaZero and AlphaStar learned by RL and self-play; Markov decision processes are listed under planning.</li>
+<li><b>Week 3</b>: TD-Gammon learned its backgammon evaluation function by RL.</li>
+<li><b>Week 4</b>: the learning agent (performance element, critic giving reward-like feedback, learning element, problem generator for exploration) maps neatly onto RL; AlphaGo is the standard example.</li>
+<li><b>Week 10</b>: RLHF (reinforcement learning from human feedback) tunes chatbots using human preference comparisons as the reward.</li>
+<li>With huge state spaces (images, Go boards) the Q-table is replaced by a <b>neural network</b> that estimates Q-values: <b>deep reinforcement learning</b> (e.g. DeepMind's Atari agents).</li>
+</ul>
+
+<h2 id="summary" data-short="Summary">Summary</h2>
+<ul>
+<li>RL: an agent acts, the environment returns a new state and a reward, and the agent learns a policy maximising long-term reward.</li>
+<li>Return = r₁ + γr₂ + γ²r₃ + …; γ near 0 is short-sighted, near 1 is far-sighted.</li>
+<li>MDP = states, actions, transition probabilities, rewards, γ; “Markov” = the future depends only on the current state.</li>
+<li>Q(s, a) = expected return for doing a in s. Q-learning update: Q ← Q + α[r + γ max Q(s′, ·) − Q]. It is model-free.</li>
+<li>Values propagate backwards from rewards, which solves delayed credit.</li>
+<li>Exploration vs exploitation: ε-greedy picks a random action with probability ε; P(best) = (1 − ε) + ε / (number of actions). ε is often decayed over time.</li>
+<li>Policy from a Q-table: argmax in each row. Terminal states have no future (target = r). Step costs push the agent towards short routes.</li>
+<li>Stochastic worlds: the Bellman target is an expected value, Σ P(s′) [r + γV(s′)].</li>
+<li>Model-based (value iteration) needs P and R; model-free (Q-learning, SARSA) learns from experience.</li>
+<li>Q-learning is off-policy (max over next actions); SARSA is on-policy (the next action actually taken).</li>
+<li>The agent optimises the reward you wrote, not what you meant: reward hacking.</li>
+</ul>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Why is RL harder than supervised learning when rewards are delayed?</summary><div>The agent doesn't know which of its many earlier actions deserve credit for a reward received much later. Values must propagate back over many experiences.</div></details>
+<details class="qa"><summary>What happens if an agent never explores?</summary><div>It may get stuck repeating the first decent action it found and never discover better ones.</div></details>
+<details class="qa"><summary>In the Q-learning update, what does α = 0 mean? And α = 1?</summary><div>α = 0: never learn (Q never changes). α = 1: completely replace the old estimate with the latest target, which is fast but noisy in stochastic worlds.</div></details>
+<details class="qa"><summary>Why doesn't the target for a move into the goal include γ × max Q?</summary><div>The goal is terminal: the episode ends, so there is no next state to act in and no future reward. The target is just r.</div></details>
+<details class="qa"><summary>What's the difference between γ and α?</summary><div>γ (discount) says how much the <i>future</i> is worth compared with now: it's part of the problem definition. α (learning rate) says how far each update moves the estimate: it's a setting of the learning algorithm. Mixing them up is a common exam slip.</div></details>
+<details class="qa"><summary>Why might SARSA learn a safer route than Q-learning?</summary><div>SARSA's target uses the action the agent really takes next, including random exploratory ones, so routes where an exploratory slip is disastrous get low values. Q-learning assumes it will act greedily afterwards, so it ignores those risks.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 11</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<div class="quiz" data-week="11" data-mode="open"></div>
+</div></main>
+<script>
+document.addEventListener("prep-ready",()=>{
+  const root=document.getElementById("rlwidget");
+  const aI=h("input",{type:"number",step:"0.1",value:0.5,style:"width:70px"}), gI=h("input",{type:"number",step:"0.05",value:0.9,style:"width:70px"});
+  const run=h("button",{class:"primary"},"Run one episode"), reset=h("button",{},"Reset");
+  const out=h("div"), log=h("div",{class:"log"});
+  root.append(h("div",{class:"row"},"α ",aI," γ ",gI,run,reset),out,log);
+  let Q,ep;
+  const r3=x=>Math.round(x*1000)/1000;
+  function draw(){ out.innerHTML=`<div class="tbl-wrap"><table class="mono center"><tr><th>episode</th><th>Q(S1,Right)</th><th>Q(S2,Right)</th><th>Q(S3,Right)</th></tr><tr><td>${ep}</td><td>${r3(Q.S1)}</td><td>${r3(Q.S2)}</td><td>${r3(Q.S3)}</td></tr></table></div>`; }
+  function rs(){ Q={S1:0,S2:0,S3:0}; ep=0; log.textContent=""; draw(); }
+  run.onclick=()=>{ const a=+aI.value,g=+gI.value; ep++; const nx={S1:"S2",S2:"S3",S3:"Goal"}; let lines=[`Episode ${ep}:`];
+    ["S1","S2","S3"].forEach(s=>{ const s2=nx[s], r=s2==="Goal"?10:0, m=s2==="Goal"?0:Q[s2], old=Q[s]; const tgt=r+g*m; Q[s]=old+a*(tgt-old);
+      lines.push(`  ${s}→${s2}: target = ${r} + ${g}×${r3(m)} = ${r3(tgt)};  Q(${s}) = ${r3(old)} + ${a}×(${r3(tgt)} − ${r3(old)}) = ${r3(Q[s])}`); });
+    log.textContent=lines.join("\n")+"\n"+log.textContent; draw(); };
+  reset.onclick=rs; aI.onchange=gI.onchange=rs; rs();
+});
+</script>
+</body></html>

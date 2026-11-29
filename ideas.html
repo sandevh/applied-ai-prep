@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Ideas · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="ideas"><main><div class="wrap prose">
+<div class="kicker">Start here, and come back at the end · Big ideas · approx. 60 minutes</div>
+<h1>The big ideas that tie the module together</h1>
+<p class="lead">The course covers one topic per week, so it's easy to learn ten separate subjects. They aren't separate. The same handful of ideas appears again and again: in search, in games, in learning, in vision, in language models and in reinforcement learning. Once you see them, each new week stops being new material. It becomes a familiar idea in new clothes, and exam questions that look unfamiliar become recognisable.</p>
+
+<div class="box idea"><span class="t">How to use this lesson</span>Read it <b>twice</b>. Skim it now, before Week 1, as a map of where the module is going; you won't understand every line yet, and that's fine. Then read it properly <b>after Week 11</b>: by then every row in every table will be something you've done by hand, and this page will join them up. Every chapter has a “Where this fits” box that points back here.</div>
+
+<div class="objectives"><b>What you will be able to do after this lesson</b>
+<ul>
+<li>Explain the eight ideas that run through the module, and name where each one appears.</li>
+<li>See that minimax, expectiminimax and the Bellman equation are one idea: back up values from the future.</li>
+<li>See that linear regression, the perceptron, backpropagation and Q-learning all use one update pattern.</li>
+<li>Spot the dot product inside evaluation functions, neurons, convolution and attention.</li>
+<li>Answer “why” questions by reasoning from the idea instead of trying to remember a fact.</li>
+</ul></div>
+
+<h2 id="map" data-short="The map">The map: which idea appears where</h2>
+<figure class="fig" aria-label="big ideas thread map"><svg viewBox="0 0 700 330" style="max-width:700px;font-family:var(--font)" role="img">
+<g font-size="12" fill="var(--muted)" text-anchor="middle">
+<text x="292" y="22">W1</text><text x="332" y="22">W2</text><text x="372" y="22">W3</text><text x="412" y="22">W4</text><text x="452" y="22">W5</text><text x="492" y="22">W7</text><text x="532" y="22">W8</text><text x="572" y="22">W9</text><text x="612" y="22">W10</text><text x="652" y="22">W11</text>
+</g>
+<g font-size="12.5" fill="var(--ink)" text-anchor="end">
+<text x="264" y="54">1 · choose actions by looking ahead</text>
+<text x="264" y="88">2 · write knowledge down, or learn it</text>
+<text x="264" y="122">3 · learning = shrinking an error</text>
+<text x="264" y="156">4 · the weighted sum (dot product)</text>
+<text x="264" y="190">5 · representation decides what's possible</text>
+<text x="264" y="224">6 · uncertainty → expected values</text>
+<text x="264" y="258">7 · generalise, don't memorise</text>
+<text x="264" y="292">8 · every method is a trade-off</text>
+</g>
+<g stroke="var(--line)"><line x1="272" y1="40" x2="672" y2="40"/><line x1="272" y1="308" x2="672" y2="308"/></g>
+<g fill="var(--accent)">
+<circle cx="332" cy="50" r="7"/><circle cx="372" cy="50" r="7"/><circle cx="412" cy="50" r="7"/><circle cx="652" cy="50" r="7"/>
+<circle cx="292" cy="84" r="7"/><circle cx="452" cy="84" r="7"/><circle cx="492" cy="84" r="7"/><circle cx="612" cy="84" r="7"/>
+<circle cx="492" cy="118" r="7"/><circle cx="532" cy="118" r="7"/><circle cx="572" cy="118" r="7"/><circle cx="612" cy="118" r="7"/><circle cx="652" cy="118" r="7"/>
+<circle cx="372" cy="152" r="7"/><circle cx="492" cy="152" r="7"/><circle cx="532" cy="152" r="7"/><circle cx="572" cy="152" r="7"/><circle cx="612" cy="152" r="7"/>
+<circle cx="332" cy="186" r="7"/><circle cx="452" cy="186" r="7"/><circle cx="492" cy="186" r="7"/><circle cx="532" cy="186" r="7"/><circle cx="572" cy="186" r="7"/><circle cx="612" cy="186" r="7"/><circle cx="652" cy="186" r="7"/>
+<circle cx="372" cy="220" r="7"/><circle cx="412" cy="220" r="7"/><circle cx="612" cy="220" r="7"/><circle cx="652" cy="220" r="7"/>
+<circle cx="492" cy="254" r="7"/><circle cx="532" cy="254" r="7"/><circle cx="572" cy="254" r="7"/><circle cx="612" cy="254" r="7"/>
+<circle cx="332" cy="288" r="7"/><circle cx="372" cy="288" r="7"/><circle cx="492" cy="288" r="7"/><circle cx="572" cy="288" r="7"/><circle cx="652" cy="288" r="7"/>
+</g>
+<text x="472" y="326" font-size="11.5" fill="var(--muted)" text-anchor="middle">a dot = the idea is central to that week (W6 was reading week)</text>
+</svg><figcaption>Read across a row to follow one idea through the module; read down a column to see which ideas a week is made of.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="lookahead" data-short="1 · Looking ahead">Idea 1 · Choose actions by looking ahead and backing up values</h2>
+<p>Week 2 asks “which sequence of actions reaches the goal most cheaply?”. Week 3 adds an opponent; Week 11 adds dice-like uncertainty and rewards. The surprising thing is that the <b>method</b> barely changes. Every time, you imagine the future as a tree, put a value on the ends, and pass values back up towards the present, combining them in a way that depends on <b>who controls that point</b>:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Who decides at this point?</th><th>How the value is backed up</th><th>Where</th></tr>
+<tr><td>You</td><td>take the <b>best</b> child: max</td><td>MAX nodes (W3), max<sub>a</sub> in the Bellman equation (W11)</td></tr>
+<tr><td>An opponent who wants you to lose</td><td>take the <b>worst</b> child: min</td><td>MIN nodes (W3)</td></tr>
+<tr><td>Chance (dice, slippery floor)</td><td>take the <b>average</b> weighted by probability</td><td>chance nodes (W3), Σ P(s′|s, a) in the Bellman equation (W11)</td></tr>
+<tr><td>Nobody: costs just add up</td><td><b>add</b> step costs along the path</td><td>g(n) in UCS and A* (W2)</td></tr>
+</table></div>
+<p>Put side by side, the Week 11 Bellman equation is just expectiminimax with rewards on the edges and a discount:</p>
+<div class="formula">Q(s, a) = Σ<sub>s′</sub> P(s′ | s, a) · [ r + γ · max<sub>a′</sub> Q(s′, a′) ]<span class="cap">average over chance (like a chance node), then the best next action (like a MAX node)</span></div>
+<p>The second shared trick is <b>using bounds to skip work safely</b>. A* never expands a node whose f is above the cost of a route it has already found, because an admissible h means f is an <i>optimistic</i> bound. Alpha-beta skips a branch as soon as its value can't beat what MAX (α) or MIN (β) is already guaranteed. Different weeks, same logic: “this can't possibly be better than what I have, so don't look”. That's also why both give <b>exactly</b> the same answer as the slow method, just faster.</p>
+<p>And when the tree is too big to finish, both weeks <b>stop early and estimate</b>: a heuristic h(n) in Week 2, an evaluation function EVAL in Week 3, a learned value V(s) in Week 11.</p>
+<details class="qa"><summary>Test yourself: why does A* need an admissible heuristic, and what goes wrong without one?</summary><div>A* relies on f = g + h being an optimistic bound: the true cost through n is at least f(n). That's what makes it safe to leave nodes with a large f on the fringe and still be sure the first goal taken off is the cheapest. If h overestimates, a node on the optimal route can look worse than it is, sit on the fringe, and a more expensive goal gets expanded first.</div></details>
+<details class="qa"><summary>Test yourself: Q-learning never builds a tree. So where is the “looking ahead”?</summary><div>In the target r + γ · max Q(s′, ·). The Q-values of the next state already summarise everything after it, so one step of look-ahead plus a learned estimate replaces the whole tree. That's the same move as a game program using EVAL at a cut-off instead of searching to the end.</div></details>
+
+<!-- ============================================================ -->
+<h2 id="knowledge" data-short="2 · Write or learn">Idea 2 · Write the knowledge down, or learn it from data</h2>
+<p>There are two ways to get knowledge into a machine, and the history of AI (Week 1) is largely the story of switching between them.</p>
+<div class="two">
+<div class="box"><span class="t">Write it down (Week 5)</span>Humans state facts and rules in logic. The machine reasons with them using sound rules like resolution. <b>Strengths</b>: every conclusion can be explained and is guaranteed correct if the rules are. <b>Weaknesses</b>: someone must write every rule, rules are brittle outside what was anticipated, and uncertainty is awkward.</div>
+<div class="box"><span class="t">Learn it (Weeks 7–10)</span>The machine adjusts numbers until its outputs match examples. <b>Strengths</b>: no rules to write; it copes with messy, uncertain, high-dimensional data like images and text. <b>Weaknesses</b>: needs lots of data and compute, can't easily explain itself, and can be confidently wrong (hallucinations, Week 10).</div>
+</div>
+<p>This explains the timeline. Expert systems (written rules) boomed in 1980–88, then hit the AI winter (1988–93) exactly because of the left-hand weaknesses: expensive to build, brittle, unable to learn. Statistical learning took over, and deep learning (2012) won once there was enough <b>data</b> and <b>compute</b> to feed it. Notice the same two ingredients are what Week 1 says drives AI today.</p>
+<p>The ideas don't disappear, though. A* uses a hand-written heuristic; a game's evaluation function used to be hand-written and is now often learned (TD-Gammon). Prolog is still logic. Knowing which approach fits a problem is itself an exam-level skill.</p>
+<details class="qa"><summary>Test yourself: a hospital wants a system whose every decision can be explained to a regulator, built from a well-understood rulebook. Which approach fits, and what's the risk?</summary><div>Written knowledge (logic or an expert system): decisions are traceable and sound. The risk is brittleness: cases the rule-writers didn't foresee, and the cost of keeping thousands of rules up to date.</div></details>
+
+<!-- ============================================================ -->
+<h2 id="learning" data-short="3 · Learning = shrink error">Idea 3 · Learning means shrinking an error, one small step at a time</h2>
+<p>Every learning method in the module does the same thing: make a prediction, measure how wrong it was, and nudge the numbers so it's a little less wrong next time. Look at the update rules side by side:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Week</th><th>Update rule</th><th>Read it as</th></tr>
+<tr><td>7 · linear regression</td><td class="math">β₁ ← β₁ − α · (2/n) Σ (ŷ − y) · x</td><td>rate × error × input</td></tr>
+<tr><td>8 · perceptron</td><td class="math">w ← w + η · (t − y) · x</td><td>rate × error × input</td></tr>
+<tr><td>8 · backpropagation</td><td class="math">w ← w − η · ∂L/∂w</td><td>rate × (error passed back through the chain) × input</td></tr>
+<tr><td>9 · CNN filters</td><td class="math">same as backprop, summed over every position the filter visited</td><td>one filter learns from the whole image</td></tr>
+<tr><td>10 · LLM pretraining</td><td class="math">backprop on cross-entropy, −ln p(next token)</td><td>error = surprise at the real next token</td></tr>
+<tr><td>11 · Q-learning</td><td class="math">Q ← Q + α · (target − Q)</td><td>rate × error</td></tr>
+</table></div>
+<p>The perceptron's (t − y) is just −(y − t), so its rule has exactly the shape of gradient descent. Q-learning's (target − Q) is an error too: the gap between what one experience suggests and what you believed. Once you see “new = old + rate × error (× input)”, you can rebuild any of these rules in the exam instead of memorising five different ones.</p>
+<p>The <b>rate</b> (α or η) plays the same role everywhere: too big and you overshoot and diverge (Week 7's exploding loss); too small and learning crawls. And the <b>error</b> always needs a definition, which is why every week has its own loss: squared error, perceptron mistakes, cross-entropy, the Q-learning surprise.</p>
+<details class="qa"><summary>Test yourself: in the perceptron rule, why does an input of 0 leave its weight unchanged? Does the same happen in linear regression?</summary><div>The change is rate × error × input, so a zero input makes the change zero: that input played no part in the mistake, so it isn't blamed. Yes, the regression gradient for β₁ also multiplies by x, so points with x = 0 don't push β₁ (they still push β₀, whose “input” is always 1).</div></details>
+<details class="qa"><summary>Test yourself: why do LLMs need no hand-labelled data, when Week 7 classifiers do?</summary><div>The error needs a correct answer to compare with. For next-token prediction, the correct answer is simply the next token in the text, which is already there. So any text is training data.</div></details>
+
+<!-- ============================================================ -->
+<h2 id="weightedsum" data-short="4 · Weighted sum">Idea 4 · The weighted sum is everywhere</h2>
+<p>Multiply matching numbers and add them up: the dot product (<a href="w00.html#vectors">Maths toolkit</a>). It's the most-used operation in the module, hiding under different names:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Week</th><th>Name it goes by</th><th>The weighted sum</th><th>What the weights mean</th></tr>
+<tr><td>3</td><td>evaluation function</td><td class="math">EVAL = w₁f₁ + w₂f₂ + …</td><td>how much each feature of a position matters</td></tr>
+<tr><td>7</td><td>linear regression</td><td class="math">ŷ = β₀ + β₁x</td><td>how much y changes per unit of x</td></tr>
+<tr><td>8</td><td>neuron / perceptron</td><td class="math">z = w · x + b</td><td>how strongly each input argues for firing</td></tr>
+<tr><td>9</td><td>convolution</td><td class="math">filter · image patch</td><td>the pattern the filter is looking for</td></tr>
+<tr><td>10</td><td>attention, embeddings</td><td class="math">query · key</td><td>how related two tokens are</td></tr>
+</table></div>
+<p>The weights are where the knowledge lives. In Week 3 a human chose them (9 for a queen); from Week 7 on, they're learned (Idea 3). A single weighted sum can only draw a straight-line boundary, which is why one perceptron can't do XOR (Week 8) and why every network puts a <b>non-linear</b> activation after its sums.</p>
+<details class="qa"><summary>Test yourself: why does a convolution give a large value where the image matches the filter?</summary><div>It's a dot product. A dot product is largest when big numbers line up with big numbers: when the patch has bright pixels exactly where the filter has its large weights. Mismatched patches pair big weights with small pixels and score low (or negative, if the filter has negative weights).</div></details>
+
+<!-- ============================================================ -->
+<h2 id="representation" data-short="5 · Representation">Idea 5 · Representation decides what's possible</h2>
+<p>Before any algorithm runs, the world has to become something a computer can hold. Each week chooses a representation, and the choice decides what can be solved:</p>
+<ul>
+<li><b>Week 2</b>: a state (the city you're in) and actions (roads). Choose too much detail and the state space explodes; too little and you can't express the goal.</li>
+<li><b>Week 5</b>: true/false symbols, then objects and relations (first-order logic). Propositional logic needs a separate symbol for every fact; FOL can say “every pit causes a breeze nearby” once.</li>
+<li><b>Week 7</b>: features (petal length, petal width). Good features make a problem easy; scaling them fairly matters for distance-based methods.</li>
+<li><b>Week 8</b>: with the raw inputs, XOR isn't linearly separable. Add a hidden layer, which builds a new representation (OR, AND), and it becomes easy.</li>
+<li><b>Week 9</b>: pixels → edges → parts → objects. A CNN <i>learns</i> its own representation, which is why it beat hand-crafted features.</li>
+<li><b>Week 10</b>: token IDs mean nothing, so they become embeddings where similar meanings are close together.</li>
+<li><b>Week 11</b>: a table with one row per state. It works for small worlds; for huge ones (Go, Atari) a network replaces the table.</li>
+</ul>
+<p>The deep-learning lesson of Weeks 8–10 is: <b>let the model learn the representation</b> instead of designing it by hand.</p>
+
+<!-- ============================================================ -->
+<h2 id="uncertainty" data-short="6 · Uncertainty">Idea 6 · When outcomes are uncertain, use expected values</h2>
+<p>A rational agent (Week 4) maximises <b>expected</b> performance, not actual performance, because it can't see the future. Expected value (<a href="w00.html#probability">Maths toolkit</a>) is the tool every time the world is uncertain:</p>
+<ul>
+<li><b>Week 3</b>: chance nodes in backgammon average over dice rolls.</li>
+<li><b>Week 4</b>: a stochastic environment is one where actions have uncertain outcomes; rationality ≠ omniscience.</li>
+<li><b>Week 10</b>: an LLM outputs a probability distribution over the next token and <b>samples</b> from it, which is why the same prompt can give different answers.</li>
+<li><b>Week 11</b>: transition probabilities in an MDP, the expected return, and ε-greedy exploration (a deliberately random choice).</li>
+</ul>
+<p>Uncertainty also explains a Week 3 subtlety: in minimax only the <i>order</i> of values matters, but once you average (expectiminimax), the <i>size</i> of the numbers matters too.</p>
+
+<!-- ============================================================ -->
+<h2 id="generalise" data-short="7 · Generalise">Idea 7 · Generalise, don't memorise, and measure honestly</h2>
+<p>The goal of learning is to do well on examples the model has <b>never seen</b>. Everything in Weeks 7–10 about evaluation follows from that one sentence:</p>
+<ul>
+<li>Keep a <b>test set</b> the model never trains on, and never let information leak from it (fit the scaler on training data only).</li>
+<li><b>Overfitting</b> = memorising the training set: a very deep decision tree (Week 7), training loss falling while validation loss rises (Week 8). Fixes: simpler models, early stopping, dropout, more data.</li>
+<li>Choose a metric that matches the cost of mistakes: accuracy hides failures on rare classes; precision when false alarms are costly; recall when misses are costly.</li>
+<li>LLMs (Week 10) generalise fluently, but fluency isn't truth: a plausible-sounding pattern can be false. That's a hallucination.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="tradeoffs" data-short="8 · Trade-offs">Idea 8 · Every method is a trade-off</h2>
+<p>There is almost never a “best” algorithm, only one that's best for a situation. Exam questions love these comparisons:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Week</th><th>You gain…</th><th>…but you pay with</th></tr>
+<tr><td>2</td><td>BFS: shallowest solution, complete</td><td>exponential memory (DFS saves memory but can get lost)</td></tr>
+<tr><td>2</td><td>A*: optimal and fast with a good h</td><td>keeps every node in memory; needs an admissible h</td></tr>
+<tr><td>3</td><td>deeper search: better moves</td><td>time; hence cut-offs and evaluation functions</td></tr>
+<tr><td>7</td><td>precision</td><td>recall (and the other way round)</td></tr>
+<tr><td>7</td><td>a bigger learning rate: faster</td><td>overshooting and divergence</td></tr>
+<tr><td>9</td><td>bigger, deeper networks: accuracy</td><td>compute and memory (MobileNet trades a little accuracy for speed)</td></tr>
+<tr><td>11</td><td>exploiting: reward now</td><td>never discovering something better (exploring)</td></tr>
+</table></div>
+<p>When a question asks “which is best?”, the answer is usually hidden in the situation: memory is tight, costs differ, false alarms are expensive, the world is unknown.</p>
+
+<h2 id="summary" data-short="Summary">Summary</h2>
+<ul>
+<li>Look ahead and back up values: max for you, min for an opponent, an average for chance, a sum for costs. Bounds let you skip work safely (A*, alpha-beta).</li>
+<li>Knowledge is either written down (logic, expert systems) or learned (ML). History swung from the first to the second.</li>
+<li>Learning = new value = old value + rate × error (× input), from regression to Q-learning.</li>
+<li>The weighted sum underlies evaluation functions, regression, neurons, convolution and attention. One weighted sum draws a straight line; non-linearity adds the rest.</li>
+<li>Representation decides what's possible; deep learning learns its own.</li>
+<li>Under uncertainty, maximise expected value.</li>
+<li>Learning is judged on unseen data, with a metric that matches the cost of mistakes.</li>
+<li>Every method is a trade-off; the situation picks the winner.</li>
+</ul>
+</div></main>
+</body></html>

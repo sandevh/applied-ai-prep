@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W1 Intro & History · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w01.js"></script>
+<script src="assets/x-w01.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="w01"><main><div class="wrap prose">
+<div class="kicker">Week 1 · Introduction and history of AI · about 45 minutes</div>
+<h1>What is AI, and how did we get here?</h1>
+<p class="lead">This chapter is the map for everything that follows. We answer four simple questions. What do people mean by "artificial intelligence"? Where did it come from? Why has it gone through booms and crashes? And what are its main branches? There are no calculations here. You just need to understand the ideas and remember a few names and dates.</p>
+
+<div class="objectives"><b>By the end of this chapter you can</b>
+<ul>
+<li>Say what this module is for and how it is assessed.</li>
+<li>Explain three definitions: of AI (McCarthy), of intelligence (Manning) and of machine learning (Mitchell's T, E and P).</li>
+<li>Tell the story of AI's history: the key events, the booms and the "AI winter".</li>
+<li>Name AI's main branches and give an example of each.</li>
+<li>Discuss today's AI, whether the excitement is justified, and the ethical worries.</li>
+</ul></div>
+
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> nothing: this is the start.<br><b>Leads to</b> every later week. The history explains why learning from data (Weeks 7–10) replaced hand-written rules (Week 5).<br><b>Big ideas in this chapter</b>: <a href="ideas.html#knowledge">2 · write it down or learn it</a>.</div>
+
+<h2 id="module" data-short="The module">What this module is for</h2>
+<p>AI is not one technique. It is a toolbox. Some problems need a search, some need logic, some need a program that learns from examples. This module is a guided tour of that toolbox. Each week you meet one tool: what it does, how to use it, and when it is the right one to pick.</p>
+<div class="box ok"><span class="t">The module's aim</span>To give students the background knowledge and practical skills to use and evaluate AI techniques over a range of problem domains (AI sub-fields).</div>
+<p>"Problem domains" and "sub-fields" just mean the different areas of AI, like search, games, logic and learning.</p>
+<p>The weeks run like this:</p>
+<ol class="steps">
+<li>Introduction and history (this chapter)</li>
+<li>Search: finding a route</li>
+<li>Adversarial games: playing against an opponent</li>
+<li>Agents and environments: describing any AI system</li>
+<li>Knowledge representation: logic</li>
+<li>(Engagement week: no new topic)</li>
+<li>Machine learning: learning from data</li>
+<li>Neural networks</li>
+<li>Computer vision and deep learning</li>
+<li>Large language models (like ChatGPT)</li>
+<li>Reinforcement learning: learning from rewards</li>
+<li>Revision</li>
+</ol>
+<p>The assessment has two halves. Half is <b>coursework</b>: you research, build and evaluate an AI application (due Wednesday 6 January, 1pm). The other half is the <b>In-Class Test</b>: 30 questions on Blackboard, in person, in 90 minutes, on everything up to Week 11.</p>
+<p>The main textbook is Russell and Norvig, <i>Artificial Intelligence: A Modern Approach</i>, often shortened to "AIMA". Most of Weeks 2–5 is based on it.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q8 asked for the module's aim almost word for word. Learn the aim sentence above. The lecture describes the test as "multiple choice and short answer on Blackboard, in person, 90 minutes, covering topics up to week 11".</div>
+
+<h2 id="what-is-ai" data-short="What is AI?">So what is "artificial intelligence"?</h2>
+<p>You might expect a single, agreed definition. There isn't one. That is partly on purpose, as you'll see. Instead we look at three definitions. Each answers a different question.</p>
+
+<h3>1. McCarthy: what is AI? (the engineer's answer)</h3>
+<p>John McCarthy invented the name "artificial intelligence" in 1955. He defined it as:</p>
+<div class="box idea"><span class="t">McCarthy's definition</span>"The science and engineering of making intelligent machines."</div>
+<p>Notice how open this is. It doesn't say what intelligence is. It doesn't say how the machine should work. McCarthy kept it open on purpose, to encourage people to try many ideas. That openness had two effects:</p>
+<ul>
+<li><b>Good</b>: researchers tried lots of different approaches: logic, search, learning, robots.</li>
+<li><b>Bad</b>: with no clear target, people promised far too much. When those promises failed, funding was cut. We'll see this happen in the history section.</li>
+</ul>
+
+<h3>2. Manning: what is intelligence?</h3>
+<p>Professor Chris Manning of Stanford University defines intelligence like this:</p>
+<div class="box idea"><span class="t">Manning's definition</span>Intelligence is the ability to learn and perform suitable techniques to solve problems and achieve goals, appropriate to the context, in an uncertain, ever-varying world.</div>
+<p>Pull out the three key ideas: it <b>learns</b>, it <b>achieves goals</b>, and it <b>copes with a world that is uncertain and keeps changing</b>.</p>
+<p>Test it on a calculator. A calculator solves problems. But it never learns, and it can't adapt to anything new. So by Manning's definition, a calculator is not intelligent.</p>
+
+<h3>3. Mitchell: what does "learning" mean?</h3>
+<p>Most of modern AI is about programs that learn. So we need to be precise about what "learning" means. Tom Mitchell (1997) gave the standard definition:</p>
+<div class="box idea"><span class="t">Mitchell's definition of machine learning</span>"A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E."</div>
+<p>That sentence looks hard, but it only asks you to name three things:</p>
+<ul>
+<li><b>T, the task</b>: what is the program trying to do?</li>
+<li><b>E, the experience</b>: what does it learn from?</li>
+<li><b>P, the performance measure</b>: how do we score it?</li>
+</ul>
+<p>Then check one thing: <b>does the score P go up as the program gets more experience E?</b> If yes, it is learning.</p>
+<details class="qa worked" open><summary>Worked example: a spam filter</summary><div><b>T</b>: decide whether each email is spam or not.<br><b>E</b>: a pile of emails that people have already marked as "spam" or "not spam".<br><b>P</b>: the percentage of new emails it labels correctly.<br>If that percentage rises as it sees more marked emails, the filter is learning.</div></details>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>A program learns to play chess by playing millions of games against itself. Name T, E and P.</p>
+<details><summary></summary><div>T = playing chess (choosing good moves). E = the games it played against itself. P = the share of games it wins (or its chess rating).</div></details></div></div>
+
+<h3>Four ways to think about AI</h3>
+<p>The AIMA textbook sorts ideas about AI using two questions:</p>
+<ul>
+<li>Do we care about how it <b>thinks</b>, or only about how it <b>acts</b>?</li>
+<li>Should it be like a <b>human</b>, or should it be <b>rational</b>, meaning it always does the best possible thing?</li>
+</ul>
+<p>Two questions with two answers each give four boxes:</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Like a human</th><th>Rationally (the best possible thing)</th></tr>
+<tr><th>Thinking</th><td>Copy how human minds work. This is cognitive science.</td><td>Reason perfectly with logic, the "laws of thought" (Week 5).</td></tr>
+<tr><th>Acting</th><td>Behave like a human: the Turing test.</td><td>The rational agent: always act to get the best expected result (Week 4). <b>This module mostly takes this view.</b></td></tr>
+</table></div>
+<p><b>The Turing test.</b> In 1950 Alan Turing suggested a game. A person chats by text with a hidden partner. The partner might be a person or a machine. If the person can't reliably tell which it is, the machine passes. Notice what the test checks: only <b>behaviour</b>. It says nothing about whether the machine really understands, or is conscious. That is exactly the debate people have about chatbots today.</p>
+
+<h3>Narrow AI, strong AI and AGI</h3>
+<p>These three terms describe how far a machine's intelligence goes.</p>
+<ul>
+<li><b>Narrow AI</b> (also called <b>weak AI</b>) is good at one specific job: playing chess, filtering spam, recognising faces. It can do nothing else. <b>Every AI that exists today is narrow</b>, however impressive it looks.</li>
+<li><b>Strong AI</b> is a philosophical idea: that a machine could truly have a mind and understand things, not just imitate understanding.</li>
+<li><b>AGI</b> (artificial general intelligence) means human-level ability at any thinking task. It is a goal, not something we have. People keep changing what the term means.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="history" data-short="History">The history of AI, told as a story</h2>
+<p>AI's history repeats one pattern. Learn the pattern and the dates become easy to remember:</p>
+<ol class="steps">
+<li>Someone has a new idea.</li>
+<li>People get excited and make big promises.</li>
+<li>The promises turn out to be too big.</li>
+<li>Money is withdrawn. This crash is called an <span class="term">AI winter</span>.</li>
+<li>Eventually a new idea arrives, and the cycle starts again.</li>
+</ol>
+<figure class="fig" aria-label="AI history timeline"><svg viewBox="0 0 680 232" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="378.8" y="40" width="35.3" height="122" fill="var(--bad-soft)"/><rect x="272.9" y="40" width="49.4" height="122" fill="var(--bad-soft)" fill-opacity=".5"/><text x="396.47058823529414" y="36" font-size="11.5" fill="var(--bad)" text-anchor="middle" font-weight="600">AI winter</text><text x="396.47058823529414" y="50" font-size="11" fill="var(--bad)" text-anchor="middle">1988–93</text><text x="297.6470588235294" y="36" font-size="11" fill="var(--bad)" text-anchor="middle">first winter</text><text x="297.6470588235294" y="50" font-size="10.5" fill="var(--bad)" text-anchor="middle">mid-1970s</text><polyline points="40.0,149.0 110.6,138.0 152.9,110.5 216.5,83.0 251.8,80.8 280.0,121.5 322.4,99.5 364.7,61.0 378.8,66.5 414.1,138.0 463.5,121.5 520.0,110.5 548.2,99.5 583.5,66.5 640.0,50.0" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/><line x1="40" y1="162" x2="640" y2="162" stroke="var(--line2)"/><text x="20" y="100" font-size="11" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 20 100)">hype</text><line x1="61.2" y1="158" x2="61.2" y2="170" stroke="var(--line2)"/><text x="61.17647058823529" y="182" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1943</text><text x="61.17647058823529" y="195" font-size="10.5" fill="var(--muted)" text-anchor="middle">McCulloch & Pitts</text><line x1="110.6" y1="158" x2="110.6" y2="200" stroke="var(--line2)"/><text x="110.58823529411765" y="212" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1950</text><text x="110.58823529411765" y="225" font-size="10.5" fill="var(--muted)" text-anchor="middle">Turing</text><line x1="152.9" y1="158" x2="152.9" y2="170" stroke="var(--line2)"/><text x="152.94117647058823" y="182" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1956</text><text x="152.94117647058823" y="195" font-size="10.5" fill="var(--muted)" text-anchor="middle">Dartmouth</text><line x1="216.5" y1="158" x2="216.5" y2="200" stroke="var(--line2)"/><text x="216.47058823529412" y="212" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1965</text><text x="216.47058823529412" y="225" font-size="10.5" fill="var(--muted)" text-anchor="middle">resolution</text><line x1="350.6" y1="158" x2="350.6" y2="170" stroke="var(--line2)"/><text x="350.5882352941177" y="182" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1980–88</text><text x="350.5882352941177" y="195" font-size="10.5" fill="var(--muted)" text-anchor="middle">expert systems</text><line x1="477.6" y1="158" x2="477.6" y2="200" stroke="var(--line2)"/><text x="477.6470588235294" y="212" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1990–2012</text><text x="477.6470588235294" y="225" font-size="10.5" fill="var(--muted)" text-anchor="middle">statistics, “AI spring”</text><line x1="548.2" y1="158" x2="548.2" y2="170" stroke="var(--line2)"/><text x="548.2352941176471" y="182" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">2012</text><text x="548.2352941176471" y="195" font-size="10.5" fill="var(--muted)" text-anchor="middle">AlexNet</text><line x1="583.5" y1="158" x2="583.5" y2="200" stroke="var(--line2)"/><text x="583.5294117647059" y="212" font-size="11.5" fill="var(--ink)" text-anchor="middle" font-weight="600">2017</text><text x="583.5294117647059" y="225" font-size="10.5" fill="var(--muted)" text-anchor="middle">transformer</text></svg><figcaption>Booms and winters. The 1988–93 winter is the main one to know. The mid-1970s winter is extra background.</figcaption></figure>
+
+<h3>1940–1950: the early days</h3>
+<p>In <b>1943</b>, Warren McCulloch and Walter Pitts described the brain as a circuit of tiny on/off switches. These were the first "artificial neurons", the distant ancestors of the neural networks in Week 8.</p>
+<p>In <b>1950</b>, Alan Turing wrote a famous paper, "Computing Machinery and Intelligence". It asked "can machines think?" and introduced the Turing test.</p>
+
+<h3>1950–1970: early excitement</h3>
+<p>The first AI programs appeared, and they amazed people. Researchers of the time described the mood as "Look, Ma, no hands!": look what a computer can do!</p>
+<ul>
+<li><b>Samuel's checkers program</b> got better at checkers (draughts) the more it played. It was one of the first programs that learned from experience.</li>
+<li><b>The Logic Theorist</b>, by Newell and Simon, proved theorems from a famous maths book. It is the classic early example of a computer doing logical reasoning.</li>
+<li><b>Gelernter's Geometry Engine</b> proved geometry theorems.</li>
+</ul>
+<p>In <b>1956</b>, researchers met for a summer at Dartmouth College in the USA. At this <b>Dartmouth meeting</b> the name "Artificial Intelligence" was adopted for the field.</p>
+<p>In <b>1965</b>, Robinson published <b>resolution</b>, a complete method for logical reasoning. You will use it yourself in Week 5.</p>
+
+<h3>1970–1990: "knowledge is power", then the crash</h3>
+<p>Researchers found that clever general reasoning was not enough. To be useful, a program also needed lots of <b>specific knowledge</b> about its subject. So from 1969 to 1979 they built <b>knowledge-based systems</b>. They interviewed human experts and wrote down what the experts knew as thousands of "if… then…" rules.</p>
+<p>These <span class="term">expert systems</span> could, for example, diagnose blood infections or set up computer orders. They became a big business. The <b>expert-systems industry boomed from 1980 to 1988</b>.</p>
+<p>Then it collapsed. <b>1988 to 1993 was the "AI Winter".</b> Why did it collapse?</p>
+<ul>
+<li>Every rule was written by hand, so the systems were <b>expensive</b> to build.</li>
+<li>They were <b>brittle</b>: they broke badly on anything even slightly outside their rules.</li>
+<li>They <b>couldn't learn</b>, and they handled uncertainty badly.</li>
+<li>They were hard to keep up to date.</li>
+<li>Above all, people had expected far too much.</li>
+</ul>
+<div class="box deep"><span class="t">Extra background: an earlier winter</span>Many historians also count a winter in the mid-1970s. In 1973 the UK government's <b>Lighthill report</b> concluded that AI had not delivered on its big promises, and funding was cut. It is an example of the "bad" side of McCarthy's open definition.</div>
+
+<h3>1990–2012: probability and statistics</h3>
+<p>AI recovered by becoming more mathematical. Instead of rules that are always true or false, researchers used <b>probability</b> to handle uncertainty. More and more, systems <b>learned from data</b> instead of being told the rules. The separate areas (vision, language, robotics) each became deep specialities. This calmer, steadier period is sometimes called an "AI Spring".</p>
+
+<h3>2012 onwards: excitement again</h3>
+<p>Three things came together at the same time:</p>
+<ul>
+<li><b>Big data</b>: the internet produced huge amounts of text, photos and video to learn from.</li>
+<li><b>Big compute</b>: graphics cards (GPUs) made training much faster.</li>
+<li><b>Neural networks</b>: an old idea that suddenly worked when given enough data and computing power.</li>
+</ul>
+<p>In 2012 a neural network called <b>AlexNet</b> beat every other method at recognising objects in photos (Week 9). That started the <b>deep-learning boom</b>, which leads straight to today's large language models (Week 10).</p>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Put these in order: expert-systems boom, Turing's paper, deep-learning boom, Dartmouth meeting. Then say in one sentence why the expert-systems boom ended.</p>
+<details><summary></summary><div>Turing's paper (1950) → Dartmouth (1956) → expert-systems boom (1980–88) → deep learning (2012 on). The boom ended because hand-written rule systems were expensive, brittle and couldn't learn, and they didn't live up to the huge expectations.</div></details></div></div>
+
+<h3>Three flavours of AI</h3>
+<p>Looking back, AI comes in three broad flavours. They line up neatly with the history:</p>
+<ul>
+<li><b>Symbolic AI</b> (the early decades). Knowledge is written down by people as symbols and rules, and the computer reasons with search and logic. <i>Good</i>: you can see and explain every step. <i>Bad</i>: brittle, and people must write everything by hand. (Weeks 2–5.)</li>
+<li><b>Statistical AI</b> (also called stochastic). The computer learns patterns from data, using probability. <i>Good</i>: copes with messy, uncertain data. <i>Bad</i>: needs lots of data, can be a "black box" that is hard to explain, and copies any bias in the data. (Weeks 7–9 and 11.)</li>
+<li><b>Large language models</b> (today). Huge neural networks trained on text to predict the next word. <i>Good</i>: very general and fluent. <i>Bad</i>: can be confidently wrong. (Week 10.)</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>A lecture poll asked which early program demonstrated logical reasoning by proving theorems: the <b>Logic Theorist</b>. The wrong options were ELIZA (a 1966 chatbot that only matched patterns in text), the General Problem Solver (a later program by the same authors) and expert systems (1970s–80s). Know the cause of the 1988–93 winter (the expert-systems bust) and the order Turing 1950 → Dartmouth 1956 → expert systems 1980–88 → deep learning 2012. The lecture describes 1990–2012 as "a resurgence of probability and statistics, with a focus on uncertainty".</div>
+
+<!-- ============================================================ -->
+<h2 id="subfields" data-short="Sub-fields">The branches of AI</h2>
+<p>"AI" is really a family of related areas, called <span class="term">sub-fields</span>. For each one, know roughly what it does, a technique or two it uses, and an example use. The week where you will meet it is in brackets.</p>
+<ul>
+<li><b>Problem solving and search</b> (Weeks 2–3). Finding a sequence of steps to reach a goal. Techniques: searching with and without hints (uninformed and informed search), searching against an opponent (adversarial search), constraint satisfaction (finding values that obey a set of rules, like Sudoku). Used for: route finding, playing games, planning the best option.</li>
+<li><b>Knowledge representation and reasoning</b> (Week 5). Writing facts down so a computer can reason with them. Techniques: logic, ontologies (organised dictionaries of concepts and how they relate), semantic networks (diagrams of concepts joined by labelled links), probabilistic reasoning. Used for: expert systems, understanding language, helping people make decisions.</li>
+<li><b>Machine learning</b> (Weeks 7, 8, 11). Learning patterns from data instead of being told rules. Techniques: supervised, unsupervised and reinforcement learning, neural networks. Used for: classifying things, predicting numbers, recognising patterns.</li>
+<li><b>Natural language processing (NLP)</b> (Week 10). Working with human language. Techniques: parsing sentences, translation, speech recognition, sentiment analysis (is this review positive or negative?). Used for: chatbots, voice assistants, language models.</li>
+<li><b>Robotics and perception</b> (Week 9). Seeing and moving in the physical world. Techniques: computer vision, motion planning, sensors, control. Used for: self-driving cars, factory robots.</li>
+<li><b>Planning and decision making</b> (Weeks 4, 11). Choosing a series of actions over time. Techniques: classical and hierarchical planning (breaking a big plan into smaller ones), Markov decision processes, game theory. Used for: scheduling, delivery logistics, strategy.</li>
+<li><b>Uncertainty and probabilistic models</b>. Reasoning when you can't be sure. Techniques: Bayesian networks, Markov models, decision theory. Used for: medical diagnosis, judging risk, predicting when a machine will break down.</li>
+<li><b>AI ethics and safety</b> (Weeks 1, 4, 10). Making AI fair, transparent and accountable. Used for: responsible use of AI, laws and regulation.</li>
+<li><b>AI philosophy</b> (Week 1). Big questions: strong versus weak AI, AGI, where AI is heading.</li>
+</ul>
+<div class="box trap"><span class="t">Careful: similar names</span>"Markov <b>models</b>" and "Bayesian networks" belong to <b>uncertainty</b>. "Markov <b>decision processes</b>" belong to <b>planning and decision making</b>. (They are the maths behind reinforcement learning in Week 11.)</div>
+<div class="box exam"><span class="t">In the exam</span>Expect "which sub-field does this technique belong to?" questions. From the lecture's list: constraint satisfaction, adversarial search and informed search → problem solving and search. Ontologies and semantic networks → knowledge representation. Markov decision processes, game theory and hierarchical planning → planning and decision making.</div>
+
+<!-- ============================================================ -->
+<h2 id="recent" data-short="Recent developments">What's happening now</h2>
+<p>You don't need deep detail here. You should recognise the names and know roughly what each did.</p>
+<ul>
+<li><b>Companies to watch</b>: OpenAI, Anthropic, Hugging Face, Google DeepMind, Tesla/xAI, Microsoft, Meta, Amazon, IBM.</li>
+<li><b>Google DeepMind</b>: in April 2023 Google joined its two AI research groups, Google Brain and DeepMind, into one. It works on frontier projects such as Genie 3, which generates interactive worlds.</li>
+<li><b>Large language models</b>: ChatGPT, Gemini, Llama (open source, meaning anyone can download it), Perplexity. Many are now <b>multimodal</b>: they can work with pictures and sound, not just text. Are they sentient (do they have feelings)? There is no evidence that they are.</li>
+<li><b>Writing code from plain English</b>: GitHub Copilot, Cursor, Claude Code, OpenAI Codex. These mostly make programmers faster rather than replacing them. It raises a good question: is software development "just about code"?</li>
+<li><b>Making pictures from plain English</b>: DALL·E 3, Stable Diffusion (open source), Google Veo and Flow.</li>
+<li><b>Games</b>: AlphaZero taught itself chess, shogi and Go by playing against itself. DeepMind agents reached superhuman level on 57 Atari video games. AlphaStar beat top StarCraft II players in 2019.</li>
+<li><b>Robots</b>: humanoid robots such as the Unitree G1.</li>
+</ul>
+
+<h3>Why now?</h3>
+<p>Here is a surprising fact. Many of the key ideas behind today's AI, such as neural networks and how to train them, are decades old. So why is it working now? Mainly because of two things: <b>much more computing power</b> and <b>much more data</b>. The old ideas finally have enough fuel to work.</p>
+
+<h3>Where AI is used</h3>
+<ul>
+<li><b>Healthcare</b>: reading scans to help diagnose illness.</li>
+<li><b>Services</b>: chatbots, booking systems.</li>
+<li><b>Energy</b>: monitoring equipment, predicting demand.</li>
+<li><b>Finance</b>: detecting fraud, trading automatically.</li>
+<li><b>Life sciences</b>: discovering drugs, predicting how diseases spread.</li>
+<li><b>Telecoms</b>: tuning networks, predicting faults before they happen.</li>
+<li>Increasingly, <b>agentic AI</b>: systems that take actions for you, not just answer questions.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>The lecture's answer to "what explains most of AI's recent success?" is <b>advances in computing power and the availability of big data</b>. Also know that AlphaZero learned by self-play, that Google Brain and DeepMind merged in April 2023, and that the lecture frames code generators as productivity tools for developers.</div>
+
+<h2 id="hype" data-short="Hype or winter?">Golden age, or another winter coming?</h2>
+<p>AI has crashed before. So could today's excitement also end in a winter? There are arguments both ways.</p>
+<ul>
+<li><b>Why this time may be different</b>: yes, there is a lot of hype. But AI now gets real results on real, practical problems, not just toy examples in a lab.</li>
+<li><b>Why to be careful</b>: AI is always "the next big thing", so it can feel like it never quite arrives. Fully self-driving cars have been promised "next year" for many years. Money and marketing can drift away from what the science can actually do, for example forecasts of a trillion-dollar industry by 2030. Some people even suggest a calmer name, such as "computational intelligence", to cool the hype.</li>
+</ul>
+<p>There is no definite answer. A balanced view is the one to give.</p>
+<div class="box exam"><span class="t">In the exam</span>The answer the lecture expects: "There is lots of hype, but something is different: AI now produces results in non-toy domains."</div>
+
+<h2 id="ethics" data-short="Concerns & benefits">Worries and benefits</h2>
+<h3>The worries</h3>
+<ul>
+<li><b>Responsibility</b>: if an AI makes a harmful decision, who is to blame? The company? The programmer? The user? The law is still catching up.</li>
+<li><b>Jobs</b>: AI may replace work people do, including creative work like writing and art.</li>
+<li><b>The singularity</b>: what if AI becomes smarter than us? Well-known people such as Geoffrey Hinton, Elon Musk and Ray Kurzweil have discussed this.</li>
+<li><b>Consciousness and AGI</b>: could an AI ever be conscious? Is general AI possible? Would it try to take control?</li>
+<li><b>Bias</b>: an AI learns from past data, including the unfairness in it.</li>
+<li><b>Privacy</b>: AI systems collect and use huge amounts of personal data.</li>
+</ul>
+<details class="qa worked" open><summary>Worked example: how a hiring AI becomes biased</summary><div>A company trains an AI on ten years of its own hiring decisions. In the past, the company hired more men than equally qualified women. The AI looks for patterns that predict "hired". It finds that being male (or things linked to being male) predicts "hired". So it starts recommending men more often. <b>Nobody programmed the bias.</b> The AI learned it from the data.</div></details>
+<h3>The benefits</h3>
+<ul>
+<li><b>Deeper insight</b> into hard problems. Did AlphaGo "destroy" the game of Go, or teach players new ideas? Will image generators destroy art, or give artists new tools?</li>
+<li><b>Doing jobs people can't</b>, efficiently and around the clock, which can raise productivity and quality of life.</li>
+<li><b>Copy and paste skills</b>: a trained skill can be copied to another computer instantly. A person needs years to learn it.</li>
+<li><b>Helping human creativity and engineering</b>: tools that are like "bicycles for the mind".</li>
+<li><b>Wars with fewer people involved</b>: sometimes listed as a benefit, though that is very debatable.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q7 (true) said ethical issues include privacy and the impact on jobs. The lecture's listed concerns include legal responsibility, jobs (including creative ones) and bias in training data. "Copy/paste transfer of knowledge and skills" is listed as a <b>benefit</b>.</div>
+
+<h2 id="summary" data-short="Summary">Summary</h2>
+<ul>
+<li>The module's aim: the knowledge and skills to use and evaluate AI techniques across its sub-fields.</li>
+<li>McCarthy named AI in 1955: "the science and engineering of making intelligent machines". The name was adopted at the Dartmouth meeting in 1956.</li>
+<li>Mitchell: a program learns if its performance P at task T improves with experience E.</li>
+<li>History: McCulloch and Pitts (1943) and Turing (1950) → early excitement (Logic Theorist, Samuel's checkers, Dartmouth) → expert systems boom (1980–88) → AI winter (1988–93) → probability and statistics (1990–2012) → deep learning (2012 on).</li>
+<li>Today's progress is driven mainly by computing power and data. The main worries are responsibility, jobs, bias and privacy.</li>
+</ul>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Why might a very open definition of AI lead to an AI winter?</summary><div>With no clear target, it is easy to promise too much. When the promises aren't met, the people paying lose faith and cut the money.</div></details>
+<details class="qa"><summary>Explain how a hiring AI can become biased even if nobody programs it to be.</summary><div>It learns patterns from past hiring data. If past decisions favoured men, then being male (or things linked to it) predicts "hired", so the model repeats the bias.</div></details>
+<details class="qa"><summary>Is a superhuman chess program an example of AGI?</summary><div>No. It is narrow AI: excellent at one task and unable to do anything else.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 1</h2>
+<p class="small muted">Answer each question yourself first, then press <b>Show answer</b> to see the full answer and explanation. Mark whether you got it, so your progress is saved. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<div class="quiz" data-week="1" data-mode="open"></div>
+</div></main>
+</body></html>

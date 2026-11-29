@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 Search · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w02.js"></script>
+<script src="assets/x-w02.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+</head>
+<body data-page="w02"><main><div class="wrap prose">
+<div class="kicker">Week 2 · Search · approx. 75 minutes to study properly</div>
+<h1>Search: how a computer finds its way</h1>
+<p class="lead">This chapter assumes you know nothing about search. We start with a question you already know how to answer as a human (how do I get from one city to another?) and slowly turn your common sense into precise algorithms a computer can run. By the end you'll be able to trace every algorithm by hand, which is exactly what the exam asks.</p>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Explain what a “search problem” is, in plain words and in the formal vocabulary (state, action, goal, path cost).</li>
+<li>Run breadth-first, depth-first, depth-limited, iterative-deepening and uniform-cost search by hand, writing down the to-do list (the “fringe”) at every step.</li>
+<li>Say whether each algorithm is guaranteed to find an answer, whether it finds the cheapest one, and how much time and memory it needs, and <i>explain why</i>.</li>
+<li>Explain what a heuristic is, and run greedy search and A* on the Romania map, calculating f = g + h.</li>
+<li>Explain why A* is guaranteed to find the cheapest route when its heuristic is “admissible”.</li>
+</ul></div>
+
+<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#powers">powers and b<sup>d</sup> growth</a> (why search trees explode)</li><li><a href="w00.html#arithmetic">careful addition</a> for path costs g, h and f = g + h</li></ul></div>
+
+<!-- ============================================================ -->
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> the <a href="w00.html#powers">powers</a> section of the Maths toolkit.<br><b>Leads to</b> Week 3 (search with an opponent), Week 4 (formulating problems) and Week 11 (planning when moves are uncertain).<br><b>Big ideas in this chapter</b>: <a href="ideas.html#lookahead">1 · looking ahead</a>, <a href="ideas.html#representation">5 · representation</a>, <a href="ideas.html#tradeoffs">8 · trade-offs</a>.</div>
+<div class="box deep"><span class="t">Watch</span><a href="https://www.youtube.com/results?search_query=A*+(A+Star)+Search+Algorithm+Computerphile" target="_blank" rel="noopener"><b>A* (A Star) Search Algorithm – Computerphile</b></a>. Dr Mike Pound explains how A* improves on blind search by heading towards the goal. Watch it after the A* section. Videos are optional extras; this chapter has everything you need.</div>
+
+<div class="part">Part 1 · The idea</div>
+<h2 id="problem" data-short="What is a search problem?">What problem are we actually solving?</h2>
+<p>Imagine you are on holiday in <b>Arad</b>, a city in Romania. Your flight home leaves tomorrow from <b>Bucharest</b>. You have a paper map with cities and the roads between them, and each road is labelled with its length in kilometres.</p>
+<figure class="fig"><img src="img/romania.png" alt="Romania road map" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:600px"><figcaption>The map we use all chapter. Numbers on roads are kilometres. Ignore the table on the right for now; we'll use it later.</figcaption></figure>
+<p>How would <i>you</i> plan the trip? You'd probably glance at the map, notice Bucharest is to the south-east, and trace a few possible routes with your finger. You'd use your eyes and your sense of direction.</p>
+<p>A computer has neither. It cannot “see” that Bucharest is south-east. All it can do is look at one city at a time and ask: <i>which roads leave from here, and where do they go?</i> So it has to <b>try possibilities systematically</b>: drive to a neighbouring city, look at <i>its</i> neighbours, and so on, until it stumbles on Bucharest. That systematic trying is what AI calls <span class="term">search</span>.</p>
+<div class="box idea"><span class="t">The one-sentence version</span>A search algorithm is a disciplined way of exploring possible sequences of actions until it finds one that reaches the goal. Different search algorithms differ only in <b>which possibility they try next</b>.</div>
+<p>Route-finding is the example, but the same idea solves puzzles (the 8-puzzle, Rubik's cube), plans robot movements, schedules deliveries and plays games (next week). Anything where you start somewhere, can take actions, and want to reach a goal is a search problem.</p>
+
+<h3>The vocabulary (with the Romania example)</h3>
+<p>To give a computer a search problem, we have to describe it precisely. We need four ingredients:</p>
+<ol class="steps">
+<li><b>Initial state</b>: where we start. Here: <i>in Arad</i>. A <span class="term">state</span> is simply a description of the situation, and for route-finding the state is just “which city am I in”.</li>
+<li><b>Actions / successor function</b>: what we can do from a state, and where each action leads. From Arad we can drive to Zerind, Sibiu or Timisoara. Formally, the <span class="term">successor function</span> S(Arad) = {(go to Zerind, Zerind), (go to Sibiu, Sibiu), (go to Timisoara, Timisoara)}, a list of (action, resulting state) pairs.</li>
+<li><b>Goal test</b>: how do we know we've finished? Here: <i>is the current city Bucharest?</i></li>
+<li><b>Path cost</b>: how good is a route? Here: the total kilometres. Each road has a <span class="term">step cost</span> (e.g. Arad→Sibiu = 140), and the path cost is the sum of the step costs along the route.</li>
+</ol>
+<p>A <span class="term">solution</span> is a sequence of actions from the initial state to a goal state, e.g. Arad → Sibiu → Fagaras → Bucharest. An <span class="term">optimal solution</span> is the solution with the <b>lowest</b> path cost. Several routes reach Bucharest, but only one is the shortest.</p>
+<p>All the cities together, plus the roads between them, form the <span class="term">state space</span>: every situation you could possibly be in and how they connect.</p>
+
+<div class="try"><div class="head">Try it yourself</div><div class="body">
+<p>Using the map, write down two different solutions from Arad to Bucharest and work out the path cost of each. Which is cheaper?</p>
+<details><summary></summary><div>Route 1: Arad → Sibiu → Fagaras → Bucharest = 140 + 99 + 211 = <b>450 km</b>.<br>Route 2: Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest = 140 + 80 + 97 + 101 = <b>418 km</b>.<br>Route 2 is cheaper, even though it passes through more cities. Keep these two numbers in mind: they'll come up again and again.</div></details></div></div>
+
+<h2 id="tree" data-short="Search trees">Turning the map into a search tree</h2>
+<p>The computer explores by building a <span class="term">search tree</span>. Put the start (Arad) at the top. Underneath, draw one branch for each action available from Arad. Then, underneath each of those cities, draw a branch for each of <i>its</i> actions, and so on.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" style="max-width:680px;font-family:var(--font)" font-size="13">
+<g stroke="var(--line2)" stroke-width="1.5">
+<line x1="340" y1="40" x2="130" y2="110"/><line x1="340" y1="40" x2="340" y2="110"/><line x1="340" y1="40" x2="550" y2="110"/>
+<line x1="340" y1="120" x2="190" y2="200"/><line x1="340" y1="120" x2="290" y2="200"/><line x1="340" y1="120" x2="390" y2="200"/><line x1="340" y1="120" x2="500" y2="200"/>
+</g>
+<g fill="var(--ink)" text-anchor="middle">
+<rect x="300" y="22" width="80" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="340" y="41" font-weight="600">Arad</text>
+<rect x="90" y="102" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="130" y="121">Zerind</text>
+<rect x="300" y="102" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="340" y="121">Sibiu</text>
+<rect x="505" y="102" width="90" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="550" y="121">Timisoara</text>
+<rect x="150" y="190" width="80" height="28" rx="14" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="209">Arad</text>
+<rect x="250" y="190" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="290" y="209">Fagaras</text>
+<rect x="350" y="190" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="390" y="209">Oradea</text>
+<rect x="445" y="190" width="110" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="500" y="209">Rimnicu Vilcea</text>
+</g>
+<g font-size="11" fill="var(--muted)"><text x="225" y="70">75</text><text x="348" y="80">140</text><text x="455" y="70">118</text><text x="245" y="165">140</text><text x="300" y="165">99</text><text x="375" y="165">151</text><text x="440" y="165">80</text></g>
+</svg><figcaption>The first two levels of the search tree from Arad. Expanding Sibiu produces Arad again (red): driving back the way you came is a legal action.</figcaption></figure>
+<p>Notice something odd: <b>Arad appears twice</b>. Once at the top, and once under Sibiu, because from Sibiu you can drive back to Arad. The map has 20 cities, but the tree can be infinitely big, because you can drive in circles forever. This matters later: some algorithms get trapped in such loops.</p>
+
+<h3>States vs nodes: a distinction the exam likes</h3>
+<p>Because the same city can appear in many places in the tree, we need two different words:</p>
+<ul>
+<li>A <span class="term">state</span> is a situation in the world: “being in Arad”. There is only one Arad.</li>
+<li>A <span class="term">node</span> is one box in the search tree. It records the state <b>plus</b> how we got there: its <b>parent</b> node (where we came from), the <b>action</b> taken, its <b>depth</b> (how many steps from the start), and the <b>path cost so far</b>, written <b>g(n)</b>.</li>
+</ul>
+<div class="analogy">Think of a state as a <b>place</b> and a node as a <b>travel diary entry</b>: “I'm in Arad, I got here from Sibiu, it's my 2nd stop, and I've driven 280 km.” Two diary entries can be about the same place but describe different journeys.</div>
+<p>So a state has no parent, no children, no depth and no path cost. Those belong to nodes.</p>
+<div class="box exam"><span class="t">In the exam</span>The slides say “states do not have parents, children, depth, or path cost”. A question may say a <b>state</b> stores its parent and path cost: that is <b>false</b>, because a <b>node</b> stores them.</div>
+
+<h2 id="fringe" data-short="The fringe & the loop">The heart of every algorithm: the to-do list</h2>
+<p>Here is the key insight that makes this whole topic simple. Every search algorithm in this chapter follows <b>exactly the same loop</b>. It keeps a to-do list of places it has <i>discovered</i> but not yet <i>explored</i>. This list is called the <span class="term">fringe</span> (some books say <span class="term">frontier</span>).</p>
+<ol class="steps">
+<li>Put the start node on the fringe.</li>
+<li>If the fringe is empty, give up: there is no solution.</li>
+<li><b>Choose</b> one node from the fringe and remove it.</li>
+<li>If that node is the goal, stop: you've found a solution (follow the parent links back to read off the route).</li>
+<li>Otherwise <b>expand</b> it: generate all its children (its neighbouring cities) and add them to the fringe.</li>
+<li>Go back to step 2.</li>
+</ol>
+<p>Here is the same loop written as pseudocode (code-like steps in plain English):</p>
+<pre>function TREE-SEARCH(problem, strategy):
+    initialise the search tree using the initial state
+    loop:
+        if there are no candidates for expansion: return failure
+        choose a leaf node for expansion according to strategy
+        if the node contains a goal state: return the solution
+        else expand the node and add the resulting nodes to the tree</pre>
+<div class="box idea"><span class="t">Key idea</span>The only thing that differs between BFS, DFS, uniform-cost, greedy and A* is <b>step 3: which node do we choose from the fringe?</b> Learn the loop once, then learn one rule per algorithm.</div>
+<div class="tbl-wrap"><table>
+<tr><th>Algorithm</th><th>Which node is chosen next?</th><th>Everyday picture</th></tr>
+<tr><td>Breadth-first</td><td>the <b>oldest</b> one added (first in, first out)</td><td>a queue at a bank counter</td></tr>
+<tr><td>Depth-first</td><td>the <b>newest</b> one added (last in, first out)</td><td>a stack of plates: you take the top one</td></tr>
+<tr><td>Uniform-cost</td><td>the one with the <b>lowest cost so far</b>, g</td><td>always continue the cheapest trip so far</td></tr>
+<tr><td>Greedy best-first</td><td>the one that <b>looks closest to the goal</b>, h</td><td>always head towards where the goal seems to be</td></tr>
+<tr><td>A*</td><td>the one with the lowest <b>g + h</b></td><td>cost paid so far + estimated cost still to pay</td></tr>
+</table></div>
+<p>Two words you'll see constantly: <span class="term">generating</span> a node means creating it and putting it on the fringe; <span class="term">expanding</span> a node means taking it off the fringe and generating its children.</p>
+
+<h2 id="judging" data-short="Judging an algorithm">How do we judge whether an algorithm is good?</h2>
+<p>We judge every algorithm with the same four questions. Understand what each one <i>means</i>; then the table of answers later will make sense on its own.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Question</th><th>In plain words</th></tr>
+<tr><td><b>Complete?</b></td><td>If a solution exists, is the algorithm <i>guaranteed</i> to find it (and to report failure if none exists)? Or could it wander forever?</td></tr>
+<tr><td><b>Optimal?</b></td><td>When it finds a solution, is it guaranteed to be the <i>cheapest</i> one?</td></tr>
+<tr><td><b>Time complexity</b></td><td>Roughly how many nodes does it generate before finishing? (More nodes, more time.)</td></tr>
+<tr><td><b>Space complexity</b></td><td>The most nodes it has to keep in memory at once.</td></tr>
+</table></div>
+<p>To describe time and space we use three letters. Look at the picture:</p>
+<figure class="fig"><svg viewBox="0 0 640 210" style="max-width:640px;font-family:var(--font)" font-size="12">
+<g stroke="var(--line2)"><line x1="200" y1="25" x2="120" y2="85"/><line x1="200" y1="25" x2="280" y2="85"/><line x1="120" y1="85" x2="80" y2="145"/><line x1="120" y1="85" x2="160" y2="145"/><line x1="280" y1="85" x2="240" y2="145"/><line x1="280" y1="85" x2="320" y2="145"/><line x1="80" y1="145" x2="60" y2="195" stroke-dasharray="3 3"/><line x1="80" y1="145" x2="100" y2="195" stroke-dasharray="3 3"/></g>
+<g fill="var(--panel)" stroke="var(--ink2)"><circle cx="200" cy="25" r="10"/><circle cx="120" cy="85" r="10"/><circle cx="280" cy="85" r="10"/><circle cx="80" cy="145" r="10"/><circle cx="160" cy="145" r="10" fill="var(--ok-soft)" stroke="var(--ok)"/><circle cx="240" cy="145" r="10"/><circle cx="320" cy="145" r="10"/></g>
+<text x="160" y="149" text-anchor="middle" font-size="10" fill="var(--ok)">G</text>
+<g fill="var(--ink2)"><text x="360" y="30">depth 0 (the start)</text><text x="360" y="89">depth 1</text><text x="360" y="149">depth 2: shallowest goal G, so d = 2</text><text x="360" y="199">… the tree may go deeper: m</text></g>
+<text x="205" y="60" fill="var(--accent)">b = 2 children each</text>
+</svg><figcaption>b = branching factor (children per node), d = depth of the shallowest goal, m = maximum depth of the tree (can be infinite).</figcaption></figure>
+<ul>
+<li><b>b</b>, the <span class="term">branching factor</span>: how many children each node has (at most). In Romania, b is about 3 or 4.</li>
+<li><b>d</b>: the <span class="term">depth</span> of the shallowest (or least-cost) solution, i.e. how many steps away the goal is.</li>
+<li><b>m</b>: the <span class="term">maximum depth</span> of the whole tree. If you can drive in circles, m is infinite.</li>
+</ul>
+<h3>Why numbers like b<sup>d</sup> appear (and why they're scary)</h3>
+<p>If every node has b children, then level 0 has 1 node, level 1 has b nodes, level 2 has b × b = b² nodes, level 3 has b³, and level d has <b>b<sup>d</sup></b> nodes. That is <span class="term">exponential growth</span>. With b = 10:</p>
+<div class="tbl-wrap"><table class="mono"><tr><th>depth d</th><th>nodes at that level (10<sup>d</sup>)</th></tr><tr><td>2</td><td>100</td></tr><tr><td>6</td><td>1,000,000</td></tr><tr><td>12</td><td>1,000,000,000,000</td></tr></table></div>
+<p>So when the table says an algorithm needs O(b<sup>d</sup>) memory, that's a warning sign: just a few extra levels can make it impossible. To get a feel for it: a computer creating nodes at 100 MB per second would fill 8,640 GB of memory in one day. O(bd), on the other hand, is tiny: 10 × 12 = 120. Read “O(…)” as “grows roughly like…”.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Uninformed search (no hints about where the goal is)</div>
+<h2 id="bfs" data-short="Breadth-first search">Breadth-first search (BFS)</h2>
+<p><b>Idea:</b> explore level by level. First the start, then everything one step away, then everything two steps away, and so on.</p>
+<div class="analogy">Drop a stone in a pond: the ripple spreads outward in circles, reaching everything 1 metre away before anything 2 metres away. BFS spreads through the tree the same way.</div>
+<p><b>How it chooses:</b> the fringe is a <span class="term">FIFO queue</span> (first in, first out). New nodes join the <b>back</b> of the queue; we always take from the <b>front</b>. Like a queue at a bank, whoever has been waiting longest goes next.</p>
+<p>We'll use a small example tree. A has children B and C; B has D and E; C has F and G; and so on down to H…O.</p>
+<figure class="fig"><svg viewBox="0 0 560 200" style="max-width:560px;font-family:var(--font)" font-size="13">
+<g stroke="var(--line2)"><line x1="280" y1="25" x2="150" y2="85"/><line x1="280" y1="25" x2="410" y2="85"/><line x1="150" y1="85" x2="85" y2="145"/><line x1="150" y1="85" x2="215" y2="145"/><line x1="410" y1="85" x2="345" y2="145"/><line x1="410" y1="85" x2="475" y2="145"/>
+<line x1="85" y1="145" x2="55" y2="190"/><line x1="85" y1="145" x2="115" y2="190"/><line x1="215" y1="145" x2="185" y2="190"/><line x1="215" y1="145" x2="245" y2="190"/><line x1="345" y1="145" x2="315" y2="190"/><line x1="345" y1="145" x2="375" y2="190"/><line x1="475" y1="145" x2="445" y2="190"/><line x1="475" y1="145" x2="505" y2="190"/></g>
+<g fill="var(--panel)" stroke="var(--ink2)"><circle cx="280" cy="25" r="14"/><circle cx="150" cy="85" r="14"/><circle cx="410" cy="85" r="14"/><circle cx="85" cy="145" r="14"/><circle cx="215" cy="145" r="14"/><circle cx="345" cy="145" r="14"/><circle cx="475" cy="145" r="14"/></g>
+<g text-anchor="middle" fill="var(--ink)" font-weight="600"><text x="280" y="30">A</text><text x="150" y="90">B</text><text x="410" y="90">C</text><text x="85" y="150">D</text><text x="215" y="150">E</text><text x="345" y="150">F</text><text x="475" y="150">G</text></g>
+<g text-anchor="middle" fill="var(--muted)" font-size="11"><text x="55" y="200">H</text><text x="115" y="200">I</text><text x="185" y="200">J</text><text x="245" y="200">K</text><text x="315" y="200">L</text><text x="375" y="200">M</text><text x="445" y="200">N</text><text x="505" y="200">O</text></g>
+</svg><figcaption>Our example tree. Children are listed left to right.</figcaption></figure>
+<p>Let's run BFS and say out loud what happens at each step:</p>
+<ol class="steps">
+<li>Start: the fringe holds just the root. <span class="fringe">[A]</span></li>
+<li>Take the front node, <b>A</b>. Not the goal, so expand it: its children B and C go to the <b>back</b>. <span class="fringe">[B, C]</span></li>
+<li>Take the front node, <b>B</b>. Expand it: D and E go to the back, <i>behind</i> C. <span class="fringe">[C, D, E]</span></li>
+<li>Take the front node, <b>C</b>, which has been waiting longer than D and E. Its children F and G go to the back. <span class="fringe">[D, E, F, G]</span></li>
+<li>Now every node one level down has been done, and we start on level 2 (D, then E, then F…). Their children H, I, J… pile up at the back.</li>
+</ol>
+<p>Order of expansion: A, B, C, D, E, F, G, H, … exactly level by level, left to right.</p>
+
+<h3>Is BFS any good? Reasoning through the four questions</h3>
+<ul>
+<li><b>Complete? Yes</b> (as long as b is finite). It sweeps every level fully before moving down, so if a goal exists at depth d, BFS will reach level d eventually. It can't get lost down an infinite branch, because it never goes deep before finishing shallow levels.</li>
+<li><b>Optimal? Only if every step costs the same.</b> BFS finds the goal with the <i>fewest steps</i>. If every step costs 1, fewest steps = cheapest. But on the Romania map roads have different lengths, and a route with more cities can be shorter in km (remember 418 vs 450). So BFS is optimal only when step costs are all equal.</li>
+<li><b>Time: O(b<sup>d+1</sup>).</b> It may generate every node up to the goal's level: 1 + b + b² + … + b<sup>d</sup>, plus, because the goal test happens when a node is taken off the fringe, most of the children of level d too. That's where the extra +1 comes from. The important point is that it's <b>exponential</b>.</li>
+<li><b>Space: O(b<sup>d+1</sup>).</b> This is BFS's real problem. To go level by level it must <b>keep a whole level in memory</b> at once, and the bottom level is enormous. Memory, not time, is what usually stops BFS in practice.</li>
+</ul>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>On the tree above, which node does BFS expand <b>immediately after F</b>? And what is the fringe right after expanding D?</p>
+<details><summary></summary><div>After F comes <b>G</b> (still level 2). After expanding D: the fringe was [D, E, F, G]; remove D and add its children H, I at the back, giving <span class="fringe">[E, F, G, H, I]</span>.</div></details></div></div>
+
+<h2 id="dfs" data-short="Depth-first search">Depth-first search (DFS)</h2>
+<p><b>Idea:</b> go as deep as possible down one branch before trying any other. Only when you hit a dead end do you back up and try the next branch.</p>
+<div class="analogy">Exploring a maze with one rule: always take the first unexplored corridor; if you hit a dead end, walk back to the last junction and take the next corridor there. You go deep first and only backtrack when you have to.</div>
+<p><b>How it chooses:</b> the fringe is a <span class="term">LIFO stack</span> (last in, first out). New children go on the <b>top</b>, and we always take from the top, so the newest (deepest) node always goes next.</p>
+<ol class="steps">
+<li><span class="fringe">[A]</span>. Take A and put its children on top: <span class="fringe">[B, C]</span>.</li>
+<li>Take the top, <b>B</b>. Its children D and E go on <b>top</b>, in front of C: <span class="fringe">[D, E, C]</span>.</li>
+<li>Take <b>D</b>. Its children H, I go on top: <span class="fringe">[H, I, E, C]</span>.</li>
+<li>Take <b>H</b>. It's a leaf (no children), so nothing is added: <span class="fringe">[I, E, C]</span>.</li>
+<li>Take <b>I</b>, also a leaf: <span class="fringe">[E, C]</span>. We've finished D's subtree, so we “back up”: the next item is E.</li>
+<li>Take <b>E</b>, add J, K on top: <span class="fringe">[J, K, C]</span>. Then J, then K, and only then C.</li>
+</ol>
+<p>Order: A, B, D, H, I, E, J, K, C, F, L, M, G, N, O. Compare with BFS: DFS finishes the whole left half before touching C.</p>
+
+<h3>Is DFS any good?</h3>
+<ul>
+<li><b>Space: O(bm), tiny.</b> This is DFS's great strength. At any moment it only stores the current path from the root (at most m nodes deep) plus the unexplored siblings at each level (up to b per level), so about b × m nodes. Once a subtree is fully explored it can be thrown away. With b = 10 and m = 12, that's about 120 nodes, versus a trillion for BFS.</li>
+<li><b>Complete? No.</b> If a branch is infinitely deep, or loops (Arad → Sibiu → Arad → Sibiu…), DFS dives down it forever and never comes back to try other branches. It <i>is</i> complete in finite trees if we stop it revisiting states on the current path.</li>
+<li><b>Optimal? No.</b> It returns the first goal it bumps into. That might be very deep and expensive, even if there's a shallow cheap goal in a branch it hasn't looked at yet.</li>
+<li><b>Time: O(b<sup>m</sup>).</b> In the worst case it explores the entire tree down to depth m, which is terrible if m is much bigger than d. (But if there are many solutions, it can get lucky and find one fast.)</li>
+</ul>
+<div class="box trap"><span class="t">A classic exam trap</span>DFS uses <b>m</b> (maximum depth) in its formulas, not d. But a question may use the letter d for “depth” anyway. Then look for the <b>pattern</b>: DFS is exponential in time but linear in space, so Time O(b<sup>d</sup>), Space O(bd). If an option has exponential space, that's BFS, not DFS.</div>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q5 asked for DFS's time and space complexity using b and d. The answer was Time O(b<sup>d</sup>), Space O(bd).</div>
+
+<h2 id="dls-ids" data-short="Depth-limited & iterative deepening">Fixing DFS: depth limits and iterative deepening</h2>
+<h3>Depth-limited search (DLS)</h3>
+<p>DFS's problem is infinite branches, so put a fence on how deep it may go: a <span class="term">depth limit</span> <b>l</b>. Nodes at depth l are treated as if they have no children. Now DFS can't fall forever.</p>
+<p>But a new problem appears. If the goal is at depth 5 and the limit is 3, we won't find it. So DLS can finish in three ways:</p>
+<ul><li><b>solution</b>: found it;</li><li><b>failure</b>: explored everything and there truly is no solution;</li><li><b>cutoff</b>: didn't find it, but only because of the fence. A solution <i>might</i> exist deeper.</li></ul>
+<p>DLS is complete only if l ≥ d. Time O(b<sup>l</sup>), space O(bl), not optimal.</p>
+<h3>Iterative deepening search (IDS)</h3>
+<p>We usually don't know how deep the goal is, so we try every limit in turn: run DLS with limit 0, then 1, then 2, then 3… until it stops saying “cutoff”.</p>
+<pre>for depth = 0, 1, 2, … :
+    result ← DEPTH-LIMITED-SEARCH(problem, depth)
+    if result ≠ cutoff: return result</pre>
+<p>Walk it through on the tree, looking for M (which is at depth 3):</p>
+<ol class="steps"><li>Limit 0: look at A only. Not M. Cutoff.</li><li>Limit 1: start again from scratch; look at A, B, C. Cutoff.</li><li>Limit 2: start again; A, B, D, E, C, F, G. Cutoff.</li><li>Limit 3: start again; A, B, D, H, I, E, J, K, C, F, L, <b>M</b>. Found it on the 4th iteration.</li></ol>
+<p>IDS takes the best of both worlds:</p>
+<ul><li>Like DFS, each iteration is depth-first, so memory is only <b>O(bd)</b>.</li><li>Like BFS, it finishes all of depth k before trying depth k + 1, so it's <b>complete</b> and finds the <b>shallowest</b> goal (optimal when steps cost 1).</li></ul>
+<p><b>“But it keeps redoing the top of the tree, isn't that wasteful?”</b> Surprisingly little. Most of the nodes in a tree are at the bottom level. With b = 10, d = 5, the last level alone has 100,000 nodes, while all the levels above it together have only about 11,000. Repeating the small upper levels a few times adds roughly <b>11%</b> extra work (123,450 nodes vs 111,110). So IDS uses only a little memory and not much more time than the other blind methods.</p>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>A goal is at depth 4. How many iterations does IDS run, and what are the limits?</p>
+<details><summary></summary><div>Five iterations, with limits 0, 1, 2, 3, 4. The goal is found during the fifth.</div></details></div></div>
+
+<h2 id="ucs" data-short="Uniform-cost search">Uniform-cost search (UCS): when steps have different costs</h2>
+<p>BFS finds the route with the fewest <i>steps</i>, but we care about kilometres. <b>Uniform-cost search</b> fixes this by always expanding the node with the <b>lowest path cost so far, g(n)</b>.</p>
+<div class="analogy">Imagine several friends setting off from Arad, each following a different route. At every moment you advance only the friend who has driven the <b>least</b> so far. The first friend to <i>arrive</i> at Bucharest while being the least-travelled must have used the shortest route.</div>
+<ol class="steps">
+<li>Fringe: Arad (g = 0). Expand Arad, adding Zerind (75), Timisoara (118), Sibiu (140).</li>
+<li>Lowest g is <b>Zerind (75)</b>. Expand it, adding Oradea (75 + 71 = 146) and Arad again (150).</li>
+<li>Lowest g now is <b>Timisoara (118)</b>, not Sibiu: 118 &lt; 140. Expand it, adding Lugoj (229) and Arad (236).</li>
+<li>Lowest is <b>Sibiu (140)</b>. Expand it… and so on. UCS eventually reaches Bucharest by the 418 km route.</li>
+</ol>
+<p>UCS is <b>complete and optimal</b> (as long as every step costs at least some small positive amount). If every step costs 1, UCS behaves exactly like BFS. Its downside is that it explores in every direction equally, including <i>away</i> from Bucharest (it expanded Zerind and Timisoara first, which head north and west!). It has no idea where the goal is. Fixing that is what heuristics are for.</p>
+
+<h2 id="compare" data-short="Comparison">Putting the uninformed algorithms side by side</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Criterion</th><th>BFS</th><th>Uniform-cost</th><th>DFS</th><th>Depth-limited</th><th>Iterative deepening</th></tr>
+<tr><td>Complete?</td><td>Yes*</td><td>Yes*</td><td>No</td><td>Yes, if l ≥ d</td><td>Yes</td></tr>
+<tr><td>Time</td><td>b<sup>d+1</sup></td><td>b<sup>⌈C*/ε⌉</sup></td><td>b<sup>m</sup></td><td>b<sup>l</sup></td><td>b<sup>d</sup></td></tr>
+<tr><td>Space</td><td>b<sup>d+1</sup></td><td>b<sup>⌈C*/ε⌉</sup></td><td>bm</td><td>bl</td><td>bd</td></tr>
+<tr><td>Optimal?</td><td>Yes (equal step costs)</td><td>Yes</td><td>No</td><td>No</td><td>Yes (equal step costs)</td></tr>
+</table></div>
+<p class="small muted">* BFS: if b is finite. UCS: if every step cost is at least some small positive number ε (epsilon).</p>
+<p>The UCS entry looks scary, so read it slowly. C* is the cost of the best solution. ε is the smallest possible step cost. So C*/ε is “how many steps the best route could take if every step were as cheap as possible”. UCS behaves like BFS down to that many levels, which is why it has the same b-to-the-power shape.</p>
+<p>You don't need to memorise this as a grid of symbols. Each entry follows from the picture of how the algorithm moves: BFS keeps whole levels (exponential memory, but thorough); DFS keeps one path (linear memory, but can get lost); IDS repeats DFS with growing fences (gets both benefits); UCS orders by cost (optimal with unequal costs).</p>
+
+<h2 id="graph" data-short="Repeated states">Repeated states and graph search</h2>
+<p>Remember Arad appearing twice in the tree? Exploring the same state again and again is pure waste, and it can be enormous. In fact, not noticing repeats can turn a problem that should take a handful of steps into one that takes an exponential number. Here is how. If each state can be reached in two ways, the tree doubles at every level even though the map is a simple line.</p>
+<p>The fix is to keep a second list, the <span class="term">closed set</span> (or “explored set”), of states we've already expanded. Before expanding a node, check: is its state already closed? If so, skip it. This is called <span class="term">graph search</span>:</p>
+<pre>closed ← empty set
+loop:
+    if fringe is empty: return failure
+    node ← REMOVE-FRONT(fringe)
+    if GOAL-TEST(node.state): return node
+    if node.state is not in closed:
+        add node.state to closed
+        add all children of node to fringe</pre>
+<p>Trade-off: it needs memory for the closed list, but it can be exponentially faster than tree search.</p>
+<details class="qa worked" open><summary>Worked: DFS from Arad to Bucharest, tree search vs graph search</summary><div>
+<p>Children are generated in alphabetical order, and DFS always takes the newest node.</p>
+<p><b>Tree search (no closed list):</b></p>
+<ol class="steps">
+<li>Expand Arad: children Sibiu, Timisoara, Zerind. <span class="fringe">[Sibiu, Timisoara, Zerind]</span></li>
+<li>Expand Sibiu: children Arad, Fagaras, Oradea, Rimnicu Vilcea go on top. <span class="fringe">[Arad, Fagaras, Oradea, Rimnicu, Timisoara, Zerind]</span></li>
+<li>Take the top: <b>Arad</b> again. Expand it, and Sibiu goes back on top…</li>
+<li>Then Sibiu, then Arad, then Sibiu… <b>forever</b>. DFS never reaches Bucharest. This is the “DFS is not complete” problem in action.</li>
+</ol>
+<p><b>Graph search (with a closed list):</b></p>
+<ol class="steps">
+<li>Expand Arad. closed = {Arad}. <span class="fringe">[Sibiu, Timisoara, Zerind]</span></li>
+<li>Expand Sibiu. closed = {Arad, Sibiu}. <span class="fringe">[Arad, Fagaras, Oradea, Rimnicu, Timisoara, Zerind]</span></li>
+<li>Take Arad: it's already in closed, so <b>skip it</b>.</li>
+<li>Take Fagaras and expand it. closed = {Arad, Sibiu, Fagaras}. Its children Bucharest and Sibiu go on top: <span class="fringe">[Bucharest, Sibiu, Oradea, …]</span></li>
+<li>Take Bucharest: goal! Path Arad → Sibiu → Fagaras → Bucharest (450 km; DFS isn't optimal, but at least it finished).</li>
+</ol>
+<p>One small list turned an infinite search into a 4-step one. You can watch both versions in the visualiser below (DFS on Romania, switching between the two modes).</p></div></details>
+
+<h2 id="visualiser" data-short="Interactive visualiser">Practise: step through the algorithms yourself</h2>
+<p>Everything above is easier to understand when you watch it. Pick an algorithm and press <b>Step</b> repeatedly. The log shows the fringe after every step, so try to predict the next line <i>before</i> you press.</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<div class="box exam"><span class="t">Suggested exercises</span><ol>
+<li>BFS on the A–O tree with goal M: write each fringe on paper first, then check.</li>
+<li>DFS on the Romania map with <i>tree search</i>: watch it loop between Arad and Sibiu, then switch to graph search.</li>
+<li>UCS from Arad to Bucharest: confirm it finds 418.</li>
+</ol></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Informed search (using a hint)</div>
+<h2 id="heuristics" data-short="Heuristics">Heuristics: giving the search a sense of direction</h2>
+<p>Every algorithm so far was <b>blind</b>. The proper word is <span class="term">uninformed</span>: they have no information about where the goal is. UCS cheerfully explored Zerind and Timisoara even though they lead away from Bucharest. A human would never do that, because we have a rough sense of where the goal is.</p>
+<p>We can give the computer that sense with a <span class="term">heuristic function</span>, written <b>h(n)</b>: an <i>estimate</i> of how much it will still cost to get from node n to the goal. In everyday words, a heuristic is a <b>rule of thumb</b>: a quick hint, based on knowledge of this particular problem, about which direction the goal lies in.</p>
+<p>For Romania, the natural hint is the <b>straight-line distance</b> to Bucharest, “as the crow flies”. That's the table next to the map: h(Arad) = 366, h(Sibiu) = 253, h(Fagaras) = 178, h(Pitesti) = 98, h(Bucharest) = 0, and so on. We write it h<sub>SLD</sub>.</p>
+<div class="two">
+<div class="box"><span class="t">g(n): the past</span>The <b>actual</b> cost already paid to reach n from the start. Known exactly. (Sum of road lengths so far.)</div>
+<div class="box"><span class="t">h(n): the future</span>An <b>estimate</b> of the cost still to pay from n to the goal. Just a guess. (Straight-line distance.)</div>
+</div>
+<p>Why is h only an estimate? Because roads aren't straight. From Sibiu the straight-line distance is 253 km, but the actual cheapest road route is 278 km. The heuristic is a useful hint, not the truth.</p>
+
+<h2 id="greedy" data-short="Greedy best-first">Greedy best-first search: chase the hint</h2>
+<p><b>Rule:</b> always expand the node that <b>looks closest to the goal</b>, the one with the smallest h(n). Ignore how far you've already driven. So f(n) = h(n).</p>
+<p>Let's run it from Arad, explaining each choice:</p>
+<ol class="steps">
+<li>Expand <b>Arad</b>. Its neighbours and their h: Sibiu 253, Timisoara 329, Zerind 374. The smallest h is Sibiu.</li>
+<li>Expand <b>Sibiu</b>. New neighbours: Arad 366, Fagaras 178, Oradea 380, Rimnicu Vilcea 193. Of everything on the fringe, the smallest h is <b>Fagaras (178)</b>: it looks closest.</li>
+<li>Expand <b>Fagaras</b>. New neighbours: Sibiu 253, Bucharest 0. The smallest h is Bucharest.</li>
+<li>Take <b>Bucharest</b>: it's the goal. Route: Arad → Sibiu → Fagaras → Bucharest.</li>
+</ol>
+<p>Fast: only 3 expansions. But add up the cost: 140 + 99 + 211 = <b>450 km</b>. The best route is 418 km. Greedy was <b>fooled</b>: Fagaras looked closer to Bucharest as the crow flies, but the road from Fagaras to Bucharest is long (211 km). Greedy never looks back at how much a route has cost, so it can't notice.</p>
+<p>Worse, greedy can get <b>stuck in loops</b>. For example, suppose you are trying to reach Fagaras from Iasi. Neamt looks closer than Vaslui, so it goes to Neamt, which is a dead end that only leads back to Iasi, then Neamt again, forever. Greedy is complete only in finite spaces with repeated-state checking.</p>
+<p><b>Properties:</b> not complete · not optimal · time and space O(b<sup>m</sup>), though a good heuristic can make it dramatically faster in practice.</p>
+
+<h2 id="astar" data-short="A* search">A* search: the best of both</h2>
+<p>UCS uses only the past (g): it's optimal but wanders aimlessly. Greedy uses only the future (h): it's fast but gets fooled. <b>A*</b> adds them together:</p>
+<div class="formula">f(n) = g(n) + h(n)<span class="cap">cost already paid to reach n + estimated cost still to pay from n = estimated total cost of the cheapest route that goes through n</span></div>
+<div class="analogy">Choosing between two half-finished trips: one has used 100 km and is 300 km from the goal; another has used 250 km but is only 100 km away. Neither number alone tells you which is better. The total estimate does: 400 vs 350, so the second trip is more promising.</div>
+<p>A* always expands the node with the <b>smallest f</b>. Let's run it from Arad slowly. This is the most important worked example of the chapter, so read every line.</p>
+<ol class="steps">
+<li><b>Start</b>: Arad has g = 0, h = 366, so f = 366. Expand it. Its children:<br>Sibiu: g = 140, h = 253, f = <b>393</b>; Timisoara: g = 118, h = 329, f = 447; Zerind: g = 75, h = 374, f = 449.<br>Fringe: Sibiu 393, Timisoara 447, Zerind 449.</li>
+<li>Smallest f is <b>Sibiu (393)</b>. Expand it. To get each child's g, add the road length to Sibiu's g of 140:<br>Arad: g = 280, f = 280 + 366 = 646; Fagaras: g = 239, f = 239 + 178 = 417; Oradea: g = 291, f = 291 + 380 = 671; Rimnicu Vilcea: g = 220, f = 220 + 193 = <b>413</b>.</li>
+<li>Smallest f on the whole fringe is <b>Rimnicu Vilcea (413)</b>. Expand it:<br>Craiova: g = 220 + 146 = 366, f = 366 + 160 = 526; Pitesti: g = 220 + 97 = 317, f = 317 + 98 = <b>415</b>; Sibiu: g = 300, f = 553.</li>
+<li>Smallest f is <b>Pitesti (415)</b>. Expand it:<br><b>Bucharest</b>: g = 317 + 101 = 418, h = 0, f = <b>418</b>; Craiova: 615; Rimnicu Vilcea: 607.</li>
+<li>Smallest f is now <b>Fagaras (417)</b>, which has been waiting since step 2. Expand it:<br>Bucharest again, via Fagaras: g = 239 + 211 = 450, f = 450; Sibiu: 591.</li>
+<li>Smallest f on the fringe is <b>Bucharest (418)</b>. We take it off the fringe, it's the goal, done. Route: Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, <b>418 km</b>, the optimal route.</li>
+</ol>
+<div class="box idea"><span class="t">Look closely at step 5</span>A* <i>generated</i> a Bucharest node with f = 450 (via Fagaras). It did <b>not</b> stop there, because A* only stops when the goal is <b>chosen from the fringe</b>, not when it's first generated. Since 418 &lt; 450, the better Bucharest node is chosen first. If you stopped as soon as you saw the goal, you'd get the wrong answer.</div>
+<div class="box exam"><span class="t">In the exam</span>The A* slides write Pitesti as 417 = 317 + 100, because they use h(Pitesti) = 100 from another edition of the textbook. On the slides, Fagaras and Pitesti therefore tie at 417. The map's own table, and Mock 1 Q15, use h(Pitesti) = 98. Either way the final route is the same 418 km. Always use the numbers the question gives you.</div>
+<div class="try"><div class="head">Try it yourself (an exam question: Mock 1 Q15)</div><div class="body"><p>A* is run from <b>Craiova</b> to Bucharest. What is f(Pitesti) after Craiova is expanded?</p>
+<details><summary></summary><div>Craiova is now the start, so g(Craiova) = 0. The road Craiova → Pitesti is 138, so g(Pitesti) = 138, and h(Pitesti) = 98. f = 138 + 98 = <b>236</b>. Common wrong answers: 98 (only h), 138 (only g), 415 (copying the Arad example's g).</div></details></div></div>
+
+<h2 id="admissible" data-short="Admissibility & optimality">Why A* finds the cheapest route: admissible heuristics</h2>
+<p>A* is only guaranteed to find the optimal route if its heuristic is <span class="term">admissible</span>.</p>
+<div class="box ok"><span class="t">Definition</span>A heuristic is <b>admissible</b> if it <b>never overestimates</b> the true cost to reach the goal: h(n) ≤ the real cheapest cost from n, for every n. (And h ≥ 0, so h(goal) = 0.) An admissible heuristic is <b>optimistic</b>: it may say “you're closer than you are”, but never “you're further than you are”.</div>
+<p>Is straight-line distance admissible? Yes. A straight line is the shortest possible distance between two points, so no road can ever be shorter. The road distance is always ≥ the straight-line distance.</p>
+<h3>Why optimism guarantees the best answer: an intuition</h3>
+<p>Suppose the cheapest route costs 418, and some worse route to the goal costs 450.</p>
+<ul>
+<li>Every node on the cheap route has an f-value of <b>at most 418</b>. Its g is the true cost so far, and its h is optimistic, so g + h can't exceed the true total of 418.</li>
+<li>The worse goal node has f = 450 (at the goal h = 0, so f is just its true cost).</li>
+<li>A* always picks the smallest f. So while any node of the 418 route is still waiting on the fringe (with f ≤ 418), A* will pick it before the 450 goal. The cheap route always gets finished first.</li>
+</ul>
+<p>Now see what goes wrong if h <b>over</b>estimates. If h(Pitesti) were, say, 200 (too pessimistic), Pitesti's f would become 317 + 200 = 517, higher than the Fagaras route's 450. A* would take the 450 route and return a worse answer. Overestimating can hide the best path.</p>
+<p>Here is another way to picture A*. BFS spreads out in layers by number of steps. A* spreads out in layers by f-value, like the contour lines on a hiking map. Call the cost of the best route C* (here 418). Then A* expands <b>every</b> node with f below C*, <b>some</b> nodes with f exactly C*, and <b>none</b> with f above C*. It never wastes time on nodes that are clearly worse than the best route.</p>
+<div class="box exam"><span class="t">In the exam</span>The slides call these layers “f-contours”. A select-all question may list: A* expands all nodes with f(n) &lt; C*, expands no nodes with f(n) &gt; C*, and is optimal (with an admissible h). All three are true.</div>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Complete</th><th>Optimal</th><th>Time</th><th>Space</th></tr>
+<tr><td>Greedy best-first</td><td>No</td><td>No</td><td>O(b<sup>m</sup>)</td><td>O(b<sup>m</sup>)</td></tr>
+<tr><td>A*</td><td>Yes</td><td>Yes (admissible h). Also “optimally efficient”: no other method that uses the same h is guaranteed to expand fewer nodes</td><td>exponential (depends how good h is)</td><td>keeps all nodes in memory, its main weakness</td></tr>
+</table></div>
+
+<h3>Inventing heuristics: the 8-puzzle</h3>
+<p>Romania came with a ready-made heuristic (straight-line distance). For other problems you have to invent one. Take the 8-puzzle: eight numbered tiles in a 3 × 3 frame with one blank; you slide tiles into the blank until they're in order.</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Current state</p><pre style="margin:4px 0;max-width:140px;text-align:center">7 2 4
+5 _ 6
+8 3 1</pre></div>
+<div><p class="small muted" style="margin:0">Goal state</p><pre style="margin:4px 0;max-width:140px;text-align:center">_ 1 2
+3 4 5
+6 7 8</pre></div></div>
+<p>Two natural heuristics:</p>
+<ol class="steps">
+<li><b>h₁ = number of misplaced tiles.</b> Compare each tile's position with the goal. Every one of the 8 tiles is in the wrong place, so <b>h₁ = 8</b>. It's admissible: each misplaced tile needs at least one move.</li>
+<li><b>h₂ = total Manhattan distance</b>: for each tile, count rows + columns to its goal square. Tile 1: from bottom-right to top-middle = 2 rows + 1 column = 3. Tile 2: top-middle to top-right = 1. Tile 3: bottom-middle to middle-left = 1 + 1 = 2. Tile 4: top-right to middle-middle = 1 + 1 = 2. Tile 5: middle-left to middle-right = 2. Tile 6: middle-right to bottom-left = 1 + 2 = 3. Tile 7: top-left to bottom-middle = 2 + 1 = 3. Tile 8: bottom-left to bottom-right = 2. Total <b>h₂ = 3 + 1 + 2 + 2 + 2 + 3 + 3 + 2 = 18</b>. It's admissible: a tile moves one square per move, so it needs at least its Manhattan distance in moves.</li>
+</ol>
+<p>Both are optimistic, but h₂ is always ≥ h₁, so it's closer to the true cost (the real solution here takes 26 moves). We say h₂ <b>dominates</b> h₁, and A* with h₂ expands far fewer nodes. A handy trick for inventing admissible heuristics: solve an <b>easier (relaxed) version</b> of the problem. If tiles could jump anywhere, the cost would be exactly h₁; if they could slide through each other, it would be exactly h₂. A relaxed problem's cost can never be more than the real one, so it's always admissible.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Pulling it together</div>
+<h2 id="summary" data-short="Summary & exam guide">Summary and exam guide</h2>
+<ul>
+<li>A search problem = initial state + actions (successor function) + goal test + path cost. Search builds a tree of nodes (a state plus its history).</li>
+<li>Every algorithm runs the same loop over a fringe; they differ only in which node they choose next.</li>
+<li>BFS (FIFO): complete, optimal for equal costs, but exponential memory. DFS (LIFO): tiny memory, but incomplete and not optimal. IDS: DFS with growing limits, giving both benefits. UCS (lowest g): optimal with unequal costs.</li>
+<li>Graph search remembers explored states to avoid repeats.</li>
+<li>Heuristic h(n) = estimated cost to the goal. Greedy (lowest h): fast but can be fooled. A* (lowest g + h): complete and optimal when h is admissible (never overestimates).</li>
+</ul>
+<div class="box exam"><span class="t">How questions on this topic look, and how to attack them</span>
+<ul>
+<li><b>“Compute f for node X”</b>: find g by adding road lengths from the <i>given</i> start, look up h in the table, and add them. Double-check which city is the start.</li>
+<li><b>“Which node is expanded next?”</b>: list the fringe with each node's key (g, h or f, depending on the algorithm) and pick the smallest.</li>
+<li><b>“Time/space complexity of X”</b>: picture how X moves. Whole levels means exponential space; one path means linear space.</li>
+<li><b>“Is X complete/optimal?”</b>: think of the failure case. Infinite branches break DFS; unequal costs break BFS; overestimating h breaks A*.</li>
+</ul></div>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>In your own words: why is BFS not optimal on the Romania map, even though it finds the route with the fewest cities?</summary><div>Because roads have different lengths. Fewest cities isn't fewest kilometres: Arad → Sibiu → Fagaras → Bucharest has 3 roads (450 km), while the 4-road route via Rimnicu Vilcea and Pitesti is shorter (418 km).</div></details>
+<details class="qa"><summary>Why does DFS need so little memory?</summary><div>It only keeps the current path plus the not-yet-tried siblings along that path, about b nodes per level, so b × m in total. Once a branch is finished it's forgotten.</div></details>
+<details class="qa"><summary>A heuristic says h(Sibiu) = 300, but the real cheapest cost from Sibiu is 278. Is it admissible?</summary><div>No: 300 &gt; 278, so it overestimates at Sibiu. One overestimate is enough to break admissibility, and A* could then miss the optimal route.</div></details>
+<details class="qa"><summary>What does A* become if you set h(n) = 0 for every node? And if you ignore g?</summary><div>h = 0 gives f = g, which is uniform-cost search. Ignore g and f = h, which is greedy best-first search.</div></details>
+<details class="qa"><summary>Which uninformed algorithm would you pick for a huge problem where you don't know the solution depth and memory is limited?</summary><div>Iterative deepening: complete, optimal for equal step costs, and only O(bd) memory.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 2</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<p></p>
+<div class="quiz" data-week="2" data-mode="open"></div>
+</div></main>
+</body></html>

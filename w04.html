@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 Agents & Environments · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w04.js"></script>
+<script src="assets/x-w04.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="w04"><main><div class="wrap prose">
+<div class="kicker">Week 4 · Agents and environments · about 60 minutes</div>
+<h1>Agents: things that sense and act</h1>
+<p class="lead">A robot vacuum, a chess program, a spam filter and ChatGPT look nothing alike. But they all do the same three things, again and again: they <b>notice</b> something, they <b>decide</b> what to do, and they <b>do</b> it. This chapter gives you a simple way to describe any AI system in those terms. By the end you will be able to look at any AI and say what it senses, what it can do, how hard its world is, and what kind of "brain" it needs.</p>
+
+<div class="objectives"><b>By the end of this chapter you can</b>
+<ul>
+<li>Explain what an agent is, using the words percept, sensor, actuator, agent function and agent program.</li>
+<li>Explain what "rational" means for an AI, and why a rational agent can still fail.</li>
+<li>Describe any AI task with the four-part PEAS checklist.</li>
+<li>Sort any environment into its type (for example: can the agent see everything? is luck involved?).</li>
+<li>Name the five kinds of agent, from the simplest to the smartest, and say what each one adds.</li>
+<li>Write a problem down precisely so a computer can solve it, and name the four kinds of problem.</li>
+</ul></div>
+
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Weeks 2–3: the search programs you met there are agents.<br><b>Leads to</b> Week 7 (agents that learn) and Week 11 (an agent learning from rewards).<br><b>Big ideas in this chapter</b>: <a href="ideas.html#lookahead">1 · looking ahead</a>, <a href="ideas.html#uncertainty">6 · uncertainty</a>.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 1 · What is an agent?</div>
+<h2 id="agents" data-short="Agents">Sense, decide, act</h2>
+<p>Think about what you do when you cross a road. Your eyes and ears take in information. Your brain decides "it's safe". Your legs carry you across. Then you look again.</p>
+<p>AI uses exactly this picture. Anything that works this way is called an <span class="term">agent</span>.</p>
+<ul>
+<li>The parts that take information <b>in</b> are called <span class="term">sensors</span>. Your sensors are your eyes and ears.</li>
+<li>The parts that change the world (the <b>outputs</b>) are called <span class="term">actuators</span>. Your actuators are your hands, legs and voice.</li>
+<li>Everything outside the agent is its <span class="term">environment</span>: the road, the cars, the weather.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 170" style="max-width:640px;font-family:var(--font)">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+ <rect x="10" y="30" width="200" height="110" rx="12" fill="var(--panel)" stroke="var(--line2)"/><text x="110" y="90" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Environment</text>
+ <rect x="430" y="30" width="200" height="110" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="530" y="80" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Agent</text><text x="530" y="102" text-anchor="middle" font-size="12" fill="var(--muted)">decides: percepts → action</text>
+ <line x1="210" y1="60" x2="425" y2="60" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar)"/><text x="318" y="52" text-anchor="middle" font-size="13" fill="var(--ink2)">percepts (through sensors)</text>
+ <line x1="430" y1="112" x2="215" y2="112" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar)"/><text x="318" y="132" text-anchor="middle" font-size="13" fill="var(--ink2)">actions (through actuators)</text>
+</svg><figcaption>The agent loop: sense (percepts come in), decide, act (actions go out), and repeat.</figcaption></figure>
+<p>The idea is deliberately broad. Here are four very different agents described the same way:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Sensors (what it takes in)</th><th>Actuators (what it can do)</th></tr>
+<tr><td>A person</td><td>eyes, ears, touch</td><td>hands, legs, voice</td></tr>
+<tr><td>A robot vacuum</td><td>a dirt sensor, a bump sensor</td><td>wheels, suction</td></tr>
+<tr><td>A shopping bot (a program, sometimes called a "softbot")</td><td>the web pages it reads</td><td>clicking links, filling in forms</td></tr>
+<tr><td>A thermostat</td><td>a thermometer</td><td>switching the heating on or off</td></tr>
+</table></div>
+
+<h3>Four words you will see a lot</h3>
+<p><b>Percept.</b> What the agent senses at one moment is called a <span class="term">percept</span>. When the vacuum notices "I am in square A and it is dirty", that is one percept.</p>
+<p><b>Percept sequence.</b> Everything the agent has ever sensed, in order, is its <span class="term">percept sequence</span>. It is the agent's full memory of what it has seen.</p>
+<p><b>Agent function.</b> Imagine a giant rule book. For every possible percept sequence, it says which action to take. That rule book is the <span class="term">agent function</span>. It is a description of the behaviour, not real code. Written in maths it looks like <b>f : P* → A</b>, which just means "a rule that turns a history of percepts (P*) into an action (A)".</p>
+<p><b>Agent program.</b> The <span class="term">agent program</span> is the actual code that produces that behaviour. It runs on some physical machine (a computer, a robot body), which is called the <span class="term">architecture</span>.</p>
+<div class="formula">Agent = Architecture + Program</div>
+<div class="analogy">A recipe written in a book is like the agent function: it describes what should happen. A cook following it in a kitchen is like the agent program: it actually makes it happen. The kitchen itself is the architecture.</div>
+
+<h3>A tiny example: the two-square vacuum world</h3>
+<p>Picture a floor with only two squares, A and B. Each square is either clean or dirty. The vacuum can sense two things: which square it is in, and whether that square is dirty. So a percept looks like [A, Dirty]. It can do four things: move <b>Left</b>, move <b>Right</b>, <b>Suck</b> up dirt, or do nothing (<b>NoOp</b>, short for "no operation").</p>
+<p>We could write the agent function as a table. Each row is one possible history and the action for it:</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:420px"><tr><th>Percept sequence</th><th>Action</th></tr>
+<tr><td>[A, Clean]</td><td>Right</td></tr><tr><td>[A, Dirty]</td><td>Suck</td></tr><tr><td>[B, Clean]</td><td>Left</td></tr><tr><td>[B, Dirty]</td><td>Suck</td></tr><tr><td>[A, Clean], [A, Clean]</td><td>Right</td></tr><tr><td>[A, Clean], [A, Dirty]</td><td>Suck</td></tr><tr><td>…</td><td>…</td></tr></table></div>
+<p>Do you see the problem? The table never ends. Every new step adds more possible histories. But look at what the table actually does. We can say the same thing in four lines of code:</p>
+<pre>function REFLEX-VACUUM-AGENT([location, status]):
+    if status = Dirty: return Suck
+    else if location = A: return Right
+    else if location = B: return Left</pre>
+<div class="box idea"><span class="t">Key idea</span>A table of every situation would be impossibly big. The real job of AI is to get good behaviour out of a <b>small program</b> instead of a huge table.</div>
+
+<h3>What makes an agent "intelligent"?</h3>
+<p>A thermostat is an agent, but nobody calls it intelligent. Four abilities make the difference. Here is each one with an everyday picture:</p>
+<ul>
+<li><b>Autonomy</b>: it works on its own, without a person controlling each step. A robot vacuum cleans the house while you are out.</li>
+<li><b>Reactivity</b>: it notices changes and responds in time. A self-driving car brakes when someone steps into the road.</li>
+<li><b>Proactiveness</b>: it takes the first step towards its goals instead of only reacting. A phone assistant reminds you about a meeting before you ask.</li>
+<li><b>Social ability</b>: it communicates and works with other agents or people. Trading programs negotiate prices with each other.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q9 asked which is <b>not</b> a characteristic of an intelligent agent. The answer was "ability to play board games". Playing games is something an agent might <i>do</i> (an application), not one of the four characteristics. The lecture's examples of agents are robotics, software agents and virtual assistants.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Rationality</div>
+<h2 id="rationality" data-short="Rationality">What does "doing the right thing" mean?</h2>
+<p>We want our agents to be <span class="term">rational</span>. In everyday English that word is vague. In AI it has a precise meaning, and we will build it up in steps.</p>
+<p>Suppose you judge a taxi driver. Is it fair to judge them on:</p>
+<ol class="steps">
+<li><b>What counts as a good job?</b> Arriving safely and on time? Cheaply? You need to agree on a score first. This is the <b>performance measure</b>.</li>
+<li><b>What did they know before the trip?</b> A driver new to the city doesn't know the shortcuts. This is the agent's <b>prior knowledge</b>.</li>
+<li><b>What could they actually do?</b> You can't blame a car for not flying over traffic. These are the <b>actions available</b>.</li>
+<li><b>What had they seen so far?</b> If a road closure sign was hidden, they couldn't react to it. This is the <b>percept sequence to date</b>.</li>
+</ol>
+<p>Those four things together decide what the "right" action is at any moment. Put them into one sentence and you get the definition:</p>
+<div class="box idea"><span class="t">Definition: a rational agent</span>For each possible percept sequence, a rational agent should select an action that is <b>expected</b> to maximise its performance measure, given the evidence provided by the percept sequence and whatever built-in knowledge the agent has.</div>
+<p>In plain words: <b>a rational agent makes the best choice it can, based on what it has seen and what it knows.</b></p>
+
+<h3>Rational does not mean perfect</h3>
+<p>The most important word in the definition is <b>expected</b>. The agent picks the action that should work out best on average. It can still be unlucky.</p>
+<div class="analogy">You look both ways. The road is clear. You cross. A car you could not possibly have seen comes round the corner and splashes you with water. Did you act rationally? <b>Yes.</b> You made the best decision with the information you had. You just could not see the future.</div>
+<ul>
+<li>Rational is not <b>omniscient</b> (knowing everything). The agent's sensors may miss things.</li>
+<li>Rational is not <b>clairvoyant</b> (seeing the future). Actions can turn out differently than expected.</li>
+<li>So rational is not always <b>successful</b>.</li>
+</ul>
+<p>Being rational does include some good habits. A rational agent should <b>explore</b> (look for more information when it is unsure), <b>learn</b> (get better from experience) and be <b>autonomous</b> (rely on its own experience, not only on what its designer built in).</p>
+
+<h3>Choosing a good performance measure</h3>
+<p>The score you choose shapes what the agent does, so choose it carefully. The rule is: <b>score what happens in the world, not how busy the agent looks.</b> Watch what goes wrong with bad scores for the vacuum:</p>
+<ul>
+<li>"One point for every time you clean a square." The vacuum could dump dirt back out and clean it again, forever, to collect points.</li>
+<li>"One point for every square you visit." It just wanders around and ignores the dirt.</li>
+<li>"One point for each clean square at each time step, minus a point for each move." This rewards a clean floor and punishes wasted energy. This one works.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q1 was the definition sentence above, as a true/false question: learn it. The lecture's polls had these answers. The best vacuum measure is "maximise the number of clean squares while minimising the energy used and time taken". A rational agent "maximises expected performance based on its knowledge". The wrong options were "always achieves the optimal outcome", "has complete information" and "is incapable of making mistakes".</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Describing the task</div>
+<h2 id="peas" data-short="PEAS">PEAS: four questions before you build</h2>
+<p>Before you design an agent, you must describe its job clearly. AI uses a checklist with four letters, <b>PEAS</b>. Each letter is a question:</p>
+<ul>
+<li><b>P</b>erformance measure: how will we know it did well?</li>
+<li><b>E</b>nvironment: what world does it work in?</li>
+<li><b>A</b>ctuators: what can it do to change that world? (its outputs)</li>
+<li><b>S</b>ensors: how does it find out about that world? (its inputs)</li>
+</ul>
+<details class="qa worked" open><summary>Worked example: a self-driving taxi</summary><div>
+<b>P</b>: Is it safe? Does it reach the right place? Is it legal, comfortable, profitable?<br>
+<b>E</b>: Roads and motorways, other cars, people walking, the weather.<br>
+<b>A</b>: Steering wheel, accelerator, brake, horn, a screen or speaker to talk to the passenger.<br>
+<b>S</b>: Cameras, GPS, speed and engine sensors, accelerometers (they feel speeding up and slowing down), a keyboard or touchscreen for the passenger.</div></details>
+<p>Two more examples, side by side:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Performance</th><th>Environment</th><th>Actuators</th><th>Sensors</th></tr>
+<tr><td>Online shopping bot</td><td>good price, good quality, the right item, done quickly</td><td>shopping websites, sellers, delivery companies</td><td>show results to the user, follow a link, fill in a form</td><td>web pages (text, pictures, code)</td></tr>
+<tr><td>A ChatGPT-style assistant</td><td>accurate, relevant, fast, users are happy</td><td>websites and its users</td><td>show text to the user; plug-ins that use databases or the web</td><td>text, pictures, voice</td></tr>
+</table></div>
+<div class="box trap"><span class="t">Common mistake: mixing up A and S</span>Ask: does information go <b>in</b> or <b>out</b>? Sensors bring information <b>in</b> (camera, keyboard, reading a web page). Actuators send effects <b>out</b> (steering, showing something on a screen, clicking). A screen is an actuator. A camera is a sensor.</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Write PEAS for a robot arm that picks parts off a moving belt and drops each one into the right bin.</p>
+<details><summary></summary><div>P: the percentage of parts that end up in the correct bin. E: the conveyor belt, the parts, the bins. A: the jointed arm and its gripper. S: a camera, and sensors that measure the angle of each joint.</div></details></div></div>
+
+<h2 id="envtypes" data-short="Environment types">How hard is the agent's world?</h2>
+<p>Some worlds are easy for an agent. Others are very hard. Compare a Sudoku puzzle with driving in a busy city. We can describe the difference with six yes/no questions. For each one, the "yes" answer makes life easier for the agent.</p>
+<ol class="steps">
+<li><b>Can the agent see everything that matters?</b> Yes: <span class="term">fully observable</span> (in chess you see the whole board). No: <span class="term">partially observable</span> (in poker the other cards are hidden; a car cannot see round corners).</li>
+<li><b>Does an action always have the same, certain result?</b> Yes: <span class="term">deterministic</span> (a chess move always does exactly what you chose). No: <span class="term">stochastic</span>, meaning luck or randomness is involved (dice, slippery roads, the stock market).</li>
+<li><b>Is each decision separate from the others?</b> Yes: <span class="term">episodic</span>; each round is a fresh start (checking items on a production line one at a time). No: <span class="term">sequential</span>; what you do now affects what happens later (every chess move changes the rest of the game).</li>
+<li><b>Does the world wait while the agent thinks?</b> Yes: <span class="term">static</span> (a crossword waits for you). No: <span class="term">dynamic</span> (traffic keeps moving while a driver decides).</li>
+<li><b>Can you count the possible situations and actions?</b> Yes: <span class="term">discrete</span> (noughts and crosses has 9 squares). No: <span class="term">continuous</span>; values can be anything in a range (a steering angle, a speed).</li>
+<li><b>Is the agent on its own?</b> Yes: <span class="term">single-agent</span> (solving Sudoku). No: <span class="term">multi-agent</span>; other agents act too (games, traffic, trading).</li>
+</ol>
+<p>The real world gives the hard answer to every question: partially observable, stochastic, sequential, dynamic, continuous and multi-agent. That is why building a robot that works in a real street is so much harder than building a chess program. The type of world also decides what kind of agent you need, as Part 4 shows.</p>
+
+<details class="qa worked" open><summary>Worked example: classify tennis</summary><div>Go through the six questions one at a time.
+<ol>
+<li>Can you see everything? No. You can't see what your opponent plans, or exactly how the ball is spinning. So <b>partially observable</b>.</li>
+<li>Is every result certain? No. Wind, the net and small differences in your swing change where the ball lands. So <b>stochastic</b>.</li>
+<li>Is each point separate? It's tempting to say yes. But you get tired, the score matters, and confidence carries over. So <b>sequential</b>.</li>
+<li>Does the world wait? No. The ball and the opponent keep moving while you decide. So <b>dynamic</b>.</li>
+<li>Can you count the situations? No. Positions and speeds can be any value. So <b>continuous</b>.</li>
+<li>Are you alone? No, there is an opponent. So <b>multi-agent</b>.</li>
+</ol></div></details>
+<p>Here are more examples, already worked out. Before you read each row, try to answer it yourself.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Task</th><th>See everything?</th><th>Luck?</th><th>Separate decisions?</th><th>World waits?</th><th>Countable?</th><th>Alone?</th></tr>
+<tr><td>Crossword</td><td>Fully</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Single</td></tr>
+<tr><td>Chess (no clock)</td><td>Fully</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Poker</td><td>Partially</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Backgammon</td><td>Fully</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Taxi driving</td><td>Partially</td><td>Stochastic</td><td>Sequential</td><td>Dynamic</td><td>Continuous</td><td>Multi</td></tr>
+<tr><td>Part-sorting robot</td><td>Partially</td><td>Stochastic</td><td>Episodic</td><td>Dynamic</td><td>Continuous</td><td>Single</td></tr>
+</table></div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Classify a program that solves Sudoku on all six questions.</p>
+<details><summary></summary><div>Fully observable (you see the whole grid). Deterministic (writing a number does exactly that). Sequential (earlier numbers limit later ones). Static (the puzzle waits for you). Discrete (81 cells, 9 digits). Single-agent (nobody plays against you).</div></details></div></div>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q4 was the tennis question, and the answer was "partially observable, stochastic, sequential, dynamic, continuous, multi-agent". The trap is "episodic": points feel separate, but they are not. The lecture's own example of a single-agent environment is Sudoku.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Designing agents</div>
+<h2 id="agenttypes" data-short="Agent types">Five kinds of agent, from simple to smart</h2>
+<p>There are five standard designs for an agent's "brain". Think of them as a ladder. Each step up adds <b>one new ability</b> to the step below.</p>
+
+<h3>1. Simple reflex agent: "if I see this, do that"</h3>
+<p>This agent looks only at what it senses <b>right now</b>. It follows fixed rules of the form "if this, then that". These are called <span class="term">condition–action rules</span>. Our four-line vacuum program is one: "if dirty, suck".</p>
+<p>It is fast and simple. But it has <b>no memory</b>. So it only works well when everything it needs to know is visible right now, that is, in a fully observable world.</p>
+<p>Watch it fail. After cleaning both squares, our vacuum in B sees [B, Clean]. Its rule says "go Left". In A it sees [A, Clean] and goes Right. It shuttles back and forth forever, wasting energy, because it can't remember that both squares are already clean.</p>
+
+<h3>2. Model-based reflex agent: add memory</h3>
+<p>This agent keeps a small picture of the world in its memory, called its <span class="term">internal state</span>. It updates that picture using a <span class="term">model</span>: knowledge of how the world changes and what its own actions do. This lets it act sensibly even about things it can't see right now. In other words, it copes with a partially observable world.</p>
+<details class="qa worked" open><summary>Worked example: the vacuum with and without memory</summary><div>Both squares start dirty. The vacuum starts in A and can only sense the square it is in.
+<ul>
+<li>It senses [A, Dirty]. Both agents Suck. The model-based agent writes in its memory: "A is clean. B is unknown."</li>
+<li>It senses [A, Clean]. Both move Right.</li>
+<li>It senses [B, Dirty]. Both Suck. Memory now says: "A is clean. B is clean."</li>
+<li>It senses [B, Clean]. The simple reflex agent only knows "I am in B and it is clean". Its rule says Left, so it starts shuttling forever. The model-based agent checks its memory. Both squares are clean and nothing makes them dirty again, so it chooses <b>NoOp</b> and stops.</li>
+</ul>Same sensors, same world. Memory alone made the second agent smarter.</div></details>
+
+<h3>3. Goal-based agent: add a goal and think ahead</h3>
+<p>Rules are not enough when the right action depends on where you are trying to get to. A <span class="term">goal-based agent</span> is given a goal: a description of the situation it wants to reach. It then thinks ahead: "if I do this, what will happen? Does that get me closer?" It often uses the search methods from Week 2.</p>
+<details class="qa worked" open><summary>Worked example: getting to your flight</summary><div>You are on holiday in Arad, in Romania. Your flight leaves from Bucharest tomorrow.
+<ol>
+<li>Set the goal: be in Bucharest.</li>
+<li>Describe the problem: the situations are cities; the actions are driving from one city to the next.</li>
+<li>Search for a solution: a list of cities, for example Arad → Sibiu → Fagaras → Bucharest.</li>
+</ol></div></details>
+
+<h3>4. Utility-based agent: add a score for "how good"</h3>
+<p>A goal is only yes or no. You reached Bucharest, or you didn't. But one route might be faster, another safer, another cheaper. A <span class="term">utility function</span> gives every situation a number that says <b>how good</b> it is. Higher is better. The agent picks the action with the highest <b>expected</b> utility. This lets it balance goals that pull in different directions.</p>
+<p>Most utility functions are a weighted sum: each thing we care about gets a weight (w) saying how much it matters. Read each example below as "how good = this plus that minus the other".</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Utility function</th><th>What it balances</th></tr>
+<tr><td>Self-driving car</td><td>U = w₁·Safety + w₂·TravelTime + w₃·FuelEfficiency + w₄·Comfort</td><td>speed against safety against fuel</td></tr>
+<tr><td>Trading system</td><td>U = ExpectedReturn − RiskAversion × Risk</td><td>profit against risk</td></tr>
+<tr><td>Recommender (e.g. films)</td><td>U = PredictedUserRating − w × ItemPopularity</td><td>things you'll like against variety</td></tr>
+<tr><td>Hospital planning</td><td>U = w₁·PatientOutcomes + w₂·ResourceUse + w₃·WaitingTimes</td><td>patient results against cost</td></tr>
+</table></div>
+
+<h3>5. Learning agent: add the ability to improve</h3>
+<p>All the agents above are only as good as their designer made them. A <span class="term">learning agent</span> can get better from experience. It has four parts. The easiest way to understand them is with a person learning to cook:</p>
+<ul>
+<li>The <b>performance element</b> is the student actually cooking. It chooses the actions. (This is the whole agent from designs 1–4.)</li>
+<li>The <b>critic</b> is the friend who tastes the food and says "too salty". It judges how well things went against a fixed standard and gives feedback.</li>
+<li>The <b>learning element</b> is the student changing the recipe because of that feedback. It improves the performance element.</li>
+<li>The <b>problem generator</b> is the friend who says "try cooking something new this week". It suggests new experiments, so the agent can learn things it would never discover by repeating the same dish.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<tr><th>Part</th><th>In Amazon's recommender</th><th>In AlphaGo (the Go-playing AI)</th></tr>
+<tr><td>Performance element</td><td>suggests products and films</td><td>plays Go moves</td></tr>
+<tr><td>Critic</td><td>judges suggestions by clicks and user satisfaction</td><td>judges play by who won the game</td></tr>
+<tr><td>Learning element</td><td>learns from ratings, clicks and purchases</td><td>learns from past games (reinforcement learning, Week 11)</td></tr>
+<tr><td>Problem generator</td><td>sometimes recommends unusual items to discover new interests</td><td>tries unusual moves in less-explored parts of the game</td></tr>
+</table></div>
+<div class="box exam"><span class="t">In the exam</span>Questions often describe one part and ask which it is. Ask yourself: is it <b>acting</b> (performance element), <b>judging</b> (critic), <b>changing</b> the agent (learning element), or <b>trying something new</b> (problem generator)? The Amazon and AlphaGo examples come straight from the lecture.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 5 · Turning a task into a problem</div>
+<h2 id="problems" data-short="Formulating problems">Writing a problem down so a computer can solve it</h2>
+<p>A goal-based agent needs its problem described precisely. Four pieces are enough. You met them in Week 2; here they are again with the holiday example:</p>
+<ol class="steps">
+<li><b>Initial state</b>: where you start. "In Arad."</li>
+<li><b>Successor function</b>: for any situation, which actions are possible and where each one leads. From Arad you can drive to Zerind, Sibiu or Timisoara. Written S(Arad) = {(Arad → Zerind, Zerind), …}: each pair is (the action, the place you end up).</li>
+<li><b>Goal test</b>: how to tell when you're done. It can be a specific place ("in Bucharest") or a condition ("no dirt anywhere", which many situations can satisfy).</li>
+<li><b>Path cost</b>: how much a route costs, found by adding up the cost of each step. For example, total kilometres, or number of moves. A step cost is never negative.</li>
+</ol>
+<p>A <span class="term">solution</span> is a list of actions that takes you from the initial state to a goal.</p>
+
+<h3>Four kinds of problem</h3>
+<p>How hard the problem is depends on two things: can the agent see where it is, and does the world behave predictably?</p>
+<ul>
+<li><b>Single-state problem.</b> The agent always knows exactly where it is, and actions always do what it expects. The solution is simply a fixed list of actions. Like following a route on a map you trust.</li>
+<li><b>Sensorless (conformant) problem.</b> The agent has no sensors at all, so it may not know where it is. It needs a list of actions that works whatever the starting point. Like a robot vacuum with no sensors that must still clean every square: "Right, Suck, Left, Suck" works wherever it started.</li>
+<li><b>Contingency problem.</b> The world is unpredictable or partly hidden, so the agent learns new things as it goes. The solution is a plan with "if… then…" branches: "if you see X, do Y". Planning and acting are often mixed together.</li>
+<li><b>Exploration problem.</b> The agent doesn't even know what situations exist. It has to act to discover them, like exploring a new building with no map.</li>
+</ul>
+
+<h3>Abstraction: leaving out what doesn't matter</h3>
+<p>The real world is full of detail: the weather, the radio station, the colour of every car. A computer can't think about all of it, and it doesn't need to. So we <b>simplify</b>. We keep only what matters for the problem and throw the rest away. This is called <span class="term">abstraction</span>. The set of simplified situations we keep is the <span class="term">state space</span>.</p>
+<ul>
+<li>"In Arad" stands for millions of real situations: parked at a café, at a petrol station, at a traffic light. For route planning, they are all the same.</li>
+<li>"Drive from Arad to Zerind" stands for many real journeys, with different lanes and stops.</li>
+<li>The simplification must still be honest: from any real "in Arad" situation, you must really be able to get to Zerind.</li>
+</ul>
+<p>Three examples of good simplifications:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Example</th><th>What a state records</th><th>Actions</th><th>Goal test</th><th>Path cost</th></tr>
+<tr><td>Vacuum world</td><td>where the robot is + whether each square is dirty (2 × 2 × 2 = 8 states)</td><td>Left, Right, Suck, NoOp</td><td>no dirt anywhere</td><td>1 per action (0 for NoOp)</td></tr>
+<tr><td>8-puzzle (sliding tiles)</td><td>where each tile is (ignore tiles half-way through sliding)</td><td>move the blank space left, right, up or down</td><td>tiles match the target layout</td><td>1 per move</td></tr>
+<tr><td>Robot assembling a product</td><td>the angles of the robot's joints + the parts of the object</td><td>smooth joint movements</td><td>the object is fully built</td><td>time taken</td></tr>
+</table></div>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q10 asked for the name of "a set of states the environment could be in, abstracted from the real world". The answer is <b>state space</b>. A lecture poll asked what the successor function describes: the actions the agent can take and the states they lead to.</div>
+
+<h2 id="trends" data-short="Multi-agent & ethics">Many agents together, and the risks</h2>
+<p>So far we mostly had one agent. Often there are many, each with its own goals. This is a <span class="term">multi-agent system</span>. Some examples:</p>
+<ul>
+<li>Self-driving cars sharing information so traffic flows smoothly.</li>
+<li>A smart power grid where homes, batteries and power stations each balance supply and demand.</li>
+<li>Robots working together in a factory.</li>
+<li>Games with many computer-controlled characters.</li>
+</ul>
+<p>Why is this hard? The agents must <b>communicate and coordinate</b>, even when their goals clash (two cars both want the same gap). They must decide quickly in a world that keeps changing. And they can learn from one another, which helps but also makes things less predictable.</p>
+<p>Researchers are still working on making agents <b>scale</b> (work with thousands of agents), be <b>robust</b> (keep working when something unexpected happens) and have <b>common sense</b>. Future uses include space exploration, nanotechnology and devices that extend human abilities.</p>
+<p>Agents that act on their own also raise real concerns:</p>
+<ul>
+<li><b>Bias and fairness</b>: an agent can treat some groups of people unfairly.</li>
+<li><b>Transparency</b>: can anyone explain why it made a decision?</li>
+<li><b>Privacy and security</b>: what data does it collect, and can attackers misuse it?</li>
+<li><b>Accountability</b>: who is responsible when it causes harm, and what do the laws say?</li>
+<li><b>Jobs</b>: some agents replace work that people used to do.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>A lecture poll asked for a key challenge of multi-agent systems. The answer: communication and coordination among agents with possibly conflicting goals.</div>
+
+<h2 id="summary" data-short="Summary">Summary</h2>
+<ul>
+<li>An agent senses its environment through <b>sensors</b> and acts on it through <b>actuators</b>. The agent function describes what it should do for every history of percepts; the agent program is the code that does it. Agent = architecture + program.</li>
+<li>A rational agent picks the action <b>expected</b> to score best, given what it has seen and knows. It can't see everything or see the future, so it can still fail.</li>
+<li>PEAS (performance, environment, actuators, sensors) describes any task.</li>
+<li>Six questions describe how hard a world is. The real world is the hard case on all six.</li>
+<li>The five agent designs each add one ability: simple reflex → memory (model-based) → goals (goal-based) → a score for how good (utility-based) → improving itself (learning: performance element, critic, learning element, problem generator).</li>
+<li>A problem is written as initial state, successor function, goal test and path cost. Problems can be single-state, sensorless, contingency or exploration.</li>
+</ul>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Why does a simple reflex agent struggle when it can't see the whole world?</summary><div>It has no memory, so it can only react to what it senses right now. If the right action depends on something it can't currently see, it can't choose correctly. It may even loop forever, like the vacuum going Left, Right, Left.</div></details>
+<details class="qa"><summary>An agent answers quiz questions one at a time. Is its environment episodic or sequential?</summary><div>Episodic. Each question is separate, and answering one doesn't change the next.</div></details>
+<details class="qa"><summary>A recommender sometimes suggests unusual items on purpose, to learn more about you. Which part of a learning agent is that?</summary><div>The problem generator. It suggests new experiments so the agent can learn.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 4</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> to see the full answer and explanation. Mark whether you got it, so your progress is saved. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<div class="quiz" data-week="4" data-mode="open"></div>
+</div></main>
+</body></html>
