@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 5 Activation functions · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/nn.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 5 of 7 · about 12 minutes</div>
+<h1>Activation functions &amp; softmax</h1>
+</div>
+
+<article class="lesson" data-next="w08-6.html" data-next-title="How a network learns">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Every neuron needs an activation function to bend its output. We already have one: the step function (1 if z &gt; 0, else 0). So why do real networks hardly ever use it?</p>
+<figure class="fig"><svg viewBox="0 0 300 150" style="max-width:300px;font-family:var(--font)" font-size="11" role="img" aria-label="Step function: flat at 0 for negative z, jumps to 1 at z = 0, flat at 1 after">
+<line x1="20" y1="120" x2="290" y2="120" stroke="var(--line2)"/><line x1="150" y1="135" x2="150" y2="10" stroke="var(--line2)"/>
+<path d="M20,120 L150,120 M150,30 L290,30" stroke="var(--accent)" stroke-width="3" fill="none"/>
+<text x="280" y="135" fill="var(--muted)">z</text><text x="156" y="26" fill="var(--muted)">1</text><text x="156" y="116" fill="var(--muted)">0</text>
+</svg><figcaption>The step function: completely flat, then a sudden jump.</figcaption></figure>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">A network is being trained by making tiny nudges to its weights. Suppose one nudge changes some neuron's z from 1.30 to 1.31. With a step activation, how much does that neuron's output change?</p>
+<div class="opts">
+<button class="opt" data-k="a">Not at all: it was 1 and it stays 1</button>
+<button class="opt" data-k="b">A little bit, by about 0.01</button>
+<button class="opt" data-k="c">It flips from 1 to 0</button>
+</div>
+<div class="why" data-k="a">Right. The step function is flat almost everywhere, so tiny nudges almost never change the output. The network gets no signal about whether a nudge helped. It's like trying to find the bottom of a valley on perfectly flat ground.</div>
+<div class="why" data-k="b">That's what we'd <i>want</i>. But the step function is flat: anything above 0 gives exactly 1. So the output doesn't move at all.</div>
+<div class="why" data-k="c">It only flips if z crosses 0. Going from 1.30 to 1.31 stays above 0, so the output stays at 1.</div>
+</div>
+<p>Training a big network (Lesson 6) depends on asking “if I nudge this weight, how does the output change?” To get useful answers, we need activation functions that are <b>smooth</b>: they still bend, but they change gradually.</p>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Sigmoid: a smooth step</h2>
+<p>Round off the corners of the step function and you get the <span class="term">sigmoid</span>:</p>
+$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+<figure class="fig"><svg viewBox="0 0 300 150" style="max-width:300px;font-family:var(--font)" font-size="11" role="img" aria-label="Sigmoid: an S-shaped curve rising smoothly from 0 to 1, passing 0.5 at z = 0">
+<line x1="20" y1="120" x2="290" y2="120" stroke="var(--line2)"/><line x1="150" y1="135" x2="150" y2="10" stroke="var(--line2)"/>
+<line x1="20" y1="30" x2="290" y2="30" stroke="var(--line)" stroke-dasharray="3 3"/>
+<path d="M20,119 C90,118 120,110 135,95 C142,86 146,80 150,75 C154,70 158,64 165,55 C180,40 210,32 290,31" stroke="var(--accent)" stroke-width="3" fill="none"/>
+<text x="280" y="135" fill="var(--muted)">z</text><text x="156" y="26" fill="var(--muted)">1</text><text x="156" y="72" fill="var(--muted)">0.5</text><text x="156" y="116" fill="var(--muted)">0</text>
+</svg><figcaption>Sigmoid squashes any z into a number between 0 and 1.</figcaption></figure>
+<p>Big positive z gives an output close to 1. Big negative z gives an output close to 0. In between, it changes smoothly. And because the output is always between 0 and 1, we can read it as a <b>probability</b>: 0.9 means “90% sure it's spam”.</p>
+<div class="ask num">
+<p class="prompt">Find σ(0). Then find σ(2), using \(e^{-2} \approx 0.135\). Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">σ(0) = <input data-answer="0.5" data-tol="0.001"></label>
+<label class="field">σ(2) = <input data-answer="0.881" data-tol="0.002"></label>
+</div>
+<div class="hint">\(e^{0} = 1\), so σ(0) = 1 / (1 + 1). For σ(2): 1 / (1 + 0.135).</div>
+<div class="after">
+$$\begin{aligned} \sigma(0) &= \frac{1}{1+e^{0}} = \frac{1}{2} = 0.5 \\[6pt] \sigma(2) &= \frac{1}{1+e^{-2}} = \frac{1}{1.135} \approx 0.881 \end{aligned}$$
+<p>σ(0) = 0.5 is worth remembering: z = 0 means “can't decide”, exactly 50/50.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>ReLU: the simple one everybody uses</h2>
+<p>For the <b>hidden</b> layers, the most popular choice is far simpler. It's the <span class="term">ReLU</span> (Rectified Linear Unit):</p>
+$$\text{ReLU}(z) = \max(0, z)$$
+<p>Negative numbers become 0, and positive numbers pass through unchanged. That bend at 0 is all the non-linearity a network needs, and it's very fast to compute.</p>
+<div class="ask num">
+<p class="prompt">Work these out:</p>
+<div class="fields">
+<label class="field">ReLU(−3) = <input data-answer="0" data-tol="0"></label>
+<label class="field">ReLU(2.5) = <input data-answer="2.5" data-tol="0"></label>
+<label class="field">ReLU(0) = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="after"><p>max(0, −3) = 0. max(0, 2.5) = 2.5. max(0, 0) = 0. That's all there is to ReLU.</p></div>
+</div>
+<p>There's one more you should recognise: <span class="term">tanh</span>, an S-curve like sigmoid but running from −1 to 1, centred on 0. It's sometimes used in hidden layers.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>More than two classes</h2>
+<p>Sigmoid gives one probability, which is perfect for yes/no. But our Iris network has <b>3</b> outputs. Suppose an image network's final layer gives these raw scores (called <span class="term">logits</span>):</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:320px"><tr><th>class</th><th>score z</th></tr><tr><td>cat</td><td>2</td></tr><tr><td>dog</td><td>1</td></tr><tr><td>bird</td><td>0.1</td></tr></table></div>
+<p>We want to turn these into probabilities: each between 0 and 1, adding up to 1.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Simplest idea: divide each score by the total (2 + 1 + 0.1 = 3.1). What's wrong with that?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing, it works fine</button>
+<button class="opt" data-k="b">Scores can be negative. Then you'd get negative “probabilities”.</button>
+<button class="opt" data-k="c">The numbers wouldn't add up to 1</button>
+</div>
+<div class="why" data-k="a">It happens to work for these three scores. But what if the scores were (2, −1, 0.5)? The total is 1.5, and dog would get −1 / 1.5 = −0.67. A probability can't be negative.</div>
+<div class="why" data-k="b">Right. Raw scores can be anything, including negative. We need to make every score positive first.</div>
+<div class="why" data-k="c">Dividing by the total <i>does</i> make them add up to 1. The real problem is negative scores: with (2, −1, 0.5), dog would get −0.67.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Build softmax yourself</h2>
+<p>Fix: first make every score positive by raising \(e\) to it (\(e^z\) is always positive), <i>then</i> divide by the total. That's the whole of <span class="term">softmax</span>.</p>
+<p>Step 1 is done for you:</p>
+$$e^{2} = 7.389 \qquad e^{1} = 2.718 \qquad e^{0.1} = 1.105$$
+<div class="ask num">
+<p class="prompt">Step 2: add them up. Step 3: divide to get the probability for cat and for dog (3 decimal places).</p>
+<div class="fields">
+<label class="field">total = <input data-answer="11.212" data-tol="0.002"></label>
+<label class="field">P(cat) = <input data-answer="0.659" data-tol="0.002"></label>
+<label class="field">P(dog) = <input data-answer="0.242" data-tol="0.002"></label>
+</div>
+<div class="hint">Total = 7.389 + 2.718 + 1.105. Then P(cat) = 7.389 ÷ total, and P(dog) = 2.718 ÷ total.</div>
+<div class="after">
+$$\begin{aligned} \text{total} &= 7.389 + 2.718 + 1.105 = 11.212 \\ P(\text{cat}) &= 7.389 / 11.212 = 0.659 \\ P(\text{dog}) &= 2.718 / 11.212 = 0.242 \\ P(\text{bird}) &= 1.105 / 11.212 = 0.099 \end{aligned}$$
+<p>Check: 0.659 + 0.242 + 0.099 = 1. The network says “cat, 66% confident”.</p>
+<p>Notice the exponential also <b>stretches the gaps</b>. Cat's score was only twice dog's (2 vs 1), but its probability is nearly three times as big. Softmax rewards the leader.</p>
+</div>
+</div>
+<div class="named"><span class="t">Softmax</span>
+$$P(\text{class } j) = \frac{e^{z_j}}{\sum_k e^{z_k}}$$
+Exponentiate each score, then divide by the sum. Each output is between 0 and 1, and together they add up to 1.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The cow problem</h2>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">A network trained only on cats and dogs (softmax output, 2 classes) is shown a photo of a <b>cow</b>. What does it output?</p>
+<div class="opts">
+<button class="opt" data-k="a">Low probabilities for both, like cat 0.1 and dog 0.1</button>
+<button class="opt" data-k="b">Something that still adds up to 1, like cat 0.55 and dog 0.45</button>
+<button class="opt" data-k="c">An error message</button>
+</div>
+<div class="why" data-k="a">Softmax can't do that. Its outputs always add up to 1, so it has to share all of its confidence between cat and dog.</div>
+<div class="why" data-k="b">Right. Softmax has no “none of the above” option. It must split 100% between the classes it knows, so a confident-looking output doesn't mean the network actually recognised the input.</div>
+<div class="why" data-k="c">The network just computes numbers. It has no idea anything is wrong, and it will happily give a cat/dog answer.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Which one goes where</h2>
+<div class="tbl-wrap"><table style="max-width:700px">
+<tr><th>Function</th><th>Formula</th><th>Output range</th><th>Typical use</th></tr>
+<tr><td>Step</td><td>1 if z &gt; 0, else 0</td><td>0 or 1</td><td>the classic perceptron</td></tr>
+<tr><td>Sigmoid</td><td>\(1/(1+e^{-z})\)</td><td>0 to 1</td><td><b>output</b> for yes/no (a probability)</td></tr>
+<tr><td>tanh</td><td>\((e^z - e^{-z})/(e^z + e^{-z})\)</td><td>−1 to 1</td><td>hidden layers (centred on 0)</td></tr>
+<tr><td>ReLU</td><td>\(\max(0, z)\)</td><td>0 or more</td><td><b>hidden layers</b>, the default choice</td></tr>
+<tr><td>Softmax</td><td>\(e^{z_j}/\sum_k e^{z_k}\)</td><td>each 0 to 1, sum = 1</td><td><b>output</b> for many classes</td></tr>
+</table></div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">You're building a network that reads a handwritten digit and says which of 0–9 it is. What should the output layer use?</p>
+<div class="opts">
+<button class="opt" data-k="a">ReLU</button>
+<button class="opt" data-k="b">Sigmoid</button>
+<button class="opt" data-k="c">Softmax, with 10 output units</button>
+<button class="opt" data-k="d">Step</button>
+</div>
+<div class="why" data-k="a">ReLU is for hidden layers. Its outputs aren't probabilities: they can be any size, and they don't add up to 1.</div>
+<div class="why" data-k="b">Sigmoid is for a single yes/no output. Here we need 10 probabilities that add up to 1.</div>
+<div class="why" data-k="c">Yes. One unit per class, and softmax turns the 10 scores into 10 probabilities that add up to 1.</div>
+<div class="why" data-k="d">The step function is flat, so the network can't be trained with it. It also only gives 0 or 1, not 10 classes.</div>
+</div>
+<div class="widget" data-widget="softmax"><span class="wt">Softmax calculator</span></div>
+<div class="video" data-yt="68BZ5f7P94E" data-title="Neural Networks Pt. 3: ReLU In Action!!!" data-by="StatQuest with Josh Starmer" data-len="9 min">Watch ReLU bend straight lines into a shape that fits the data.</div>
+<div class="video" data-yt="KpKog-L9veg" data-title="Neural Networks Part 5: ArgMax and SoftMax" data-by="StatQuest with Josh Starmer" data-len="14 min">Softmax step by step, with the same “exponentiate, then divide” logic.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The step function is flat, so training can't use it. Real networks use smooth or simple functions.</li>
+<li>Sigmoid: squashes into 0 to 1, and σ(0) = 0.5. Use it for a yes/no output.</li>
+<li>ReLU = max(0, z). It's the default for hidden layers.</li>
+<li>Softmax: exponentiate, then divide by the sum. Use it for a multi-class output. It has no “none of the above”.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 4 Layers of neurons · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 4 of 7 · about 10 minutes</div>
+<h1>Layers of neurons</h1>
+</div>
+
+<article class="lesson" data-next="w08-5.html" data-next-title="Activation functions &amp; softmax">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You now know a hidden layer can do things one neuron can't. So how do you design a real network? How many neurons go where? Start with a classic dataset.</p>
+<p>The <b>Iris</b> dataset: each flower is described by <b>4 measurements</b> (petal length, petal width, sepal length, sepal width), and belongs to one of <b>3 species</b>. We want a network that reads the 4 measurements and says which species it is.</p>
+<div class="ask num">
+<p class="prompt">How many units (neurons) should the input layer have? And the output layer, if we want one score per species?</p>
+<div class="fields">
+<label class="field">input units = <input data-answer="4" data-tol="0"></label>
+<label class="field">output units = <input data-answer="3" data-tol="0"></label>
+</div>
+<div class="hint">One input unit per feature. One output unit per class you want a score for.</div>
+<div class="after">
+<p><b>4 inputs</b>, one per measurement, and <b>3 outputs</b>, one score per species. Those two numbers come straight from the data and the task, so you don't choose them.</p>
+<p>The <b>hidden</b> layers are what you choose. There's no fixed rule: harder problems need more. Iris is easy, so one small hidden layer is plenty.</p>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>How the layers connect</h2>
+<p>Let's use one hidden layer of 5 units. That gives a <b>4 → 5 → 3</b> network:</p>
+<figure class="fig"><svg viewBox="0 0 520 250" style="max-width:520px;font-family:var(--font)" font-size="12" role="img" aria-label="A 4-5-3 network: 4 input units, 5 hidden units and 3 output units, with every unit connected to every unit in the next layer">
+<g stroke="var(--line2)" stroke-width="1">
+<!-- input(4) to hidden(5) -->
+<line x1="90" y1="50" x2="260" y2="30"/><line x1="90" y1="50" x2="260" y2="80"/><line x1="90" y1="50" x2="260" y2="130"/><line x1="90" y1="50" x2="260" y2="180"/><line x1="90" y1="50" x2="260" y2="230"/>
+<line x1="90" y1="105" x2="260" y2="30"/><line x1="90" y1="105" x2="260" y2="80"/><line x1="90" y1="105" x2="260" y2="130"/><line x1="90" y1="105" x2="260" y2="180"/><line x1="90" y1="105" x2="260" y2="230"/>
+<line x1="90" y1="160" x2="260" y2="30"/><line x1="90" y1="160" x2="260" y2="80"/><line x1="90" y1="160" x2="260" y2="130"/><line x1="90" y1="160" x2="260" y2="180"/><line x1="90" y1="160" x2="260" y2="230"/>
+<line x1="90" y1="215" x2="260" y2="30"/><line x1="90" y1="215" x2="260" y2="80"/><line x1="90" y1="215" x2="260" y2="130"/><line x1="90" y1="215" x2="260" y2="180"/><line x1="90" y1="215" x2="260" y2="230"/>
+<!-- hidden(5) to output(3) -->
+<line x1="260" y1="30" x2="430" y2="70"/><line x1="260" y1="30" x2="430" y2="130"/><line x1="260" y1="30" x2="430" y2="190"/>
+<line x1="260" y1="80" x2="430" y2="70"/><line x1="260" y1="80" x2="430" y2="130"/><line x1="260" y1="80" x2="430" y2="190"/>
+<line x1="260" y1="130" x2="430" y2="70"/><line x1="260" y1="130" x2="430" y2="130"/><line x1="260" y1="130" x2="430" y2="190"/>
+<line x1="260" y1="180" x2="430" y2="70"/><line x1="260" y1="180" x2="430" y2="130"/><line x1="260" y1="180" x2="430" y2="190"/>
+<line x1="260" y1="230" x2="430" y2="70"/><line x1="260" y1="230" x2="430" y2="130"/><line x1="260" y1="230" x2="430" y2="190"/>
+</g>
+<g fill="var(--panel)" stroke="var(--ink2)">
+<circle cx="90" cy="50" r="13"/><circle cx="90" cy="105" r="13"/><circle cx="90" cy="160" r="13"/><circle cx="90" cy="215" r="13"/>
+</g>
+<g fill="var(--accent-soft)" stroke="var(--accent)">
+<circle cx="260" cy="30" r="13"/><circle cx="260" cy="80" r="13"/><circle cx="260" cy="130" r="13"/><circle cx="260" cy="180" r="13"/><circle cx="260" cy="230" r="13"/>
+</g>
+<g fill="var(--hl)" stroke="var(--warn)">
+<circle cx="430" cy="70" r="13"/><circle cx="430" cy="130" r="13"/><circle cx="430" cy="190" r="13"/>
+</g>
+<g fill="var(--muted)" font-size="11" text-anchor="middle">
+<text x="90" y="246">input (4)</text><text x="300" y="250">hidden (5)</text><text x="430" y="222">output (3)</text>
+</g>
+<g fill="var(--ink)" font-size="11">
+<text x="452" y="74">setosa</text><text x="452" y="134">versicolor</text><text x="452" y="194">virginica</text>
+</g>
+</svg><figcaption>Every unit connects to every unit in the next layer. That's a <b>dense</b> (fully connected) layer.</figcaption></figure>
+<ul>
+<li>Each line is one <b>weight</b>.</li>
+<li>Each hidden and output unit also has its own <b>bias</b>.</li>
+<li>Each unit does exactly what your perceptron did: weighted sum + bias, then an activation function.</li>
+<li>The input layer just holds the numbers. It doesn't compute anything, so it has no weights or biases of its own.</li>
+</ul>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Counting the parameters</h2>
+<p>A network's <b>parameters</b> are all the numbers it learns: every weight and every bias. Exam questions love asking you to count them.</p>
+<p>Start with one hidden unit. It receives all 4 inputs, so it has 4 weights, plus 1 bias: <b>5 parameters</b>.</p>
+<div class="ask num">
+<p class="prompt">How many parameters are in the whole input → hidden layer (4 inputs into 5 units)? The hidden → output layer (5 into 3)? The whole network?</p>
+<div class="fields">
+<label class="field">4 → 5 layer = <input data-answer="25" data-tol="0"></label>
+<label class="field">5 → 3 layer = <input data-answer="18" data-tol="0"></label>
+<label class="field">total = <input data-answer="43" data-tol="0"></label>
+</div>
+<div class="hint">Each of the 5 hidden units has (4 weights + 1 bias). Each of the 3 output units receives 5 inputs, so it has (5 weights + 1 bias).</div>
+<div class="after">
+$$\begin{aligned} 4\to5: &\quad 5 \times (4 + 1) = 25 \\ 5\to3: &\quad 3 \times (5 + 1) = 18 \\ \text{total}: &\quad 25 + 18 = 43 \end{aligned}$$
+</div>
+</div>
+<div class="named"><span class="t">Parameters in a dense layer</span>
+$$\text{params} = \underbrace{(\text{inputs} \times \text{units})}_{\text{weights}} + \underbrace{\text{units}}_{\text{biases}}$$
+Count it for each layer, then add the layers up. The input layer counts as zero.</div>
+<div class="box trap"><span class="t">Two common slips</span><ul style="margin:.3em 0"><li>Forgetting the biases. 4 × 5 = 20 is only the weights. The layer has 25 parameters.</li><li>Counting the input layer as a layer of parameters. It has none.</li></ul></div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: an image network</h2>
+<p>A tiny black-and-white image is 15 × 12 pixels. Each pixel is one input. The network has one hidden layer of 10 units and answers one question: “is it a dog?” (1 output).</p>
+<div class="ask num">
+<p class="prompt">How many input units are there, and how many parameters does the whole network have?</p>
+<div class="fields">
+<label class="field">inputs = <input data-answer="180" data-tol="0"></label>
+<label class="field">total params = <input data-answer="1821" data-tol="0"></label>
+</div>
+<div class="hint">Inputs = 15 × 12. Then layer 1 is 180 → 10, and layer 2 is 10 → 1. Use (inputs × units) + units for each.</div>
+<div class="after">
+$$\begin{aligned} \text{inputs} &= 15\times12 = 180 \\ 180\to10: &\quad 180\times10 + 10 = 1810 \\ 10\to1: &\quad 10\times1 + 1 = 11 \\ \text{total} &= 1810 + 11 = 1821 \end{aligned}$$
+<p>Nearly all the parameters are in the first layer. Images have lots of inputs, so dense networks on images get huge fast. That's the reason for the convolutional networks in Week 9. For scale, GPT-3 has 96 layers and 175 billion parameters.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Why does every neuron need an activation function?</h2>
+<p>Each unit computes a weighted sum, then applies an activation function. Why not skip the activation and pass z straight to the next layer? It would be simpler.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">If you removed every activation function from a 10-layer network, what would it become?</p>
+<div class="opts">
+<button class="opt" data-k="a">The same network, just faster</button>
+<button class="opt" data-k="b">Something no more powerful than a single layer: still one straight line</button>
+<button class="opt" data-k="c">Something more powerful, because nothing is squashing the numbers</button>
+</div>
+<div class="why" data-k="a">It would be faster, but it would lose almost all its power. Let's see why with real numbers.</div>
+<div class="why" data-k="b">Yes. Let's prove it with numbers.</div>
+<div class="why" data-k="c">The opposite happens. Let's see why with real numbers.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Stacking straight lines gives a straight line</h2>
+<p>Take a two-layer network with one unit per layer and <b>no</b> activation function:</p>
+$$h = 2x + 1 \qquad\qquad y = 3h - 4$$
+<p>Substitute the first into the second. What do you get?</p>
+<div class="ask num">
+<p class="prompt">Write y directly in terms of x, as y = (something)·x + (something).</p>
+<div class="fields">
+<label class="field">y = <input data-answer="6" data-tol="0"> · x + <input data-answer="-1" data-tol="0"></label>
+</div>
+<div class="hint">Replace h with (2x + 1): y = 3(2x + 1) − 4. Multiply out the bracket.</div>
+<div class="after">
+$$\begin{aligned} y &= 3(2x + 1) - 4 \\ &= 6x + 3 - 4 \\ &= 6x - 1 \end{aligned}$$
+<p>Two layers collapsed into <b>one</b> straight-line function. It works the same way for a hundred layers: a weighted sum of weighted sums is just another weighted sum. Without activation functions, a deep network is a single perceptron in disguise, and it still can't do XOR.</p>
+</div>
+</div>
+<div class="named"><span class="t">Why activation functions</span>Activation functions add <b>non-linearity</b>: they bend the output, so each layer is no longer just a straight-line function of the one before. That's what lets layers combine into curved, complex boundaries and learn complex patterns.</div>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 asked twice (Q13 and Q15) why networks use activation functions like ReLU. The answer: <b>to introduce non-linearity, so the network can learn complex patterns</b>.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Check yourself</h2>
+<div class="ask choice" data-answer="a">
+<p class="prompt">A dense network is 3 → 4 → 2. How many parameters does it have?</p>
+<div class="opts">
+<button class="opt" data-k="a">26</button>
+<button class="opt" data-k="b">20</button>
+<button class="opt" data-k="c">24</button>
+<button class="opt" data-k="d">9</button>
+</div>
+<div class="why" data-k="a">Right: 4 × (3 + 1) = 16, plus 2 × (4 + 1) = 10, gives 26.</div>
+<div class="why" data-k="b">20 is the weights only (3×4 + 4×2). You've left out the 6 biases (4 + 2).</div>
+<div class="why" data-k="c">Close. Check the biases: there's one per hidden unit (4) and one per output unit (2), and the input layer has none.</div>
+<div class="why" data-k="d">9 counts the units (3 + 4 + 2). The question asks for the parameters: weights and biases.</div>
+</div>
+<div class="video" data-yt="CqOfi41LfDw" data-title="The Essential Main Ideas of Neural Networks" data-by="StatQuest with Josh Starmer" data-len="19 min">Shows exactly how activation functions bend and combine straight lines into a curve that fits the data. It makes “non-linearity” visual.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Input units = number of features. Output units = what the task needs (1 for yes/no, one per class).</li>
+<li>Hidden layers are your design choice. Harder problems need more.</li>
+<li>Dense layer parameters = inputs × units + units. Add up all the layers. The input layer has none.</li>
+<li>Without activation functions, any number of layers collapses into one straight line. Activations add non-linearity.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

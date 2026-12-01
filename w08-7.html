@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 7 Training well · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 7 of 7 · about 12 minutes</div>
+<h1>Training well, testing honestly</h1>
+</div>
+
+<article class="lesson" data-next="w08-practice.html" data-next-title="Practice &amp; exam questions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Two students prepare for this exam. One memorises the answers to both mocks word for word. The other works out <i>why</i> each answer is right. On the mocks, both score 100%. On the real exam, with new questions, one of them gets a nasty surprise.</p>
+<p>Neural networks can do exactly the same thing. Train long enough, and a network can memorise its training examples, including their noise and accidents, instead of learning the general pattern.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">A network scores 100% accuracy on its training data, but only 70% on new data it has never seen. What's going on?</p>
+<div class="opts">
+<button class="opt" data-k="a">It needs more training</button>
+<button class="opt" data-k="b">The new data must be wrong</button>
+<button class="opt" data-k="c">It has memorised the training data instead of learning the pattern</button>
+</div>
+<div class="why" data-k="a">More training would only make it memorise harder. Training accuracy is already perfect.</div>
+<div class="why" data-k="b">New data is exactly what the network will face in real use. That's the score that matters.</div>
+<div class="why" data-k="c">Yes. It's the student who memorised the mocks. This is called <b>overfitting</b>.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Seeing it happen: learning curves</h2>
+<p>To catch overfitting, keep some data aside that the network never trains on, called the <span class="term">validation set</span>. After each epoch, measure accuracy on both sets and plot them:</p>
+<figure class="fig"><svg viewBox="0 0 560 230" style="max-width:560px;font-family:var(--font)" font-size="12" role="img" aria-label="Learning curves: training accuracy keeps rising; validation accuracy rises, peaks, then falls">
+<line x1="50" y1="200" x2="530" y2="200" stroke="var(--line2)"/><line x1="50" y1="200" x2="50" y2="20" stroke="var(--line2)"/>
+<path d="M50,190 C120,120 200,70 300,50 S450,32 530,25" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+<path d="M50,192 C120,130 200,85 270,75 S420,95 530,140" fill="none" stroke="var(--warn)" stroke-width="2.5"/>
+<line x1="270" y1="30" x2="270" y2="200" stroke="var(--ok)" stroke-dasharray="4 4"/>
+<text x="275" y="45" fill="var(--ok)">best: stop here</text><text x="80" y="60" fill="var(--muted)">needs more training</text><text x="400" y="185" fill="var(--muted)">overfitting</text>
+<text x="440" y="20" fill="var(--accent)">training</text><text x="440" y="130" fill="var(--warn)">validation</text>
+<text x="270" y="220" fill="var(--muted)" text-anchor="middle">epochs →</text><text x="14" y="110" fill="var(--muted)" transform="rotate(-90 14 110)">accuracy</text>
+</svg><figcaption>Training accuracy keeps rising. Validation accuracy peaks, then falls.</figcaption></figure>
+<ul>
+<li><b>Left of the peak:</b> both curves are still rising. The network <b>needs more training</b> (it's underfitting).</li>
+<li><b>At the peak:</b> the best the network will do on new data.</li>
+<li><b>Right of the peak:</b> training keeps improving, but validation gets worse. That growing gap is <span class="term">overfitting</span>.</li>
+</ul>
+<div class="ask choice" data-answer="b">
+<p class="prompt">You're watching these curves during training. When should you stop?</p>
+<div class="opts">
+<button class="opt" data-k="a">When training accuracy reaches its highest point</button>
+<button class="opt" data-k="b">When validation accuracy stops improving and starts to fall</button>
+<button class="opt" data-k="c">After a fixed 1000 epochs, always</button>
+</div>
+<div class="why" data-k="a">Training accuracy keeps climbing all the way into overfitting. It isn't a good signal for when to stop.</div>
+<div class="why" data-k="b">Yes. Validation accuracy is your stand-in for “new data”. Stopping at its peak is called <b>early stopping</b>.</div>
+<div class="why" data-k="c">The right number depends on the network and the data. “More epochs always help” is a myth: past the peak, they cause overfitting.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Fighting overfitting</h2>
+<p>Techniques that stop a network from memorising are called <span class="term">regularisation</span>. The ones you need:</p>
+<ul>
+<li><b>Early stopping:</b> stop at the validation peak.</li>
+<li><b>Dropout:</b> during training, randomly switch off some units (set their output to 0, often with probability 0.5) at each step.</li>
+<li><b>More data</b> and <b>data augmentation</b> (making new training examples by flipping, rotating or cropping images; see Week 9).</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why would randomly switching off half the neurons make a network <i>better</i>?</p>
+<div class="opts">
+<button class="opt" data-k="a">The network can't rely on any one neuron, so it has to spread what it learns around and learn patterns that hold up</button>
+<button class="opt" data-k="b">It makes the network smaller, so it trains faster</button>
+<button class="opt" data-k="c">It removes the neurons that were wrong</button>
+</div>
+<div class="why" data-k="a">Right. It's like a team where any member might be absent on a given day: everyone has to understand the job, not just one star player. That makes the knowledge robust instead of memorised.</div>
+<div class="why" data-k="b">Speed isn't the point, and the network isn't really smaller. Dropout only happens during training, and all the neurons are used when making predictions.</div>
+<div class="why" data-k="c">The neurons are chosen at random, not because they're wrong. A different random set is switched off at each step.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Three piles of data</h2>
+<p>To train and evaluate honestly, split your data three ways:</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Set</th><th>Used for</th><th>Exam analogy</th></tr>
+<tr><td><b>Training</b></td><td>learning the weights</td><td>your study notes</td></tr>
+<tr><td><b>Validation</b></td><td>choosing settings and when to stop</td><td>the mocks</td></tr>
+<tr><td><b>Test</b></td><td>one final honest score, used once at the very end</td><td>the real exam</td></tr>
+</table></div>
+<p>Typical splits from the lecture: <b>60 / 20 / 20</b> for small datasets, and <b>80 / 10 / 10</b> for large ones. With lots of data, 10% is already plenty for checking.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">You try 5 different learning rates and keep the one that scores best. Which set should you compare them on?</p>
+<div class="opts">
+<button class="opt" data-k="a">Training set</button>
+<button class="opt" data-k="b">Test set</button>
+<button class="opt" data-k="c">Validation set</button>
+</div>
+<div class="why" data-k="a">Training accuracy rewards memorising. The setting that overfits most would win.</div>
+<div class="why" data-k="b">If you use the test set to make choices, it's no longer an honest final exam. You've tuned to it.</div>
+<div class="why" data-k="c">Right. Validation is for making decisions. The test set is kept sealed until the very end.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Can you trust 99% accuracy?</h2>
+<p>A spam detector is tested on 100 new emails and scores <b>99% accuracy</b>. Sounds brilliant. But only <b>1</b> of those 100 emails was spam.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">A “model” that ignores the email and always says “not spam”. What accuracy does it get on these 100 emails?</p>
+<div class="opts">
+<button class="opt" data-k="a">About 50%</button>
+<button class="opt" data-k="b">99%</button>
+<button class="opt" data-k="c">0%</button>
+</div>
+<div class="why" data-k="a">It's right on every email that isn't spam, and that's 99 of the 100.</div>
+<div class="why" data-k="b">Yes. 99 out of 100 correct, and it has caught <b>zero</b> spam. When the classes are <b>imbalanced</b>, accuracy can make a useless model look excellent.</div>
+<div class="why" data-k="c">It's right on every non-spam email, and that's 99 of the 100.</div>
+</div>
+<p>Here's a real model tested on a different 100 emails (10 spam, 90 good), shown as a <b>confusion matrix</b> (Week 7):</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px"><tr><th></th><th>flagged spam</th><th>let through</th></tr>
+<tr><th>really spam (10)</th><td>6 (TP)</td><td>4 (FN)</td></tr>
+<tr><th>really good (90)</th><td>3 (FP)</td><td>87 (TN)</td></tr></table></div>
+<div class="ask num">
+<p class="prompt">Find its accuracy, its recall (what fraction of real spam it caught) and its precision (what fraction of its spam flags were right). Give decimals.</p>
+<div class="fields">
+<label class="field">accuracy = <input data-answer="0.93" data-tol="0.005"></label>
+<label class="field">recall = <input data-answer="0.6" data-tol="0.005"></label>
+<label class="field">precision = <input data-answer="0.667" data-tol="0.005"></label>
+</div>
+<div class="hint">Accuracy = (TP + TN) / 100. Recall = TP / (TP + FN). Precision = TP / (TP + FP).</div>
+<div class="after">
+$$\begin{aligned} \text{accuracy} &= \frac{6 + 87}{100} = 0.93 \\[4pt] \text{recall} &= \frac{6}{6 + 4} = 0.6 \\[4pt] \text{precision} &= \frac{6}{6 + 3} \approx 0.667 \end{aligned}$$
+<p>93% looks worse than 99%, but this model actually catches spam. Which one you prefer depends on what each mistake costs. The lesson: <b>with imbalanced classes, read the confusion matrix, not just accuracy.</b></p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Myth or reality?</h2>
+<p>These come from the lecture quiz. Decide each one before you click.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“More layers always mean a better model.”</p>
+<div class="opts"><button class="opt" data-k="a">Myth</button><button class="opt" data-k="b">Reality</button></div>
+<div class="why" data-k="a">Myth. More layers means more capacity, which also means more room to overfit, and more data and compute needed.</div>
+<div class="why" data-k="b">More capacity also means more room to memorise. Bigger isn't automatically better.</div>
+</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“Training the same network twice, from different random starting weights, can give different results.”</p>
+<div class="opts"><button class="opt" data-k="a">Myth</button><button class="opt" data-k="b">Reality</button></div>
+<div class="why" data-k="a">Training starts from random weights and walks downhill. Different starting points can end in different valleys.</div>
+<div class="why" data-k="b">Reality. Different random starts can lead gradient descent to different solutions.</div>
+</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“Whatever I type into an AI chatbot gets added to the model straight away.”</p>
+<div class="opts"><button class="opt" data-k="a">Myth</button><button class="opt" data-k="b">Reality</button></div>
+<div class="why" data-k="a">Myth. Once training finishes, the weights are fixed. Using the model doesn't change them.</div>
+<div class="why" data-k="b">Using a trained model is just forward passes. The weights only change during training.</div>
+</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“Hidden layers are called hidden because what they do is secret.”</p>
+<div class="opts"><button class="opt" data-k="a">Myth</button><button class="opt" data-k="b">Reality</button></div>
+<div class="why" data-k="a">Myth. “Hidden” just means they're neither the input nor the output layer.</div>
+<div class="why" data-k="b">“Hidden” only means “not input or output”. You can inspect every number in them.</div>
+</div>
+<p class="small muted">One more from the lecture: “If the AI sounds confident, it's right.” The slide marks this as reality. Treat it critically: the cow example in Lesson 5, and the hallucinations in Week 10, show confident output can be wrong.</p>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Wrap up the week</h2>
+<div class="video" data-yt="EuBBz3bI-aA" data-title="Machine Learning Fundamentals: Bias and Variance" data-by="StatQuest with Josh Starmer" data-len="6.5 min">Overfitting explained with one clear picture: fitting the training data perfectly versus fitting new data well.</div>
+<div class="video" data-yt="D8PJAL-MZv8" data-title="Dropout Regularization (C2W1L06)" data-by="DeepLearningAI (Andrew Ng)" data-len="9.5 min">From Andrew Ng's deep learning course: what dropout does during training.</div>
+<div class="video" data-yt="BOCLq2gpcGU" data-title="Other Regularization Methods (C2W1L08)" data-by="DeepLearningAI (Andrew Ng)" data-len="8.5 min">Covers data augmentation and early stopping.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Overfitting = memorising the training data. Training accuracy keeps rising while validation accuracy falls.</li>
+<li>Fixes: early stopping (stop at the validation peak), dropout (randomly switch off units during training), more data or augmentation.</li>
+<li>Train / validation / test: learn / decide / final honest score. 60/20/20 for small datasets, 80/10/10 for large.</li>
+<li>With imbalanced classes, 99% accuracy can mean nothing. Check the confusion matrix, recall and precision.</li>
+</ul>
+<p><b>You've finished the Week 8 lessons.</b> Next comes practice: questions with new numbers every time, until the calculations are automatic.</p>
+</section>
+
+</article>
+</div></main></body></html>

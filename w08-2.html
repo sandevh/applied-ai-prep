@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 2 Learning from a mistake · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/nn.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 2 of 7 · about 12 minutes</div>
+<h1>Learning from a mistake</h1>
+</div>
+
+<article class="lesson" data-next="w08-3.html" data-next-title="What one neuron can't do">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Last lesson, our filter looked at the lecturer's email, B = (0, 1, 0), and scored it <b>z = 0.8</b>. That's above 0, so it said “spam”. Wrong. Nobody is going to fix the weights by hand. The filter has to fix itself.</p>
+<p>Here's where we are:</p>
+$$\begin{aligned} z_B &= w_1\cdot 0 + w_2\cdot 1 + w_3\cdot 0 + b \\ &= (-0.1)(0) + (0.2)(1) + (0.8)(0) + 0.6 \\ &= 0.8 \end{aligned}$$
+<p>We need z to come <b>down</b>, below 0. We're allowed to change the weights and the bias.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Which numbers can actually change Email B's score?</p>
+<div class="opts">
+<button class="opt" data-k="a">All three weights and the bias</button>
+<button class="opt" data-k="b">Only w₂ (links) and the bias</button>
+<button class="opt" data-k="c">Only w₃, the “free” weight, because it's the biggest</button>
+</div>
+<div class="why" data-k="a">Look at the calculation again. w₁ and w₃ are multiplied by 0. Change them as much as you like: 0 times anything is still 0.</div>
+<div class="why" data-k="b">Exactly. Email B has no “!” and no “free”, so w₁ and w₃ took no part in this decision. Only the weights of inputs that were switched on, plus the bias, affected the score.</div>
+<div class="why" data-k="c">w₃ is big, but it's multiplied by x₃ = 0. It had nothing to do with this mistake, so changing it won't help (and it could break other emails).</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Nudge, don't jump</h2>
+<p>So we lower w₂ and b. By how much? If we change them a lot, we might wreck the answers for other emails. So we take a <b>small step</b>. Let's use a step size of <b>0.25</b>.</p>
+<div class="ask num">
+<p class="prompt">Lower w₂ and b by 0.25 each. What are the new w₂, the new b, and Email B's new score z?</p>
+<div class="fields">
+<label class="field">w₂ = <input data-answer="-0.05"></label>
+<label class="field">b = <input data-answer="0.35"></label>
+<label class="field">z = <input data-answer="0.3"></label>
+</div>
+<div class="hint">w₂: 0.2 − 0.25. b: 0.6 − 0.25. Then z for B is just w₂ × 1 + b, because the other inputs are 0.</div>
+<div class="after">
+$$\begin{aligned} w_2 &= 0.2 - 0.25 = -0.05 \\ b &= 0.6 - 0.25 = 0.35 \\ z_B &= (-0.05)(1) + 0.35 = 0.30 \end{aligned}$$
+<p>The score went down, from 0.8 to 0.3. But 0.3 &gt; 0, so the filter <b>still</b> says spam. One nudge wasn't enough.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Nudge again</h2>
+<p>Still wrong, so do the same thing again: lower w₂ and b by another 0.25.</p>
+<div class="ask num">
+<p class="prompt">Starting from w₂ = −0.05 and b = 0.35, nudge again. What's Email B's score now, and what does the filter decide?</p>
+<div class="fields">
+<label class="field">z = <input data-answer="-0.2"></label>
+<label class="field">decision = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="hint">New w₂ = −0.05 − 0.25. New b = 0.35 − 0.25. Then z = w₂ + b.</div>
+<div class="after">
+$$\begin{aligned} w_2 &= -0.05 - 0.25 = -0.30 \\ b &= 0.35 - 0.25 = 0.10 \\ z_B &= (-0.30)(1) + 0.10 = -0.20 \end{aligned}$$
+<p>−0.2 is not &gt; 0, so the decision is <b>0: not spam</b>. Fixed! The filter corrected itself, using nothing but small nudges in the right direction.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Turn what you did into a rule</h2>
+<p>Let's spell out what we did, so a computer can do it for any mistake:</p>
+<ol class="steps">
+<li><b>If the answer was right, change nothing.</b> Don't fix what isn't broken.</li>
+<li><b>If it said “spam” but the email wasn't</b>, the score was too high, so push weights <b>down</b>.</li>
+<li><b>If it said “not spam” but the email was spam</b>, the score was too low, so push weights <b>up</b>.</li>
+<li><b>Only touch the weights of inputs that were switched on</b>, and push harder on inputs with bigger values, since they contributed more to the score.</li>
+<li>The bias always gets nudged, as if its input were always 1.</li>
+</ol>
+<div class="ask choice" data-answer="b">
+<p class="prompt">The filter <b>missed</b> a spam email (it said 0, the answer was 1). The email was x = (2, 0, 1). What happens to the weights?</p>
+<div class="opts">
+<button class="opt" data-k="a">All three weights go up</button>
+<button class="opt" data-k="b">w₁ and w₃ go up (w₁ by more, because x₁ = 2), and w₂ stays the same</button>
+<button class="opt" data-k="c">All three weights go down</button>
+<button class="opt" data-k="d">Only w₂ goes up</button>
+</div>
+<div class="why" data-k="a">Close, but x₂ = 0: that input was switched off, so w₂ played no part in the mistake and stays the same.</div>
+<div class="why" data-k="b">Yes. The score was too low, so push up. Push only the weights whose inputs were on, and push w₁ twice as hard as w₃ because x₁ = 2.</div>
+<div class="why" data-k="c">It said “not spam” but the email was spam, so the score was too <i>low</i>. We need to push it up, not down.</div>
+<div class="why" data-k="d">x₂ = 0, so w₂ is the one weight that <i>can't</i> help here.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The perceptron learning rule</h2>
+<p>All five points fit into one line of maths. First, measure the mistake with the <span class="term">error</span>:</p>
+$$\text{error} = t - \hat{y} \qquad (\text{right answer} - \text{prediction})$$
+<p>Because t and ŷ are each 0 or 1, the error can only be:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>t</th><th>ŷ</th><th>t − ŷ</th><th>meaning</th></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>right: change nothing</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>right: change nothing</td></tr>
+<tr><td>0</td><td>1</td><td>−1</td><td>false alarm: push down</td></tr>
+<tr><td>1</td><td>0</td><td>+1</td><td>missed it: push up</td></tr>
+</table></div>
+<div class="named"><span class="t">The perceptron learning rule</span>
+$$\begin{aligned} w_i &\leftarrow w_i + \eta\,(t - \hat{y})\,x_i \\ b &\leftarrow b + \eta\,(t - \hat{y}) \end{aligned}$$
+Every part matches one of your five points:
+<ul>
+<li>\((t-\hat{y})\) is 0 when the answer is right, so nothing changes (point 1). Its sign gives the direction (points 2 and 3).</li>
+<li>\(x_i\) makes weights with switched-off inputs (\(x_i=0\)) stay put, and pushes bigger inputs harder (point 4).</li>
+<li>\(\eta\) (“eta”) is the <b>learning rate</b>: the step size. We used 0.25.</li>
+<li>The bias update has no \(x_i\), as if its input were always 1 (point 5).</li>
+</ul></div>
+<p>Here's our first nudge on Email B, written with the rule. Error = 0 − 1 = −1, and η = 0.25:</p>
+<div class="calc">
+$$\begin{aligned} w_1 &\leftarrow -0.1 + 0.25\times(-1)\times 0 = -0.1 \\ w_2 &\leftarrow 0.2 + 0.25\times(-1)\times 1 = -0.05 \\ w_3 &\leftarrow 0.8 + 0.25\times(-1)\times 0 = 0.8 \\ b &\leftarrow 0.6 + 0.25\times(-1) = 0.35 \end{aligned}$$
+</div>
+<p>w₁ and w₃ are unchanged because their inputs were 0. It's exactly what you worked out by common sense.</p>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The catch: fixing one email can break another</h2>
+<p>After our two nudges, the weights are w = (−0.1, −0.30, 0.8) and b = 0.10. Email B is fixed. But there's a third email in the training set:</p>
+<div class="box"><span class="t">Email D (really spam)</span>1 “!”, 2 links, no “free”: x = (1, 2, 0). With the <i>old</i> weights it scored 0.9, so it was correctly flagged as spam.</div>
+<div class="ask num">
+<p class="prompt">Score Email D with the <b>new</b> weights. What's z, and what does the filter decide now?</p>
+<div class="fields">
+<label class="field">z = <input data-answer="-0.6"></label>
+<label class="field">decision = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="hint">z = (−0.1)(1) + (−0.30)(2) + (0.8)(0) + 0.10</div>
+<div class="after">
+$$\begin{aligned} z_D &= (-0.1)(1) + (-0.30)(2) \\ &\quad + (0.8)(0) + 0.10 \\ &= -0.1 - 0.6 + 0 + 0.1 \\ &= -0.6 \end{aligned}$$
+<p>−0.6 is not &gt; 0, so the filter now says “not spam”. <b>It used to get D right, and now it gets it wrong.</b> Lowering the link weight fixed B but broke D, which also has links.</p>
+</div>
+</div>
+<p>This is why training doesn't stop after one fix. The rule is applied to <b>every example in the training set, one after another, over and over</b>. Each full pass through the data is called an <span class="term">epoch</span>. Over many epochs the nudges balance out, and if a straight line <i>can</i> separate the spam from the not-spam, the perceptron is guaranteed to find one eventually.</p>
+<p>That “if” matters. Next lesson shows a problem where no straight line exists.</p>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>A full exam-style update</h2>
+<p>Now do a whole update yourself, the way an exam question would ask it. There's one trap hidden in it.</p>
+<div class="box"><span class="t">Question</span>A perceptron has weights w = (0.5, −1), bias b = 0 and learning rate η = 0.1. It outputs 1 if z &gt; 0, otherwise 0. It sees the training example x = (2, 1) with target t = 1. Apply one step of the perceptron learning rule.</div>
+<div class="ask num">
+<p class="prompt">Step 1: forward pass. What are z and ŷ?</p>
+<div class="fields">
+<label class="field">z = <input data-answer="0"></label>
+<label class="field">ŷ = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="hint">z = 0.5 × 2 + (−1) × 1 + 0. Then check the rule carefully: is z <i>greater than</i> 0?</div>
+<div class="after">
+$$\begin{aligned} z &= (0.5)(2) + (-1)(1) + 0 \\ &= 1 - 1 \\ &= 0 \end{aligned}$$
+<p>The rule says 1 only if z <b>&gt;</b> 0. z = 0 is not greater than 0, so <b>ŷ = 0</b>. That's the trap: z = 0 exactly.</p>
+</div>
+</div>
+<div class="ask num">
+<p class="prompt">Step 2: the target was t = 1 and the prediction was ŷ = 0. Find the error, then the new weights and bias.</p>
+<div class="fields">
+<label class="field">error = <input data-answer="1" data-tol="0"></label>
+<label class="field">w₁ = <input data-answer="0.7"></label>
+<label class="field">w₂ = <input data-answer="-0.9"></label>
+<label class="field">b = <input data-answer="0.1"></label>
+</div>
+<div class="hint">error = t − ŷ = 1 − 0. Then each wᵢ ← wᵢ + 0.1 × error × xᵢ, and b ← b + 0.1 × error.</div>
+<div class="after">
+$$\begin{aligned} \text{error} &= t - \hat{y} = 1 - 0 = 1 \\ w_1 &\leftarrow 0.5 + 0.1\times 1\times 2 = 0.7 \\ w_2 &\leftarrow -1 + 0.1\times 1\times 1 = -0.9 \\ b &\leftarrow 0 + 0.1\times 1 = 0.1 \end{aligned}$$
+<p>Check: the new z for this example is 0.7 × 2 − 0.9 × 1 + 0.1 = <b>0.6 &gt; 0</b>, so now it outputs 1. Correct.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it learn</h2>
+<p>Apply the rule to Email B twice and watch Email D break. Then select Email D and try to fix it without breaking B again.</p>
+<div class="widget" data-widget="learnrule"><span class="wt">Learning-rule stepper</span></div>
+<div class="video" data-yt="tEkjw0hNN_w" data-title="Perceptron Explained in 2 Minutes" data-by="Sefik Ilkin Serengil" data-len="2 min">A very short recap of the perceptron and how its weights get updated.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Error = t − ŷ, which is −1, 0 or +1. If it's 0, nothing changes.</li>
+<li>\(w_i \leftarrow w_i + \eta(t-\hat{y})x_i\) and \(b \leftarrow b + \eta(t-\hat{y})\).</li>
+<li>Inputs that are 0 leave their weight unchanged. The learning rate η sets the step size.</li>
+<li>Fixing one example can break another, so training loops over all the data for many epochs.</li>
+<li>Exam trap: z exactly equal to the threshold. Check “&gt;” versus “≥”.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

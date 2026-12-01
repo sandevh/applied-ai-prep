@@ -122,30 +122,30 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w07.html#eval">k-nearest neighbours</a></p>`,
 "x8-01": `<h5>Working</h5><ol><li>z = 2 × 0.5 + 1 × (−1) + 0 = 1 − 1 = <b>0</b>.</li><li>The rule says y = 1 only if z <b>&gt;</b> 0. Since 0 is not greater than 0, <b>y = 0</b>.</li></ol>
 <h5>Trap</h5><p>With “z ≥ 0” the answer would be 1. Edge cases like z = 0 are exactly where the inequality matters.</p>
-<p class="review">Review: <a href="w08.html#perceptron">The perceptron</a></p>`,
+<p class="review">Review: <a href="w08-1.html">The perceptron</a></p>`,
 "x8-03": `<h5>Key idea</h5><p>XNOR outputs 1 when the inputs are equal: (0,0) and (1,1). Those are opposite corners, just like XOR's 1s, so no single straight line separates them. One perceptron can't do it.</p>
 <h5>The others</h5><p>NAND, NOR and NOT are all linearly separable, so one perceptron is enough.</p>
-<p class="review">Review: <a href="w08.html#limits">What one neuron can't do</a></p>`,
+<p class="review">Review: <a href="w08-3.html">What one neuron can't do</a></p>`,
 "x8-04": `<h5>Working (inputs × outputs + biases, per layer)</h5><ol><li>784 → 128: 784 × 128 = 100,352 weights + 128 biases = 100,480.</li><li>128 → 10: 1,280 weights + 10 biases = 1,290.</li><li>Total = <b>101,770</b>.</li></ol>
 <h5>Traps</h5><p>101,632 forgot the biases; 100,480 is the first layer only.</p>
-<p class="review">Review: <a href="w08.html#mlp">Counting parameters</a></p>`,
+<p class="review">Review: <a href="w08-4.html">Counting parameters</a></p>`,
 "x8-05": `<h5>Working</h5><ol><li>Exponentiate: e¹ = 2.718, e² = 7.389, e³ = 20.086.</li><li>Total = 30.19.</li><li>First class = 2.718 / 30.19 = <b>0.090</b>.</li></ol>
 <h5>Trap</h5><p>1/(1 + 2 + 3) = 0.167 skips the exponentials. Softmax always exponentiates first.</p>
-<p class="review">Review: <a href="w08.html#activation">Softmax worked example</a></p>`,
+<p class="review">Review: <a href="w08-5.html">Softmax worked example</a></p>`,
 "x8-06": `<h5>Working</h5><p>Cross-entropy loss = −ln(probability of the correct class) = −ln(0.5) ≈ <b>0.69</b>.</p>
 <h5>Feel for it</h5><p>p = 0.9 gives loss 0.11 (small); p = 0.5 gives 0.69; p = 0.1 gives 2.3 (big). The less confident the model is in the right answer, the bigger the penalty.</p>
-<p class="review">Review: <a href="w08.html#training">Cross-entropy</a></p>`,
+<p class="review">Review: <a href="w08-6.html">Cross-entropy</a></p>`,
 "x8-08": `<h5>Key idea</h5><p>Validation loss rising while training loss keeps falling means the network is memorising the training data: <b>overfitting</b>. The best model is around the point where validation loss was lowest (epoch 15).</p>
 <h5>Fix</h5><p>Early stopping there, and/or dropout. Training longer makes it worse.</p>
-<p class="review">Review: <a href="w08.html#problems">Learning curves</a></p>`,
+<p class="review">Review: <a href="w08-7.html">Learning curves</a></p>`,
 "x8-09": `<h5>Key idea</h5><p>Exactly one of three classes means <b>3 outputs with softmax</b> (probabilities that sum to 1), trained with <b>cross-entropy</b>.</p>
 <h5>Traps</h5><p>A single sigmoid suits yes/no problems; MSE/MAE are regression losses; ReLU outputs aren't probabilities.</p>
-<p class="review">Review: <a href="w08.html#training">Loss functions</a></p>`,
+<p class="review">Review: <a href="w08-6.html">Loss functions</a></p>`,
 "x8-10": `<h5>Key idea</h5><p>Each linear layer just multiplies by weights and adds. Doing that twice is still a single multiply-and-add, so any stack of linear layers equals <b>one</b> linear layer, which draws one straight boundary and can't separate XOR. Non-linear activations are what break this.</p>
-<p class="review">Review: <a href="w08.html#activation">Why activations matter</a></p>`,
+<p class="review">Review: <a href="w08-5.html">Why activations matter</a></p>`,
 "x8-11": `<h5>Key idea</h5><p><b>Backpropagation</b> computes how much each weight affects the loss (the gradients). <b>Gradient descent</b> then uses those gradients to change the weights. They're two separate steps of training.</p>
 <h5>Trap</h5><p>Option B swaps them, the most common confusion.</p>
-<p class="review">Review: <a href="w08.html#training">Backpropagation</a></p>`,
+<p class="review">Review: <a href="w08-6.html">Backpropagation</a></p>`,
 "x9-05": `<h5>Working</h5><p>The first 3 × 3 layer sees a 3 × 3 patch. Each unit in the second layer looks at a 3 × 3 block of first-layer units, and those together cover 3 + 2 = <b>5 × 5</b> input pixels. Each extra 3 × 3 layer adds 2.</p>
 <h5>Why it matters</h5><p>Three stacked 3 × 3 layers see 7 × 7 with fewer parameters than one 7 × 7 filter, which is VGG's argument.</p>
 <p class="review">Review: <a href="w09.html#history">VGG</a></p>`,

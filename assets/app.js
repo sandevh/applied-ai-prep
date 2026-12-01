@@ -23,6 +23,25 @@ const PAGES = [
   {id:"cheat", href:"cheatsheet.html", t:"Cheat sheet", n:"C"},
 ];
 
+/* Weeks rebuilt as short lessons. The sidebar lists these under the week instead of the page's headings. */
+const LESSONS = {
+  w08: [
+    {href:"w08-1.html", t:"One neuron makes a decision"},
+    {href:"w08-2.html", t:"Learning from a mistake"},
+    {href:"w08-3.html", t:"What one neuron can't do"},
+    {href:"w08-4.html", t:"Layers of neurons"},
+    {href:"w08-5.html", t:"Activation functions & softmax"},
+    {href:"w08-6.html", t:"How a network learns"},
+    {href:"w08-7.html", t:"Training well, testing honestly"},
+    {href:"w08-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+};
+window.LESSONS = LESSONS;
+function lessonDone(href){
+  try{ const s=JSON.parse(localStorage.getItem("aaiprep_lessons_v1"))||{}; return !!(s[href.replace(".html","")]||{}).done; }catch(e){ return false; }
+}
+window.lessonDone = lessonDone;
+
 /* ---------- storage (safe) ---------- */
 const Store = {
   k: "aaiprep_v1",
@@ -78,7 +97,13 @@ function buildNav(){
     side.append(a);
     if(p.id===page){
       const toc=h("div",{class:"toc"});
-      document.querySelectorAll("main h2[id]").forEach(x=>toc.append(h("a",{href:"#"+x.id},x.dataset.short||x.textContent)));
+      if(LESSONS[page]){
+        const here=location.pathname.split("/").pop()||"index.html";
+        LESSONS[page].forEach((l,i)=>toc.append(h("a",{href:l.href,class:l.href===here?"on":""},
+          h("span",{class:"ck"},lessonDone(l.href)?"✓":(l.practice?"◆":String(i+1))), l.t)));
+      } else {
+        document.querySelectorAll("main h2[id]").forEach(x=>toc.append(h("a",{href:"#"+x.id},x.dataset.short||x.textContent)));
+      }
       side.append(toc);
     }
   }
@@ -97,6 +122,7 @@ function ensureIds(){ document.querySelectorAll("main h2").forEach(x=>{ if(!x.id
 
 /* ---------- pager ---------- */
 function buildPager(){
+  if(document.body.dataset.lesson) return; // lessons have their own "Next" link
   const page=document.body.dataset.page; const list=PAGES.filter(p=>p.id);
   const i=list.findIndex(p=>p.id===page); if(i<0) return;
   const main=document.querySelector("main .wrap")||document.querySelector("main");
@@ -411,6 +437,7 @@ function mountQuizzes(){
 /* ---------- "mark as studied" toggles on h2 ---------- */
 function studiedToggles(){
   const page=document.body.dataset.page;
+  if(LESSONS[page]) return; // lesson weeks track progress per lesson instead
   document.querySelectorAll("main h2[id]:not(.nodone)").forEach(x=>{
     const key=page+"#"+x.id; const s=Store.get();
     const cb=h("input",{type:"checkbox"}); cb.checked=!!(s.done||{})[key];

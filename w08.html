@@ -2,304 +2,49 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>W8 Neural Networks · Applied AI Prep</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/q-w08.js"></script>
-<script src="assets/x-w08.js"></script>
+<link rel="stylesheet" href="assets/lesson.css">
 <script src="assets/app.js"></script>
-<script src="assets/nn.js"></script>
 </head>
 <body data-page="w08"><main><div class="wrap prose">
-<div class="kicker">Week 8 · Neural networks · approx. 80 minutes</div>
-<h1>Neural networks: from a single neuron to deep learning</h1>
-<p class="lead">How can a computer learn to make a decision when nobody writes down the rules? This chapter builds the answer one brick at a time. We start with a single artificial neuron (the <b>perceptron</b>), which you'll learn to calculate by hand (a guaranteed exam question). Then we see how it learns from mistakes, why one neuron isn't enough, and how stacking neurons into layers, trained by backpropagation, gives a neural network.</p>
+<div class="kicker">Week 8 · Neural networks · 7 short lessons + practice</div>
+<h1>Neural networks</h1>
+<p class="lead">This week starts with one artificial neuron deciding whether an email is spam. You'll teach it to fix its own mistakes, find a simple problem it can't solve, and fix that by joining neurons into layers. Finally you'll see how a whole network learns, and how to tell whether it has really learned or just memorised.</p>
 
-<div class="objectives"><b>What you will be able to do after this chapter</b>
-<ul>
-<li>Calculate a perceptron's output: weighted sum, bias, activation.</li>
-<li>Apply the perceptron learning rule to fix a mistake, step by step.</li>
-<li>Explain why one neuron can't learn XOR, and how a hidden layer solves it.</li>
-<li>Describe a multi-layer network, activation functions (ReLU, sigmoid, softmax) and how to count parameters.</li>
-<li>Explain training: loss, gradients, backpropagation, gradient descent, epochs, learning rate.</li>
-<li>Diagnose overfitting from learning curves, and explain why 99% accuracy can be meaningless.</li>
-</ul></div>
-
-<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#arithmetic">negative numbers</a> (perceptron updates)</li><li><a href="w00.html#vectors">the dot product</a> (z = w · x + b)</li><li><a href="w00.html#exp-log">e<sup>x</sup> and ln</a> (sigmoid, softmax, cross-entropy)</li><li><a href="w00.html#chain">the chain rule</a> (backpropagation)</li></ul></div>
-
-<!-- ============================================================ -->
-<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Week 7: gradient descent and linear models.<br><b>Leads to</b> Week 9 (a CNN is a network with shared weights) and Week 10 (transformers are networks too).<br><b>Big ideas in this chapter</b>: <a href="ideas.html#learning">3 · learning = shrinking an error</a>, <a href="ideas.html#weightedsum">4 · the weighted sum</a>, <a href="ideas.html#representation">5 · representation</a>.</div>
-<div class="box deep"><span class="t">Watch</span><a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" rel="noopener"><b>But what is a neural network? (3Blue1Brown, 19 min)</b></a>. A famous visual introduction that assumes no background. The <a href="https://www.3blue1brown.com/lessons/neural-networks" target="_blank" rel="noopener">text version</a> is on the 3Blue1Brown site. Videos are optional extras; this chapter has everything you need.</div>
-
-<div class="part">Part 1 · One neuron</div>
-<h2 id="motivation" data-short="Turning things into numbers">Step zero: turning things into numbers</h2>
-<p>Look at these two emails:</p>
-<div class="two">
-<div class="box"><span class="t">Email A</span><b>Subject: You have WON!!!</b><br>Dear winner, claim your FREE holiday today. FREE flights, FREE hotel. Click here: bit.ly/win-now</div>
-<div class="box"><span class="t">Email B</span><b>Subject: Assignment 2 feedback</b><br>Hi Sam, your feedback is ready: moodle.example.ac.uk/feedback. See you on Thursday. Dr Lee</div>
-</div>
-<p>You instantly know A is spam. How? From <b>cues</b>: lots of exclamation marks, the word “free” again and again, a suspicious link. A computer can't “read” cues, but it can count them. So we turn each email into a list of numbers, its <span class="term">features</span>:</p>
-<div class="tbl-wrap"><table class="mono center" style="max-width:560px"><tr><th>Email</th><th>x₁: exclamation marks</th><th>x₂: links</th><th>x₃: “free” count</th><th>label</th></tr>
-<tr><td>A</td><td>3</td><td>1</td><td>3</td><td>spam (1)</td></tr><tr><td>B</td><td>0</td><td>1</td><td>0</td><td>not spam (0)</td></tr></table></div>
-<p>Now Email A is just the list (3, 1, 3) and B is (0, 1, 0). We could write rules by hand (“if more than 2 exclamation marks, then spam…”), but spammers keep inventing new tricks, and we'd need a new rule for each. Instead, we'll build a model with <b>adjustable numbers</b> and let training find good values from labelled examples.</p>
-
-<h2 id="perceptron" data-short="The perceptron">The perceptron: a single artificial neuron</h2>
-<p>Your brain has about 86 billion neurons. Each receives signals from others, and if the combined signal is strong enough, it “fires”. The <span class="term">perceptron</span> is a mathematical cartoon of that, and it's the building block of every neural network.</p>
-<figure class="fig"><svg viewBox="0 0 620 200" style="max-width:620px;font-family:var(--font)">
- <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
- <g font-size="13" fill="var(--ink)">
- <circle cx="60" cy="40" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="45" text-anchor="middle">x₁</text>
- <circle cx="60" cy="100" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="105" text-anchor="middle">x₂</text>
- <circle cx="60" cy="160" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="165" text-anchor="middle">x₃</text>
- <line x1="80" y1="44" x2="262" y2="92" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="58" fill="var(--muted)">w₁</text>
- <line x1="80" y1="100" x2="260" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="94" fill="var(--muted)">w₂</text>
- <line x1="80" y1="156" x2="262" y2="108" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="150" fill="var(--muted)">w₃</text>
- <circle cx="300" cy="100" r="36" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="96" text-anchor="middle" font-weight="600">Σ + b</text><text x="300" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">gives z</text>
- <rect x="370" y="76" width="90" height="48" rx="8" fill="var(--hl)" stroke="var(--warn)"/><text x="415" y="98" text-anchor="middle" font-weight="600">activation</text><text x="415" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">σ(z)</text>
- <line x1="336" y1="100" x2="368" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/>
- <line x1="460" y1="100" x2="540" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="565" y="105" text-anchor="middle" font-weight="600">ŷ</text>
- </g></svg><figcaption>Inputs → multiply each by its weight → add them up plus a bias → activation function → output.</figcaption></figure>
-<p>It works in three steps:</p>
-<ol class="steps">
-<li><b>Weight each input.</b> Multiply each input xᵢ by a <span class="term">weight</span> wᵢ. The weight says <b>how much that input matters</b>: a big positive weight means “this input strongly pushes towards yes”, a negative weight means “this pushes towards no”, and near zero means “ignore it”.</li>
-<li><b>Add them up, plus a bias.</b> z = w₁x₁ + w₂x₂ + w₃x₃ + b. The <span class="term">bias</span> b shifts the threshold, making the neuron generally easier or harder to fire, regardless of the inputs.</li>
-<li><b>Apply the activation function</b> to turn z into a decision. The simplest is the <b>step function</b>: output 1 (spam) if z &gt; 0, otherwise 0 (not spam).</li>
+<h2 class="nodone">Lessons</h2>
+<p class="small muted">Each lesson is a short, step-by-step conversation. You'll be asked to guess or calculate before each new idea is explained, so you work things out rather than just read them. Do them in order.</p>
+<ol class="lessons" id="lessonList">
+<li><a href="w08-1.html"><span class="n">1</span><span><div class="lt">One neuron makes a decision</div><div class="ld">Features, weights, bias, the step function. Build a spam filter by hand.</div></span><span class="lm">10 min</span></a></li>
+<li><a href="w08-2.html"><span class="n">2</span><span><div class="lt">Learning from a mistake</div><div class="ld">Work out the perceptron learning rule yourself, then see why one fix can break another.</div></span><span class="lm">12 min</span></a></li>
+<li><a href="w08-3.html"><span class="n">3</span><span><div class="lt">What one neuron can't do</div><div class="ld">A perceptron is a straight line. XOR isn't linearly separable, and a hidden layer fixes it.</div></span><span class="lm">10 min</span></a></li>
+<li><a href="w08-4.html"><span class="n">4</span><span><div class="lt">Layers of neurons</div><div class="ld">Network size, counting parameters, and why activation functions matter.</div></span><span class="lm">10 min</span></a></li>
+<li><a href="w08-5.html"><span class="n">5</span><span><div class="lt">Activation functions &amp; softmax</div><div class="ld">Sigmoid, ReLU, tanh. Build softmax from scratch. The cow problem.</div></span><span class="lm">12 min</span></a></li>
+<li><a href="w08-6.html"><span class="n">6</span><span><div class="lt">How a network learns</div><div class="ld">Loss, cross-entropy, gradient descent, and backpropagation done by hand on a tiny network.</div></span><span class="lm">15 min</span></a></li>
+<li><a href="w08-7.html"><span class="n">7</span><span><div class="lt">Training well, testing honestly</div><div class="ld">Overfitting, learning curves, dropout, data splits, and why 99% accuracy can be meaningless.</div></span><span class="lm">12 min</span></a></li>
+<li><a href="w08-practice.html"><span class="n">◆</span><span><div class="lt">Practice &amp; exam questions</div><div class="ld">Every calculation type with fresh numbers each time, then the Week 8 exam-style questions.</div></span><span class="lm">as long as it takes</span></a></li>
 </ol>
-<div class="formula">z = w₁x₁ + w₂x₂ + … + wₙxₙ + b &nbsp;&nbsp;&nbsp;&nbsp; ŷ = 1 if z &gt; 0, else 0</div>
-<p>Pushing the inputs through to get the output is called <span class="term">forward propagation</span>.</p>
-<details class="qa worked" open><summary>Worked example: Email A with starting weights</summary><div>
-<p>Training begins with random weights. Say w₁ = −0.1 (exclamation marks), w₂ = 0.2 (links), w₃ = 0.8 (“free”), and bias b = 0.6.</p>
-<div class="tbl-wrap"><table class="mono" style="max-width:440px"><tr><th>feature</th><th>x</th><th>w</th><th>x × w</th></tr>
-<tr><td>exclamation marks</td><td>3</td><td>−0.1</td><td>−0.3</td></tr><tr><td>links</td><td>1</td><td>0.2</td><td>0.2</td></tr><tr><td>“free” count</td><td>3</td><td>0.8</td><td>2.4</td></tr><tr><td>bias</td><td>1</td><td>0.6</td><td>0.6</td></tr><tr><td colspan="3">z = sum</td><td><b>2.9</b></td></tr></table></div>
-<p>z = 2.9 &gt; 0, so ŷ = 1: <b>spam</b>. Correct!</p></div></details>
-<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Same weights. Email B = (0, 1, 0). Calculate z and ŷ. Is the perceptron right?</p>
-<details><summary></summary><div>z = 0 × (−0.1) + 1 × 0.2 + 0 × 0.8 + 0.6 = <b>0.8</b> &gt; 0, so ŷ = 1, spam. But B is <b>not</b> spam, so the perceptron is wrong. To fix it we must change the weights or the bias. That is what <i>training</i> means.</div></details></div></div>
-<p>We could try to fix it by hand: change w₃ to 1.5 and the bias to −0.5. Then Email A: −0.3 + 0.2 + 4.5 − 0.5 = 3.9 (spam ✓) and Email B: 0.2 − 0.5 = −0.3 (not spam ✓). Both are now right. But with thousands of emails we can't tune weights by hand, so we need an automatic method.</p>
-<div class="widget" data-widget="perceptron"><span class="wt">Perceptron calculator</span><p class="small muted" style="margin:.2em 0">Change any number and watch z and y update. Try a different threshold: inputs (3, 2, 0), weights (2, −1, 0), bias 0, threshold θ = 5 with “≥”. You get z = 4, so y = 0.</p></div>
-<div class="box trap"><span class="t">Two easy ways to lose marks</span><ul style="margin:.3em 0"><li>The threshold isn't always 0. A question may say “y = 1 if z ≥ 5”. Read the rule carefully, including whether it is &gt; or ≥.</li><li>The question may ask for <b>z</b> (the sum) or <b>y</b> (the output after activation). Check which one before you answer.</li></ul></div>
-<div class="box exam"><span class="t">In the exam</span>Mock 2 Q2 was exactly the example in the calculator above: inputs 3 and 2, weights 2 and −1, “y = 1 if z ≥ 5”. z = 4, so the answer was <b>y = 0</b>.</div>
 
-<h2 id="learning" data-short="How a perceptron learns">How a perceptron learns from its mistakes</h2>
-<p><b>Learning</b> means adjusting the weights and bias so that the prediction ŷ matches the true label t. The <span class="term">perceptron learning rule</span> does it one example at a time:</p>
-<div class="formula">wᵢ ← wᵢ + η · (t − ŷ) · xᵢ &nbsp;&nbsp;&nbsp;&nbsp; b ← b + η · (t − ŷ)<span class="cap">η (eta) = learning rate: how big each correction is · (t − ŷ) = the error</span></div>
-<p>Let's understand it piece by piece. The error (t − ŷ) can only be −1, 0 or +1:</p>
-<ul>
-<li><b>Correct</b> (t = ŷ): error 0, so nothing changes. Don't fix what isn't broken.</li>
-<li><b>Said spam, but not spam</b> (ŷ = 1, t = 0): error −1. We want z to go <b>down</b> next time, so we <b>subtract</b> η × input from each weight.</li>
-<li><b>Said not spam, but it was spam</b> (ŷ = 0, t = 1): error +1. We want z to go <b>up</b>, so we <b>add</b> η × input.</li>
-</ul>
-<p>And why multiply by xᵢ? An input that was 0 played no part in the decision, so its weight shouldn't be blamed or changed. An input that was large contributed a lot, so its weight gets the biggest correction.</p>
-<details class="qa worked" open><summary>Worked: fixing Email B with η = 0.25</summary><div>
-<p>Email B: x = (0, 1, 0), true label t = 0. Start: w = (−0.1, 0.2, 0.8), b = 0.6, which gives z = 0.8, ŷ = 1. Wrong.</p>
-<ol class="steps">
-<li><b>Update 1.</b> Error = 0 − 1 = −1. w₁ ← −0.1 + 0.25 × (−1) × 0 = −0.1 (unchanged, since x₁ = 0). w₂ ← 0.2 + 0.25 × (−1) × 1 = <b>−0.05</b>. w₃ unchanged (x₃ = 0). b ← 0.6 − 0.25 = <b>0.35</b>. New z for B = −0.05 + 0.35 = <b>0.30</b>. Still &gt; 0, still wrong.</li>
-<li><b>Update 2.</b> Same again: w₂ ← −0.05 − 0.25 = <b>−0.30</b>; b ← 0.35 − 0.25 = <b>0.10</b>. New z = −0.30 + 0.10 = <b>−0.20</b> &lt; 0, so not spam. Fixed!</li>
-</ol>
-<p><b>But check the others.</b> Email A now gives z = −0.3 − 0.3 + 2.4 + 0.1 = 1.9, still spam ✓. Email D (spam, with 1 “!”, 2 links, no “free”) used to give 0.9 (spam ✓) but now gives −0.1 − 0.6 + 0 + 0.1 = −0.6: <b>now missed</b> ✗.</p>
-<p><b>Fixing one example broke another.</b> That's why training loops over the <b>whole dataset many times</b>, nudging the weights a little each time, until (ideally) nothing is wrong.</p></div></details>
-<div class="widget" data-widget="learnrule"><span class="wt">Learning-rule stepper</span><p class="small muted" style="margin:.2em 0">Apply the rule to Email B twice and see Email D break. Then select Email D and try to fix it.</p></div>
+<div class="box idea"><span class="t">Maths you'll use</span>If any of these feel shaky, read the matching section first: <a href="w00.html#arithmetic">negative numbers</a>, <a href="w00.html#vectors">the weighted sum (dot product)</a>, <a href="w00.html#exp-log">e<sup>x</sup> and ln</a>, <a href="w00.html#chain">the chain rule</a>.</div>
 
-<h2 id="limits" data-short="Limits: XOR">What one neuron can't do: XOR</h2>
-<p>Geometrically, a perceptron draws a <b>single straight line</b> to separate yes from no (a flat plane with 3 inputs, a “hyperplane” with more). Problems where one straight line can separate the classes are called <span class="term">linearly separable</span>. AND and OR are; but consider <b>XOR</b> (“exclusive or”: true when exactly one input is true):</p>
-<div class="two">
-<div class="tbl-wrap" style="margin:0"><table class="mono center"><tr><th>x₁</th><th>x₂</th><th>OR</th><th>AND</th><th>XOR</th></tr>
-<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></table></div>
-<figure class="fig" style="margin:0"><svg viewBox="0 0 220 200" style="max-width:220px;font-family:var(--font)" font-size="12">
-<line x1="30" y1="170" x2="200" y2="170" stroke="var(--line2)"/><line x1="30" y1="170" x2="30" y2="10" stroke="var(--line2)"/>
-<circle cx="50" cy="150" r="10" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/><circle cx="180" cy="30" r="10" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
-<circle cx="50" cy="30" r="10" fill="var(--ink)"/><circle cx="180" cy="150" r="10" fill="var(--ink)"/>
-<text x="40" y="190" fill="var(--muted)">0</text><text x="176" y="190" fill="var(--muted)">1</text><text x="12" y="154" fill="var(--muted)">0</text><text x="12" y="34" fill="var(--muted)">1</text>
-</svg><figcaption>XOR: filled = 1, open = 0. Opposite corners match, so no single line separates them.</figcaption></figure>
-</div>
-<p>Try to draw one straight line with both filled dots on one side and both open dots on the other. You can't. So <b>a single perceptron cannot compute XOR</b>. It also fails on circular or spiral patterns, and anything needing a curved or broken boundary.</p>
-<p>But <b>two lines</b> can do it. One line separates (0,0) from the rest (that's OR); another separates (1,1) from the rest (that's AND). XOR is “OR but not AND”. To use two lines, we need two neurons feeding into a third, i.e. a <b>hidden layer</b>.</p>
-<div class="widget" data-widget="xor"><span class="wt">XOR with one hidden layer</span><p class="small muted" style="margin:.2em 0">Hidden neuron 1 = OR (weights 1, 1, bias −0.5). Hidden neuron 2 = AND (weights 1, 1, bias −1.5). Output = 1·OR − 1·AND − 0.5. Step activation (fire if z &gt; 0).</p></div>
-<p>Follow one row: input (1, 1). OR neuron: 1 + 1 − 0.5 = 1.5 &gt; 0, so it fires (1). AND neuron: 1 + 1 − 1.5 = 0.5 &gt; 0, so it fires (1). Output: 1 − 1 − 0.5 = −0.5, which doesn't fire (0). XOR(1, 1) = 0 ✓.</p>
-
-<!-- ============================================================ -->
-<div class="part">Part 2 · Many neurons</div>
-<h2 id="mlp" data-short="Multi-layer networks">Multi-layer neural networks</h2>
-<p>A <span class="term">neural network</span> is many perceptron-like units arranged in layers:</p>
-<ul>
-<li>The <b>input layer</b> holds the features (one unit per feature).</li>
-<li>One or more <b>hidden layers</b> combine the inputs into increasingly useful intermediate features. They're called “hidden” only because they're neither input nor output; nothing is secret about them.</li>
-<li>The <b>output layer</b> produces the prediction(s).</li>
-</ul>
-<p>In a <span class="term">dense</span> (fully connected) layer, every unit receives every output of the previous layer, each connection with its <b>own weight</b>, and every unit has its own bias. Each unit does the same thing as our perceptron: weighted sum, plus bias, then activation.</p>
-<h3>How big should a network be?</h3>
-<ul>
-<li><b>Inputs</b> depend on the data. Iris has 4 features, so 4 input units. A 15 × 12 pixel image has 180 pixels, so 180 input units (one per pixel).</li>
-<li><b>Outputs</b> depend on the task. “Dog or not?” needs 1 output (0 or 1). Three Iris species can use 3 outputs, one probability each.</li>
-<li><b>Hidden layers and units</b>: there's no strict rule. Harder problems need more. Iris is easy; recognising 1000 kinds of object in photos needs a large network. For reference, GPT-3 has 96 layers and 175 billion parameters.</li>
-</ul>
-<details class="qa worked" open><summary>Worked: counting parameters</summary><div>A dense layer from 4 inputs to 3 units: each of the 3 units has 4 weights (one per input) plus 1 bias, so 3 × (4 + 1) = <b>15</b> parameters. A network 4 → 5 → 3: first layer 5 × (4 + 1) = 25, second layer 3 × (5 + 1) = 18, total <b>43</b>. Rule: (inputs × outputs) weights + (outputs) biases, for each layer.</div></details>
-
-<h2 id="activation" data-short="Activation functions">Activation functions: the essential ingredient</h2>
-<p>Why not just skip the activation and pass z straight on? Because then every layer would be a plain weighted sum, and a weighted sum of weighted sums is still a weighted sum. However many layers you stack, the whole network would collapse into <b>one</b> linear function, i.e. one straight line, and couldn't even do XOR. The <b>non-linear</b> activation is what lets layers build curved, complex boundaries.</p>
-<div class="box exam"><span class="t">In the exam</span>Mock 2 Q13 and Q15 both asked why we use activation functions like ReLU. The answer: to add <b>non-linearity</b>, so the network can learn complex patterns. Mock 2 Q3 (“a perceptron can model any logical function”) was <b>false</b>, because of XOR.</div>
-<div class="tbl-wrap"><table>
-<tr><th>Function</th><th>Formula</th><th>Output range</th><th>Typical use</th></tr>
-<tr><td>Step</td><td>1 if z &gt; 0, else 0</td><td>0 or 1</td><td>the classic perceptron</td></tr>
-<tr><td>Sigmoid</td><td>1 / (1 + e<sup>−z</sup>)</td><td>between 0 and 1</td><td>output for yes/no problems (reads as a probability). sigmoid(0) = 0.5</td></tr>
-<tr><td>tanh</td><td>(e<sup>z</sup> − e<sup>−z</sup>)/(e<sup>z</sup> + e<sup>−z</sup>)</td><td>between −1 and 1</td><td>hidden layers (centred on 0)</td></tr>
-<tr><td><b>ReLU</b></td><td>max(0, z)</td><td>0 or more</td><td>the default for hidden layers: just zeroes out negatives; fast and trains well</td></tr>
-<tr><td><b>Softmax</b></td><td>e<sup>zⱼ</sup> / Σₖ e<sup>zₖ</sup></td><td>each between 0 and 1, <b>summing to 1</b></td><td>output for multi-class problems: one probability per class</td></tr>
+<h2 class="nodone">Exam corner</h2>
+<p>What the mocks asked about this week, and where each one is taught:</p>
+<div class="tbl-wrap"><table style="max-width:760px">
+<tr><th>Question</th><th>Answer</th><th>Lesson</th></tr>
+<tr><td>Mock 2 Q2: inputs (3, 2), weights (2, −1), “y = 1 if z ≥ 5”. What is y?</td><td>z = 4, so <b>y = 0</b></td><td><a href="w08-1.html">1</a></td></tr>
+<tr><td>Mock 2 Q3: “A perceptron can model any logical function.”</td><td><b>False</b> (XOR)</td><td><a href="w08-3.html">3</a></td></tr>
+<tr><td>Mock 2 Q13 and Q15: why use activation functions like ReLU?</td><td>To add <b>non-linearity</b> so the network can learn complex patterns</td><td><a href="w08-4.html">4</a></td></tr>
+<tr><td>Mock 2 Q7: which algorithm updates the weights during backpropagation?</td><td><b>Gradient descent</b> (backprop only computes the gradients)</td><td><a href="w08-6.html">6</a></td></tr>
+<tr><td>Lecture: typical train / validation / test splits?</td><td><b>60/20/20</b> small datasets, <b>80/10/10</b> large</td><td><a href="w08-7.html">7</a></td></tr>
 </table></div>
-<h3>Softmax, and the cow</h3>
-<p>Softmax turns raw scores into probabilities: exponentiate each score (making it positive), then divide by the total (so they sum to 1). A cat/dog network might output cat 0.73, dog 0.27.</p>
-<details class="qa worked" open><summary>Worked: softmax by hand</summary><div>The output layer gives raw scores (called <i>logits</i>) z = (2, 1, 0.1) for the classes cat, dog, bird.
-<ol class="steps">
-<li><b>Exponentiate each score:</b> e² = 7.389, e¹ = 2.718, e<sup>0.1</sup> = 1.105. (This makes everything positive and stretches the gaps: the biggest score gets an even bigger share.)</li>
-<li><b>Add them up:</b> 7.389 + 2.718 + 1.105 = 11.212.</li>
-<li><b>Divide each by the total:</b> cat 7.389/11.212 = <b>0.659</b>, dog 2.718/11.212 = <b>0.242</b>, bird 1.105/11.212 = <b>0.099</b>.</li>
-</ol>
-Check: 0.659 + 0.242 + 0.099 = 1. The prediction is “cat, 66% confident”.</div></details>
-<p>Now a puzzle: what does that cat/dog network say when shown a <b>cow</b>? It <i>must</i> still answer with cat and dog probabilities that sum to 1, e.g. cat 0.55, dog 0.45. Softmax has no “none of the above” option, so a confident-looking output doesn't mean the network recognised the input.</p>
-<div class="widget" data-widget="softmax"><span class="wt">Softmax calculator</span></div>
-
-<!-- ============================================================ -->
-<div class="part">Part 3 · Training</div>
-<h2 id="training" data-short="Training & backprop">Training a network: loss, backpropagation, gradient descent</h2>
-<p>Training means finding the weights that make the network's predictions as accurate as possible. It's the same idea as gradient descent in Week 7, just with many more weights.</p>
-<ol class="steps">
-<li><b>Initialise</b> all weights randomly.</li>
-<li><b>Forward pass</b>: feed a training example through the network to get a prediction.</li>
-<li><b>Compute the loss</b>: a number measuring how wrong the prediction was.</li>
-<li><b>Backward pass (backpropagation)</b>: work out, for every weight, how much a small change in that weight would change the loss. That's the <b>gradient</b>.</li>
-<li><b>Update</b> every weight a small step downhill: w ← w − η × gradient (gradient descent, with learning rate η).</li>
-<li><b>Repeat</b> for all examples, many times. One full pass through the training data is an <span class="term">epoch</span>. Stop when the loss stops improving.</li>
-</ol>
-<h3>Loss functions</h3>
-<p>The loss must be <b>differentiable</b> (smooth enough to have a slope everywhere), because training relies on its gradient.</p>
-<div class="tbl-wrap"><table><tr><th>Task</th><th>Output activation</th><th>Loss</th></tr>
-<tr><td>Binary classification (yes/no)</td><td>Sigmoid</td><td>(Binary) cross-entropy</td></tr>
-<tr><td>Multi-class classification</td><td>Softmax</td><td>Cross-entropy</td></tr>
-<tr><td>Regression (a number)</td><td>none (linear)</td><td>Mean squared error (or MAE)</td></tr></table></div>
-<h4>What cross-entropy actually measures</h4>
-<p>For classification, the network outputs probabilities, and the loss should be small when it gives a <b>high probability to the correct class</b>. Cross-entropy does exactly that: it is just <b>minus the log of the probability given to the true class</b>.</p>
-<div class="formula">Cross-entropy loss = −log(p<sub>true class</sub>)</div>
-<details class="qa worked" open><summary>Worked: the same image is really a cat; compare two networks</summary><div>
-<ol class="steps">
-<li><b>Network A</b> says cat 0.659 (the softmax example above). Loss = −ln(0.659) = <b>0.42</b>. Fairly confident and right, so the loss is small.</li>
-<li><b>Network B</b> says cat 0.099. Loss = −ln(0.099) = <b>2.31</b>. Confident in the wrong answer, so the loss is large.</li>
-<li>A perfect network would say cat 1.0: loss = −ln(1) = <b>0</b>.</li>
-</ol>
-The log makes the penalty grow steeply as the probability for the right answer shrinks towards 0. So training pushes hard to raise the true class's probability, and gradient descent (via backprop, below) adjusts the weights to do that.</div></details>
-<h3>Backpropagation: assigning the blame</h3>
-<p>The output is wrong. Which of the thousands of weights is to blame, and by how much? <span class="term">Backpropagation</span> (“backward propagation of errors”) answers this by starting at the output and working <b>backwards</b> layer by layer, using the calculus <b>chain rule</b>. The output's error depends on the last hidden layer; that layer's values depend on the weights feeding into it; and so on back to the input.</p>
-<div class="formula">∂J/∂w₁ = ∂J/∂ŷ · ∂ŷ/∂z₁ · ∂z₁/∂w₁<span class="cap">how the loss changes with w₁ = (how the loss changes with the output) × (how the output changes with the hidden value) × (how the hidden value changes with w₁)</span></div>
-<div class="analogy">A team project gets a bad grade. Backprop is like tracing back through the work to see how much each person's contribution affected the final mark, so each person knows how much to change.</div>
-
-<h3>Backpropagation by hand: a complete worked example</h3>
-<p>The formulas only make sense once you've watched numbers flow through them, so let's train the smallest possible network for one step. It has one input, one hidden neuron (with ReLU) and one output neuron, and just two weights:</p>
-<figure class="fig"><svg viewBox="0 0 620 120" style="max-width:620px;font-family:var(--font)" font-size="13">
-<defs><marker id="bp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
-<circle cx="60" cy="60" r="24" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="65" text-anchor="middle" fill="var(--ink)">x = 2</text>
-<line x1="84" y1="60" x2="226" y2="60" stroke="var(--ink2)" marker-end="url(#bp)"/><text x="155" y="50" text-anchor="middle" fill="var(--accent)">w₁ = 0.5</text>
-<circle cx="260" cy="60" r="32" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="260" y="56" text-anchor="middle" fill="var(--ink)">z = w₁x</text><text x="260" y="74" text-anchor="middle" font-size="11" fill="var(--muted)">h = ReLU(z)</text>
-<line x1="292" y1="60" x2="436" y2="60" stroke="var(--ink2)" marker-end="url(#bp)"/><text x="364" y="50" text-anchor="middle" fill="var(--accent)">w₂ = 1.5</text>
-<circle cx="470" cy="60" r="32" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="470" y="65" text-anchor="middle" fill="var(--ink)">ŷ = w₂h</text>
-<text x="560" y="56" fill="var(--ink)">target</text><text x="560" y="74" fill="var(--ink)">t = 3</text>
-</svg><figcaption>A two-weight network. Loss L = (ŷ − t)². We want to know how to change w₁ and w₂ to reduce L.</figcaption></figure>
-
-<h4>Step 1: forward pass (compute the prediction and the loss)</h4>
-<ol class="steps">
-<li>Hidden neuron: z = w₁ · x = 0.5 × 2 = <b>1</b>. ReLU(1) = 1, so h = <b>1</b>.</li>
-<li>Output: ŷ = w₂ · h = 1.5 × 1 = <b>1.5</b>.</li>
-<li>Loss: L = (ŷ − t)² = (1.5 − 3)² = (−1.5)² = <b>2.25</b>. The prediction is too low.</li>
-</ol>
-
-<h4>Step 2: backward pass (find each weight's share of the blame)</h4>
-<p>We go backwards from the loss, one link at a time. At each step we ask “if this value went up a little, how much would the loss change?”, and we get it by multiplying the local effects together (the chain rule).</p>
-<ol class="steps">
-<li><b>Loss with respect to the output.</b> L = (ŷ − t)², so ∂L/∂ŷ = 2(ŷ − t) = 2 × (1.5 − 3) = <b>−3</b>. Negative means increasing ŷ would <i>decrease</i> the loss, which makes sense because ŷ is too low.</li>
-<li><b>Loss with respect to w₂.</b> ŷ = w₂ · h, so nudging w₂ changes ŷ by h per unit: ∂ŷ/∂w₂ = h = 1. Chain: ∂L/∂w₂ = ∂L/∂ŷ × ∂ŷ/∂w₂ = −3 × 1 = <b>−3</b>.</li>
-<li><b>Pass the blame back to the hidden neuron.</b> Nudging h changes ŷ by w₂ per unit: ∂ŷ/∂h = w₂ = 1.5. Chain: ∂L/∂h = −3 × 1.5 = <b>−4.5</b>.</li>
-<li><b>Through the ReLU.</b> ReLU lets the signal through unchanged when z &gt; 0 (slope 1) and blocks it when z &lt; 0 (slope 0). Here z = 1 &gt; 0, so ∂h/∂z = 1 and ∂L/∂z = −4.5 × 1 = <b>−4.5</b>.</li>
-<li><b>Loss with respect to w₁.</b> z = w₁ · x, so ∂z/∂w₁ = x = 2. Chain: ∂L/∂w₁ = −4.5 × 2 = <b>−9</b>.</li>
-</ol>
-<p>Written as one chain, the last result is exactly the formula above:</p>
-<div class="formula">∂L/∂w₁ = ∂L/∂ŷ · ∂ŷ/∂h · ∂h/∂z · ∂z/∂w₁ = (−3)(1.5)(1)(2) = −9</div>
-<p>Both gradients are negative, so increasing either weight would lower the loss. w₁'s gradient is bigger in size (−9 vs −3), so the loss is more sensitive to w₁ right now.</p>
-
-<h4>Step 3: update the weights (gradient descent)</h4>
-<p>With learning rate η = 0.05: w ← w − η × gradient.</p>
-<ol class="steps">
-<li>w₂ ← 1.5 − 0.05 × (−3) = 1.5 + 0.15 = <b>1.65</b></li>
-<li>w₁ ← 0.5 − 0.05 × (−9) = 0.5 + 0.45 = <b>0.95</b></li>
-</ol>
-
-<h4>Step 4: check that it worked</h4>
-<p>Forward pass again with the new weights: h = ReLU(0.95 × 2) = 1.9; ŷ = 1.65 × 1.9 = <b>3.135</b>; L = (3.135 − 3)² ≈ <b>0.018</b>. The loss fell from 2.25 to 0.018 in a single step, and the prediction went from 1.5 to about 3.1, close to the target of 3.</p>
-<div class="box trap"><span class="t">The learning rate matters: same example with η = 0.1</span>The updates double: w₂ = 1.8, w₁ = 1.4. Then h = 2.8, ŷ = 5.04, and the loss is (5.04 − 3)² ≈ <b>4.16</b>, <i>worse</i> than before. The step overshot the target. That's exactly the “learning rate too high, so it oscillates or diverges” problem, seen on real numbers.</div>
-<p>A real network does exactly this, just with millions of weights instead of two. Backprop computes all the gradients in one backward sweep, reusing each layer's result for the layer before it (that's why it's efficient), and gradient descent updates them all at once. Repeat for every training example, for many epochs.</p>
-<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Same network, but start with w₁ = −0.5 (so z = −1). What are ∂L/∂w₁ and the new w₁? What does this tell you about ReLU?</p>
-<details><summary></summary><div>z = −1, so h = ReLU(−1) = 0, ŷ = 0, and ∂L/∂ŷ = 2(0 − 3) = −6. But at the ReLU, z &lt; 0 so the slope is 0, which makes ∂L/∂w₁ = 0 and <b>w₁ doesn't change at all</b>. When a ReLU neuron's input is negative, no gradient flows back through it and it can't learn from that example. (This is sometimes called a “dead” ReLU.)</div></details></div></div>
-<div class="box idea"><span class="t">Don't confuse the two</span><b>Backpropagation computes</b> the gradients. <b>Gradient descent uses</b> them to update the weights.</div>
-<div class="box exam"><span class="t">In the exam</span>Mock 2 Q7 asked which algorithm updates the weights during backpropagation. The answer was <b>gradient descent</b>.</div>
-
-<h2 id="problems" data-short="Learning curves">Training problems: learning rate and overfitting</h2>
-<h3>The learning rate</h3>
-<p>The same as in Week 7: <b>too high</b>, and the loss oscillates or explodes (diverges) because each step overshoots; <b>too small</b>, and training is painfully slow or gets stuck.</p>
-<h3>How long to train? Reading learning curves</h3>
-<p>Plot accuracy against epochs, for the training set and the validation set separately:</p>
-<figure class="fig"><svg viewBox="0 0 560 230" style="max-width:560px;font-family:var(--font)" font-size="12">
-<line x1="50" y1="200" x2="530" y2="200" stroke="var(--line2)"/><line x1="50" y1="200" x2="50" y2="20" stroke="var(--line2)"/>
-<path d="M50,190 C120,120 200,70 300,50 S450,32 530,25" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-<path d="M50,192 C120,130 200,85 270,75 S420,95 530,140" fill="none" stroke="var(--warn)" stroke-width="2.5"/>
-<line x1="270" y1="30" x2="270" y2="200" stroke="var(--ok)" stroke-dasharray="4 4"/>
-<text x="275" y="45" fill="var(--ok)">best: stop here</text><text x="80" y="60" fill="var(--muted)">needs more training</text><text x="400" y="185" fill="var(--muted)">overfitting</text>
-<text x="440" y="20" fill="var(--accent)">training</text><text x="440" y="130" fill="var(--warn)">validation</text>
-<text x="270" y="220" fill="var(--muted)" text-anchor="middle">epochs →</text><text x="14" y="110" fill="var(--muted)" transform="rotate(-90 14 110)">accuracy</text>
-</svg><figcaption>Training accuracy keeps rising; validation accuracy peaks and then falls. The gap is overfitting.</figcaption></figure>
-<ul>
-<li>Early on, both curves rise: the network <b>needs more training</b>.</li>
-<li>Validation accuracy <b>peaks</b>: that's the best model.</li>
-<li>After that, training accuracy keeps climbing but validation accuracy falls: the network is <span class="term">overfitting</span>, memorising the training data instead of learning general patterns.</li>
-</ul>
-<h3>Fighting overfitting (regularisation)</h3>
-<ul>
-<li><b>Early stopping</b>: stop training at the validation peak.</li>
-<li><b>Dropout</b>: during training, randomly switch off some units (set their activations to 0, often with probability 0.5). The network can't rely on any one unit and is forced to learn more robust patterns.</li>
-<li>Also (see Week 9): more data, and data augmentation.</li>
-</ul>
-<h3>Data splits and balance</h3>
-<p>A common choice is a <b>60 / 20 / 20</b> train/validation/test split for small datasets and <b>80 / 10 / 10</b> for large ones. And “know your data”: is it <b>balanced</b> (50% cats, 50% dogs) or <b>imbalanced</b> (80% / 20%)? That affects how you should evaluate it.</p>
-
-<h2 id="evaluation" data-short="Can we trust 99%?">Can we trust 99% accuracy?</h2>
-<p>A spam detector is tested on 100 new emails and scores 99% accuracy. Impressive? Suppose only <b>1</b> of those 100 is spam. A “model” that <b>always says “no spam”</b> gets 99 right: 99% accuracy, while catching no spam at all.</p>
-<div class="two">
-<div class="tbl-wrap" style="margin:0"><table class="mono center"><tr><th>Useless model</th><th>flagged spam</th><th>passed</th></tr><tr><th>really spam (1)</th><td>0</td><td>1</td></tr><tr><th>really good (99)</th><td>0</td><td>99</td></tr></table></div>
-<div class="tbl-wrap" style="margin:0"><table class="mono center"><tr><th>Real model</th><th>flagged spam</th><th>passed</th></tr><tr><th>really spam (10)</th><td>6</td><td>4</td></tr><tr><th>really good (90)</th><td>3</td><td>87</td></tr></table></div>
-</div>
-<p>The real model's accuracy is (6 + 87)/100 = <b>93%</b>, lower on paper, but it actually catches spam (recall 6/10 = 0.6; precision 6/9 = 0.67). Which model you prefer depends on what each mistake costs. The lesson: with imbalanced classes, always read the <b>confusion matrix</b> (Week 7), not just accuracy.</p>
-<div class="box exam"><span class="t">Myth or reality? (lecture quiz)</span>
-<ul style="margin:.3em 0">
-<li>“More layers always mean a better model.” <b>Myth</b>: more capacity can overfit.</li>
-<li>“99% accuracy can come from a useless model.” <b>Reality</b>: see above.</li>
-<li>“Hidden layers are hidden because they're secret.” <b>Myth.</b></li>
-<li>“More epochs always help.” <b>Myth</b>: overfitting.</li>
-<li>“Whatever I type into an AI gets added to the model straight away.” <b>Myth</b>: weights are fixed after training.</li>
-<li>“Training the same network twice from different random starts can give different results.” <b>Reality.</b></li>
-<li>“If the AI sounds confident, it's right.” The slide marks this as reality, but treat it critically: Week 10 shows confident, fluent output can be wrong.</li></ul></div>
-<p>Tools you may meet: TensorFlow/Keras and PyTorch. One piece of advice for your own projects: <i>start with the question, not the dataset</i>. Before training anything, ask whether your data actually contains the answer.</p>
-<div class="box exam"><span class="t">In the exam</span>The lecture's suggested splits are <b>60/20/20</b> for small datasets and <b>80/10/10</b> for large ones.</div>
-
-<h2 id="summary" data-short="Summary">Summary</h2>
-<ul>
-<li>Perceptron: z = Σ wᵢxᵢ + b, then an activation (step: 1 if z &gt; 0). Weights = importance; bias = threshold shift.</li>
-<li>Learning rule: w ← w + η(t − ŷ)x. Nothing changes when correct; inputs of 0 don't move their weights; loop over all the data many times.</li>
-<li>One neuron = one straight line, so no XOR. Hidden layers combine several lines. Non-linear activations are essential.</li>
-<li>Training loop: forward → loss → backprop (gradients) → gradient descent (update), over many epochs.</li>
-<li>Learning rate too high diverges; too low is slow. Overfitting: use early stopping and dropout.</li>
-<li>Softmax gives class probabilities summing to 1. Accuracy can mislead on imbalanced data.</li>
-</ul>
-
-<h2 id="check" data-short="Check yourself">Check your understanding</h2>
-<details class="qa"><summary>Inputs (1, 0, 1), weights (0.5, −0.4, 0.3), bias −0.7, step activation. What is the output?</summary><div>z = 0.5 + 0 + 0.3 − 0.7 = 0.1 &gt; 0, so the output is 1.</div></details>
-<details class="qa"><summary>Why can't we just remove the activation functions to make the network simpler?</summary><div>Without them, every layer is linear, and any stack of linear layers equals a single linear layer, which can only draw one straight boundary.</div></details>
-<details class="qa"><summary>Training accuracy 99%, validation accuracy 70% and falling. What's happening and how do you fix it?</summary><div>Overfitting. Stop earlier (early stopping), add dropout, get more data or use augmentation, or use a smaller network.</div></details>
-
-<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 8</h2>
-<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
-<p>43 questions, including perceptron calculations, learning-rule updates and backpropagation by hand.</p>
-<div class="quiz" data-week="8" data-mode="open"></div>
+<div class="box trap"><span class="t">Marks lost most often this week</span><ul style="margin:.3em 0">
+<li>Comparing z with 0 when the question gives a different threshold, or mixing up &gt; and ≥ when z lands exactly on it.</li>
+<li>Giving z when the question asks for y (or the other way round).</li>
+<li>Forgetting the biases when counting parameters.</li>
+<li>Saying backpropagation <i>updates</i> the weights. It computes gradients. Gradient descent updates.</li>
+</ul></div>
 </div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll("#lessonList a").forEach(a=>{ if(window.lessonDone&&lessonDone(a.getAttribute("href"))) a.parentElement.classList.add("done"); });
+});
+</script>
 </body></html>

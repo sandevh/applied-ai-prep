@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 6 How a network learns · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 6 of 7 · about 15 minutes</div>
+<h1>How a network learns</h1>
+</div>
+
+<article class="lesson" data-next="w08-7.html" data-next-title="Training well, testing honestly">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">The perceptron rule worked because the neuron's own output could be compared with the right answer. A hidden neuron has no “right answer”: nobody tells the OR neuron it should be OR. And a real network has millions of weights. How does it know which ones to change?</p>
+<p>We need two things:</p>
+<ol class="steps">
+<li><b>One number that says how wrong the network is.</b> This is called the <span class="term">loss</span>.</li>
+<li><b>For every weight: which way to nudge it, and how much it matters,</b> to make that number smaller.</li>
+</ol>
+<p>Start with the first. For predicting a number, the usual loss is the <b>squared error</b>:</p>
+$$L = (\hat{y} - t)^2$$
+<div class="ask num">
+<p class="prompt">The target is t = 3. Find the loss when the network predicts 1.5, and when it predicts 2.9.</p>
+<div class="fields">
+<label class="field">L (ŷ = 1.5) = <input data-answer="2.25"></label>
+<label class="field">L (ŷ = 2.9) = <input data-answer="0.01" data-tol="0.001"></label>
+</div>
+<div class="hint">(1.5 − 3)² = (−1.5)². Squaring makes it positive.</div>
+<div class="after">
+$$\begin{aligned} (1.5 - 3)^2 &= (-1.5)^2 = 2.25 \\ (2.9 - 3)^2 &= (-0.1)^2 = 0.01 \end{aligned}$$
+<p>A close prediction gives a tiny loss, and a far one gives a big loss. Squaring also punishes big misses much more than small ones. Training means <b>making the loss as small as possible</b>.</p>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>A loss for classification: cross-entropy</h2>
+<p>When the network outputs probabilities (softmax or sigmoid), we want the loss to be small when it gives a <b>high probability to the correct class</b>. That's what <span class="term">cross-entropy</span> does:</p>
+$$L = -\ln(\,p_{\text{correct class}}\,)$$
+<p>The image really is a cat. Two networks give these probabilities for “cat”: network A says 0.659, network B says 0.099.</p>
+<div class="ask num">
+<p class="prompt">Find each network's cross-entropy loss (2 decimal places). Use the ln button on your calculator.</p>
+<div class="fields">
+<label class="field">L for A = <input data-answer="0.42" data-tol="0.01"></label>
+<label class="field">L for B = <input data-answer="2.31" data-tol="0.01"></label>
+</div>
+<div class="hint">−ln(0.659): ln of a number below 1 is negative, so the minus sign makes it positive.</div>
+<div class="after">
+$$\begin{aligned} A:\; -\ln(0.659) &\approx 0.42 \\ B:\; -\ln(0.099) &\approx 2.31 \\ \text{perfect}:\; -\ln(1) &= 0 \end{aligned}$$
+<p>A is fairly sure and right, so its loss is small. B is confidently wrong, so its loss is big.</p>
+<p>As the probability for the right answer drops towards 0, the loss shoots up. Being confidently wrong is punished hard.</p>
+</div>
+</div>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Task</th><th>Output activation</th><th>Loss</th></tr>
+<tr><td>Yes/no (binary)</td><td>Sigmoid</td><td>Binary cross-entropy</td></tr>
+<tr><td>Many classes</td><td>Softmax</td><td>Cross-entropy</td></tr>
+<tr><td>Predict a number (regression)</td><td>None (linear)</td><td>Mean squared error</td></tr>
+</table></div>
+<p>Every loss must be <b>smooth</b> (differentiable): the next step needs its slope.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Walking downhill</h2>
+<p>Picture the loss as a landscape: one direction for each weight, and the height is the loss. Training means walking to the bottom of the valley.</p>
+<p>Standing on a hillside in fog, you can't see the bottom. But you can feel the slope under your feet, so you step downhill. For each weight, the slope is called the <span class="term">gradient</span>: <b>if I nudge this weight up a little, how much does the loss change?</b> We write it \(\frac{\partial L}{\partial w}\).</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">A weight's gradient is −3: nudging the weight up makes the loss go <i>down</i>, fast. What should training do to this weight?</p>
+<div class="opts">
+<button class="opt" data-k="a">Increase it</button>
+<button class="opt" data-k="b">Decrease it</button>
+<button class="opt" data-k="c">Leave it alone</button>
+</div>
+<div class="why" data-k="a">Yes. Moving it up makes the loss go down, so move it up. Always step <i>against</i> the gradient.</div>
+<div class="why" data-k="b">A negative gradient means going <i>up</i> lowers the loss. Decreasing the weight would raise the loss.</div>
+<div class="why" data-k="c">The gradient isn't 0, so changing the weight does affect the loss. We should use that.</div>
+</div>
+<div class="named"><span class="t">Gradient descent</span>
+$$w \leftarrow w - \eta \times \frac{\partial L}{\partial w}$$
+Step against the gradient, scaled by the learning rate η. A negative gradient makes w go up, and a positive one makes it go down. (You met this in Week 7. A network just has many more weights.)</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The smallest possible network</h2>
+<p>To see how a network gets its gradients, we'll train a tiny one for one step. It has one input, one hidden neuron with ReLU, and one output, so just two weights:</p>
+<figure class="fig"><svg viewBox="0 0 620 120" style="max-width:620px;font-family:var(--font)" font-size="13" role="img" aria-label="Input x = 2, multiplied by w1 = 0.5 to give z, ReLU gives h, multiplied by w2 = 1.5 to give y-hat, compared with target t = 3">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+<g fill="var(--ink)">
+<circle cx="50" cy="60" r="26" fill="var(--panel)" stroke="var(--line2)"/><text x="50" y="65" text-anchor="middle">x = 2</text>
+<line x1="76" y1="60" x2="186" y2="60" stroke="var(--ink2)" marker-end="url(#ab)"/><text x="131" y="50" text-anchor="middle" fill="var(--muted)">w₁ = 0.5</text>
+<rect x="190" y="34" width="150" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="265" y="56" text-anchor="middle">z = w₁x</text><text x="265" y="74" text-anchor="middle">h = ReLU(z)</text>
+<line x1="340" y1="60" x2="450" y2="60" stroke="var(--ink2)" marker-end="url(#ab)"/><text x="395" y="50" text-anchor="middle" fill="var(--muted)">w₂ = 1.5</text>
+<rect x="454" y="34" width="70" height="52" rx="10" fill="var(--hl)" stroke="var(--warn)"/><text x="489" y="65" text-anchor="middle">ŷ = w₂h</text>
+<text x="575" y="56" text-anchor="middle" fill="var(--muted)">target</text><text x="575" y="74" text-anchor="middle" font-weight="600">t = 3</text>
+</g></svg><figcaption>Loss L = (ŷ − t)².</figcaption></figure>
+<div class="ask num">
+<p class="prompt">Forward pass: push x = 2 through the network. Find z, h, ŷ and the loss L.</p>
+<div class="fields">
+<label class="field">z = <input data-answer="1"></label>
+<label class="field">h = <input data-answer="1"></label>
+<label class="field">ŷ = <input data-answer="1.5"></label>
+<label class="field">L = <input data-answer="2.25"></label>
+</div>
+<div class="hint">z = 0.5 × 2. ReLU keeps positive numbers as they are. ŷ = 1.5 × h. L = (ŷ − 3)².</div>
+<div class="after">
+$$\begin{aligned} z &= w_1 x = 0.5 \times 2 = 1 \\ h &= \text{ReLU}(1) = 1 \\ \hat{y} &= w_2 h = 1.5 \times 1 = 1.5 \\ L &= (1.5 - 3)^2 = 2.25 \end{aligned}$$
+<p>The prediction is too low: 1.5 instead of 3.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Backward: pass the blame along the chain</h2>
+<p>Now the key idea. Think of each link in the network as an <b>exchange rate</b>: “if this number goes up by 1, the next number changes by this much”. To see how a weight affects the loss, <b>multiply the exchange rates along the path from that weight to the loss</b>. That's the chain rule, and it's all backpropagation is.</p>
+<p>Start at the loss and work backwards:</p>
+<div class="calc">
+$$\begin{aligned} \frac{\partial L}{\partial \hat{y}} &= 2(\hat{y} - t) = 2(1.5 - 3) = -3 \\[10pt] \frac{\partial \hat{y}}{\partial w_2} &= h = 1 \\[10pt] \frac{\partial L}{\partial w_2} &= (-3) \times 1 = -3 \end{aligned}$$
+</div>
+<p class="calc-cap">Line 1: how the loss reacts to the output. Line 2: since ŷ = w₂h, nudging w₂ moves ŷ by h. Line 3: multiply along the path.</p>
+<p>Now go one link further back, to w₁. The path from w₁ to the loss is: w₁ → z → h → ŷ → L. The exchange rates you need are:</p>
+<ul>
+<li>ŷ ↔ h: since ŷ = w₂h, it's <b>w₂ = 1.5</b></li>
+<li>h ↔ z: ReLU passes positive z straight through, so it's <b>1</b> (it would be 0 if z were negative)</li>
+<li>z ↔ w₁: since z = w₁x, it's <b>x = 2</b></li>
+</ul>
+<div class="ask num">
+<p class="prompt">First find ∂L/∂h (the blame that reaches the hidden neuron), then ∂L/∂w₁.</p>
+<div class="fields">
+<label class="field">∂L/∂h = <input data-answer="-4.5"></label>
+<label class="field">∂L/∂w₁ = <input data-answer="-9"></label>
+</div>
+<div class="hint">∂L/∂h = ∂L/∂ŷ × w₂ = (−3) × 1.5. Then multiply by the ReLU's 1 and by x = 2.</div>
+<div class="after">
+$$\begin{aligned} \frac{\partial L}{\partial h} &= \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial h} = (-3)(1.5) = -4.5 \\[4pt] \frac{\partial L}{\partial w_1} &= \frac{\partial L}{\partial h} \cdot \frac{\partial h}{\partial z} \cdot \frac{\partial z}{\partial w_1} = (-4.5)(1)(2) = -9 \end{aligned}$$
+<p>Both gradients are negative, so <b>increasing</b> either weight lowers the loss. That makes sense: the prediction is too low. w₁'s gradient is bigger (−9 vs −3), so right now the loss is more sensitive to w₁.</p>
+<p>Notice we <b>reused</b> −3 to get −4.5, and −4.5 to get −9. Backprop computes each layer's blame once and passes it back. That's why it's efficient even with millions of weights.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Take the step</h2>
+<p>Now use gradient descent with learning rate η = 0.05: \(w \leftarrow w - \eta \times \text{gradient}\).</p>
+<div class="ask num">
+<p class="prompt">Find the new w₂ and the new w₁.</p>
+<div class="fields">
+<label class="field">new w₂ = <input data-answer="1.65"></label>
+<label class="field">new w₁ = <input data-answer="0.95"></label>
+</div>
+<div class="hint">w₂: 1.5 − 0.05 × (−3). Minus a negative is a plus.</div>
+<div class="after">
+$$\begin{aligned} w_2 &\leftarrow 1.5 - 0.05\times(-3) = 1.5 + 0.15 = 1.65 \\ w_1 &\leftarrow 0.5 - 0.05\times(-9) = 0.5 + 0.45 = 0.95 \end{aligned}$$
+<p><b>Did it work?</b> Run the forward pass again:</p>
+$$\begin{aligned} h &= \text{ReLU}(0.95 \times 2) = 1.9 \\ \hat{y} &= 1.65 \times 1.9 = 3.135 \\ L &= (3.135 - 3)^2 \approx 0.018 \end{aligned}$$
+<p>The loss fell from 2.25 to 0.018 in one step. The prediction went from 1.5 to about 3.1.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">What if the learning rate is too big?</span>Same step with η = 0.1: the updates double, so w₂ = 1.8 and w₁ = 1.4. Then h = 2.8, ŷ = 5.04, and L = (5.04 − 3)² ≈ <b>4.16</b>. That's <i>worse</i> than where we started. The step jumped right over the valley. Too big a learning rate makes training bounce around or blow up (diverge). Too small, and it crawls.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Name the whole process</h2>
+<div class="named"><span class="t">Training a neural network</span>
+<ol style="margin:.3em 0">
+<li>Start with <b>random weights</b>.</li>
+<li><b>Forward pass</b>: feed an example through and get a prediction.</li>
+<li><b>Loss</b>: one number for how wrong the prediction is.</li>
+<li><b>Backpropagation</b>: go backwards with the chain rule to get every weight's gradient.</li>
+<li><b>Gradient descent</b>: nudge every weight against its gradient, \(w \leftarrow w - \eta\,\partial L/\partial w\).</li>
+<li>Repeat for every example. One full pass through the training data is an <b>epoch</b>. Train for many epochs until the loss stops improving.</li>
+</ol></div>
+<div class="box exam"><span class="t">Don't mix these two up</span><b>Backpropagation computes</b> the gradients. <b>Gradient descent uses</b> them to update the weights. Mock 2 Q7 asked which algorithm updates the weights: the answer was <b>gradient descent</b>.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Same tiny network, but now w₁ = −0.5, so z = (−0.5)(2) = −1. What is ∂L/∂w₁?</p>
+<div class="opts">
+<button class="opt" data-k="a">−9, the same as before</button>
+<button class="opt" data-k="b">+9</button>
+<button class="opt" data-k="c">0, so w₁ won't change at all</button>
+</div>
+<div class="why" data-k="a">The chain has changed. z is now negative, so look at what ReLU does there.</div>
+<div class="why" data-k="b">Check the ReLU link. When z is negative, what is its exchange rate?</div>
+<div class="why" data-k="c">Right. z = −1, so ReLU outputs 0 and its slope there is 0. Multiply anything by that 0 and the gradient is 0. No blame flows back, so w₁ can't learn from this example. This is called a <b>“dead” ReLU</b>.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it from another angle</h2>
+<div class="video" data-yt="Ilg3gGewQ5U" data-title="Backpropagation, intuitively" data-by="3Blue1Brown" data-len="13 min">The same “pass the blame backwards” idea, shown on a real digit-recognition network.</div>
+<div class="video" data-yt="6ArSys5qHAU" data-title="Neural Networks Part 6: Cross Entropy" data-by="StatQuest with Josh Starmer" data-len="9.5 min">Why −ln(p) is the right way to score probabilities.</div>
+<div class="video" data-yt="IHZwWFHWa-w" data-title="Gradient descent, how neural networks learn" data-by="3Blue1Brown" data-len="20 min">Optional, longer: the “walking downhill” picture in detail.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Loss = one number for how wrong. Squared error for numbers. Cross-entropy −ln(p_correct) for classes.</li>
+<li>Gradient = how the loss changes if you nudge a weight up. Gradient descent: \(w \leftarrow w - \eta \times \text{gradient}\).</li>
+<li>Backpropagation multiplies the “exchange rates” backwards along each path (the chain rule) to get every gradient.</li>
+<li>Backprop computes gradients. Gradient descent updates weights. One pass over the data = one epoch.</li>
+<li>A learning rate that's too big overshoots, and one that's too small crawls. A ReLU with negative z passes no gradient back.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

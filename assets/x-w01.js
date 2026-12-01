@@ -20,7 +20,7 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w01.html#history">History of AI</a></p>`,
 "w1-06": `<h5>Key idea</h5><p><b>True.</b> In 1943 McCulloch and Pitts modelled a neuron as a simple on/off unit that “fires” when a weighted combination of its binary inputs passes a threshold.</p>
 <h5>Why it matters</h5><p>That's essentially the <b>perceptron</b> you calculate by hand in Week 8 (z = Σwx + b, fire if z &gt; threshold). Modern neural networks descend from this 1943 idea.</p>
-<p class="review">Review: <a href="w01.html#history">History</a> · <a href="w08.html#perceptron">The perceptron (Week 8)</a></p>`,
+<p class="review">Review: <a href="w01.html#history">History</a> · <a href="w08-1.html">The perceptron (Week 8)</a></p>`,
 "w1-07": `<h5>Key idea</h5><p>After the expert-systems crash, AI rebuilt itself on <b>probability and statistics</b> (1990–2012). Instead of hand-written certainties, systems represented <b>uncertainty</b> explicitly and increasingly <b>learned from data</b>.</p>
 <h5>Why the others are wrong</h5><ul><li>Hand-written rules were the 1970s–80s approach that had just failed.</li><li>LLMs arrived after 2017 (transformers).</li><li>Learning systems grew in this period; they weren't abandoned.</li></ul>
 <p class="review">Review: <a href="w01.html#history">History of AI</a></p>`,
