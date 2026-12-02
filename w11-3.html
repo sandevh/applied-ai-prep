@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 3 Values and the Bellman idea · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 3 of 8 · about 15 minutes</div>
+<h1>How good is a state? Values and the Bellman idea</h1>
+</div>
+
+<article class="lesson" data-next="w11-4.html" data-next-title="Q-learning: one update by hand">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A robot stands at a fork. The left door gives +1 straight away but leads into a dead end. The right door gives nothing now, but the corridor behind it leads to a +10 prize two steps later. Which door should it take?</p>
+<p>If it only looks at the immediate reward, it picks Left (+1 beats 0) and gets stuck. To choose well, it needs to know how good each option is <b>in the long run</b>: the reward now <i>plus</i> everything that option leads to. That “long-run goodness” is called a <b>value</b>, and this lesson is about how to compute it.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">With γ = 0.9, which door is better?</p>
+<div class="opts">
+<button class="opt" data-k="a">Left: +1 now beats 0 now</button>
+<button class="opt" data-k="b">Right: 0 now, but the +10 two steps later is worth about 8.1 today</button>
+<button class="opt" data-k="c">They're equal</button>
+</div>
+<div class="why" data-k="a">That's judging by the next reward only. After the dead end, Left's total stays at 1.</div>
+<div class="why" data-k="b">Right. Rewards 0, 0, 10 give 0 + 0 + 0.81 × 10 = 8.1 (Lesson 2). That's the long-run value of going Right.</div>
+<div class="why" data-k="c">1 versus 8.1: not close.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Writing the problem down: an MDP</h2>
+<p>To reason about values, we first need a precise description of the problem. RL problems are usually written as a <span class="term">Markov decision process</span> (<b>MDP</b>). You met the name in Week 1, under “planning and decision making”. An MDP has five parts:</p>
+<ul>
+<li>a set of <b>states</b> \(S\): every situation the agent can be in (every square of the maze);</li>
+<li>a set of <b>actions</b> \(A\): what it can do (Up, Down, Left, Right);</li>
+<li>a <b>transition model</b> \(P(s' \mid s, a)\): the probability of landing in state \(s'\) when you do action \(a\) in state \(s\). Read the “|” as “given”: “the probability of s-prime, given s and a”;</li>
+<li>a <b>reward function</b> \(R(s, a, s')\): the reward for that move;</li>
+<li>a <b>discount factor</b> γ.</li>
+</ul>
+<p>Why a probability for transitions? Because the world can be <span class="term">stochastic</span> (random): you try to move Right, but the floor is icy and you slip somewhere else with some probability. If moves always work, every probability is 1 or 0, and the world is <b>deterministic</b>.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Which of these is <b>not</b> part of a Markov decision process?</p>
+<div class="opts">
+<button class="opt" data-k="a">States and actions</button>
+<button class="opt" data-k="b">Transition probabilities P(s′ | s, a)</button>
+<button class="opt" data-k="c">A reward function and a discount factor γ</button>
+<button class="opt" data-k="d">A labelled training dataset</button>
+</div>
+<div class="why" data-k="a">These are part of it: what situations exist and what you can do in each.</div>
+<div class="why" data-k="b">Part of it: how actions move you between states, possibly randomly.</div>
+<div class="why" data-k="c">Both are part of it.</div>
+<div class="why" data-k="d">Right. Labelled datasets belong to supervised learning. An MDP describes a world to act in.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>What “Markov” means</h2>
+<p>The word “Markov” adds one assumption: <b>the next state depends only on the current state and action, not on the history</b> of how you got there. The current state tells you everything you need.</p>
+<div class="analogy"><b>Picture it:</b> a chess position. If you walk up to a game in progress, you don't need to know the moves that led to it. The board in front of you is enough to decide the best next move. The board is a “Markov” state.</div>
+<p>This is what makes values possible: if the future depends only on where you are now, then “how good is it to be here?” has a single answer for each state, whatever path brought you there.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What does the “Markov” property mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">The agent remembers its whole history</button>
+<button class="opt" data-k="b">Rewards are always positive</button>
+<button class="opt" data-k="c">The next state depends only on the current state and action, not on the history</button>
+<button class="opt" data-k="d">All actions succeed</button>
+</div>
+<div class="why" data-k="a">The opposite: the history isn't needed.</div>
+<div class="why" data-k="b">Nothing to do with the sign of rewards.</div>
+<div class="why" data-k="c">Right. The present state is enough.</div>
+<div class="why" data-k="d">That's “deterministic”. A Markov world can still be random.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Two kinds of value</h2>
+<p>A value is an <b>expected return</b> (Lesson 2's G, averaged over whatever randomness there is). There are two versions, and the difference matters:</p>
+<div class="two">
+<div class="box"><span class="t">State value V(s)</span>The expected return if you start in state \(s\) and act well from then on. “How good is it to be <b>here</b>?”</div>
+<div class="box"><span class="t">Q-value Q(s, a)</span>The expected return if you take action \(a\) in state \(s\), then act well afterwards. “How good is doing <b>this</b>, here?” This is the one Q-learning uses.</div>
+</div>
+<p>The “Q” is often said to stand for “quality”: the quality of an action in a state. Back at the fork: Q(fork, Left) = 1 and Q(fork, Right) = 8.1. V(fork) is the best you can do from the fork, which is 8.1.</p>
+<p>If you know the Q-values, choosing is easy: in each state, <b>pick the action with the highest Q</b>. That's called the <span class="term">greedy policy</span>.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What does Q(s, a) represent?</p>
+<div class="opts">
+<button class="opt" data-k="a">The immediate reward for doing a in s</button>
+<button class="opt" data-k="b">The expected total discounted reward for doing a in s and acting well afterwards</button>
+<button class="opt" data-k="c">The probability of choosing a in s</button>
+<button class="opt" data-k="d">The number of times a has been tried in s</button>
+</div>
+<div class="why" data-k="a">The immediate reward is only the first part. Q includes everything that follows.</div>
+<div class="why" data-k="b">Right. The long-run value of that action from that state.</div>
+<div class="why" data-k="c">That's the policy's job. Q is a value, not a probability.</div>
+<div class="why" data-k="d">That's a count, not a value.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The Bellman idea: reward now + discounted value of where you land</h2>
+<p>How do we actually compute a value? Here's the key insight. Take a corridor S1 → S2 → Goal, γ = 0.9. Moving Right from S2 into the Goal gives +10 and ends the episode. Moving Right from S1 to S2 gives 0.</p>
+<p>Start at the end. Q(S2, Right): you get 10 and the episode ends, so there's nothing after it.</p>
+$$Q(S2, \text{Right}) = 10$$
+<p>Now Q(S1, Right). You get 0 now, and you land in S2. From S2 the best you can do is worth 10, but that's one step later, so it's discounted once:</p>
+<div class="calc">
+$$\begin{aligned} Q(S1, \text{Right}) &= 0 + 0.9\times10 \\ &= 9 \end{aligned}$$
+</div>
+<p>See what happened? We didn't add up a long list of future rewards. We said: <b>value = reward now + γ × (value of the best thing you can do from where you land)</b>. One state's value is built from its neighbour's.</p>
+<div class="ask num">
+<p class="prompt">Add a state S0 before S1. Moving Right from S0 to S1 gives 0. What is Q(S0, Right)?</p>
+<div class="fields">
+<label class="field">Q(S0, Right) = <input data-answer="8.1"></label>
+</div>
+<div class="hint">Reward now is 0. Where you land is S1, whose best value is Q(S1, Right) = 9. Discount it once.</div>
+<div class="after">
+$$\begin{aligned} Q(S0, \text{Right}) &= 0 + 0.9\times9 \\ &= 8.1 \end{aligned}$$
+<p>The same 8.1 as the fork in step 1. From S0 the rewards are 0, 0, 10, so the 10 is discounted twice: 0.9 × 0.9 × 10 = 8.1. But we never had to list the rewards: the value of the goal <b>flowed backwards</b> through the corridor, one state at a time.</p>
+</div>
+</div>
+<div class="named"><span class="t">The Bellman equation (deterministic world)</span>
+$$Q(s, a) = r + \gamma \max_{a'} Q(s', a')$$
+\(r\) is the reward for doing \(a\) in \(s\); \(s'\) is where you land; \(\max_{a'} Q(s', a')\) (read “the max over a-prime of Q of s-prime, a-prime”) is the value of the <b>best</b> action available in \(s'\). This links each state's value to its neighbours', so value <b>flows backwards</b> from rewarding states to the states that lead to them. (Refresher on max: <a href="w00-3.html">Maths toolkit: max and argmax</a>.)</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>When moves can slip: the expected value</h2>
+<p>In a stochastic world, the same action can land you in different places. Then the value of an action is an <b>expected value</b>: for each place you might land, work out “reward now + discounted value of where you land”, then take a weighted average using the probabilities. (Refresher: <a href="w00-9.html">Maths toolkit: expected value</a>.)</p>
+<div class="analogy"><b>Picture it:</b> a bet where you win £10 with probability 0.8 and £0 otherwise. On average you get 0.8 × 10 + 0.2 × 0 = £8. An expected value is just that: each outcome times its probability, added up.</div>
+<p>Example: action Right from state \(s\) on an icy floor.</p>
+<ul>
+<li>With probability <b>0.8</b> it works and reaches \(s_1\), where V = 10.</li>
+<li>With probability <b>0.1</b> it slips to \(s_2\), where V = 0.</li>
+<li>With probability <b>0.1</b> it stays in \(s\), where V = 4.</li>
+</ul>
+<p>Every move costs \(r = -1\), and γ = 0.9. Take the first outcome:</p>
+<div class="calc">
+$$\begin{aligned} \text{land in } s_1: &\ -1 + 0.9\times10 = 8 \\ \text{weighted:} &\ 0.8\times8 = 6.4 \end{aligned}$$
+</div>
+<div class="ask num">
+<p class="prompt">Do the other two outcomes the same way, then add all three weighted values to get Q(s, Right).</p>
+<div class="fields">
+<label class="field">Q(s, Right) = <input data-answer="6.56"></label>
+</div>
+<div class="hint">Land in s₂: −1 + 0.9 × 0, weighted by 0.1. Stay in s: −1 + 0.9 × 4, weighted by 0.1. Then 6.4 + those two.</div>
+<div class="after">
+$$\begin{aligned} \text{land in } s_2&: -1 + 0.9\times0 = -1 \\ &\quad 0.1\times(-1) = -0.1 \\[4pt] \text{stay in } s&: -1 + 0.9\times4 = 2.6 \\ &\quad 0.1\times2.6 = 0.26 \\[4pt] Q(s,\text{Right}) &= 6.4 - 0.1 + 0.26 \\ &= 6.56 \end{aligned}$$
+<p>If Right always worked, it would be worth 8. The risk of slipping costs 1.44.</p>
+</div>
+</div>
+<div class="named"><span class="t">Bellman, expected-value version</span>
+$$Q(s, a) = \sum_{s'} P(s' \mid s, a)\,\big[\, r + \gamma V(s') \,\big]$$
+Σ means “add up over every possible landing state \(s'\)”. \(V(s') = \max_{a'} Q(s', a')\) is the value of acting well from \(s'\). In a deterministic world there's only one \(s'\) with probability 1, and this becomes the simpler version.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Knowing the rules vs learning them</h2>
+<p>Everything in step 6 assumed we <b>know</b> P (the slip probabilities) and R (the rewards). If the agent knew them, it could compute a best policy without ever acting: just calculate. That's called <b>model-based</b> planning (dynamic programming), and Lesson 7 does it with value iteration.</p>
+<p>But in RL the agent usually <b>doesn't know</b> P and R. A robot on a new floor doesn't know how slippery it is. It has to learn from experience. <span class="term">Q-learning</span> (next lesson) is <b>model-free</b>: it learns good actions directly, without ever building a model of P and R.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Q-learning is described as “model-free”. What does that mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">It uses no neural network</button>
+<button class="opt" data-k="b">It has no parameters</button>
+<button class="opt" data-k="c">It learns from experience without needing to know the transition probabilities and rewards in advance</button>
+<button class="opt" data-k="d">It doesn't use rewards</button>
+</div>
+<div class="why" data-k="a">“Model” here means a model of the world (P and R), not a neural network.</div>
+<div class="why" data-k="b">It has a whole table of Q-values to learn.</div>
+<div class="why" data-k="c">Right. It never needs P or R; it learns from what actually happens.</div>
+<div class="why" data-k="d">Rewards are exactly what it learns from.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it, and what to remember</h2>
+<div class="video" data-yt="my207WNoeyA" data-title="Markov Decision Processes (MDPs) - Structuring a Reinforcement Learning Problem" data-by="deeplizard" data-len="7 min">A short, clear walk through states, actions, rewards and the agent–environment loop, written in the same notation as this lesson.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>An <b>MDP</b>: states, actions, transition probabilities \(P(s' \mid s, a)\), rewards, and γ. <b>Markov</b>: the next state depends only on the current state and action.</li>
+<li>\(V(s)\): how good it is to be in s. \(Q(s, a)\): how good it is to do a in s, then act well. Greedy policy: highest Q.</li>
+<li><b>Bellman</b>: value = reward now + γ × value of the best action where you land. Value flows backwards from rewards.</li>
+<li>Stochastic world: average “r + γV(s′)” over landing states, weighted by probability (the icy-floor example gives 6.56).</li>
+<li>Model-based needs P and R in advance; <b>model-free</b> (Q-learning) learns from experience.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

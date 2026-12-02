@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 Practice · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/q-w04.js"></script>
+<script src="assets/x-w04.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+<script defer src="assets/drill.js"></script>
+<script defer src="assets/drills-w04.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-practice"><main><div class="wrap prose">
+<div class="kicker">Week 4 · Practice</div>
+<h1>Practice until it's automatic</h1>
+<p class="lead">This week is mostly about recognising things: which kind of environment, which PEAS letter, which kind of agent. Each drill below gives you a new example every time you press <b>New question</b>, and the answers are typed as numbers (the code is in each drill's description). A topic is ready for the exam when you can get it right <b>three times in a row</b> without opening the solution.</p>
+
+<h2 class="nodone">Quick recall</h2>
+<p>Say each answer out loud before you open it.</p>
+<details class="qa"><summary>What's the difference between the agent function and the agent program?</summary><div>The <b>function</b> is the abstract rule book mapping every percept history to an action (f : P* → A). The <b>program</b> is the actual code that implements it, running on the architecture. Agent = architecture + program.</div></details>
+<details class="qa"><summary>Give the definition of a rational agent.</summary><div>For each possible percept sequence, it selects an action that is <b>expected</b> to maximise its performance measure, given the evidence provided by the percept sequence and whatever built-in knowledge it has.</div></details>
+<details class="qa"><summary>Name the four characteristics of an intelligent agent.</summary><div>Autonomy, reactivity, proactiveness, social ability.</div></details>
+<details class="qa"><summary>What four things decide what is rational at a given time?</summary><div>The performance measure, the agent's prior knowledge, the actions it can perform, and its percept sequence to date. Not the future.</div></details>
+<details class="qa"><summary>Why does a simple reflex agent struggle when it can't see the whole world?</summary><div>It has no memory, so it can only react to what it senses right now. If the right action depends on something it can't currently see, it can't choose correctly. It may even loop forever, like the vacuum going Left, Right, Left.</div></details>
+<details class="qa"><summary>An agent answers quiz questions one at a time. Is its environment episodic or sequential?</summary><div>Episodic. Each question is separate, and answering one doesn't change the next.</div></details>
+<details class="qa"><summary>A recommender sometimes suggests unusual items on purpose, to learn more about you. Which part of a learning agent is that?</summary><div>The problem generator. It suggests new experiments so the agent can learn.</div></details>
+<details class="qa"><summary>Which four items define a problem?</summary><div>Initial state, successor function, goal test, path cost. (A heuristic is not one of them.)</div></details>
+<details class="qa"><summary>Name the four kinds of problem.</summary><div>Single-state (fully observable, deterministic), sensorless or conformant (no sensors), contingency (nondeterministic and/or partially observable; plans with branches), exploration (unknown state space).</div></details>
+
+<h2 class="nodone">Drills</h2>
+<p class="small muted">Classification answers are whole numbers and must match exactly. Calculation answers within ±0.01 count as correct.</p>
+<div class="drills" data-set="DRILLS_W04"></div>
+
+<h2 class="nodone">Exam-style questions</h2>
+<p>Multiple choice, true/false and numeric questions in the style of the In-Class Test. Your results are saved, and the <a href="practice.html">question bank</a> can filter to “only questions I missed”.</p>
+<div class="quiz" data-week="4"></div>
+
+<div class="pager"><a class="card" href="w04-6.html"><div class="n">← Previous</div><div>Writing a problem down</div></a><a class="card" href="w05.html" style="text-align:right"><div class="n">Next →</div><div>Week 5: Logic</div></a></div>
+</div></main></body></html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 1 An image is a grid of numbers · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w09" data-lesson="w09-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 1 of 9 · about 10 minutes</div>
+<h1>An image is a grid of numbers</h1>
+</div>
+
+<article class="lesson" data-next="w09-2.html" data-next-title="Features, and why hand-made ones failed">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Your phone unlocks when it sees your face. A hospital system spots bleeding in a scan of the back of an eye. A car brakes for a pedestrian. In every case a computer looked at a picture and understood something about it.</p>
+<p>But a computer has no eyes. In Week 8 you saw that everything a neural network does is arithmetic: multiply, add, compare. So before anything else, a picture has to become something you can do arithmetic on.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">When a computer “looks at” a photo, what does it actually have?</p>
+<div class="opts">
+<button class="opt" data-k="a">A list of the objects in the picture</button>
+<button class="opt" data-k="b">A description in words</button>
+<button class="opt" data-k="c">A big grid of numbers, one (or three) for every dot in the picture</button>
+</div>
+<div class="why" data-k="a">That's what we <i>want</i> it to work out. It doesn't start with that.</div>
+<div class="why" data-k="b">No words are stored in an image file, only colours.</div>
+<div class="why" data-k="c">Yes. A photo is just numbers. Everything in this week is about turning that grid of numbers into meaning.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Pixels: one number per dot</h2>
+<p>Zoom into any digital photo and it breaks into tiny squares called <span class="term">pixels</span> (short for “picture elements”). In a <b>greyscale</b> image each pixel holds one number for its brightness, typically from <b>0 (black) to 255 (white)</b>, with greys in between.</p>
+<p>Here's a tiny 5 × 5 black-and-white image of the letter X, using just 1 for ink and 0 for blank paper. You'll meet this exact image again in Lesson 3.</p>
+<div class="tbl-wrap"><table class="mono center" style="width:auto">
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+<p>Squint and you can see the X in the 1s. The computer can't “squint”. It just has 25 numbers. We describe the size as <b>height × width</b>, so this is “5 by 5”, and a 28 × 28 image has 28 rows of 28 pixels.</p>
+<div class="ask num">
+<p class="prompt">A handwritten-digit dataset uses 28 × 28 greyscale images. How many numbers describe one image?</p>
+<div class="fields">
+<label class="field">numbers = <input data-answer="784" data-tol="0"></label>
+</div>
+<div class="hint">28 rows, each with 28 pixels, one number per pixel.</div>
+<div class="after">
+$$28 \times 28 = 784$$
+<p>Even a tiny, low-resolution digit is 784 numbers.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Colour: three grids stacked</h2>
+<p>A colour pixel is a mix of <b>red, green and blue</b> light. So a colour image stores <b>three</b> grids of the same size, one for how much red each pixel has, one for green and one for blue. Each grid is called a <span class="term">channel</span>.</p>
+<div class="analogy"><b>Picture it:</b> three sheets of tracing paper, each painted in a single colour, laid exactly on top of each other. Look through the stack and you see the full-colour picture. Separately, each sheet is just a grid of “how much of my colour goes here”.</div>
+<p>We write the size as <b>height × width × channels</b>. A 32 × 32 colour image is a 32 × 32 × 3 block of numbers:</p>
+$$32 \times 32 \times 3 = 3{,}072 \text{ numbers}$$
+<p>The third number (the channels) is often called the image's <b>depth</b>. Greyscale has depth 1, colour has depth 3. Hold on to that word: in Lesson 5 you'll see layers inside a network with a depth of 64 or more.</p>
+<div class="ask num">
+<p class="prompt">Many famous networks take 224 × 224 colour images. How many numbers is one such image?</p>
+<div class="fields">
+<label class="field">numbers = <input data-answer="150528" data-tol="0"></label>
+</div>
+<div class="hint">Height × width × 3 channels.</div>
+<div class="after">
+$$\begin{aligned} 224 \times 224 &= 50{,}176 \text{ pixels} \\ 50{,}176 \times 3 &= 150{,}528 \text{ numbers} \end{aligned}$$
+<p>One modest photo is 150,528 numbers. Keep this size in mind: it's why the ordinary Week 8 network struggles with images (Lesson 5).</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>What “classifying an image” means</h2>
+<p>Image <span class="term">classification</span> means: given the grid of numbers, output a <b>probability for each possible class</b>. Exactly like the softmax output layer from Week 8 (<a href="w08-5.html">W8 Lesson 5</a>), the probabilities add up to 1, and the prediction is the biggest one.</p>
+<p>A handwritten-digit classifier shown a scribble might say:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px">
+<tr><th>class</th><th>One</th><th>Five</th><th>Eight</th><th>Six</th></tr>
+<tr><th>probability</th><td>0.05</td><td>0.15</td><td>0.7</td><td>0.1</td></tr>
+</table></div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What does the classifier predict?</p>
+<div class="opts">
+<button class="opt" data-k="a">Five, because it's the second class</button>
+<button class="opt" data-k="b">It can't decide: no class has probability 1</button>
+<button class="opt" data-k="c">Eight, the class with the highest probability</button>
+</div>
+<div class="why" data-k="a">Order in the list doesn't matter. Only the probabilities do.</div>
+<div class="why" data-k="b">Probabilities are rarely exactly 1. The prediction is simply the most likely class.</div>
+<div class="why" data-k="c">Yes. 0.7 is the largest, so it predicts Eight (and is fairly, not completely, confident).</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Four vision tasks, from easy to hard</h2>
+<p>“Understanding a picture” can mean different amounts of detail. The lecture names four tasks, each asking for more than the one before:</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Task</th><th>The question it answers</th><th>Output</th></tr>
+<tr><td><b>Classification</b></td><td>What is in this image?</td><td>one label: “dog”</td></tr>
+<tr><td><b>Localisation</b></td><td>What is it, and where?</td><td>a label plus one box around it</td></tr>
+<tr><td><b>Detection</b></td><td>Find <i>every</i> object, and where each one is</td><td>many labels and many boxes</td></tr>
+<tr><td><b>Segmentation</b></td><td>Which object does each <i>pixel</i> belong to?</td><td>a label for every single pixel</td></tr>
+</table></div>
+<p>Read down the table and notice the outputs growing: one word, then one word and one box, then many words and boxes, then a label on every pixel. More detail to get right means a harder task.</p>
+<div class="analogy"><b>Picture it:</b> a photo of a park. Classification says “dogs”. Localisation draws one box: “a dog, here”. Detection draws a box round each of the three dogs and the frisbee. Segmentation colours in every pixel of each dog exactly, like a careful colouring book.</div>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Which task requires assigning a class to every pixel in the image?</p>
+<div class="opts">
+<button class="opt" data-k="a">Classification</button>
+<button class="opt" data-k="b">Localisation</button>
+<button class="opt" data-k="c">Detection</button>
+<button class="opt" data-k="d">Segmentation</button>
+</div>
+<div class="why" data-k="a">Classification gives one label for the whole image.</div>
+<div class="why" data-k="b">Localisation gives one label and one box.</div>
+<div class="why" data-k="c">Detection gives boxes, not pixel-by-pixel labels.</div>
+<div class="why" data-k="d">Yes. Segmentation labels every pixel, which is why it's the hardest.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What it's used for, and what the exam asked</h2>
+<p>The lecture's examples of computer vision in use: face recognition, detecting haemorrhages in retina scans, self-driving cars, robotics (perception, “what's around me?”, is one of the biggest bottlenecks in robotics) and surveillance.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q4: “In computer vision implementations, object segmentation is more difficult than classification.” <b>True.</b> Learn the order: classification → localisation → detection → segmentation.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which order runs from easiest to hardest?</p>
+<div class="opts">
+<button class="opt" data-k="a">Segmentation → detection → localisation → classification</button>
+<button class="opt" data-k="b">Classification → localisation → detection → segmentation</button>
+<button class="opt" data-k="c">Localisation → classification → detection → segmentation</button>
+</div>
+<div class="why" data-k="a">That's exactly backwards: hardest to easiest.</div>
+<div class="why" data-k="b">Right. One label, then one box, then many boxes, then every pixel.</div>
+<div class="why" data-k="c">Localisation needs the label <i>and</i> a box, so it can't be easier than classification alone.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Wrapping up</h2>
+<p>A picture is now a block of numbers, and the job is to turn those numbers into a label. Next lesson: how people tried to do that by hand for decades, and why it hit a wall.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A greyscale image is a grid of pixel values (typically 0 = black to 255 = white).</li>
+<li>A colour image has 3 channels (red, green, blue): size height × width × 3. A 32 × 32 colour image is 3,072 numbers.</li>
+<li>Classification outputs a probability per class; the prediction is the largest.</li>
+<li>Four tasks, easiest to hardest: classification → localisation → detection → segmentation (a label per pixel).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

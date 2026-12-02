@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 7 Heuristics and greedy best-first search · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 7 of 9 · about 13 minutes</div>
+<h1>Heuristics and greedy best-first search</h1>
+</div>
+
+<article class="lesson" data-next="w02-8.html" data-next-title="A* search">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Uniform-cost search started its trip to Bucharest by exploring Zerind and Timisoara, which lie north and west, the wrong way. No human would do that. You'd glance at the map and head south-east. What does the computer need in order to do the same?</p>
+<p>It needs a hint about where the goal is. That hint is called a <span class="term">heuristic function</span>, written <b>h(n)</b> and read “h of n”: an <b>estimate</b> of how much it will still cost to get from node n to the goal.</p>
+<p>The word “heuristic” just means a <b>rule of thumb</b>: a quick, rough guide based on knowledge of this particular problem. It isn't guaranteed to be right. It's a guess that's usually good enough to point you the right way.</p>
+<p>For Romania, the natural hint is the <b>straight-line distance</b> to Bucharest, “as the crow flies”. That's the table on the right of the map, written h<sub>SLD</sub>. A few values: h(Arad) = 366, h(Sibiu) = 253, h(Fagaras) = 178, h(Rimnicu Vilcea) = 193, h(Pitesti) = 98.</p>
+<figure class="fig"><img src="img/romania.png" alt="Romania road map with straight-line distances to Bucharest" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:600px"></figure>
+<p>Algorithms that use a heuristic are called <span class="term">informed</span> search. Everything before this lesson was <span class="term">uninformed</span>, or blind.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">What is h(Bucharest), the straight-line distance from Bucharest to Bucharest?</p>
+<div class="opts">
+<button class="opt" data-k="a">0</button>
+<button class="opt" data-k="b">418</button>
+<button class="opt" data-k="c">It isn't defined</button>
+</div>
+<div class="why" data-k="a">Yes. At the goal there's nothing left to travel, so the estimate is 0. The table says so too.</div>
+<div class="why" data-k="b">418 is the best route from <i>Arad</i>. From Bucharest itself there's no distance left.</div>
+<div class="why" data-k="c">It's defined, and it's in the table: 0.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The past and the future</h2>
+<p>We now have two numbers for every node, and keeping them apart is the key to the rest of the week:</p>
+<div class="two">
+<div class="box"><span class="t">g(n): the past</span>The <b>actual</b> cost already paid to reach n from the start. Known exactly: add up the roads driven.</div>
+<div class="box"><span class="t">h(n): the future</span>An <b>estimate</b> of the cost still to pay from n to the goal. Just a guess: the straight-line distance.</div>
+</div>
+<div class="analogy"><b>Picture it:</b> you're driving home. Your trip meter says 140 km so far: that's g, a fact. Your sat-nav says “about 250 km to go”: that's h, an estimate. It doesn't know about the roadworks ahead.</div>
+<p>Why is h only an estimate? Because roads aren't straight. From Sibiu, the straight-line distance to Bucharest is 253 km, but the cheapest road route is Sibiu → Rimnicu Vilcea → Pitesti → Bucharest.</p>
+<div class="ask num">
+<p class="prompt">What is the true road cost from Sibiu to Bucharest via Rimnicu Vilcea and Pitesti, and by how much does h(Sibiu) = 253 underestimate it?</p>
+<div class="fields">
+<label class="field">road cost = <input data-answer="278" data-tol="0"></label>
+<label class="field">underestimate by = <input data-answer="25" data-tol="0"></label>
+</div>
+<div class="hint">The roads are 80, 97 and 101.</div>
+<div class="after">
+$$\begin{aligned} \text{road} &= 80 + 97 + 101 = 278 \\ 278 - 253 &= 25 \end{aligned}$$
+<p>The heuristic says 253; the truth is 278. It's 25 km too optimistic. Hold on to the idea of “too optimistic”: in Lesson 9 it turns out to be exactly what makes A* safe.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Greedy best-first: chase the hint</h2>
+<p>The simplest way to use h: <b>always expand the node that looks closest to the goal</b>, the one with the smallest h(n). Ignore how far you've already driven. This is <span class="term">greedy best-first search</span>. “Greedy” because it grabs whatever looks best right now, without thinking about the cost so far.</p>
+<p>Each algorithm that uses a priority queue sorts by some number, called f(n). For greedy, f(n) = h(n).</p>
+<p>Let's run it from Arad, explaining each choice. The fringe is listed lowest h first.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>step</th><th>take off (lowest h)</th><th>children added (with h)</th><th>fringe afterwards</th></tr>
+<tr><td>1</td><td>Arad 366</td><td>Sibiu 253, Timisoara 329, Zerind 374</td><td>Sibiu 253, Timisoara 329, Zerind 374</td></tr>
+<tr><td>2</td><td>Sibiu 253</td><td>Arad 366, Fagaras 178, Oradea 380, Rimnicu 193</td><td>Fagaras 178, Rimnicu 193, Timisoara 329, Arad 366, Zerind 374, Oradea 380</td></tr>
+</table></div>
+<p>In step 2, Sibiu's children all join the same fringe as the leftovers from step 1. Greedy compares everything on the fringe, not just Sibiu's children.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which node does greedy expand in step 3?</p>
+<div class="opts">
+<button class="opt" data-k="a">Rimnicu Vilcea (193), because it's on the cheapest route</button>
+<button class="opt" data-k="b">Fagaras (178), because it has the smallest h</button>
+<button class="opt" data-k="c">Timisoara (329), because it has been waiting longest</button>
+</div>
+<div class="why" data-k="a">Greedy doesn't know which route is cheapest. It only compares h, and 178 &lt; 193.</div>
+<div class="why" data-k="b">Yes. Fagaras <i>looks</i> closest to Bucharest as the crow flies.</div>
+<div class="why" data-k="c">Waiting time doesn't matter in a priority queue. Only h does.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Greedy gets fooled</h2>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>step</th><th>take off (lowest h)</th><th>children added (with h)</th></tr>
+<tr><td>3</td><td>Fagaras 178</td><td>Bucharest 0, Sibiu 253</td></tr>
+<tr><td>4</td><td><b>Bucharest 0</b></td><td>goal taken off: stop</td></tr>
+</table></div>
+<p>Route: Arad → Sibiu → Fagaras → Bucharest. Very fast: only 3 expansions before the goal. But add up the cost.</p>
+<div class="ask num">
+<p class="prompt">What does greedy's route cost in km? And how much worse is it than the best route (418)?</p>
+<div class="fields">
+<label class="field">cost = <input data-answer="450" data-tol="0"></label>
+<label class="field">extra km = <input data-answer="32" data-tol="0"></label>
+</div>
+<div class="hint">Roads 140, 99, 211. Then subtract 418.</div>
+<div class="after">
+$$\begin{aligned} \text{cost} &= 140 + 99 + 211 = 450 \\ 450 - 418 &= 32 \end{aligned}$$
+<p>Greedy was <b>fooled</b>. Fagaras looked closer to Bucharest as the crow flies (178 against Rimnicu's 193), but the road from Fagaras to Bucharest is long (211). Greedy never looks back at how much a route has cost, so it can't notice.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Worse: greedy can go round in circles</h2>
+<p>Being fooled into a dearer route is one problem. Getting stuck is a worse one. The lecture's example: suppose you are trying to reach <b>Fagaras</b> from <b>Iasi</b>, using straight-line distances to Fagaras.</p>
+<ol class="steps">
+<li>From Iasi you can go to Neamt or Vaslui. Neamt is closer to Fagaras as the crow flies, so greedy picks Neamt.</li>
+<li>Neamt is a dead end: its only road leads back to Iasi.</li>
+<li>Expanding Neamt puts Iasi back on the fringe, and from Iasi, Neamt looks best again…</li>
+</ol>
+<p>With tree search, greedy can bounce between Iasi and Neamt forever, never trying Vaslui, the only way out. Greedy is complete only in finite spaces, and only with repeated-state checking (the closed set from Lesson 3).</p>
+<div class="box idea"><span class="t">Greedy best-first, judged</span><b>Not complete</b> (it can loop) · <b>not optimal</b> (it can be fooled) · time and space <b>O(b<sup>m</sup>)</b> in the worst case. But a good heuristic can make it dramatically faster in practice: on Romania it went straight to a goal.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why is greedy best-first search incomplete in general?</p>
+<div class="opts">
+<button class="opt" data-k="a">It can get stuck in loops, like Iasi → Neamt → Iasi → Neamt…</button>
+<button class="opt" data-k="b">It ignores h</button>
+<button class="opt" data-k="c">Its heuristic might overestimate</button>
+<button class="opt" data-k="d">It uses a FIFO queue</button>
+</div>
+<div class="why" data-k="a">Yes. Following whatever looks closest, with no memory of where it's been, can send it back and forth forever.</div>
+<div class="why" data-k="b">Greedy uses <i>only</i> h. It ignores g.</div>
+<div class="why" data-k="c">Overestimating affects <i>optimality</i> (Lesson 9), not completeness.</div>
+<div class="why" data-k="d">It uses a priority queue ordered by h.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Now you try: greedy from Timisoara</h2>
+<p>Run greedy best-first from <b>Timisoara</b> to Bucharest. Use the map for roads and the table for h. At each step, compare <b>everything</b> on the fringe, not just the newest children. (Tree search: a city can be added again.)</p>
+<div class="ask num">
+<p class="prompt">What is the total road cost of the route greedy returns? (For comparison, the best route from Timisoara costs 536.)</p>
+<div class="fields">
+<label class="field">cost = <input data-answer="615" data-tol="0"></label>
+</div>
+<div class="hint">From Timisoara the choices are Arad (366) and Lugoj (244). Keep picking the lowest h on the whole fringe. You'll pass through Lugoj, Mehadia, Dobreta, Craiova and Pitesti.</div>
+<div class="after">
+<div class="tbl-wrap"><table class="mono">
+<tr><th>step</th><th>take off</th><th>children added (h)</th></tr>
+<tr><td>1</td><td>Timisoara</td><td>Arad 366, Lugoj 244</td></tr>
+<tr><td>2</td><td>Lugoj 244</td><td>Mehadia 241, Timisoara 329</td></tr>
+<tr><td>3</td><td>Mehadia 241</td><td>Dobreta 242, Lugoj 244</td></tr>
+<tr><td>4</td><td>Dobreta 242</td><td>Craiova 160, Mehadia 241</td></tr>
+<tr><td>5</td><td>Craiova 160</td><td>Dobreta 242, Pitesti 98, Rimnicu 193</td></tr>
+<tr><td>6</td><td>Pitesti 98</td><td>Bucharest 0, Craiova 160, Rimnicu 193</td></tr>
+<tr><td>7</td><td><b>Bucharest 0</b></td><td>goal: stop</td></tr>
+</table></div>
+<p>At step 3, Dobreta (242) narrowly beats the second Lugoj (244). Now add up the roads along the route:</p>
+$$\begin{aligned} \text{cost} &= 111 + 70 + 75 \\ &\quad + 120 + 138 + 101 \\ &= 615 \end{aligned}$$
+<p class="calc-cap">Timisoara → Lugoj → Mehadia → Dobreta → Craiova → Pitesti → Bucharest.</p>
+<p>615 against the best 536 (back through Arad, Sibiu, Rimnicu Vilcea and Pitesti: 118 + 140 + 80 + 97 + 101). Greedy chased low h-values into the south-west and paid 79 km for it.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch greedy, then fix it</h2>
+<p>In the visualiser, choose <b>Romania map</b> and <b>Greedy best-first</b> (goal Bucharest, because the table only gives distances to Bucharest), and step from Arad. Then try start Timisoara.</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<p>So we have two half-good algorithms. UCS uses only the past (g): optimal, but it wanders in every direction. Greedy uses only the future (h): fast, but easily fooled. The next lesson simply adds them together.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A <b>heuristic</b> h(n) is an estimate of the cost from n to the goal. For Romania: the straight-line distance to Bucharest. h(goal) = 0.</li>
+<li><b>g(n)</b> = actual cost already paid (the past). <b>h(n)</b> = estimated cost still to pay (the future).</li>
+<li><b>Greedy best-first</b> expands the lowest h: f(n) = h(n).</li>
+<li>From Arad, greedy returns Arad → Sibiu → Fagaras → Bucharest, <b>450</b>, not the best 418. From Timisoara it returns <b>615</b> (best 536).</li>
+<li>Greedy is not complete (Iasi ↔ Neamt loop), not optimal, O(b<sup>m</sup>) time and space, but often fast in practice.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

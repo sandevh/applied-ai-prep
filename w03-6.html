@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 6 Cut-offs and evaluation functions · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 6 of 7 · about 12 minutes</div>
+<h1>Cut-offs and evaluation functions</h1>
+</div>
+
+<article class="lesson" data-next="w03-7.html" data-next-title="Dice and hidden cards">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Even with perfect alpha-beta, a whole game of chess needs about 35<sup>50</sup> leaves. A real chess program has a few minutes per move. It can't possibly see the end of the game. So how does it choose a move at all?</p>
+<p>Think about how a human chess player does it. They don't calculate every game to checkmate. They look a few moves ahead, and then they <b>judge the position</b> they'd reach: “I'd be a knight up there, that's good for me”. Then they choose the move that leads to the best-looking position.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What's the most realistic plan for a chess program with a strict time limit?</p>
+<div class="opts">
+<button class="opt" data-k="a">Search to the end of the game, but faster</button>
+<button class="opt" data-k="b">Pick moves at random</button>
+<button class="opt" data-k="c">Search a fixed number of moves ahead, then estimate how good each position there is</button>
+</div>
+<div class="why" data-k="a">No computer is fast enough: 10<sup>154</sup> leaves can't be searched in any amount of time.</div>
+<div class="why" data-k="b">That would lose to any beginner.</div>
+<div class="why" data-k="c">Yes. Look ahead as far as time allows, then guess. That's how every classic chess program works.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Two replacements</h2>
+<p>Minimax and alpha-beta stop at the bottom of the tree, where TERMINAL-TEST says “game over” and UTILITY gives the true final score. To stop early, the lecture makes two changes:</p>
+<ul>
+<li>Replace TERMINAL-TEST with a <span class="term">CUTOFF-TEST</span>, which decides when to stop searching. The simplest is a depth limit, “stop at depth 8”, just like depth-limited search in Week 2.</li>
+<li>Replace UTILITY with an <span class="term">evaluation function</span>, EVAL: a quick <b>estimate</b> of how good a position is for MAX, used at the positions where the search stops.</li>
+</ul>
+<p>Everything else is unchanged: the leaves just carry estimates instead of true scores, and minimax (with alpha-beta) works on them exactly as before.</p>
+<div class="analogy"><b>Picture it:</b> EVAL is to a game what h(n) was to Week 2's search. Both are quick, rough guesses that stand in for information we can't afford to compute exactly. The better the guess, the better the play.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">To play within a time limit, game programs replace TERMINAL-TEST and UTILITY with…</p>
+<div class="opts">
+<button class="opt" data-k="a">CUTOFF-TEST and EVAL</button>
+<button class="opt" data-k="b">GOAL-TEST and PATH-COST</button>
+<button class="opt" data-k="c">RESULT and ACTIONS</button>
+<button class="opt" data-k="d">random moves</button>
+</div>
+<div class="why" data-k="a">Yes. CUTOFF-TEST decides where to stop; EVAL estimates the position there.</div>
+<div class="why" data-k="b">Those are Week 2 route-finding ideas.</div>
+<div class="why" data-k="c">Those are still needed to generate moves. They aren't replaced.</div>
+<div class="why" data-k="d">Programs search and estimate; they don't guess randomly.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Building an evaluation function</h2>
+<p>How does a chess player estimate a position mid-game? Mostly by <b>counting material</b>. Each piece has a rough value in pawns: a queen is worth about 9, a rook 5, a bishop or knight 3, a pawn 1. Count White's material, subtract Black's, and you have a decent first guess at who's winning.</p>
+<p>Worked example. Eval = 9 × (queen difference) + 5 × (rook difference) + 1 × (pawn difference), always White minus Black. White has 1 queen, 2 rooks and 6 pawns; Black has 0 queens, 2 rooks and 8 pawns.</p>
+$$\begin{aligned} \text{Eval} &= 9(1 - 0) + 5(2 - 2) + 1(6 - 8) \\ &= 9 + 0 - 2 \\ &= 7 \end{aligned}$$
+<p>Read each term as a sentence: “White has one more queen, worth 9.” “The rooks are equal, worth nothing either way.” “White has two fewer pawns, costing 2.” Total <b>+7</b>: positive, so White (MAX) is better off. The extra queen outweighs the missing pawns.</p>
+<p>That's a <b>weighted linear sum of features</b>, and it has a standard form:</p>
+<div class="named"><span class="t">Weighted linear evaluation function</span>
+$$\begin{aligned} \text{Eval}(s) &= w_1 f_1(s) + w_2 f_2(s) \\ &\quad + \dots + w_n f_n(s) \end{aligned}$$
+Each \(f_i(s)\) is a <b>feature</b> of the position s, one measurable fact about it (e.g. \(f_1\) = White queens − Black queens). Each \(w_i\) is a <b>weight</b> saying how much that feature matters (e.g. \(w_1 = 9\)). Multiply each feature by its weight and add up.</div>
+<p>If that shape looks familiar, it should: it's exactly the weighted sum a neuron computes in Week 8.</p>
+<div class="ask num">
+<p class="prompt">Same Eval (9 per queen, 5 per rook, 1 per pawn, White minus Black). White: 1 queen, 1 rook, 7 pawns. Black: 1 queen, 2 rooks, 5 pawns. What is Eval?</p>
+<div class="fields">
+<label class="field">Eval = <input data-answer="-3" data-tol="0"></label>
+</div>
+<div class="hint">Differences: queens 1 − 1, rooks 1 − 2, pawns 7 − 5. Multiply each by its weight.</div>
+<div class="after">
+$$\begin{aligned} \text{Eval} &= 9(1 - 1) + 5(1 - 2) + 1(7 - 5) \\ &= 0 - 5 + 2 \\ &= -3 \end{aligned}$$
+<p>Negative, so Black is better off: a whole rook outweighs two pawns.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Where do the weights come from?</h2>
+<p>The weights can be set by experts (the 9, 5, 3, 1 values are centuries of chess wisdom). Or they can be <b>learned</b> from games: play lots of games, and adjust the weights so the evaluation predicts the results better. Samuel's checkers program did this in the 1950s, and TD-Gammon later did it for backgammon.</p>
+<p>Real programs use many more features than material: how safe the king is, how many squares the pieces can reach, pawn structure, and so on. Each one gets its own weight.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">An evaluation function gives a position a large positive score. What does that mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">MAX has definitely won</button>
+<button class="opt" data-k="b">The position looks good for MAX, according to the estimate</button>
+<button class="opt" data-k="c">The game is over</button>
+</div>
+<div class="why" data-k="a">EVAL is an estimate, not the true result. Only UTILITY at a real end of game is definite.</div>
+<div class="why" data-k="b">Yes. It's a judgement of the position, which can be wrong (see the next steps).</div>
+<div class="why" data-k="c">EVAL is used precisely where the game isn't over but the search has stopped.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>How deep can a real program look?</h2>
+<p>The lecture's estimate: suppose a program has <b>100 seconds per move</b> and can examine <b>10<sup>4</sup> nodes per second</b> (10<sup>4</sup> = 10,000).</p>
+<div class="ask num">
+<p class="prompt">How many nodes can it examine per move?</p>
+<div class="fields">
+<label class="field">nodes = <input data-answer="1000000" data-tol="0"></label>
+</div>
+<div class="hint">Multiply the seconds by the nodes per second.</div>
+<div class="after">
+$$\begin{aligned} 100\times 10^4 &= 10^2\times 10^4 \\ &= 10^6 \\ &= 1{,}000{,}000 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 5b -->
+<section class="step">
+<h2>From nodes per move to search depth</h2>
+<p>So the program can afford about 10<sup>6</sup> nodes per move. How deep does that let it look? It depends on which algorithm is spending them.</p>
+<p>Compare with chess's branching factor, b ≈ 35. It turns out 35<sup>4</sup> ≈ 1.5 million, so about 10<sup>6</sup> ≈ 35<sup>4</sup>.</p>
+<ul>
+<li>Plain minimax examines b<sup>m</sup> nodes. 35<sup>m</sup> = 10<sup>6</sup> gives m ≈ 4: it can look only about <b>4 plies</b> ahead, a hopeless chess player.</li>
+<li>Alpha-beta with good ordering examines about b<sup>m/2</sup>. 35<sup>m/2</sup> = 10<sup>6</sup> gives m/2 ≈ 4, so m ≈ <b>8 plies</b>: a pretty good chess program.</li>
+</ul>
+<div class="ask choice" data-answer="b">
+<p class="prompt">The slides say 10<sup>6</sup> ≈ 35<sup>8/2</sup>. What does that tell us?</p>
+<div class="opts">
+<button class="opt" data-k="a">Plain minimax can reach depth 8 in chess</button>
+<button class="opt" data-k="b">Alpha-beta with good ordering can reach about depth 8</button>
+<button class="opt" data-k="c">Chess is solved</button>
+<button class="opt" data-k="d">Chess needs expectiminimax</button>
+</div>
+<div class="why" data-k="a">The m/2 in the exponent is the alpha-beta formula. Plain minimax only reaches about depth 4.</div>
+<div class="why" data-k="b">Yes. That's the payoff of halving the exponent.</div>
+<div class="why" data-k="c">Depth 8 is nowhere near the end of a game.</div>
+<div class="why" data-k="d">Chess has no dice, so there are no chance nodes.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The horizon problem</h2>
+<p>Stopping at a fixed depth has a catch. Imagine the search stops at depth 8, and at depth 8 you've just captured a knight: EVAL says “+3, great”. But at depth 9, which the search never looked at, the opponent takes your queen. The disaster was just over the <b>horizon</b>.</p>
+<div class="box trap"><span class="t">The horizon problem</span>A fixed-depth search can be fooled by a position that looks good at the cut-off because the disaster happens one move later. Good programs keep searching in unstable positions (for example, when captures are still in progress) and extend forcing lines deeper, only stopping in “quiet” positions.</div>
+<div class="analogy"><b>Picture it:</b> judging a film by stopping it ten minutes before the end. The hero is winning, so you'd say it ends well. The twist is in the last ten minutes. A fixed cut-off can't see the twist.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which is the best fix for the horizon problem?</p>
+<div class="opts">
+<button class="opt" data-k="a">Use a smaller depth limit</button>
+<button class="opt" data-k="b">Ignore captures when evaluating</button>
+<button class="opt" data-k="c">Keep searching past the limit while the position is unstable, such as captures in progress</button>
+</div>
+<div class="why" data-k="a">That moves the horizon closer and makes things worse.</div>
+<div class="why" data-k="b">Captures are exactly where evaluations swing wildly. Ignoring them hides the problem.</div>
+<div class="why" data-k="c">Yes. Only stop and evaluate in quiet positions, where the estimate can be trusted.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How it went in practice</h2>
+<ul>
+<li><b>Checkers:</b> Chinook beat world champion Marion Tinsley in <b>1994</b>, using a database of perfect play for every position with 8 or fewer pieces (about 443 billion positions). Once the game reached that stage, it simply looked up the best move.</li>
+<li><b>Chess:</b> IBM's <b>Deep Blue</b> beat Garry Kasparov in <b>1997</b>, searching 200 million positions per second, with a sophisticated evaluation and some lines extended to 40 ply.</li>
+<li><b>Othello:</b> human champions refuse to play computers, because the computers are too good.</li>
+<li><b>Go:</b> b &gt; 300, far too wide to search deeply, and good evaluation functions were very hard to hand-craft. Until deep learning (AlphaGo, 2016–17), champions refused to play computers because they were too <i>weak</i>.</li>
+</ul>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why did Go resist traditional game-tree search for so long?</p>
+<div class="opts">
+<button class="opt" data-k="a">Go is a game of chance</button>
+<button class="opt" data-k="b">Its branching factor is huge (b &gt; 300) and positions are very hard to evaluate by hand-written rules</button>
+<button class="opt" data-k="c">Go has hidden information</button>
+<button class="opt" data-k="d">Go games never end</button>
+</div>
+<div class="why" data-k="a">Go has no dice: it's deterministic.</div>
+<div class="why" data-k="b">Yes. Both problems at once: too wide to search deeply, and no good EVAL. Deep learning (AlphaGo) learned the evaluation from data.</div>
+<div class="why" data-k="c">Both players see the whole board: perfect information.</div>
+<div class="why" data-k="d">Go games do end.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Looking back</h2>
+<p>Every classic game program is built from the three ideas of the last four lessons: minimax to reason about a perfect opponent, alpha-beta to skip pointless work, and a cut-off with an evaluation function to stop in time. What none of them can handle yet is luck. The final lesson adds dice and hidden cards.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Real games can't be searched to the end, so replace TERMINAL-TEST with a <b>CUTOFF-TEST</b> (e.g. a depth limit) and UTILITY with an <b>evaluation function</b> EVAL.</li>
+<li>A weighted linear evaluation: Eval(s) = w₁f₁(s) + … + wₙfₙ(s). Material example: 9·(1−0) + 5·(2−2) + 1·(6−8) = <b>7</b>.</li>
+<li>10<sup>6</sup> nodes per move ≈ 35<sup>8/2</sup>: alpha-beta reaches about <b>depth 8</b>; minimax only about 4.</li>
+<li>The <b>horizon problem</b>: disaster just beyond the cut-off. Fix: keep searching unstable positions.</li>
+<li>Chinook (checkers, 1994), Deep Blue (chess, 1997), Go too wide until AlphaGo.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

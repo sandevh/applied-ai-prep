@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 3 Deeper trees, and the cost of minimax · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/gametree.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 3 of 7 · about 12 minutes</div>
+<h1>Deeper trees, and the cost of minimax</h1>
+</div>
+
+<article class="lesson" data-next="w03-4.html" data-next-title="Alpha-beta pruning: skipping work that can't matter">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Real games last more than two moves. Here is the tree from Mock 1 Q11: you move, the opponent replies, then you move again. Four options were offered: 12, 100, 20 and 8. Which one is the root's value?</p>
+<figure class="fig"><img src="img/mock1-minimax.png" alt="Mock 1 Q11: MAX root; two MIN children; four MAX grandchildren; leaves 20, 4 | 2, 1 | 100, 8 | 6, 12" style="max-width:420px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line)"><figcaption>Three levels of decisions: MAX at the top (▲), MIN in the middle (▼), MAX again just above the leaves (▲). Leaves: 20, 4 | 2, 1 | 100, 8 | 6, 12.</figcaption></figure>
+<p>The rule hasn't changed: leaves are scores, MAX nodes take the max, MIN nodes take the min, work bottom-up. The only new thing is that there are more levels, so there are more chances to apply the wrong operation.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">Make a quick guess: what's the root's value?</p>
+<div class="opts">
+<button class="opt" data-k="a">12</button>
+<button class="opt" data-k="b">100</button>
+<button class="opt" data-k="c">20</button>
+<button class="opt" data-k="d">8</button>
+</div>
+<div class="why" data-k="a">That's the mock's answer. Let's check it properly in the next two steps.</div>
+<div class="why" data-k="b">100 is the biggest leaf. Remember the wishful-thinking trap: MIN sits between you and that 100.</div>
+<div class="why" data-k="c">20 is what you get if you treat the middle level as MAX too, ignoring MIN.</div>
+<div class="why" data-k="d">8 comes from misreading which levels are MIN and which are MAX.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Label, then start at the bottom</h2>
+<p>Step one, always: <b>label the levels</b>. Root ▲ = MAX. Middle ▼ = MIN. The row just above the leaves, ▲ again = MAX. Write it next to the tree before you calculate anything.</p>
+<p>Step two: the lowest decision row. These are MAX nodes, each choosing between two leaves. It's MAX's move, so each takes the larger leaf.</p>
+<div class="analogy"><b>Picture it:</b> the game is a conversation that ends with you having the last word. At the very end, you'll obviously pick the better of your two final options. Knowing that, your opponent can predict exactly what each of their choices will lead to. And knowing <i>that</i>, so can you, at the top.</div>
+<div class="ask num">
+<p class="prompt">Work out the four bottom MAX nodes, left to right. Leaves: (20, 4), (2, 1), (100, 8), (6, 12).</p>
+<div class="fields">
+<label class="field">1st = <input data-answer="20" data-tol="0"></label>
+<label class="field">2nd = <input data-answer="2" data-tol="0"></label>
+<label class="field">3rd = <input data-answer="100" data-tol="0"></label>
+<label class="field">4th = <input data-answer="12" data-tol="0"></label>
+</div>
+<div class="hint">Each is a MAX node: take the larger of its two leaves.</div>
+<div class="after">
+$$\begin{aligned} \max(20, 4) &= 20 \\ \max(2, 1) &= 2 \\ \max(100, 8) &= 100 \\ \max(6, 12) &= 12 \end{aligned}$$
+<p>Now the leaves are no longer needed. Each bottom MAX node can be replaced by its value.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Then MIN, then the root</h2>
+<p>The middle row is MIN. The left MIN node chooses between the first two MAX values (20 and 2). The right MIN node chooses between the other two (100 and 12). MIN wants it low.</p>
+<div class="ask num">
+<p class="prompt">What are the left MIN value, the right MIN value, and the root's value?</p>
+<div class="fields">
+<label class="field">left MIN = <input data-answer="2" data-tol="0"></label>
+<label class="field">right MIN = <input data-answer="12" data-tol="0"></label>
+<label class="field">root = <input data-answer="12" data-tol="0"></label>
+</div>
+<div class="hint">Left: min(20, 2). Right: min(100, 12). Root (MAX): the larger of those two.</div>
+<div class="after">
+$$\begin{aligned} \text{left MIN} &= \min(20, 2) = 2 \\ \text{right MIN} &= \min(100, 12) = 12 \\ \text{root} &= \max(2, 12) = 12 \end{aligned}$$
+<p><b>12</b>. MAX moves right. MIN would love to send you towards the 2, but on the right the best MIN can do is hold you to 12.</p>
+</div>
+</div>
+<div class="box exam"><span class="t">In the exam</span>This tree was Mock 1 Q11 (answer <b>12</b>; the wrong options were 100, 20 and 8). Game-tree calculations carried 4–6 marks each in the mock. If you get 100, 20 or 8, you've mislabelled a level or skipped one.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: a full three-level tree</h2>
+<p>Same shape: MAX root → two MIN nodes → each with two MAX nodes → two leaves each.</p>
+<p class="mono" style="margin-left:1em">Left MIN: MAX(3, 5), MAX(6, 9) &nbsp;|&nbsp; Right MIN: MAX(1, 2), MAX(0, −1)</p>
+<p>Work it in three passes, bottom to top, writing each value down before moving up.</p>
+<div class="ask num">
+<p class="prompt">What is the minimax value of the root?</p>
+<div class="fields">
+<label class="field">root = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">Bottom MAX values first: max(3, 5), max(6, 9), max(1, 2), max(0, −1). Then MIN of each pair, then MAX of the two MIN values.</div>
+<div class="after">
+$$\begin{aligned} \text{bottom MAX} &: 5,\; 9,\; 2,\; 0 \\ \text{left MIN} &= \min(5, 9) = 5 \\ \text{right MIN} &= \min(2, 0) = 0 \\ \text{root} &= \max(5, 0) = 5 \end{aligned}$$
+<p>A common mistake is forgetting the bottom MAX level and taking the minimum of the leaves directly. That would give left = 3 and right = −1, root 3: wrong.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>How good is minimax?</h2>
+<p>Judge it with Week 2's four questions:</p>
+<ul>
+<li><b>Complete?</b> Yes, if the tree is finite. (Chess has rules that stop games going on forever.)</li>
+<li><b>Optimal?</b> Yes, <b>against an optimal opponent</b>. The slide adds “Otherwise??” on purpose. Against a weak opponent, minimax still never does badly (the root value is a guarantee), but a strategy that exploits the opponent's mistakes might score more.</li>
+<li><b>Time: O(b<sup>m</sup>).</b> It looks at every leaf: b choices at each of m levels. (b is the branching factor and m the maximum depth, just as in Week 2.)</li>
+<li><b>Space: O(bm).</b> It's depth-first (the two functions dive down one branch at a time), so like DFS it only stores one path plus siblings.</li>
+</ul>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What are minimax's time and space complexity?</p>
+<div class="opts">
+<button class="opt" data-k="a">Time O(b<sup>m/2</sup>), space O(bm)</button>
+<button class="opt" data-k="b">Time O(bm), space O(b<sup>m</sup>)</button>
+<button class="opt" data-k="c">Time O(b<sup>m</sup>), space O(bm)</button>
+<button class="opt" data-k="d">Time O(b<sup>m</sup>), space O(b<sup>m</sup>)</button>
+</div>
+<div class="why" data-k="a">O(b<sup>m/2</sup>) is alpha-beta with perfect ordering (Lesson 5). Plain minimax looks at every leaf.</div>
+<div class="why" data-k="b">Time can never be smaller than space.</div>
+<div class="why" data-k="c">Yes: exponential time (every leaf), linear space (depth-first).</div>
+<div class="why" data-k="d">Exponential space would mean breadth-first exploration. Minimax is depth-first.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Why minimax alone can't play chess</h2>
+<p>The trouble is time. In chess, b ≈ 35 (about 35 legal moves in a typical position) and a game lasts around m ≈ 100 plies. So minimax would have to look at about 35<sup>100</sup> leaves, roughly 10<sup>154</sup>. For comparison, the number of atoms in the observable universe is estimated at around 10<sup>80</sup>. Solving chess exactly with minimax is completely infeasible.</p>
+<p>The next three lessons are all about getting around that:</p>
+<ul>
+<li><b>Lessons 4–5:</b> alpha-beta pruning skips parts of the tree that can't change the answer.</li>
+<li><b>Lesson 6:</b> stop searching at a fixed depth and <i>estimate</i> how good the position is.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam: Mock 1 Q6</span>“The minimax algorithm is only applicable to two-player, zero-sum games.” The most likely intended answer is <b>False</b>, but be aware it's debatable. Minimax is <i>presented</i> for two-player zero-sum games, but the textbook extends it to multiplayer games (each player maximises their own score) and to games of chance (expectiminimax, Lesson 7). The word “only” is the giveaway: absolute words like “only”, “always” and “never” are usually false in true/false questions.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“The minimax algorithm is only applicable to two-player, zero-sum games.”</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">That's the setting it's taught in, but not the only one. It extends to chance (expectiminimax) and to multiplayer games, so “only” makes the statement false.</div>
+<div class="why" data-k="b">The most likely intended answer: minimax extends beyond two-player zero-sum games, and “only” is too strong.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Check it in the solver</h2>
+<p>Choose the <b>Mock 1 Q11 (3-ply)</b> preset and press <b>Run minimax</b>. Then try the <b>3-ply practice</b> preset, which is the tree you just solved. The level labels on the left show MAX and MIN for each row.</p>
+<div class="widget" data-widget="gametree"><span class="wt">Minimax and alpha-beta solver</span></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Deeper trees, same rule: label every level, then work bottom-up one level at a time.</li>
+<li>Mock 1 Q11: bottom MAX 20, 2, 100, 12 → MIN 2 and 12 → root <b>12</b>.</li>
+<li>Minimax is complete (finite tree) and optimal against an optimal opponent. Time O(b<sup>m</sup>), space O(bm).</li>
+<li>Chess (b ≈ 35, m ≈ 100) would need about 10<sup>154</sup> leaves: we need shortcuts.</li>
+<li>Mock 1 Q6: “minimax is <i>only</i> for two-player zero-sum games” → most likely <b>False</b>.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

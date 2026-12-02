@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 1 Negative numbers and order · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 1 of 9 · about 15 minutes</div>
+<h1>Negative numbers and the order of operations</h1>
+</div>
+
+<article class="lesson" data-next="w00-2.html" data-next-title="Reading the symbols, and Σ">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In Week 8 a neuron learns by nudging its weights with this rule: <b>new weight = old weight + 0.25 × (right answer − its answer) × input</b>. The old weight is 0.2, the right answer is 0, the neuron answered 1, and the input is 1. What's the new weight?</p>
+<p>Don't worry about what a “weight” is yet. Week 8 explains that properly. Right now this is just an arithmetic question, and it's a fair picture of the exam: the AI idea is often easy, but the marks are in the calculation.</p>
+<p>Most marks lost on calculation questions in this module have nothing to do with AI. They come from two slips: getting a <b>minus sign</b> wrong, and doing the steps in the <b>wrong order</b>. This lesson fixes both, from the very beginning. If you already feel solid on negative numbers, it will still be quick and worth it.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Have a go before we start. 0.2 + 0.25 × (0 − 1) × 1 = ?</p>
+<div class="opts">
+<button class="opt" data-k="a">0.45</button>
+<button class="opt" data-k="b">−0.05</button>
+<button class="opt" data-k="c">0.05</button>
+</div>
+<div class="why" data-k="a">That's what you get if the bracket (0 − 1) is treated as +1. It's actually −1, and that minus sign flips the whole answer.</div>
+<div class="why" data-k="b">Right. The bracket is −1, so 0.25 × (−1) × 1 = −0.25, and 0.2 − 0.25 = −0.05. By the end of this lesson you'll do this without hesitating.</div>
+<div class="why" data-k="c">Close: you got the size right but lost the sign. 0.2 − 0.25 goes <i>below</i> zero, so the answer is −0.05.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The number line</h2>
+<p>Picture all numbers laid out on a long line. Zero sits in the middle. Positive numbers go off to the right: 1, 2, 3. <span class="term">Negative numbers</span> go off to the left: −1, −2, −3. A negative number is simply “that much <i>below</i> zero”.</p>
+<figure class="fig"><svg viewBox="0 0 560 90" style="max-width:560px;font-family:var(--font)" role="img" aria-label="A number line from minus 4 to 4. An arrow starts at 2 and moves 5 steps left to land on minus 3.">
+<defs><marker id="nl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker></defs>
+<g font-size="13" fill="var(--ink)" text-anchor="middle">
+<line x1="20" y1="60" x2="540" y2="60" stroke="var(--line2)"/>
+<g stroke="var(--line2)"><line x1="40" y1="54" x2="40" y2="66"/><line x1="100" y1="54" x2="100" y2="66"/><line x1="160" y1="54" x2="160" y2="66"/><line x1="220" y1="54" x2="220" y2="66"/><line x1="280" y1="50" x2="280" y2="70"/><line x1="340" y1="54" x2="340" y2="66"/><line x1="400" y1="54" x2="400" y2="66"/><line x1="460" y1="54" x2="460" y2="66"/><line x1="520" y1="54" x2="520" y2="66"/></g>
+<text x="40" y="85">−4</text><text x="100" y="85">−3</text><text x="160" y="85">−2</text><text x="220" y="85">−1</text><text x="280" y="85" font-weight="600">0</text><text x="340" y="85">1</text><text x="400" y="85">2</text><text x="460" y="85">3</text><text x="520" y="85">4</text>
+<path d="M400,50 Q250,0 104,48" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#nl)"/>
+<text x="250" y="18" fill="var(--warn)">2 − 5: start at 2, go 5 steps left</text>
+<circle cx="400" cy="60" r="5" fill="var(--accent)"/><circle cx="100" cy="60" r="5" fill="var(--warn)"/>
+</g></svg><figcaption>Adding moves you right. Subtracting moves you left. 2 − 5 lands on −3.</figcaption></figure>
+<p>With that picture, adding and subtracting become walking:</p>
+<ul>
+<li><b>Adding</b> a positive number moves you to the <b>right</b>. −3 + 5: start at −3, walk 5 steps right, land on <b>2</b>.</li>
+<li><b>Subtracting</b> a positive number moves you to the <b>left</b>. 2 − 5: start at 2, walk 5 steps left, land on <b>−3</b>.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> a bank balance. If you have £2 and spend £5, you're £3 overdrawn: your balance is −3. If you're £3 overdrawn and someone pays you £5, you're back to £2. Negative numbers are just debts.</div>
+<p>Decimals work exactly the same way. Week 8's first lesson adds −0.3 + 0.2: start at −0.3 and walk 0.2 to the right. You haven't reached zero yet, so you land on <b>−0.1</b>.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">0.2 − 0.25 = ?</p>
+<div class="opts">
+<button class="opt" data-k="a">0.05</button>
+<button class="opt" data-k="b">−0.05</button>
+<button class="opt" data-k="c">−0.45</button>
+</div>
+<div class="why" data-k="a">You're taking away more than you had, so you must end up below zero. The size, 0.05, is right; the sign isn't.</div>
+<div class="why" data-k="b">Yes. Walk 0.2 of the way left to reach 0, then you still have 0.05 more to go, so you land at −0.05.</div>
+<div class="why" data-k="c">That's 0.2 + 0.25 with a minus put in front. Start at 0.2 and walk 0.25 to the left: you only just cross zero.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Subtracting a negative</h2>
+<p>Now the one that trips everybody: what is 5 − (−3)?</p>
+<p>The rule is: <b>subtracting a negative is the same as adding</b>. So 5 − (−3) = 5 + 3 = <b>8</b>. Two minus signs next to each other become one plus.</p>
+<p>Why? Think about what subtraction means: “take this away”. If the thing you take away is a <i>debt</i>, you end up better off.</p>
+<div class="analogy"><b>Picture it:</b> you have £5, but you also owe a friend £3. Your friend says “forget the debt”. They've <i>taken away</i> a −3 from your life, and you're now £3 better off than you were. Taking away a debt is the same as being given money.</div>
+<p>You'll meet this all the time when working out <b>errors</b>. In Week 7, the error of a prediction is “true value − predicted value”. If the true value is 4 and the model predicted −2, the error is 4 − (−2) = 4 + 2 = <b>6</b>. Read it aloud: “the model was 6 too low”.</p>
+<p>The habit that stops mistakes: whenever you see a negative number after a minus sign, put it in brackets and <b>rewrite the pair of minuses as a plus</b> before doing anything else.</p>
+<div class="ask num">
+<p class="prompt">Work out 2 − (−3) + (−4).</p>
+<div class="fields"><label class="field">answer = <input data-answer="1"></label></div>
+<div class="hint">Rewrite first: “− (−3)” becomes “+ 3”, and “+ (−4)” becomes “− 4”. Then walk along the number line.</div>
+<div class="after">
+$$\begin{aligned} 2 - (-3) + (-4) &= 2 + 3 - 4 \\ &= 5 - 4 \\ &= 1 \end{aligned}$$
+<p>Adding a negative (+ (−4)) is the same as subtracting 4. Subtracting a negative (− (−3)) is the same as adding 3.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Multiplying with negatives</h2>
+<p>Multiplication has one simple sign rule. Look only at the signs:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>signs</th><th>result</th><th>example</th></tr>
+<tr><td>+ × +</td><td>+</td><td>2 × 3 = 6</td></tr>
+<tr><td>− × +</td><td>−</td><td>(−2) × 3 = −6</td></tr>
+<tr><td>+ × −</td><td>−</td><td>2 × (−3) = −6</td></tr>
+<tr><td>− × −</td><td>+</td><td>(−2) × (−3) = 6</td></tr>
+</table></div>
+<p>In words: <b>same signs give a positive, different signs give a negative</b>. Work out the size as normal (2 × 3 = 6), then stick the right sign on.</p>
+<p>Why does negative times negative give a positive? Multiplying by −1 means “flip to the other side of zero”. Flip once and you're negative. Flip twice and you're back where you started, on the positive side.</p>
+<div class="analogy"><b>Picture it:</b> “I'm <i>not</i> unhappy.” Two negatives cancel and you're happy. Multiplying two negatives is the same idea.</div>
+<p>With more than two numbers, count the minus signs: an <b>even</b> number of them gives a positive answer, an <b>odd</b> number gives a negative one. So 0.25 × (−1) × 1 = −0.25 (one minus), and (−1) × (−2) × (−3) = −6 (three minuses).</p>
+<p>One special case matters a lot: <b>squaring</b>. (−3)² means (−3) × (−3) = 9. A square is never negative, which is exactly why Week 7 squares its errors: a prediction 3 too high and one 3 too low both count as 9, instead of cancelling each other out.</p>
+<div class="box trap"><span class="t">Calculator trap</span>Typing <kbd>−3²</kbd> into most calculators gives <b>−9</b>, because the calculator squares the 3 first and then puts the minus in front. Always type the brackets: <kbd>(−3)²</kbd> = 9.</div>
+<div class="ask num">
+<p class="prompt">Work out both products.</p>
+<div class="fields">
+<label class="field">(−0.5) × (−4) = <input data-answer="2"></label>
+<label class="field">3 × (−0.1) = <input data-answer="-0.3"></label>
+</div>
+<div class="hint">Do the sizes first: 0.5 × 4 and 3 × 0.1. Then the signs: two minuses give plus; one minus gives minus.</div>
+<div class="after">
+$$\begin{aligned} (-0.5)\times(-4) &= +(0.5\times 4) = 2 \\ 3\times(-0.1) &= -(3\times 0.1) = -0.3 \end{aligned}$$
+<p>The first has two minus signs (even), so it's positive. The second has one (odd), so it's negative.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Which part do you do first?</h2>
+<p>What is 2 + 3 × 4? If you go left to right you get 5 × 4 = 20. If you multiply first you get 2 + 12 = 14. Both can't be right, so mathematicians agreed an order, and everyone (and every calculator) follows it. The answer is <b>14</b>.</p>
+<p>In UK schools the order is called <b>BIDMAS</b>:</p>
+<ol class="steps">
+<li><b>B</b>rackets first: work out anything inside ( ).</li>
+<li><b>I</b>ndices (powers) next: things like 4² or 0.9³.</li>
+<li><b>D</b>ivision and <b>M</b>ultiplication.</li>
+<li><b>A</b>ddition and <b>S</b>ubtraction last.</li>
+</ol>
+<p>Why should multiplication come before addition? Because “3 × 4” is really a single object: <i>three fours</i>. When you write 2 + 3 × 4 you mean “2, plus three fours”. Multiplication glues its numbers together into one chunk, and then the chunks get added.</p>
+<div class="analogy"><b>Picture it:</b> a shopping receipt says “2 coffees at £3, plus 1 cake at £4”. Nobody adds 2 + 3 first. You work out each line (2 × 3 = 6, 1 × 4 = 4), <i>then</i> add the lines: £10. The weighted sum in a neuron is read in exactly the same way.</div>
+<p>This is why the neuron's sum 0.5×2 + (−1)×1 + 2×0 needs no extra brackets: each product is its own chunk (1, −1 and 0), and then you add the chunks to get 0. If you ever want a different order, brackets force it: (2 + 3) × 4 = 20.</p>
+<div class="ask num">
+<p class="prompt">Work out 10 − 2 × (1 − 4)².</p>
+<div class="fields"><label class="field">answer = <input data-answer="-8"></label></div>
+<div class="hint">Brackets: 1 − 4. Then the power: square that (a negative squared is positive). Then multiply by 2. Subtract from 10 last.</div>
+<div class="after">
+$$\begin{aligned} 10 - 2\times(1-4)^2 &= 10 - 2\times(-3)^2 \\ &= 10 - 2\times 9 \\ &= 10 - 18 \\ &= -8 \end{aligned}$$
+<p class="calc-cap">Line 1: brackets. Line 2: the power, (−3)² = 9. Line 3: multiply. Line 4: subtract.</p>
+<p>The classic slip is 10 − 2 = 8 first, then 8 × 9 = 72. Multiplication comes before subtraction.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Back to the neuron's update</h2>
+<p>Now you can do the opening question properly. In symbols, Week 8's learning rule is:</p>
+$$w \leftarrow w + \eta\,(t - \hat{y})\,x$$
+<p>Read it aloud: “the new weight is the old weight, plus eta times the error times the input”. The new symbols, briefly (Lesson 2 covers them properly):</p>
+<ul>
+<li>\(\leftarrow\) means “is replaced by”. It's an instruction: work out the right-hand side, then that becomes the new \(w\).</li>
+<li>\(\eta\) (the Greek letter “eta”) is the step size, here 0.25.</li>
+<li>\(t\) is the right answer (the “target”), here 0. \(\hat{y}\) (“y-hat”) is what the neuron said, here 1.</li>
+<li>\(x\) is the input, here 1.</li>
+</ul>
+<p>Now follow BIDMAS. The bracket goes first, then the multiplying, then the adding:</p>
+<div class="calc">
+$$\begin{aligned} t - \hat{y} &= 0 - 1 = -1 \\ \eta\,(t-\hat{y})\,x &= 0.25\times(-1)\times 1 = -0.25 \\ w &\leftarrow 0.2 + (-0.25) \\ &= 0.2 - 0.25 = -0.05 \end{aligned}$$
+</div>
+<p class="calc-cap">Line 1: the bracket. Line 2: multiply (one minus sign, so negative). Lines 3–4: adding a negative is subtracting.</p>
+<p>Does the answer make sense? The neuron said 1 when it should have said 0, so it was too eager. Lowering the weight makes it less eager next time. A sign slip here would push the weight the <i>wrong way</i> and make the neuron worse. That's why signs matter. You'll use this exact rule in <a href="w08-2.html">Week 8, Lesson 2</a>.</p>
+<div class="ask num">
+<p class="prompt">Same rule, new numbers: \(w = 0.4\), \(\eta = 0.5\), \(t = 0\), \(\hat{y} = 1\), \(x = 2\). What is the new \(w\)?</p>
+<div class="fields"><label class="field">new w = <input data-answer="-0.6"></label></div>
+<div class="hint">Bracket first: t − ŷ = 0 − 1. Then multiply η × (that) × x. Then add the result to 0.4.</div>
+<div class="after">
+$$\begin{aligned} t - \hat{y} &= 0 - 1 = -1 \\ \eta\,(t-\hat{y})\,x &= 0.5\times(-1)\times 2 = -1 \\ w &\leftarrow 0.4 + (-1) = -0.6 \end{aligned}$$
+<p>The input was 2, so the change is twice as big as it would be for an input of 1. Bigger inputs take more of the blame.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>An exam question that's mostly arithmetic</h2>
+<p>Here's a real mock question. A <b>perceptron</b> (Week 8's simplest neuron) multiplies each input by its weight and adds the results to get a total called \(z\). Then it outputs \(y = 1\) if \(z \ge 5\), otherwise \(y = 0\). The symbol \(\ge\) reads “is greater than or equal to”.</p>
+<p>The inputs are 3 and 2. Their weights are 2 and −1. You already have every skill you need: two products, one sum, one comparison.</p>
+<div class="ask num">
+<p class="prompt">Find z = 3 × 2 + 2 × (−1), then y.</p>
+<div class="fields">
+<label class="field">z = <input data-answer="4"></label>
+<label class="field">y = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="hint">Each product is its own chunk: 3 × 2, then 2 × (−1). Add the chunks. Then ask: is z at least 5?</div>
+<div class="after">
+$$\begin{aligned} z &= 3\times 2 + 2\times(-1) \\ &= 6 + (-2) \\ &= 4 \end{aligned}$$
+<p>Is 4 ≥ 5? No. So <b>y = 0</b>.</p>
+</div>
+</div>
+<div class="box exam"><span class="t">In the exam</span>This is Mock 2 Q2, worth 5 marks. The answer was <b>y = 0</b>. The tempting wrong answer is 4, which is z, not y. See <a href="w08-1.html">Week 8, Lesson 1</a> for the full story of the perceptron.</div>
+<div class="box trap"><span class="t">Answer the question asked</span>“What is the weighted sum?” wants \(z\). “What is the output?” wants \(y\), the value <i>after</i> the rule is applied. Underline which one the question wants before you start.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Habits that save marks</h2>
+<p>You now know the two rules behind most lost marks. These four habits make sure you actually apply them under exam pressure:</p>
+<ul>
+<li><b>Write each step on its own line.</b> One line for the bracket, one for each product, one for the total. A slip on paper is easy to spot. A slip in your head is invisible.</li>
+<li><b>Put negative numbers in brackets</b> the moment you write them: 2 × (−1), not 2 × −1. Then fix any double minus straight away.</li>
+<li><b>Keep 3–4 decimal places in the middle</b> of a calculation, and round only at the end. Rounding 0.6225 to 0.6 too early can change the second decimal of your final answer.</li>
+<li><b>Estimate first, then sanity-check.</b> A probability above 1, a squared error below 0, or a weight that moved the wrong way all mean something slipped.</li>
+</ul>
+<p>Where you'll use this lesson:</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Where</th><th>What you calculate</th></tr>
+<tr><td><a href="w02.html">Week 2</a></td><td>path costs added up, such as A*'s f = g + h</td></tr>
+<tr><td><a href="w07.html">Week 7</a></td><td>errors (true − predicted), which are often negative</td></tr>
+<tr><td><a href="w08-1.html">Week 8, Lesson 1</a></td><td>a neuron's weighted sum, with negative weights</td></tr>
+<tr><td><a href="w08-2.html">Week 8, Lesson 2</a></td><td>the learning rule \(w \leftarrow w + \eta(t-\hat{y})x\)</td></tr>
+<tr><td><a href="w11.html">Week 11</a></td><td>Q-learning's update, Q ← Q + α(target − Q)</td></tr>
+</table></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Negative numbers sit left of zero. Adding moves right, subtracting moves left.</li>
+<li>Subtracting a negative is adding: 5 − (−3) = 8.</li>
+<li>Same signs multiply to a positive, different signs to a negative. A square is never negative (type the brackets on a calculator).</li>
+<li>Order: Brackets, powers, × and ÷, then + and −.</li>
+<li>Write one step per line, and answer the question that was asked (z or y).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

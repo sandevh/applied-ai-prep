@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 8 Generating images, and the risks · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 8 of 8 · about 14 minutes</div>
+<h1>Generating images, and the risks</h1>
+</div>
+
+<article class="lesson" data-next="w10-practice.html" data-next-title="Practice &amp; exam questions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You've probably seen pictures of a well-known public figure doing something they never did, say, cycling down a street holding a coffee. No camera took that photo. A computer produced every pixel. How does a machine draw a picture nobody ever took?</p>
+<p>Text generators work one token at a time. Images are different: millions of pixels that all have to fit together. Lesson 1 named the four families of generative model. The transformer powers LLMs; the other three (VAE, GAN and diffusion) are the main ways to generate images. This lesson takes them one at a time, then looks at the risks.</p>
+<div class="ask choice" data-predict data-answer="d">
+<p class="prompt">Which of these is <b>not</b> a family of model used to generate images?</p>
+<div class="opts">
+<button class="opt" data-k="a">Variational autoencoder (VAE)</button>
+<button class="opt" data-k="b">Generative adversarial network (GAN)</button>
+<button class="opt" data-k="c">Diffusion model</button>
+<button class="opt" data-k="d">Decision tree</button>
+</div>
+<div class="why" data-k="a">A VAE is one of the three image families. It's up first.</div>
+<div class="why" data-k="b">GANs were the leading image generators for years. Step 4.</div>
+<div class="why" data-k="c">Diffusion is today's state of the art. Step 5.</div>
+<div class="why" data-k="d">Right. A decision tree (Week 7) labels its input; it doesn't generate anything.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>VAE: squeeze, then rebuild</h2>
+<p>A <span class="term">variational autoencoder</span> (VAE) is two networks joined in the middle, shaped like an hourglass:</p>
+<ol class="steps">
+<li>The <b>encoder</b> squeezes an image down into a short list of numbers. That compressed space is called the <span class="term">latent space</span> (“latent” means hidden). Think of a point in it as a very short description of the image.</li>
+<li>The <b>decoder</b> rebuilds the image from that short description.</li>
+<li>Training compares the rebuilt image with the original. The difference is the loss, and training makes it small.</li>
+</ol>
+<div class="analogy"><b>Picture it:</b> describing a face to a friend over the phone in twenty words (“round face, short dark hair, big smile, glasses”), and your friend sketching it from your description. The twenty words are the latent space. If your descriptions are good and their sketching is good, the sketch looks like the original.</div>
+<p>Why squeeze at all? Because the narrow middle forces the network to keep only what really matters about each image, the way twenty words forces you to pick the important features.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The “variational” part: invent a new description</h2>
+<p>So far that's just compression: an image in, the same image out. How do we get a <b>new</b> image?</p>
+<p>The “variational” part adds one more rule during training: the latent space must be <b>smooth and evenly filled</b>, shaped like a bell curve (a <b>Gaussian</b>). That means there are no empty gaps: every point in the space decodes into something sensible, and nearby points decode into similar images.</p>
+<p>Now the trick. After training, throw the encoder away. <b>Pick a brand-new point in the latent space and decode it.</b> You get a new image that was never in the training set, but looks like it belongs with them.</p>
+<div class="analogy"><b>Picture it:</b> back on the phone, you now make up a description nobody has ever given (“long face, curly red hair, small smile, no glasses”). Your friend sketches a face that never existed but looks perfectly real.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A variational autoencoder generates new data by…</p>
+<div class="opts">
+<button class="opt" data-k="a">Two networks competing until one can't tell real from fake</button>
+<button class="opt" data-k="b">Adding noise to an image and removing it step by step</button>
+<button class="opt" data-k="c">Picking a new point in its smooth latent space and decoding it</button>
+<button class="opt" data-k="d">Predicting the next token</button>
+</div>
+<div class="why" data-k="a">That's a GAN (next step).</div>
+<div class="why" data-k="b">That's diffusion (step 5).</div>
+<div class="why" data-k="c">Right. Because the latent space is smooth, any new point decodes into something sensible.</div>
+<div class="why" data-k="d">That's how an LLM generates text.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>GAN: a forger and a detective</h2>
+<p>A <span class="term">generative adversarial network</span> (GAN) uses two networks that play a game against each other. It's a <b>zero-sum game</b>, like the games in Week 3: one side's win is the other side's loss.</p>
+<ul>
+<li>The <b>generator</b> turns random noise into a fake image (for example, a face).</li>
+<li>The <b>discriminator</b> looks at an image and guesses whether it's <b>real</b> (from the training set) or <b>fake</b> (from the generator).</li>
+</ul>
+<p>The generator improves by fooling the discriminator; the discriminator improves by catching the generator. Each gets better because the other does. Training continues <b>until the discriminator can no longer tell fake from real</b>. At that point the generator produces new data with the same statistics as the training set.</p>
+<div class="analogy"><b>Picture it:</b> a forger and a detective. Each time the detective spots a fake banknote, the forger learns what gave it away and fixes it. Each time a fake slips through, the detective studies it more closely. Eventually the forgeries are indistinguishable from the real thing.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In a GAN, training continues until…</p>
+<div class="opts">
+<button class="opt" data-k="a">The generator produces exact copies of the training images</button>
+<button class="opt" data-k="b">The discriminator can no longer tell the generator's fakes from real images</button>
+<button class="opt" data-k="c">The discriminator catches every fake</button>
+<button class="opt" data-k="d">All the noise has been removed</button>
+</div>
+<div class="why" data-k="a">Copies would be useless. The goal is new images with the same statistics.</div>
+<div class="why" data-k="b">Right. When the detective is reduced to guessing, the forger has won.</div>
+<div class="why" data-k="c">That would mean the generator is still bad. Training aims for the opposite.</div>
+<div class="why" data-k="d">That describes diffusion, not GANs.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Diffusion: learning to remove noise</h2>
+<p><span class="term">Diffusion models</span> are the current state of the art (the family behind tools like Stable Diffusion). The idea comes in two halves:</p>
+<ol class="steps">
+<li><b>Forward process (noising), used in training.</b> Take a real image and add a little random (Gaussian) noise, like TV static. Then a bit more, and more, over many steps, until it's pure noise.</li>
+<li>The network is trained to <b>undo one step</b>: given a slightly noisy image, predict the slightly less noisy one. Because we made the noise ourselves, we always know the right answer.</li>
+<li><b>Reverse process (denoising), used for generating.</b> Start from pure random noise and remove noise step by step until a clear image appears. A text prompt can guide each step towards what you asked for.</li>
+</ol>
+<div class="analogy"><b>Picture it:</b> an expert photo restorer who has cleaned up thousands of faded, speckled photos. Give them a sheet of pure speckle and say “a cat on a sofa”, and they “restore” it, a little at a time, into a picture that was never there.</div>
+<p>Notice how this matches the theme of the week: the model never stores pictures. It learns a small, repeatable step (here, “remove a bit of noise”) and runs it in a loop, just as an LLM repeats “predict the next token”.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A diffusion model is generating a new image. Which process is it running?</p>
+<div class="opts">
+<button class="opt" data-k="a">The forward process: adding noise until the image is pure noise</button>
+<button class="opt" data-k="b">The reverse process: starting from noise and removing it step by step</button>
+<button class="opt" data-k="c">Encoding to a latent space and decoding</button>
+</div>
+<div class="why" data-k="a">That's used in training, to make examples the network can learn to undo.</div>
+<div class="why" data-k="b">Right. Generation runs the learned denoising step over and over, starting from random noise.</div>
+<div class="why" data-k="c">That's a VAE.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Deepfakes, and the main risks</h2>
+<p>These tools can make realistic pictures of <b>real, named people</b> doing things they never did, like that public figure cycling with a coffee. It's often hard to tell whether a picture was made by a person or by AI. That raises serious questions about <span class="term">deepfakes</span> (convincing fake images or videos), consent and misuse.</p>
+<p>The lecture's main risks of generative AI, each with why it matters:</p>
+<ul>
+<li><b>Bias</b>: it comes from the patterns in the training data, and from design choices made by the builders.</li>
+<li><b>Privacy</b>: whether what you type is stored, or used to train future models, depends on the company, your plan and your settings. Don't paste in anything private without checking.</li>
+<li><b>Copyright</b>: whether training on other people's work is allowed is still argued about, and the law differs between countries.</li>
+<li><b>Academic integrity</b>: follow your university's guidance on generative AI. Handing in AI output as your own work, or making up research data with AI, counts as misconduct.</li>
+<li><b>Energy</b>: training and running large models uses a lot of electricity. Estimates vary a lot, so if you quote a figure, say how uncertain it is.</li>
+<li><b>Over-reliance</b>: fluent, confident writing makes people trust it more than it deserves (Lesson 7).</li>
+</ul>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which statement about academic integrity matches the lecture?</p>
+<div class="opts">
+<button class="opt" data-k="a">AI output is always fine to submit because nobody can detect it</button>
+<button class="opt" data-k="b">Using AI for anything at all is always misconduct</button>
+<button class="opt" data-k="c">Follow your university's guidance; submitting AI output as your own work, or making up data with AI, is misconduct</button>
+</div>
+<div class="why" data-k="a">Detection isn't the point. Passing off work as your own is misconduct whether or not it's caught.</div>
+<div class="why" data-k="b">The lecture says to follow the university's guidance, which allows some uses. It's not a blanket ban.</div>
+<div class="why" data-k="c">Right. Know the rules for your course, and never pass off AI output or AI-made data as your own.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Can we just remove the bias?</h2>
+<p>Bias comes from the training data. That's true of <b>any</b> machine learning model, not just LLMs: biased data can give biased outputs. A classic example is an LLM's assumptions about doctors and nurses, reflecting gender stereotypes in its text.</p>
+<p>So why not just clean the data? Three reasons it's hard: the data is <b>enormous</b> (much of the internet); bias is often <b>subtle and context-dependent</b>, not a list of bad words you can delete; and deciding what counts as “bias” is <b>itself a value judgement</b> that people disagree about.</p>
+<p>Two names from the lecture:</p>
+<ul>
+<li><b>Timnit Gebru</b>, a leader in AI ethics, co-authored “On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?” (Bender, Gebru et al., 2021) about the risks of very large language models, and left Google after that paper.</li>
+<li>Earlier, <b>Buolamwini and Gebru (2018)</b> showed facial recognition was <b>less accurate for people of colour, especially women</b>, making its use unsafe because it can discriminate.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Buolamwini and Gebru (2018) showed that facial recognition systems were…</p>
+<div class="opts">
+<button class="opt" data-k="a">less accurate for people of colour, especially women</button>
+<button class="opt" data-k="b">equally accurate for everyone</button>
+<button class="opt" data-k="c">more accurate for women than for men</button>
+<button class="opt" data-k="d">only inaccurate in poor lighting</button>
+</div>
+<div class="why" data-k="a">Right. Unequal accuracy means unequal treatment, which is why its use can be unsafe and discriminatory.</div>
+<div class="why" data-k="b">The whole finding was that accuracy was <i>not</i> equal.</div>
+<div class="why" data-k="c">The opposite: women of colour fared worst.</div>
+<div class="why" data-k="d">The gap was about who was in the photo, not the lighting.</div>
+</div>
+<p>One last thought from the lecture: the AI we have today is the worst we will ever have. It will keep improving, which makes checking and judging its output more important, not less.</p>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch them, and what to remember</h2>
+<div class="video" data-yt="1CIpzeNxIhU" data-title="How AI Image Generators Work (Stable Diffusion / Dall-E) - Computerphile" data-by="Computerphile" data-len="18 min">A clear walk through diffusion: adding noise in training, then removing it step by step, guided by a text prompt.</div>
+<div class="video" data-yt="Sw9r8CL98N0" data-title="Generative Adversarial Networks (GANs) - Computerphile" data-by="Computerphile" data-len="21 min">The generator and discriminator game explained with drawings. Watch for why training stops when the discriminator is reduced to guessing.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>VAE</b>: encoder squeezes to a latent space, decoder rebuilds; the latent space is smooth, so a new point decodes into a new image.</li>
+<li><b>GAN</b>: generator vs discriminator in a zero-sum game, until the discriminator can't tell fake from real.</li>
+<li><b>Diffusion</b> (state of the art): forward process adds noise (training); reverse process removes it step by step (generating), guided by a prompt.</li>
+<li>Risks: deepfakes, bias, privacy, copyright, academic integrity, energy, over-reliance.</li>
+<li>Bias is hard to remove: huge data, subtle bias, and “bias” is a value judgement. Gebru: Stochastic Parrots (2021); Buolamwini and Gebru (2018) on facial recognition.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

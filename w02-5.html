@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 5 Depth limits and iterative deepening · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 5 of 9 · about 13 minutes</div>
+<h1>Depth limits and iterative deepening</h1>
+</div>
+
+<article class="lesson" data-next="w02-6.html" data-next-title="Uniform-cost search">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">DFS needs almost no memory, but it can fall down an infinite branch and never come back. BFS never gets lost, but it needs enormous memory. Can we get DFS's memory with BFS's safety?</p>
+<p>Start with DFS's problem: it goes too deep. The simplest fix is to put up a fence. Choose a number <b>l</b>, the <span class="term">depth limit</span>, and tell DFS: “never go deeper than l”. A node at depth l is treated as if it had no children, even if it really has some. This is <span class="term">depth-limited search</span> (DLS).</p>
+<div class="analogy"><b>Picture it:</b> exploring a cave system with a rope that's only 30 metres long. You explore every passage as deep as the rope allows, then come back. You can never get lost in an endless tunnel, because the rope stops you.</div>
+<p>With the fence in place, DFS can't fall forever: every branch now ends at depth l at the latest. But a new problem appears.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">The only goal is at depth 5, and you run depth-limited search with limit l = 3. What happens?</p>
+<div class="opts">
+<button class="opt" data-k="a">It finds the goal, just more slowly</button>
+<button class="opt" data-k="b">It never finds the goal: the fence stops it at depth 3</button>
+<button class="opt" data-k="c">It loops forever</button>
+</div>
+<div class="why" data-k="a">It can't: nothing below depth 3 is ever generated.</div>
+<div class="why" data-k="b">Right. The limit has to be at least as deep as the goal, l ≥ d, or DLS misses it.</div>
+<div class="why" data-k="c">The fence prevents looping forever. Every branch stops at depth 3.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Three ways DLS can finish</h2>
+<p>Because of the fence, “I didn't find it” now has two possible meanings, and DLS has to tell them apart. So it can finish in three ways:</p>
+<ul>
+<li><b>solution</b>: found a goal.</li>
+<li><b>failure</b>: explored everything, and there truly is no solution. No branch was cut short by the fence.</li>
+<li><b>cutoff</b>: didn't find a goal, but only because the fence stopped some branches. A solution <i>might</i> exist deeper.</li>
+</ul>
+<p>The difference between failure and cutoff matters: after “failure” there's no point searching again; after “cutoff” a deeper search might succeed.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">DLS with limit 2 finishes without finding the goal. Some nodes at depth 2 had children that weren't generated because of the limit. What does it return?</p>
+<div class="opts">
+<button class="opt" data-k="a">failure</button>
+<button class="opt" data-k="b">solution</button>
+<button class="opt" data-k="c">cutoff</button>
+</div>
+<div class="why" data-k="a">Failure means nothing was cut off and there's definitely no solution. Here branches were cut short.</div>
+<div class="why" data-k="b">It didn't find a goal.</div>
+<div class="why" data-k="c">Yes. The fence hid part of the tree, so a solution might be down there.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>DLS by hand</h2>
+<p>Run DLS on the A–O tree with goal <b>M</b> (depth 3) and limit l = 2. It's ordinary DFS, except that nodes at depth 2 (D, E, F, G) get no children.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>step</th><th>take off</th><th>children put on the front</th><th>fringe afterwards</th></tr>
+<tr><td>1</td><td>A (depth 0)</td><td>B, C</td><td>[B, C]</td></tr>
+<tr><td>2</td><td>B (depth 1)</td><td>D, E</td><td>[D, E, C]</td></tr>
+<tr><td>3</td><td>D (depth 2)</td><td>none: at the limit</td><td>[E, C]</td></tr>
+<tr><td>4</td><td>E (depth 2)</td><td>none: at the limit</td><td>[C]</td></tr>
+<tr><td>5</td><td>C (depth 1)</td><td>F, G</td><td>[F, G]</td></tr>
+<tr><td>6</td><td>F (depth 2)</td><td>none: at the limit</td><td>[G]</td></tr>
+<tr><td>7</td><td>G (depth 2)</td><td>none: at the limit</td><td>[ ] empty</td></tr>
+</table></div>
+<p>The fringe is empty and M was never generated, so DLS returns <b>cutoff</b>. It took 7 nodes off the fringe: every node at depth 0, 1 and 2.</p>
+<p>Properties of DLS: it's complete only if l ≥ d; time O(b<sup>l</sup>); space O(bl) (it's DFS, so one path plus siblings); and not optimal.</p>
+<div class="ask num">
+<p class="prompt">Same tree, same goal M, but now limit l = 3. How many nodes does DLS take off the fringe, counting M?</p>
+<div class="fields">
+<label class="field">nodes taken off = <input data-answer="12" data-tol="0"></label>
+</div>
+<div class="hint">With limit 3 the whole tree is allowed, so it's just ordinary DFS until M.</div>
+<div class="after">
+<p>Order: A, B, D, H, I, E, J, K, C, F, L, <b>M</b>. That's <b>12</b>, exactly the DFS run from Lesson 3, because a limit of 3 doesn't cut anything off in a tree only 3 deep.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Iterative deepening: try every limit</h2>
+<p>We usually don't know how deep the goal is, so we can't choose l. The trick: <b>try every limit in turn</b>. Run DLS with limit 0. If it says cutoff, run DLS with limit 1. Then 2, then 3, … until it stops saying cutoff. This is <span class="term">iterative deepening search</span> (IDS). (“Iterative” just means “repeated”.)</p>
+<pre>for depth = 0, 1, 2, … :
+    result ← DEPTH-LIMITED-SEARCH(problem, depth)
+    if result ≠ cutoff: return result</pre>
+<p>Each iteration starts again <b>from scratch</b> at the root. Here it is on the A–O tree with goal M:</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>limit</th><th>nodes taken off, in order</th><th>result</th></tr>
+<tr><td>0</td><td>A</td><td>cutoff</td></tr>
+<tr><td>1</td><td>A, B, C</td><td>cutoff</td></tr>
+<tr><td>2</td><td>A, B, D, E, C, F, G</td><td>cutoff</td></tr>
+<tr><td>3</td><td>A, B, D, H, I, E, J, K, C, F, L, <b>M</b></td><td>solution</td></tr>
+</table></div>
+<p>Found on the 4th iteration. In general, a goal at depth d is found when the limit reaches d, after limits 0, 1, …, d. That's <b>d + 1 iterations</b>.</p>
+<div class="ask num">
+<p class="prompt">Add up the table: how many nodes are taken off the fringe in total, over all four iterations?</p>
+<div class="fields">
+<label class="field">total = <input data-answer="23" data-tol="0"></label>
+</div>
+<div class="hint">Count each row: 1, then 3, then 7, then 12.</div>
+<div class="after">
+$$\begin{aligned} \text{total} &= 1 + 3 + 7 + 12 \\ &= 23 \end{aligned}$$
+<p>Compare with BFS's 13 for the same goal. A at the top was taken off four times, B and C three times each. That looks wasteful. The next step shows why it isn't, in big trees.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>“Isn't repeating the top of the tree wasteful?”</h2>
+<p>Surprisingly little, and the reason is the fact from Lesson 4: <b>most of a tree's nodes are on its deepest level</b>. Repeating the small upper levels a few times adds only a little to the huge bottom level.</p>
+<p>Count it properly. With the goal at depth d, the deepest level is only generated in the last iteration: once. The level above it is generated in the last two iterations: twice. Level 1 is generated d times. So each level is generated (d + 1 − its depth) times.</p>
+<p>The lecture's example uses b = 10 and d = 5, not counting the start node:</p>
+$$\begin{aligned} N_{\text{once}} &= 10 + 100 + 1{,}000 \\ &\quad + 10{,}000 + 100{,}000 \\ &= 111{,}110 \\[6pt] N_{\text{IDS}} &= 5\times10 + 4\times100 + 3\times1{,}000 \\ &\quad + 2\times10{,}000 + 1\times100{,}000 \\ &= 50 + 400 + 3{,}000 \\ &\quad + 20{,}000 + 100{,}000 \\ &= 123{,}450 \end{aligned}$$
+<p class="calc-cap">N<sub>once</sub> = generating each level a single time. N<sub>IDS</sub> = with the repeats. The bottom level, 100,000, dominates both.</p>
+<p>123,450 against 111,110 is only about <b>11% more work</b>, in exchange for DFS-sized memory. The lecture's verdict: IDS uses linear space and “not much more time” than the other blind methods.</p>
+<div class="ask num">
+<p class="prompt">Now with b = 3 and d = 3, not counting the start node. How many nodes does one pass generate (3 + 9 + 27), and how many does IDS generate (3 × 3 + 2 × 9 + 1 × 27)?</p>
+<div class="fields">
+<label class="field">one pass = <input data-answer="39" data-tol="0"></label>
+<label class="field">IDS = <input data-answer="54" data-tol="0"></label>
+</div>
+<div class="hint">Level 1 is generated 3 times, level 2 twice, level 3 once.</div>
+<div class="after">
+$$\begin{aligned} N_{\text{once}} &= 3 + 9 + 27 = 39 \\ N_{\text{IDS}} &= 3\times3 + 2\times9 + 1\times27 \\ &= 9 + 18 + 27 \\ &= 54 \end{aligned}$$
+<p>That's about 38% extra: more than with b = 10, because with only 3 children per node the bottom level is a smaller share of the tree. The bigger b is, the cheaper the repeats.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Judging IDS: the best of both</h2>
+<ul>
+<li>Like DFS, each iteration is depth-first, so memory is only <b>O(bd)</b>: one path plus siblings.</li>
+<li>Like BFS, it finishes all of depth k before ever looking at depth k + 1 (that's what the growing limit does). So it's <b>complete</b>, and the first goal it finds is the <b>shallowest</b>: optimal when every step costs the same.</li>
+<li>Time is <b>O(b<sup>d</sup>)</b>, the same shape as BFS, because the repeats only add a modest fraction.</li>
+</ul>
+<div class="box idea"><span class="t">Which blind algorithm to pick</span>For a big problem where you don't know how deep the solution is and memory is limited, the usual answer is <b>iterative deepening</b>.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which algorithm has time O(b<sup>d</sup>), space O(bd), is complete, and is optimal when every step costs 1?</p>
+<div class="opts">
+<button class="opt" data-k="a">Depth-first search</button>
+<button class="opt" data-k="b">Breadth-first search</button>
+<button class="opt" data-k="c">Iterative deepening search</button>
+<button class="opt" data-k="d">Depth-limited search</button>
+</div>
+<div class="why" data-k="a">DFS has linear space, but it isn't complete or optimal, and its time is O(b<sup>m</sup>).</div>
+<div class="why" data-k="b">BFS has the guarantees but exponential space, O(b<sup>d+1</sup>).</div>
+<div class="why" data-k="c">Yes. That's exactly IDS's profile.</div>
+<div class="why" data-k="d">DLS is only complete if l ≥ d, and it isn't optimal.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch the fence move</h2>
+<p>In the visualiser, choose the <b>A–O tree</b>, <b>Iterative deepening</b>, goal M, and press <b>Step</b>. Each time the fringe empties with a cutoff, the log says it is restarting with a bigger limit. Then try <b>Depth-limited</b> with limit 2 and see it end in cutoff.</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>Depth-limited search</b> is DFS with a fence at depth l. It returns <b>solution</b>, <b>failure</b> (definitely none) or <b>cutoff</b> (maybe deeper). Complete only if l ≥ d.</li>
+<li><b>Iterative deepening</b> runs DLS with limits 0, 1, 2, … from scratch until the result isn't cutoff. A goal at depth d takes <b>d + 1</b> iterations.</li>
+<li>The repeats are cheap because most nodes are on the deepest level: b = 10, d = 5 gives 123,450 vs 111,110, about 11% more.</li>
+<li>IDS: complete, optimal for equal step costs, time O(b<sup>d</sup>), space O(bd).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

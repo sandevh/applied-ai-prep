@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 7 Value iteration and SARSA · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 7 of 8 · about 15 minutes</div>
+<h1>Value iteration and SARSA</h1>
+</div>
+
+<article class="lesson" data-next="w11-8.html" data-next-title="When rewards go wrong">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Q-learning learns by walking around and seeing what happens. But suppose you already <b>know the rules</b>, like the rules of a board game or a simulator where you can read off every probability and reward. Do you still need to play thousands of games to find good moves?</p>
+<p>No. If you know P (where each action can take you, and how likely each is) and R (the rewards), you can just <b>calculate</b> the values, sitting still. This lesson covers that method, value iteration, and then a close cousin of Q-learning called SARSA. Both are textbook material beyond the Week 7 core, so check how much the Week 11 slides use them.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">If you know the transition probabilities and rewards, does finding the values require the agent to act in the world?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, it always has to collect experience</button>
+<button class="opt" data-k="b">No, it can compute them directly from the model</button>
+</div>
+<div class="why" data-k="a">Experience is only needed when you don't know the rules. With the rules in hand, it's arithmetic.</div>
+<div class="why" data-k="b">Right. That's model-based planning (Lesson 3). The classic method is value iteration.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Value iteration: apply Bellman to every state, again and again</h2>
+<p>The idea: start with every value at 0. Then, for <b>every</b> state at once, recompute its value with the Bellman equation (Lesson 3), using the values from the previous round. Repeat until the values stop changing. Each round is called an <b>iteration</b>.</p>
+<div class="analogy"><b>Picture it:</b> news spreading through a village. In round 1 only the people next to the event know. In round 2, their neighbours hear it. Each round the news travels one house further. Values spread from the reward the same way, one state per iteration.</div>
+<p>Our example, a slippery corridor: <b>S1 → S2 → Goal</b>. The only action is Right. It <b>succeeds with probability 0.8</b>; otherwise (0.2) you stay where you are. Entering the Goal gives +10 and ends the episode; every other move gives 0. γ = 0.9.</p>
+<p>So from S2, Right reaches the Goal (+10, nothing after) with 0.8, or stays in S2 (0, then S2's value) with 0.2. From S1, Right reaches S2 (0, then S2's value) with 0.8, or stays in S1 with 0.2.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Iteration 1</h2>
+<p>Start: V(S1) = 0, V(S2) = 0. Use the expected-value Bellman equation: for each landing place, probability × (reward + γ × <b>old</b> value there).</p>
+<div class="calc">
+$$\begin{aligned} V(S2) &= 0.8\times(10 + 0) \\ &\quad + 0.2\times(0 + 0.9\times0) \\ &= 8 \\[6pt] V(S1) &= 0.8\times(0 + 0.9\times0) \\ &\quad + 0.2\times(0 + 0.9\times0) \\ &= 0 \end{aligned}$$
+</div>
+<p class="calc-cap">The Goal is terminal, so landing there adds no future value (the “+ 0”). V(S1) uses the <b>old</b> V(S2) = 0, not the new 8.</p>
+<p>After iteration 1: V(S1) = 0, V(S2) = 8. Just like episode 1 of the corridor in Lesson 5, only the state next to the reward has learned anything.</p>
+<div class="box trap"><span class="t">Trap: old values on the right-hand side</span>Within one iteration, every state uses the values from the <b>previous</b> iteration. Don't plug in V(S2) = 8 while computing V(S1) in the same round.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Iteration 2</h2>
+<p>Now the old values are V(S1) = 0, V(S2) = 8. Do both states again.</p>
+<div class="ask num">
+<p class="prompt">What are V(S2) and V(S1) after iteration 2?</p>
+<div class="fields">
+<label class="field">V(S2) = <input data-answer="9.44"></label>
+<label class="field">V(S1) = <input data-answer="5.76"></label>
+</div>
+<div class="hint">V(S2) = 0.8 × 10 + 0.2 × 0.9 × 8. V(S1) = 0.8 × 0.9 × 8 + 0.2 × 0.9 × 0.</div>
+<div class="after">
+$$\begin{aligned} V(S2) &= 0.8\times10 + 0.2\times0.9\times8 \\ &= 8 + 1.44 = 9.44 \\[6pt] V(S1) &= 0.8\times0.9\times8 \\ &\quad + 0.2\times0.9\times0 \\ &= 5.76 + 0 = 5.76 \end{aligned}$$
+<p>S1 has now “heard about” the reward, one iteration after S2 did.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Converging, and the formula</h2>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px">
+<tr><th>iteration</th><th>V(S1)</th><th>V(S2)</th></tr>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>8</td></tr>
+<tr><td>2</td><td>5.76</td><td>9.44</td></tr>
+<tr><td>3</td><td>7.83</td><td>9.70</td></tr>
+<tr><td>…</td><td>→ 8.57</td><td>→ 9.76</td></tr>
+</table></div>
+<p>The values creep up and converge, just like the Q-values spreading down the corridor in Lesson 5. But here <b>no episodes were needed</b>: the model was enough.</p>
+<div class="named"><span class="t">Value iteration</span>
+$$V(s) \leftarrow \max_a \sum_{s'} P(s' \mid s, a)\,\big[\, r + \gamma V(s') \,\big]$$
+For every state, for every action: average “reward + γ × old value where you land” over the landing states, weighted by probability. Keep the best action's result. Use the <b>old</b> values on the right; repeat until nothing changes. (Our corridor has one action, so the max is trivial.)</div>
+<div class="tbl-wrap"><table style="max-width:620px">
+<tr><th></th><th>Model-based (e.g. value iteration)</th><th>Model-free (e.g. Q-learning)</th></tr>
+<tr><td>Needs P and R in advance?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Learns from</td><td>calculation over the model</td><td>trial and error</td></tr>
+<tr><td>Good when</td><td>the rules are known (games, simulators)</td><td>the world is unknown or too complex to model</td></tr>
+</table></div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">What does value iteration need that Q-learning does not?</p>
+<div class="opts">
+<button class="opt" data-k="a">The transition probabilities P and the rewards R, known in advance</button>
+<button class="opt" data-k="b">A discount factor</button>
+<button class="opt" data-k="c">Experience from many episodes</button>
+<button class="opt" data-k="d">A Q-table</button>
+</div>
+<div class="why" data-k="a">Right. It's model-based: it computes from the rules rather than learning from experience.</div>
+<div class="why" data-k="b">Both use γ.</div>
+<div class="why" data-k="c">The opposite: Q-learning needs experience; value iteration doesn't.</div>
+<div class="why" data-k="d">Q-learning is the one with the Q-table.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>SARSA: learning about what you actually do</h2>
+<p>Back to learning from experience. Look again at Q-learning's target: \(r + \gamma \max_{a'} Q(s', a')\). It uses the value of the <b>best</b> next action, even if the agent is about to explore and do something else. It learns about the greedy policy while actually behaving ε-greedily. That's called <span class="term">off-policy</span>: it learns about a different policy from the one it follows.</p>
+<p><span class="term">SARSA</span> makes one change: its target uses the Q-value of the action the agent <b>actually takes next</b>. It learns about the policy it's really following, exploration included: <span class="term">on-policy</span>.</p>
+<p>The name lists the five things each update uses: <b>S</b>tate, <b>A</b>ction, <b>R</b>eward, next <b>S</b>tate, next <b>A</b>ction.</p>
+<div class="named"><span class="t">Q-learning vs SARSA</span>
+$$\begin{aligned} \text{Q-learning: target} &= r + \gamma \max_{a'} Q(s', a') \\ \text{SARSA: target} &= r + \gamma\, Q(s', a'_{\text{taken}}) \end{aligned}$$
+Everything else (surprise = target − Q, nudge by α) is identical.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Same experience, two answers</h2>
+<p>Q(s, a) = 2, r = 0, α = 0.5, γ = 0.9. In \(s'\) the Q-values are <b>Up = 6</b> and <b>Down = 1</b>. The agent is exploring, and actually picks <b>Down</b> next.</p>
+<p>Q-learning ignores what the agent does next and uses the best value, 6:</p>
+<div class="calc">
+$$\begin{aligned} \text{target} &= 0 + 0.9\times\max(6, 1) = 5.4 \\ Q(s,a) &\leftarrow 2 + 0.5\times(5.4 - 2) \\ &= 2 + 1.7 = 3.7 \end{aligned}$$
+</div>
+<div class="ask num">
+<p class="prompt">Now SARSA, which uses the action actually taken (Down, Q = 1). What is the new Q(s, a)?</p>
+<div class="fields">
+<label class="field">new Q(s, a) = <input data-answer="1.45"></label>
+</div>
+<div class="hint">Target = 0 + 0.9 × Q(s′, Down) = 0.9 × 1. Then 2 + 0.5 × (target − 2).</div>
+<div class="after">
+$$\begin{aligned} \text{target} &= 0 + 0.9\times1 = 0.9 \\ Q(s,a) &\leftarrow 2 + 0.5\times(0.9 - 2) \\ &= 2 - 0.55 = 1.45 \end{aligned}$$
+<p>Same experience: Q-learning raised the value to 3.7, SARSA lowered it to 1.45. SARSA “knows” the agent sometimes explores into bad actions, so it's more cautious.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Why SARSA plays it safe</h2>
+<p>The classic illustration is <b>cliff walking</b>: a grid where the shortest path to the goal runs right along the edge of a cliff, and stepping off costs a huge penalty.</p>
+<ul>
+<li><b>Q-learning</b> assumes it will act greedily afterwards, so it ignores the risk of an exploratory slip. It learns the <b>shortest path right along the edge</b>, and its exploring agent sometimes falls off.</li>
+<li><b>SARSA</b> includes its own random moves in its targets, so routes where one random step is a disaster get low values. It learns a <b>safe path away from the edge</b>.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> walking home along a canal towpath after a few drinks. The shortest route hugs the water's edge. A planner who assumes you'll walk perfectly picks that. A planner who knows you sometimes stagger picks the path a few metres back.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why is Q-learning called <i>off-policy</i>?</p>
+<div class="opts">
+<button class="opt" data-k="a">It doesn't use a policy at all</button>
+<button class="opt" data-k="b">Its target uses the best next action (max), so it learns about the greedy policy even while behaving ε-greedily</button>
+<button class="opt" data-k="c">It only works when the agent stops exploring</button>
+</div>
+<div class="why" data-k="a">It does follow a policy (usually ε-greedy). It just learns about a different one.</div>
+<div class="why" data-k="b">Right. The policy it learns about (greedy) is “off” from the one it follows (ε-greedy). SARSA learns about the one it follows: on-policy.</div>
+<div class="why" data-k="c">It works fine while exploring; that's the point of off-policy learning.</div>
+</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>Value iteration</b> (model-based): start at 0, apply Bellman to every state using the <b>old</b> values, repeat. Slippery corridor: V(S2) = 8 then 9.44; V(S1) = 0 then 5.76.</li>
+<li>Model-based needs P and R in advance; model-free (Q-learning, SARSA) learns by trial and error.</li>
+<li><b>Q-learning</b> target uses max Q(s′, ·): <b>off-policy</b>. <b>SARSA</b> uses Q(s′, action actually taken): <b>on-policy</b>.</li>
+<li>Same experience: Q-learning 3.7, SARSA 1.45. SARSA is more cautious (cliff walking: safe path).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

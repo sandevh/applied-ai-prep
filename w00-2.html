@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 2 Reading the symbols · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 2 of 9 · about 15 minutes</div>
+<h1>Reading the symbols, and Σ</h1>
+</div>
+
+<article class="lesson" data-next="w00-3.html" data-next-title="Powers, functions, max and argmax">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Week 7 measures how wrong a model's predictions are with this formula. To many people it looks like a foreign language:</p>
+$$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+<p>Here's the good news. Formulas in this module are <b>short sentences written in shorthand</b>. Each symbol stands for a word or two. Once you know the words, you can read any formula aloud, and then it's just arithmetic. By the end of this lesson you'll read that one as: “for every example, take the error, square it, add them all up, then divide by how many there are”.</p>
+<p>Nobody is born knowing these symbols. If they look scary, it's only because nobody ever explained them to you. Let's explain them.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Guess: what do you think the big symbol Σ tells you to do?</p>
+<div class="opts">
+<button class="opt" data-k="a">Multiply everything together</button>
+<button class="opt" data-k="b">Add everything up</button>
+<button class="opt" data-k="c">Pick the biggest one</button>
+</div>
+<div class="why" data-k="a">Good guess, but no. Σ is the Greek capital S, for <b>S</b>um: add them all up.</div>
+<div class="why" data-k="b">Yes. Σ is the Greek capital letter S, for <b>S</b>um. It means “add them all up”. You'll see exactly how it works in step 5.</div>
+<div class="why" data-k="c">That's “max”, which you'll meet in Lesson 3. Σ is the Greek capital S, for <b>S</b>um: add them all up.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Letters are names for numbers</h2>
+<p>A <span class="term">variable</span> is a letter that stands for a number. We use one when the number can change, or when we want a rule that works for any number. A neural network's weight might be 0.5 today and 0.7 after training, so we call it \(w\) and write rules about \(w\) instead of about one particular number.</p>
+<p>Often there are several things of the same kind: an email has three clues, a flower has four measurements. Instead of inventing a new letter for each, we number them with a small number written low down, called a <span class="term">subscript</span>. \(x_1, x_2, x_3\) are read “x one, x two, x three”, and they mean “the first x, the second x, the third x”.</p>
+<div class="analogy"><b>Picture it:</b> lockers in a corridor. They're all “locker”, and the number on the door tells you which one. \(x_3\) is “the number in locker 3”.</div>
+<p>When we want to talk about <i>any</i> of them, we write \(x_i\), read “x sub i”. The \(i\) is a stand-in for “whichever number we're talking about right now”. A rule like “double each \(x_i\)” means double \(x_1\), double \(x_2\), and so on.</p>
+<p>Now the important warning. A small number written <b>high up</b> is completely different: it's a <b>power</b> (Lesson 3). \(x^2\) means \(x \times x\). So:</p>
+<ul>
+<li>\(x_2\), low down, is “the second x”.</li>
+<li>\(x^2\), high up, is “x squared”, x times x.</li>
+</ul>
+<p>Look carefully at the height. If the inputs are \(x = (3, 1, 3)\), then \(x_2 = 1\) (the second one), but \(x_1^2 = 3^2 = 9\) (the first one, squared).</p>
+<div class="ask num">
+<p class="prompt">The inputs are \(x = (5, 2, 7)\). What are \(x_2\) and \(x_3^2\)?</p>
+<div class="fields">
+<label class="field">x₂ = <input data-answer="2"></label>
+<label class="field">x₃² = <input data-answer="49"></label>
+</div>
+<div class="hint">x₂ is the second number in the list. x₃² is the third number, squared.</div>
+<div class="after">
+<p>\(x_2\) is the second entry: <b>2</b>. \(x_3\) is the third entry, 7, and the high-up 2 says square it:</p>
+$$x_3^2 = 7\times 7 = 49$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Greek letters are just more names</h2>
+<p>Mathematicians run out of English letters, so they borrow Greek ones. That's all a Greek letter is: another name. You only need these ten, and each one always means roughly the same thing in this module. Learn how to say them, because a symbol you can't pronounce is much harder to remember.</p>
+<div class="tbl-wrap"><table style="max-width:700px">
+<tr><th>Symbol</th><th>Say it</th><th>What it means here</th></tr>
+<tr><td>α</td><td>alpha</td><td>a learning rate (<a href="w07.html">W7</a>, <a href="w11.html">W11</a>); also “best for MAX so far” in alpha-beta pruning (<a href="w03.html">W3</a>)</td></tr>
+<tr><td>β</td><td>beta</td><td>a straight line's numbers β₀, β₁ (<a href="w07.html">W7</a>); “best for MIN so far” in alpha-beta (<a href="w03.html">W3</a>)</td></tr>
+<tr><td>γ</td><td>gamma</td><td>the discount factor in reinforcement learning (<a href="w11.html">W11</a>)</td></tr>
+<tr><td>ε</td><td>epsilon</td><td>a small chance of exploring, in ε-greedy (<a href="w11.html">W11</a>)</td></tr>
+<tr><td>η</td><td>eta</td><td>the learning rate in neural networks (<a href="w08-2.html">W8</a>), same job as α</td></tr>
+<tr><td>μ</td><td>mu</td><td>the mean (average) of some data (<a href="w07.html">W7</a>)</td></tr>
+<tr><td>σ</td><td>small sigma</td><td><b>two</b> meanings: the standard deviation (<a href="w07.html">W7</a>) <i>and</i> the sigmoid function (<a href="w08-5.html">W8</a>). The context tells you which.</td></tr>
+<tr><td>Σ</td><td>capital sigma</td><td>“add them all up” (step 5)</td></tr>
+<tr><td>π</td><td>pi</td><td>a <b>policy</b> in reinforcement learning (<a href="w11.html">W11</a>), <i>not</i> 3.14159</td></tr>
+<tr><td>∂</td><td>“partial” or “del”</td><td>a slope with respect to one variable (<a href="w00-6.html">Lesson 6</a>)</td></tr>
+</table></div>
+<div class="analogy"><b>Picture it:</b> nicknames in a team. “η” is just what Week 8 calls its step size, the way your friends might call you by a nickname. Once you know who it refers to, the nickname stops being strange.</div>
+<p>Notice the two traps in the table. Small σ means two different things in two different weeks. And π here has nothing to do with circles. When a symbol seems to mean something odd, check which week you're in.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In Week 11 you see \(\pi(s)\). What is it?</p>
+<div class="opts">
+<button class="opt" data-k="a">3.14159 times s</button>
+<button class="opt" data-k="b">A policy: the action the agent chooses in state s</button>
+<button class="opt" data-k="c">The standard deviation of s</button>
+</div>
+<div class="why" data-k="a">That's school-maths π. In this module π is a policy, the agent's rule for choosing actions.</div>
+<div class="why" data-k="b">Right. In reinforcement learning, π is the policy, and \(\pi(s)\) reads “what the policy does in state s”.</div>
+<div class="why" data-k="c">The standard deviation is small sigma, σ. In Week 11, π is a policy.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Small symbols that change everything</h2>
+<p>A handful of small symbols appear in almost every week. Each one is easy, but misreading one changes the answer, so here they are with how to say them:</p>
+<ul>
+<li><b>\(\le\) and \(\ge\)</b> read “less than or equal to” and “greater than or equal to”. The difference from \(&lt;\) and \(&gt;\) matters: a neuron that fires when \(z \ge 5\) fires for \(z = 5\). One that fires when \(z &gt; 5\) doesn't.</li>
+<li><b>\(|x|\)</b> is the <span class="term">absolute value</span>, read “the size of x”. It throws the sign away: \(|-3| = 3\) and \(|3| = 3\). Week 7 uses it to measure an error's size without caring whether the guess was too high or too low.</li>
+<li><b>\(\leftarrow\)</b> reads “is replaced by”. \(w \leftarrow w + 0.1\) means “the new w is the old w plus 0.1”. It's an instruction, not an equation. (As an equation, w = w + 0.1 would be impossible.)</li>
+<li><b>\(\approx\)</b> reads “is approximately”. You'll see it after rounding: \(1/3 \approx 0.333\).</li>
+<li><b>\(\hat{y}\)</b> reads “y-hat”. The hat means “estimated”: \(y\) is the true answer, \(\hat{y}\) is what the model predicted.</li>
+<li><b>\(x'\)</b> reads “x-prime”. It's another, related x, usually “the next one” or “the new one”. In Week 11, \(s'\) is the next state.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> road signs. Each one is tiny, but you'd better know whether it says “stop” or “give way”. ≥ versus &gt; is that kind of difference.</div>
+<div class="ask num">
+<p class="prompt">Work out \(|-3| + |2 - 5|\).</p>
+<div class="fields"><label class="field">answer = <input data-answer="6"></label></div>
+<div class="hint">Do the inside of each | | first, then drop any minus sign, then add.</div>
+<div class="after">
+$$\begin{aligned} |-3| + |2-5| &= |-3| + |-3| \\ &= 3 + 3 \\ &= 6 \end{aligned}$$
+<p>The bars act like brackets: work out what's inside first, then take the size.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Σ: add them all up</h2>
+<p>Adding up a long list is so common that it gets its own symbol: capital sigma, <b>Σ</b>. It's a compact way to write a long addition.</p>
+$$\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3$$
+<p>Read it aloud as a sentence: “the sum, for i going from 1 to 3, of x sub i”. Or more naturally: “add up all the x's”. The parts:</p>
+<ul>
+<li>The <b>bottom</b>, \(i = 1\), says where to start counting.</li>
+<li>The <b>top</b>, 3, says where to stop. Often it's \(n\), meaning “however many items there are”.</li>
+<li>What's written <b>after</b> the Σ is the recipe for each item. Here it's just \(x_i\), “take the item as it is”.</li>
+</ul>
+<p>Very often the top and bottom are left off, and you'll just see \(\sum x_i\) or \(\sum_i x_i\). That means “over all of them”.</p>
+<div class="analogy"><b>Picture it:</b> Σ is a loop. Walk along the list. For each item, do what the recipe says. Keep a running total. When you reach the end, the running total is the answer.</div>
+<p>Example: if \(x = (1, 2, 3)\), then \(\sum x_i = 1 + 2 + 3 = 6\).</p>
+<div class="ask num">
+<p class="prompt">\(x = (4, -1, 2, 5)\). What is \(\sum x_i\)?</p>
+<div class="fields"><label class="field">Σ xᵢ = <input data-answer="10"></label></div>
+<div class="hint">Add all four numbers. Adding −1 is the same as subtracting 1.</div>
+<div class="after">
+$$\begin{aligned} \sum x_i &= 4 + (-1) + 2 + 5 \\ &= 3 + 2 + 5 \\ &= 10 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The recipe after Σ</h2>
+<p>The recipe after Σ can be anything. Σ always means the same two-part job: <b>first</b> do the recipe to each item, <b>then</b> add up the results.</p>
+<p>Take \(x = (1, 2, 3)\) and \(y = (2, 4, 5)\):</p>
+<ul>
+<li>\(\sum x_i^2\): square each one, then add. 1 + 4 + 9 = <b>14</b>.</li>
+<li>\(\left(\sum x_i\right)^2\): add first, then square the total. (1 + 2 + 3)² = 6² = <b>36</b>.</li>
+<li>\(\sum x_i y_i\): multiply each matching pair, then add. 1×2 + 2×4 + 3×5 = 2 + 8 + 15 = <b>25</b>.</li>
+</ul>
+<p>The first two look almost the same but give 14 and 36. The brackets decide the order: if the square is inside the Σ, you square each item first. If it's outside the brackets, you add first. That's BIDMAS from Lesson 1 again.</p>
+<p>The third one, “multiply matching pairs, then add”, is the most important recipe in the whole module. A neuron's weighted sum from <a href="w08-1.html">Week 8, Lesson 1</a> is exactly this: \(\sum_i w_i x_i\), each input times its weight, all added up. You'll meet it again as the <b>dot product</b> in Lesson 8.</p>
+<div class="ask num">
+<p class="prompt">\(x = (2, -1, 3)\). Find \(\sum x_i^2\) and \(\left(\sum x_i\right)^2\).</p>
+<div class="fields">
+<label class="field">Σ xᵢ² = <input data-answer="14"></label>
+<label class="field">(Σ xᵢ)² = <input data-answer="16"></label>
+</div>
+<div class="hint">First: square each number (a negative squared is positive), then add. Second: add the three numbers, then square the total.</div>
+<div class="after">
+$$\begin{aligned} \sum x_i^2 &= 2^2 + (-1)^2 + 3^2 \\ &= 4 + 1 + 9 = 14 \\[6pt] \Big(\sum x_i\Big)^2 &= (2 - 1 + 3)^2 \\ &= 4^2 = 16 \end{aligned}$$
+<p>Different answers, so the order really matters.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Averages, and reading the MSE formula</h2>
+<p>The <b>mean</b> (the everyday “average”) is the total divided by how many there are. In symbols:</p>
+$$\text{mean} = \frac{1}{n}\sum x_i$$
+<p>\(n\) is the number of items. Multiplying by \(\frac{1}{n}\) is the same as dividing by \(n\). So whenever you see \(\frac{1}{n}\sum\), read it as <b>“the average of”</b>. With \(x = (1, 2, 3)\), the mean is 6 / 3 = 2.</p>
+<p>Now the formula from the start. Week 7 has true values \(y_i\) and predictions \(\hat{y}_i\). Two ways to measure the errors:</p>
+<ul>
+<li><b>MAE</b> (mean absolute error) \(= \frac{1}{n}\sum |y_i - \hat{y}_i|\): “the average size of the errors”.</li>
+<li><b>MSE</b> (mean squared error) \(= \frac{1}{n}\sum (y_i - \hat{y}_i)^2\): “the average of the squared errors”.</li>
+</ul>
+<p>Example: true values \(y = (3, 5, 4)\), predictions \(\hat{y} = (2, 5, 6)\). Work in a table, one column per step of the recipe:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:440px">
+<tr><th>y</th><th>ŷ</th><th>error y − ŷ</th><th>|error|</th><th>error²</th></tr>
+<tr><td>3</td><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>5</td><td>5</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>4</td><td>6</td><td>−2</td><td>2</td><td>4</td></tr>
+<tr><td colspan="3"><b>add up, divide by 3</b></td><td><b>3/3 = 1</b></td><td><b>5/3 ≈ 1.667</b></td></tr>
+</table></div>
+<p>So MAE = 1 and MSE ≈ 1.667. Notice that squaring makes the one big error (−2) count much more: it contributes 4 out of the 5. That's MSE's personality: it punishes big mistakes hard.</p>
+<div class="ask num">
+<p class="prompt">True values \(y = (6, 2, 5, 3)\), predictions \(\hat{y} = (4, 3, 5, 6)\). Find the MAE and the MSE.</p>
+<div class="fields">
+<label class="field">MAE = <input data-answer="1.5"></label>
+<label class="field">MSE = <input data-answer="3.5"></label>
+</div>
+<div class="hint">Errors y − ŷ: 6 − 4, 2 − 3, 5 − 5, 3 − 6. Then make one column of sizes and one of squares. Add each column and divide by n = 4.</div>
+<div class="after">
+$$\begin{aligned} \text{errors} &= 2,\ -1,\ 0,\ -3 \\ \text{MAE} &= \tfrac{1}{4}(2+1+0+3) \\ &= \tfrac{6}{4} = 1.5 \\[6pt] \text{MSE} &= \tfrac{1}{4}(4+1+0+9) \\ &= \tfrac{14}{4} = 3.5 \end{aligned}$$
+</div>
+</div>
+<div class="named"><span class="t">Σ notation</span>
+$$\sum_{i=1}^{n} f(x_i) = f(x_1) + f(x_2) + \dots + f(x_n)$$
+In words: for each item from the first to the n-th, do the recipe \(f\), then add up all the results. \(\frac{1}{n}\sum\) means “the average of”.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>True, false, and sets</h2>
+<p>Week 5 builds a whole system of reasoning out of statements that are either <b>true (T)</b> or <b>false (F)</b>. It uses three basic symbols to combine them. Here they are in plain English, so they won't scare you later:</p>
+<div class="tbl-wrap"><table style="max-width:520px">
+<tr><th>Symbol</th><th>Say it</th><th>True when…</th></tr>
+<tr><td>¬A</td><td>not A</td><td>A is false</td></tr>
+<tr><td>A ∧ B</td><td>A and B</td><td><b>both</b> are true</td></tr>
+<tr><td>A ∨ B</td><td>A or B</td><td><b>at least one</b> is true (both counts too)</td></tr>
+</table></div>
+<p>A memory trick: ∧ looks like the “A” of <b>A</b>nd without its bar. ∨ is the other way up.</p>
+<p>Example: A = “it's raining” is true, B = “I have an umbrella” is false. Then “raining and umbrella” (A ∧ B) is false, because one part fails. “Raining or umbrella” (A ∨ B) is true, because one part holds. “Not umbrella” (¬B) is true.</p>
+<p>A <span class="term">set</span> is a collection of different things, written in curly brackets: {red, green, blue}. The symbol \(\in\) reads “is in”: red ∈ {red, green, blue}. You'll meet sets of states and actions (<a href="w02.html">Week 2</a>, <a href="w11.html">Week 11</a>) and the set of tokens a language model knows (<a href="w10.html">Week 10</a>).</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A is true and B is false. Which of these is true?</p>
+<div class="opts">
+<button class="opt" data-k="a">A ∧ B</button>
+<button class="opt" data-k="b">A ∨ B</button>
+<button class="opt" data-k="c">¬A</button>
+</div>
+<div class="why" data-k="a">∧ (and) needs <i>both</i> to be true. B is false, so A ∧ B is false.</div>
+<div class="why" data-k="b">Yes. ∨ (or) needs at least one true part, and A is true.</div>
+<div class="why" data-k="c">¬A means “not A”. A is true, so ¬A is false.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Read the formulas aloud</h2>
+<p>Go back to the formula at the start. You can now read every piece:</p>
+$$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+<p>“The average, over all n examples, of the true value minus the prediction, squared.” And Week 8's neuron:</p>
+$$z = \sum_i w_i x_i + b$$
+<p>“Multiply each input by its weight, add them all up, then add the bias.” When a new formula appears in a later week, do the same thing: say each symbol as a word, then the formula becomes a sentence.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A subscript (x₂, low) numbers things. A superscript (x², high) is a power.</li>
+<li>Greek letters are names: η and α are learning rates, γ a discount, σ the standard deviation <i>or</i> sigmoid, π a policy.</li>
+<li>← means “is replaced by”. ŷ is a prediction. |x| is the size of x. Check ≥ versus &gt;.</li>
+<li>Σ means “do the recipe to each item, then add”. Square-then-add is not add-then-square.</li>
+<li>\(\frac{1}{n}\sum\) means “the average of”. MAE averages the error sizes, MSE averages the squared errors.</li>
+<li>¬ is not, ∧ is and (both), ∨ is or (at least one). ∈ means “is in”.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

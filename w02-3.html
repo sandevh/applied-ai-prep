@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 3 Depth-first search, and getting stuck in loops · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 3 of 9 · about 15 minutes</div>
+<h1>Depth-first search, and getting stuck in loops</h1>
+</div>
+
+<article class="lesson" data-next="w02-4.html" data-next-title="How good is an algorithm?">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">BFS sweeps a whole level before going one step deeper. If the goal is 20 steps away, it must first visit everything 1 step away, then everything 2 steps away, and so on, holding a huge crowd of waiting nodes. What if, instead, you just picked one road and kept driving until you hit a dead end?</p>
+<p>That's <span class="term">depth-first search</span> (DFS). Its idea: go as deep as possible down one branch before trying any other. Only when you hit a dead end do you back up and try the next branch.</p>
+<div class="analogy"><b>Picture it:</b> exploring a maze with one rule. Always take the first corridor you haven't tried. If you hit a dead end, walk back to the last junction and take the next corridor there. You go deep first and only backtrack when you have to.</div>
+<p>The loop is the same as in Lesson 2. Only the choose rule changes. DFS always picks the <b>newest</b> node on the fringe. A structure that works like this is a <span class="term">LIFO stack</span>, “last in, first out”. Think of a stack of plates: you put a plate on the top, and you take a plate from the top. The plate added last comes off first.</p>
+<p>So in DFS, a node's children go on the <b>front</b> (top) of the fringe, and the front is taken next. We keep the children in their normal left-to-right (alphabetical) order, so the leftmost child ends up on top.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">The fringe is [B, C]. DFS expands B, whose children are D and E. What's the fringe now?</p>
+<div class="opts">
+<button class="opt" data-k="a">[D, E, C]</button>
+<button class="opt" data-k="b">[C, D, E]</button>
+<button class="opt" data-k="c">[E, D, C]</button>
+</div>
+<div class="why" data-k="a">Yes. D and E go on top, in their left-to-right order, in front of C. D is taken next.</div>
+<div class="why" data-k="b">That's BFS: children at the back. DFS puts them on the front so the newest, deepest nodes go next.</div>
+<div class="why" data-k="c">Children keep their left-to-right order, so D (the leftmost) is on top.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Tracing DFS on the A–O tree</h2>
+<p>Same tree as last lesson (A; B, C; D, E, F, G; H to O on the bottom). Read each row as: “take the front node off; put its children on the front”.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>step</th><th>take off the front</th><th>children put on the front</th><th>fringe afterwards (front → back)</th></tr>
+<tr><td>start</td><td>–</td><td>–</td><td>[A]</td></tr>
+<tr><td>1</td><td>A</td><td>B, C</td><td>[B, C]</td></tr>
+<tr><td>2</td><td>B</td><td>D, E</td><td>[D, E, C]</td></tr>
+<tr><td>3</td><td>D</td><td>H, I</td><td>[H, I, E, C]</td></tr>
+<tr><td>4</td><td>H</td><td>none (leaf)</td><td>[I, E, C]</td></tr>
+<tr><td>5</td><td>I</td><td>none (leaf)</td><td>[E, C]</td></tr>
+</table></div>
+<p>Look at what happened. After step 3, DFS is already at the bottom of the tree. H and I are leaves, so nothing new is added and the fringe shrinks. After step 5, D's whole subtree is finished, and the next node on the stack is <b>E</b>, D's sibling. That's the “back up and try the next corridor” move, and it happens automatically: the stack remembers where to go back to.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Continue. The fringe is [E, C]. What is it after E is expanded? (E's children are J and K.)</p>
+<div class="opts">
+<button class="opt" data-k="a">[C, J, K]</button>
+<button class="opt" data-k="b">[K, J, C]</button>
+<button class="opt" data-k="c">[J, K, C]</button>
+<button class="opt" data-k="d">[J, K]</button>
+</div>
+<div class="why" data-k="a">That's the BFS move. DFS puts the children on the front.</div>
+<div class="why" data-k="b">The children keep their left-to-right order: J is on top.</div>
+<div class="why" data-k="c">Yes. E leaves; J and K go on top; C waits underneath. C is only taken once the whole left half is done.</div>
+<div class="why" data-k="d">C is still waiting on the fringe. It hasn't been expanded yet.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>DFS all the way to a goal</h2>
+<p>Carry the table on with goal <b>M</b>. After J and K (both leaves) the fringe is [C]. Expanding C gives [F, G]; expanding F gives [L, M, G]; L is a leaf; then M is taken off: goal.</p>
+<p>The full order is: A, B, D, H, I, E, J, K, C, F, L, <b>M</b>. That's <b>12</b> nodes taken off, one fewer than BFS needed (13). DFS finishes the entire left half before it touches C, and then dives straight down to M.</p>
+<p>Whether DFS beats BFS depends entirely on <i>where</i> the goal is. A goal deep on the left is found quickly. A shallow goal on the right can take DFS ages, because it has to finish everything to the left first, however deep that goes.</p>
+<div class="ask num">
+<p class="prompt">Same tree. The goal is now <b>G</b> (depth 2, far right). How many nodes does DFS take off, counting G? (For comparison, BFS takes off only 7: A to G.)</p>
+<div class="fields">
+<label class="field">nodes taken off = <input data-answer="13" data-tol="0"></label>
+</div>
+<div class="hint">G sits under C, after F's subtree. Write out the order: A, B, D, H, I, E, J, K, C, F, … and keep going until G.</div>
+<div class="after">
+<p>Order: A, B, D, H, I, E, J, K, C, F, L, M, <b>G</b>. Fringe just before G: after F is expanded it's [L, M, G], and L and M are leaves.</p>
+$$\begin{aligned} \text{left half (B subtree)} &= 7 \\ \text{A, C, F, L, M, G} &= 6 \\ \text{total} &= 13 \end{aligned}$$
+<p>DFS needs 13 where BFS needs 7: here the goal is shallow and on the right, which is DFS's worst kind of goal.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>DFS on a map with loops</h2>
+<p>The A–O tree has no loops: every path eventually ends at a leaf. Real maps aren't like that. Let's run DFS on Romania from Arad to Bucharest, with children in alphabetical order.</p>
+<ol class="steps">
+<li>Take Arad. Its neighbours, alphabetically: Sibiu, Timisoara, Zerind. <span class="fringe">[Sibiu, Timisoara, Zerind]</span></li>
+<li>Take Sibiu. Its neighbours go on the front: Arad, Fagaras, Oradea, Rimnicu Vilcea. <span class="fringe">[Arad, Fagaras, Oradea, Rimnicu, Timisoara, Zerind]</span></li>
+<li>Take the front: <b>Arad</b> again (alphabetically it comes first). Expand it: Sibiu, Timisoara, Zerind go on top. <span class="fringe">[Sibiu, Timisoara, Zerind, Fagaras, …]</span></li>
+<li>Take Sibiu again. Arad goes on top again…</li>
+</ol>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Where does this end?</p>
+<div class="opts">
+<button class="opt" data-k="a">It reaches Bucharest after a few more laps</button>
+<button class="opt" data-k="b">It never ends: Arad, Sibiu, Arad, Sibiu, … forever</button>
+<button class="opt" data-k="c">It stops with “no solution”</button>
+</div>
+<div class="why" data-k="a">Every lap puts Arad (or Sibiu) back on top, so Fagaras never reaches the front.</div>
+<div class="why" data-k="b">Yes. DFS dives down the infinite branch Arad → Sibiu → Arad → … and never backs up. Meanwhile the fringe keeps growing. It never reaches Bucharest, even though a route exists.</div>
+<div class="why" data-k="c">The fringe never empties (it grows every lap), so DFS never even gets to say “no solution”.</div>
+</div>
+<p>This is the big weakness of DFS. On a tree, “go deep” is fine. On a map where you can drive in circles, the deepest branch is infinite, and DFS falls down it forever. In Lesson 4 this will be summed up as “DFS is <b>not complete</b>”.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The fix: remember where you've been</h2>
+<p>The trouble is that the computer has no memory of which cities it has already explored. It keeps exploring Arad as if for the first time. A human would tick cities off on the map. So let's give the algorithm a second list.</p>
+<p>The <span class="term">closed set</span>, also called the <span class="term">explored set</span>, holds every <b>state</b> that has already been expanded. Before expanding a node, check: is its state already in the closed set? If so, skip it. This version of the loop is called <span class="term">graph search</span>. The plain loop from Lesson 2, with no closed set, is <span class="term">tree search</span>.</p>
+<pre>closed ← empty set
+loop:
+    if fringe is empty: return failure
+    node ← REMOVE-FRONT(fringe)
+    if GOAL-TEST(node.state): return node
+    if node.state is not in closed:
+        add node.state to closed
+        add all children of node to fringe</pre>
+<div class="analogy"><b>Picture it:</b> in the maze, you chalk a cross on every junction you've fully explored. If you arrive at a chalked junction again, you don't explore it again; you turn back and carry on with your list. The chalk costs a little effort, but it stops you going round in circles.</div>
+<p>Notice the closed set stores <b>states</b> (cities), not nodes. Two different nodes for Arad (different journeys) are still the same state, so once Arad is closed, every later Arad node is skipped.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Graph search compared with tree search: what's the trade-off?</p>
+<div class="opts">
+<button class="opt" data-k="a">Graph search uses less memory and less time</button>
+<button class="opt" data-k="b">Graph search is needed for any algorithm to find a solution</button>
+<button class="opt" data-k="c">Graph search never expands the goal</button>
+<button class="opt" data-k="d">Graph search uses extra memory (the closed set) but avoids repeating states, which can save a huge amount of time</button>
+</div>
+<div class="why" data-k="a">The closed set has to be stored, so it uses <i>more</i> memory, not less.</div>
+<div class="why" data-k="b">Tree search often works fine (BFS on Romania finds Bucharest). It's DFS that gets trapped.</div>
+<div class="why" data-k="c">The goal test is unchanged: the goal is still found when taken off.</div>
+<div class="why" data-k="d">Right. Memory is the price; avoiding repeats is the reward.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>DFS with graph search on Romania</h2>
+<p>Same DFS, same alphabetical order, but now with a closed set. Watch the third row.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>step</th><th>take off</th><th>what happens</th><th>closed afterwards</th></tr>
+<tr><td>1</td><td>Arad</td><td>expand: Sibiu, Timisoara, Zerind on top</td><td>{Arad}</td></tr>
+<tr><td>2</td><td>Sibiu</td><td>expand: Arad, Fagaras, Oradea, Rimnicu Vilcea on top</td><td>{Arad, Sibiu}</td></tr>
+<tr><td>3</td><td>Arad</td><td><b>already closed: skip it</b></td><td>{Arad, Sibiu}</td></tr>
+<tr><td>4</td><td>Fagaras</td><td>expand: Bucharest, Sibiu on top</td><td>{Arad, Sibiu, Fagaras}</td></tr>
+<tr><td>5</td><td>Bucharest</td><td><b>goal: stop</b></td><td></td></tr>
+</table></div>
+<p>After step 4 the fringe is <span class="fringe">[Bucharest, Sibiu, Oradea, Rimnicu Vilcea, Timisoara, Zerind]</span>, so Bucharest comes straight off the top. One small list turned an infinite search into five steps.</p>
+<div class="ask num">
+<p class="prompt">Which route did this DFS return, and what does it cost? Enter the path cost in km.</p>
+<div class="fields">
+<label class="field">path cost = <input data-answer="450" data-tol="0"></label>
+</div>
+<div class="hint">Follow the parent links back: Bucharest's parent is Fagaras, Fagaras's is Sibiu, Sibiu's is Arad.</div>
+<div class="after">
+$$\begin{aligned} \text{cost} &= 140 + 99 + 211 \\ &= 450 \end{aligned}$$
+<p>Arad → Sibiu → Fagaras → Bucharest, 450 km. Not the cheapest (418), because DFS returns the first goal it bumps into and pays no attention to cost. But at least it finished.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How bad can repeated states get?</h2>
+<p>Loops are the dramatic case, but repeats waste effort even when they don't trap you. The lecture's warning is that “failure to detect repeated states can turn a linear problem into an exponential one”.</p>
+<p>Here's how. Imagine cities in a straight line, 1, 2, 3, …, with <b>two</b> different roads between each neighbouring pair. The map is tiny: d + 1 cities to reach city d. But the search tree counts <i>routes</i>, not cities. To reach city 1 there are 2 routes, to reach city 2 there are 2 × 2 = 4, to reach city 3 there are 8, and to reach city d there are 2<sup>d</sup>. Tree search can end up exploring all of them. Graph search explores each city once.</p>
+<div class="ask num">
+<p class="prompt">In that line of cities with two roads between each pair, how many different routes lead from city 0 to city 10?</p>
+<div class="fields">
+<label class="field">routes = <input data-answer="1024" data-tol="0"></label>
+</div>
+<div class="hint">Each of the 10 hops has 2 choices, and the choices multiply: 2 × 2 × … (10 times).</div>
+<div class="after">
+$$\begin{aligned} \text{routes} &= 2^{10} \\ &= 1024 \end{aligned}$$
+<p>1,024 routes to explore, for a map with only 11 cities. With graph search, each city is expanded once: 11 expansions. That's the “linear versus exponential” difference.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Try it yourself</h2>
+<p>In the visualiser, choose <b>Romania map</b>, <b>Depth-first</b> and <b>Tree search</b>, then press <b>Run to end</b>: it gives up after 400 steps, stuck in the Arad–Sibiu loop. Switch to <b>Graph search</b> and run again. (The visualiser's graph search also doesn't bother adding children that are already closed. The route found is the same.)</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<div class="video" data-yt="7fujbpJ0LB4" data-title="Depth First Search Algorithm | Graph Theory" data-by="WilliamFiset" data-len="10 min">DFS on a graph, with a “visited” list doing the job of the closed set. Watch for the moment it backtracks.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>DFS uses a <b>LIFO stack</b>: children go on the front (leftmost on top), take from the front. It dives down one branch, then backs up.</li>
+<li>A–O tree, goal M: DFS order A, B, D, H, I, E, J, K, C, F, L, M (12 nodes).</li>
+<li>On a map with loops, tree-search DFS can run forever (Arad → Sibiu → Arad…).</li>
+<li><b>Graph search</b> keeps a <b>closed (explored) set</b> of expanded states and skips repeats. It costs memory, but can turn an exponential search into a linear one.</li>
+<li>DFS with graph search on Romania finds Arad → Sibiu → Fagaras → Bucharest, 450 km: a route, not the cheapest one.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 4 Fitting a straight line · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 4 of 11 · about 15 minutes</div>
+<h1>Fitting a straight line</h1>
+</div>
+
+<article class="lesson" data-next="w07-5.html" data-next-title="Finding the best line">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A botanist has measured a petal's length, 4.5 cm, but the flower was damaged and the width can't be measured. Can you make a sensible guess at the width from the length alone?</p>
+<p>Plot all 150 Iris flowers with petal length across the bottom and petal width up the side, and something striking appears: the points lie almost along a <b>straight line</b>. Long petals tend to be wide. (Statisticians measure how “line-like” a cloud of points is with the <b>correlation</b> r, which runs from −1 to 1. For petal length and width it's r = 0.963: very close to a perfect line.)</p>
+<p>So if we can describe that line with an equation, we can read off a width for any length. This is our first real model, and because it predicts a <b>number</b>, it's a <b>regression</b> model.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Lots of lines could be drawn through a cloud of points. What should “the best line” mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">The line that passes through the most points exactly</button>
+<button class="opt" data-k="b">The line whose predictions are, overall, closest to the real values</button>
+<button class="opt" data-k="c">The steepest line</button>
+</div>
+<div class="why" data-k="a">With real, noisy data a line may pass through no point exactly. What matters is how close it gets to all of them.</div>
+<div class="why" data-k="b">Yes. We'll measure the gap between each real point and the line, combine those gaps into one score, and make that score as small as possible.</div>
+<div class="why" data-k="c">Steepness isn't a goal. The right slope is whatever fits the data.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The equation of a line</h2>
+<p>Every straight line can be written like this:</p>
+$$\hat{y} = \beta_0 + \beta_1 x$$
+<p>Take it piece by piece. (If straight lines feel rusty, see the <a href="w00-3.html">Maths toolkit on lines</a>.)</p>
+<ul>
+<li>\(x\) is the input: here, petal length.</li>
+<li>\(\hat{y}\), read “y-hat”, is the <b>predicted</b> output: the predicted width. The hat always means “predicted”, as opposed to \(y\), the real value.</li>
+<li>\(\beta_1\), read “beta one”, is the <span class="term">slope</span>: how much \(\hat{y}\) changes when \(x\) goes up by 1.</li>
+<li>\(\beta_0\), read “beta nought”, is the <span class="term">intercept</span>: the value of \(\hat{y}\) when \(x = 0\), where the line crosses the vertical axis.</li>
+</ul>
+<p>The βs are the <b>parameters</b>: the two numbers the model learns. For Iris, the best line turns out to be \(\beta_0 = -0.357\) and \(\beta_1 = 0.413\):</p>
+$$\hat{y} = -0.357 + 0.413x$$
+<p>Read the slope as a sentence: “each extra 1 cm of petal length adds about 0.41 cm of predicted width”. The intercept says a petal of length 0 would have width −0.357 cm. That's physically meaningless (no petal has length 0), and that's fine. The intercept's job is just to position the line where the real data is.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In \(\hat{y} = -0.357 + 0.413x\), what does 0.413 mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">The predicted width when the length is 0</button>
+<button class="opt" data-k="b">The model's accuracy</button>
+<button class="opt" data-k="c">Each extra 1 cm of length increases the predicted width by about 0.413 cm</button>
+</div>
+<div class="why" data-k="a">That's the intercept, β₀ = −0.357.</div>
+<div class="why" data-k="b">The slope says nothing about how good the model is. That needs a separate measure (later in this lesson).</div>
+<div class="why" data-k="c">Yes. That's what a slope is: change in output per 1 unit of input.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Using the line to predict</h2>
+<p>Back to the damaged flower, length 4.5 cm. Put \(x = 4.5\) into the equation. Do the multiplication first, then the addition:</p>
+<div class="calc">
+$$\begin{aligned} \hat{y} &= -0.357 + 0.413 \times 4.5 \\ &= -0.357 + 1.8585 \\ &= 1.5015 \\ &\approx 1.50 \text{ cm} \end{aligned}$$
+</div>
+<p>The model predicts a width of about 1.50 cm. With several features the idea is the same, just with more terms: \(\hat{y} = \beta_0 + \beta_1x_1 + \beta_2x_2 + \dots\), one slope per feature.</p>
+<div class="ask num">
+<p class="prompt">Using \(\hat{y} = -0.357 + 0.413x\), predict the width of a petal 5 cm long. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">ŷ = <input data-answer="1.708" data-tol="0.002"></label>
+</div>
+<div class="hint">0.413 × 5 first, then add −0.357 (that is, subtract 0.357).</div>
+<div class="after">
+$$\begin{aligned} \hat{y} &= -0.357 + 0.413 \times 5 \\ &= -0.357 + 2.065 \\ &= 1.708 \text{ cm} \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>How wrong is one prediction? The residual</h2>
+<p>Now suppose we <i>can</i> measure that 5 cm flower, and its real width is 1.5 cm. The line predicted 1.708. The gap between the real value and the prediction is called the <span class="term">residual</span> (it's what's “left over” that the line didn't explain):</p>
+$$e = y - \hat{y}$$
+<p>On a plot, it's the vertical distance from the point to the line. The order matters: <b>real minus predicted</b>. So the sign tells you something:</p>
+<ul>
+<li><b>Positive</b> residual: the real point is <b>above</b> the line, so the model <b>under</b>-predicted.</li>
+<li><b>Negative</b> residual: the point is <b>below</b> the line, so the model <b>over</b>-predicted.</li>
+</ul>
+<div class="ask num">
+<p class="prompt">The 5 cm flower's real width is 1.5 cm and the line predicted 1.708 cm. What is the residual?</p>
+<div class="fields">
+<label class="field">e = <input data-answer="-0.208" data-tol="0.002"></label>
+</div>
+<div class="hint">Real minus predicted: 1.5 − 1.708.</div>
+<div class="after">
+$$\begin{aligned} e &= y - \hat{y} \\ &= 1.5 - 1.708 \\ &= -0.208 \end{aligned}$$
+<p>Negative, so the point sits below the line: the model over-predicted this flower's width by about 0.21 cm.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>One score for the whole line: MSE</h2>
+<p>Every flower has its own residual. To compare lines we need <b>one number</b> that sums up how wrong a line is overall. That number is called the <span class="term">loss function</span> (or cost). Smaller loss = better line.</p>
+<p>First idea: add up all the residuals. It fails badly. A residual of +2 and one of −2 add to 0, so a line that's way off in both directions could score a perfect 0. Positive and negative errors <b>cancel out</b>.</p>
+<p>The fix linear regression uses: <b>square</b> each residual before averaging. Squares are never negative, so nothing cancels. This gives the <span class="term">mean squared error</span> (MSE).</p>
+<p>A small example. Four real values y = 3, 5, 2, 7, and a model predicted ŷ = 2.5, 5, 4, 8:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:440px">
+<tr><th>y</th><th>ŷ</th><th>error y − ŷ</th><th>squared</th></tr>
+<tr><td>3</td><td>2.5</td><td>0.5</td><td>0.25</td></tr>
+<tr><td>5</td><td>5</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>4</td><td>−2</td><td>4</td></tr>
+<tr><td>7</td><td>8</td><td>−1</td><td>1</td></tr>
+<tr><td colspan="3"><b>add up</b></td><td><b>5.25</b></td></tr>
+</table></div>
+$$\begin{aligned} \text{MSE} &= \frac{0.25 + 0 + 4 + 1}{4} \\[6pt] &= \frac{5.25}{4} = 1.3125 \end{aligned}$$
+<p>Squaring has a second effect: it <b>punishes big errors more</b>. An error of 0.5 costs 0.25, but an error of 2 costs 4, sixteen times as much. Look at the table: the single error of −2 makes up most of the total. As a bonus, MSE plotted against the slope is a smooth bowl with one lowest point, which makes the best line easy to find (next lesson).</p>
+<div class="named"><span class="t">Mean squared error</span>
+$$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+\(n\) is the number of points. \(\sum\) (capital sigma) means “add up”; \(i = 1\) to \(n\) means “for every point, from the 1st to the nth”. So: square each error, add them, divide by how many. (Refresher: <a href="w00-2.html">Σ notation</a>.)</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Two cousins: MAE and RMSE</h2>
+<p>MSE has one awkward feature: its units are squared. If widths are in cm, MSE is in cm², which is hard to picture. Two related measures fix that:</p>
+<ul>
+<li><span class="term">MAE</span> (mean absolute error): instead of squaring, take the <b>absolute value</b> \(|y - \hat{y}|\), which just means “drop the minus sign”. Then average. It's the typical size of an error in the original units. For the example above: (0.5 + 0 + 2 + 1)/4 = 0.875.</li>
+<li><span class="term">RMSE</span> (root mean squared error): take the square root of the MSE, to get back to the original units while keeping MSE's extra punishment of big errors. For the example: √1.3125 ≈ 1.146.</li>
+</ul>
+<p>On the Iris test flowers, the line scores MAE = 0.168 cm, MSE = 0.046 and RMSE = 0.214 cm.</p>
+<div class="ask num">
+<p class="prompt">Real values y = 4, 6, 8. Predictions ŷ = 5, 6, 6. Find the MAE, the MSE and the RMSE. Give 3 decimal places where needed.</p>
+<div class="fields">
+<label class="field">MAE = <input data-answer="1"></label>
+<label class="field">MSE = <input data-answer="1.667" data-tol="0.002"></label>
+<label class="field">RMSE = <input data-answer="1.291" data-tol="0.002"></label>
+</div>
+<div class="hint">Errors y − ŷ: 4 − 5, 6 − 6, 8 − 6. For MAE drop the signs and average. For MSE square them and average. RMSE = √MSE.</div>
+<div class="after">
+<p>Errors: −1, 0, 2.</p>
+$$\begin{aligned} \text{MAE} &= \frac{1 + 0 + 2}{3} = 1 \\[6pt] \text{MSE} &= \frac{1 + 0 + 4}{3} \\[6pt] &= \frac{5}{3} \approx 1.667 \\[6pt] \text{RMSE} &= \sqrt{1.667} \approx 1.291 \end{aligned}$$
+<p>RMSE (1.29) is bigger than MAE (1): the single error of 2 counts extra once it's squared.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How much does the line explain? R²</h2>
+<p>MSE = 1.3125: is that good? On its own, you can't tell. You need something to compare against. R² compares your model with the <b>laziest possible model</b>: one that ignores x completely and always predicts the average of y.</p>
+<p>Back to y = 3, 5, 2, 7 with predictions 2.5, 5, 4, 8. Three moves:</p>
+<p><b>1. The average.</b> \(\bar{y}\) (read “y-bar”, the mean of y) = (3 + 5 + 2 + 7)/4 = 4.25.</p>
+<p><b>2. How wrong is the lazy model?</b> Square each value's gap from the mean and add. This is SS<sub>tot</sub>, the “total sum of squares”:</p>
+$$\begin{aligned} SS_{tot} &= (3-4.25)^2 + (5-4.25)^2 \\ &\quad + (2-4.25)^2 + (7-4.25)^2 \\ &= 1.5625 + 0.5625 \\ &\quad + 5.0625 + 7.5625 \\ &= 14.75 \end{aligned}$$
+<p><b>3. How wrong is our model?</b> That's the sum of squared residuals, SS<sub>res</sub>, which we already have: 5.25. Then:</p>
+$$\begin{aligned} R^2 &= 1 - \frac{SS_{res}}{SS_{tot}} \\[6pt] &= 1 - \frac{5.25}{14.75} \\[6pt] &= 1 - 0.356 = 0.644 \end{aligned}$$
+<p>Read it as: “our model removes about 64% of the error the lazy average-predictor makes”, or in the usual phrase, it <b>explains 64% of the variance</b>. R² = 1 means zero residuals (perfect). R² = 0 means no better than predicting the mean. It can even go negative if a model is worse than the mean. The Iris line has R² = 0.928: it explains about 93% of the variation in petal width.</p>
+<div class="ask num">
+<p class="prompt">Same data as before: y = 4, 6, 8 and ŷ = 5, 6, 6. Find SS<sub>tot</sub>, then R².</p>
+<div class="fields">
+<label class="field">SS<sub>tot</sub> = <input data-answer="8"></label>
+<label class="field">R² = <input data-answer="0.375" data-tol="0.002"></label>
+</div>
+<div class="hint">The mean of 4, 6, 8 is 6. SS<sub>tot</sub> adds the squared gaps from 6. SS<sub>res</sub> is the sum of squared errors from the last step: 1 + 0 + 4.</div>
+<div class="after">
+$$\begin{aligned} \bar{y} &= 6 \\ SS_{tot} &= (4-6)^2 + (6-6)^2 + (8-6)^2 \\ &= 4 + 0 + 4 = 8 \\ SS_{res} &= 1 + 0 + 4 = 5 \\ R^2 &= 1 - \tfrac{5}{8} = 0.375 \end{aligned}$$
+<p>This model explains only 37.5% of the variance: better than the mean, but not by much.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: what R² does not mean</span>R² = 0.928 does <b>not</b> mean “92.8% of predictions are exactly right”, and it's not an average error. It's the share of the variation in y that the model explains. Also: MAE, MSE, RMSE and R² are <b>regression</b> metrics. Mock 2 Q5 asked for a <b>classification</b> metric, and the answer was accuracy, not RMSE, MAE or R².</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="PaFPbb66DxQ" data-title="The Main Ideas of Fitting a Line to Data (The Main Ideas of Least Squares and Linear Regression.)" data-by="StatQuest with Josh Starmer" data-len="9 min">Watch for the residuals being squared and added up, and the line being rotated until that total is as small as possible.</div>
+<div class="video" data-yt="2AQKmw14mHM" data-title="R-squared, Clearly Explained!!!" data-by="StatQuest with Josh Starmer" data-len="11 min">The same “compare with the mean” idea behind R², with pictures.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A line: \(\hat{y} = \beta_0 + \beta_1x\). β₁ is the slope (change in ŷ per 1 unit of x); β₀ is the intercept (ŷ at x = 0). Iris: ŷ = −0.357 + 0.413x.</li>
+<li>Residual = real − predicted. Positive: point above the line (under-predicted).</li>
+<li>MSE squares the errors so they can't cancel, and punishes big errors more. MAE averages the sizes of errors. RMSE = √MSE, back in the original units.</li>
+<li>R² = 1 − SS<sub>res</sub>/SS<sub>tot</sub>: the share of variance explained, compared with always predicting the mean.</li>
+<li>These are regression metrics. Accuracy is a classification metric.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

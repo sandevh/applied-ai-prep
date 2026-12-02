@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 3 Convolution by hand · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/cv.js"></script>
+<script defer src="assets/lesson.js"></script>
+<style>.g td{min-width:2em}.g td.p{background:var(--hl);font-weight:700}</style>
+</head>
+<body data-page="w09" data-lesson="w09-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 3 of 9 · about 15 minutes</div>
+<h1>Convolution by hand</h1>
+</div>
+
+<article class="lesson" data-next="w09-4.html" data-next-title="Reading feature maps">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You have a 5 × 5 image of an X, and a 3 × 3 filter shaped like a little X. You want the computer to report <b>where in the image</b> the filter's pattern appears, and how strongly. It can only do arithmetic.</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Image (5 × 5)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div></div>
+<div><p class="small muted" style="margin:0">Filter (3 × 3)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td></tr>
+</table></div></div>
+</div>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Lay the filter over a 3 × 3 patch of the image. What simple calculation would give a big number when the patch looks like the filter, and a small one when it doesn't?</p>
+<div class="opts">
+<button class="opt" data-k="a">Add up all the image numbers in the patch</button>
+<button class="opt" data-k="b">Multiply each filter number by the image number under it, then add up the products</button>
+<button class="opt" data-k="c">Subtract the filter from the patch</button>
+</div>
+<div class="why" data-k="a">That ignores the filter completely. A patch full of ink would score high whatever its shape.</div>
+<div class="why" data-k="b">Yes. Where the filter has a 1 and the image has ink, the product is 1; anywhere else it's 0. So the total counts how many of the filter's ink cells are matched. That's convolution.</div>
+<div class="why" data-k="c">That gives a grid, not one score, and it's not how a match is measured.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>One step: multiply, then add</h2>
+<p>Here's the first step of <span class="term">convolution</span>, at the top-left position. Place the filter over the highlighted 3 × 3 patch (rows 1–3, columns 1–3):</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="p">1</td><td class="p">0</td><td class="p">0</td><td>0</td><td>1</td></tr>
+<tr><td class="p">0</td><td class="p">1</td><td class="p">0</td><td>1</td><td>0</td></tr>
+<tr><td class="p">0</td><td class="p">0</td><td class="p">1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+<p><b>Multiply</b> each filter number by the image number directly underneath it: 9 multiplications. Do it row by row, so you never lose your place:</p>
+<div class="calc">
+$$\begin{aligned} \text{row 1: } & 1{\cdot}1 + 0{\cdot}0 + 0{\cdot}1 = 1 \\ \text{row 2: } & 0{\cdot}0 + 1{\cdot}1 + 0{\cdot}0 = 1 \\ \text{row 3: } & 0{\cdot}1 + 0{\cdot}0 + 1{\cdot}1 = 1 \\ \text{total: } & 1 + 1 + 1 = 3 \end{aligned}$$
+</div>
+<p class="calc-cap">In each product, the first number is the image's, the second the filter's.</p>
+<p><b>Add</b> the 9 products: <b>3</b>. That single number is the filter's response at this position. Read it as: “3 of the filter's 5 ink cells found ink here.” The patch has a ↘ diagonal, which matches part of the X, but not the other diagonal.</p>
+<p>If this reminds you of Week 8, it should: multiply each input by a weight and add up is exactly the <b>weighted sum</b> a neuron computes (<a href="w08-1.html">W8 Lesson 1</a>). The filter's numbers are the weights.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Slide, and repeat</h2>
+<p>Now <b>slide</b> the filter one pixel to the right (columns 2–4) and do the same thing:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td class="p">0</td><td class="p">0</td><td class="p">0</td><td>1</td></tr>
+<tr><td>0</td><td class="p">1</td><td class="p">0</td><td class="p">1</td><td>0</td></tr>
+<tr><td>0</td><td class="p">0</td><td class="p">1</td><td class="p">0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+$$\begin{aligned} \text{row 1: } & 0{\cdot}1 + 0{\cdot}0 + 0{\cdot}1 = 0 \\ \text{row 2: } & 1{\cdot}0 + 0{\cdot}1 + 1{\cdot}0 = 0 \\ \text{row 3: } & 0{\cdot}1 + 1{\cdot}0 + 0{\cdot}1 = 0 \\ \text{total: } & 0 \end{aligned}$$
+<p>Zero. Every bit of ink in this patch lands on a 0 in the filter, so nothing matches. The patch is the wrong shape here.</p>
+<p>The rule for moving: slide one pixel right each time; when the filter reaches the right edge, go back to the left and move <b>down</b> one row. A 3 × 3 filter fits in 3 positions across a 5-wide image (starting at columns 1, 2 and 3) and 3 positions down. So there are 3 × 3 = 9 positions in all.</p>
+<div class="ask num">
+<p class="prompt">Now the centre position: rows 2–4, columns 2–4. What is the response there?</p>
+<div class="fields">
+<label class="field">response = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">The centre patch is 1 0 1 / 0 1 0 / 1 0 1. Compare it with the filter.</div>
+<div class="after">
+<p>The centre patch is exactly the filter's shape:</p>
+$$\begin{aligned} \text{row 1: } & 1{\cdot}1 + 0{\cdot}0 + 1{\cdot}1 = 2 \\ \text{row 2: } & 0{\cdot}0 + 1{\cdot}1 + 0{\cdot}0 = 1 \\ \text{row 3: } & 1{\cdot}1 + 0{\cdot}0 + 1{\cdot}1 = 2 \\ \text{total: } & 2 + 1 + 2 = 5 \end{aligned}$$
+<p>All five of the filter's 1s land on ink: the strongest possible response for this filter.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The feature map</h2>
+<p>Do all 9 positions and write each response in the matching place. The result is a new, smaller grid, called the <span class="term">feature map</span>:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>3</td><td>0</td><td>3</td></tr>
+<tr><td>0</td><td class="p">5</td><td>0</td></tr>
+<tr><td>3</td><td>0</td><td>3</td></tr>
+</table></div>
+<p>Read it like a heat map of “where is the pattern?”. The 5 in the middle says: the full X shape sits exactly in the centre of the image. The 3s in the corners are partial matches (one diagonal of the X). The 0s are places with no match.</p>
+<p>Notice the size. A <b>5 × 5</b> image with a <b>3 × 3</b> filter gives a <b>3 × 3</b> feature map, because the filter only fits in 3 positions each way. In general, an n-wide image and f-wide filter give n − f + 1 positions (Lesson 6 extends this).</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What does a high value in a feature map tell you?</p>
+<div class="opts">
+<button class="opt" data-k="a">That pixel of the image is very bright</button>
+<button class="opt" data-k="b">The probability that the image is an X</button>
+<button class="opt" data-k="c">The filter's pattern strongly matches the image at that position</button>
+</div>
+<div class="why" data-k="a">A feature-map value comes from a whole patch combined with the filter, not from one pixel's brightness.</div>
+<div class="why" data-k="b">It's not a probability; it's a match score at one location. Probabilities come at the very end of the network.</div>
+<div class="why" data-k="c">Yes. High value = “this pattern is here”.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: a 4 × 4 image with a 2 × 2 filter</h2>
+<p>Same method with different sizes. A 2 × 2 filter covers a 2 × 2 patch: 4 products to add.</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Image (4 × 4)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>3</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>1</td><td>4</td><td>2</td><td>0</td></tr>
+<tr><td>0</td><td>2</td><td>5</td><td>1</td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td>3</td></tr>
+</table></div></div>
+<div><p class="small muted" style="margin:0">Filter (2 × 2)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td></tr>
+</table></div></div>
+</div>
+<div class="ask num">
+<p class="prompt">The feature map is 3 × 3. Find its top-left value and its centre value (row 2, column 2).</p>
+<div class="fields">
+<label class="field">top-left = <input data-answer="7" data-tol="0"></label>
+<label class="field">centre = <input data-answer="9" data-tol="0"></label>
+</div>
+<div class="hint">Top-left patch: 3 1 / 1 4. The centre position starts at row 2, column 2: patch 4 2 / 2 5. The filter keeps only the top-left and bottom-right of each patch.</div>
+<div class="after">
+$$\begin{aligned} \text{top-left: } & 3{\cdot}1 + 1{\cdot}0 + 1{\cdot}0 + 4{\cdot}1 \\ &= 3 + 4 = 7 \\ \text{centre: } & 4{\cdot}1 + 2{\cdot}0 + 2{\cdot}0 + 5{\cdot}1 \\ &= 4 + 5 = 9 \end{aligned}$$
+<p>The full map is 7 3 0 / 3 9 3 / 0 3 8. This filter adds up each patch's ↘ diagonal, so it's largest where big numbers line up diagonally.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>A different filter finds a different pattern</h2>
+<p>Go back to the 5 × 5 X image, but use the ↘ stroke filter from Lesson 2 instead:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+<p>This filter only cares about the main diagonal of each patch. At the top-left, the patch's diagonal is 1, 1, 1, so the response is 3: a perfect ↘ stroke.</p>
+<div class="ask num">
+<p class="prompt">With the ↘ filter on the X image, what is the top-right value of the feature map (rows 1–3, columns 3–5), and the centre value (rows 2–4, columns 2–4)?</p>
+<div class="fields">
+<label class="field">top-right = <input data-answer="1" data-tol="0"></label>
+<label class="field">centre = <input data-answer="3" data-tol="0"></label>
+</div>
+<div class="hint">Only the patch's diagonal cells (top-left, middle, bottom-right) count. Top-right patch: 0 0 1 / 0 1 0 / 1 0 0.</div>
+<div class="after">
+$$\begin{aligned} \text{top-right: } & 0 + 1 + 0 = 1 \\ \text{centre: } & 1 + 1 + 1 = 3 \end{aligned}$$
+<p class="calc-cap">Each line adds the patch's three diagonal cells (the filter's 1s).</p>
+<p>The full map is 3 0 1 / 0 3 0 / 1 0 3. High values run along the ↘ diagonal of the image, exactly where the ↘ strokes are. The top-right patch contains a ↙ stroke, which this filter barely responds to. A ↙ filter would light up there instead. <b>Different filters, different feature maps.</b></p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The rule, written down</h2>
+<div class="named"><span class="t">Convolution (one output cell)</span>
+$$\begin{aligned} &\text{output}(i,j) \\ &= \sum_{a}\sum_{b} \text{image}(i+a,\ j+b) \times \text{filter}(a,b) \end{aligned}$$
+In words: put the filter's top-left corner at position (i, j), multiply every filter cell by the image cell under it, and add all the products. Then slide and repeat for every position.</div>
+<p>The double Σ just means “for every row a and every column b of the filter”. You've been doing it row by row already.</p>
+<p>The vocabulary, all in one place:</p>
+<ul>
+<li><b>filter</b> or <b>kernel</b>: the small grid of weights (3 × 3 here);</li>
+<li><b>feature map</b>: the grid of responses, one per position;</li>
+<li><b>stride</b>: how far the filter moves each step (1 so far; Lesson 6 changes it).</li>
+</ul>
+<div class="box trap"><span class="t">Trap: losing your place</span>The commonest error is multiplying an image cell by the wrong filter cell. Write the patch out as its own 3 × 3 grid first, then multiply row 1 by row 1, row 2 by row 2, row 3 by row 3, exactly as in step 2.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>Press “Next position” to watch the highlighted patch move and see the multiply-and-add. Both grids are editable. Try the diagonal-filter preset and check your answers from step 6.</p>
+<div class="widget" data-widget="conv"><span class="wt">Convolution, one position at a time</span></div>
+<div class="video" data-yt="KuXjwB4LzSA" data-title="But what is a convolution?" data-by="3Blue1Brown" data-len="23 min">The part on images (sliding a small grid over a picture to blur it or find edges) matches this lesson. The later part on fast Fourier transforms isn't needed for the exam.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>One convolution step: place the filter on a patch, multiply cell by cell, add the products.</li>
+<li>Slide one pixel at a time (stride 1), left to right, then down a row.</li>
+<li>The grid of responses is the feature map: high values show where the filter's pattern appears.</li>
+<li>A 5 × 5 image with a 3 × 3 filter gives a 3 × 3 map (n − f + 1 positions each way).</li>
+<li>Different filters detect different patterns. A convolution step is a weighted sum, like a neuron.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

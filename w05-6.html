@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 6 Resolution: proof by contradiction · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/logic.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 6 of 8 · about 15 minutes</div>
+<h1>Resolution: proof by contradiction</h1>
+</div>
+
+<article class="lesson" data-next="w05-7.html" data-next-title="Chaining and Prolog">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Mock 1 Q14, worth 7 marks: from the premises (1) ¬A ∨ B, (2) A ∨ C, (3) ¬B ∨ D, which conclusion can be derived? With 4 symbols a truth table has 16 rows. With 30 symbols it would have over a billion. We need a way of reasoning that works <i>with</i> the sentences, not by listing every world.</p>
+<p><b>Resolution</b> is that way. It has just one rule, it works on any propositional sentence once it's in CNF (that's why you learned CNF), and a computer can apply it blindly. It's sound and complete: it proves exactly the things that are entailed.</p>
+<p>Before the rule, try the reasoning in plain words. Clause (1), ¬A ∨ B, is “if A then B”. Clause (2) is “A or C”. Clause (3), ¬B ∨ D, is “if B then D”.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Think it through: what must be true?</p>
+<div class="opts">
+<button class="opt" data-k="a">A ∧ B</button>
+<button class="opt" data-k="b">¬C ∧ D</button>
+<button class="opt" data-k="c">C ∨ D</button>
+<button class="opt" data-k="d">¬C ∨ ¬D</button>
+</div>
+<div class="why" data-k="a">A might be false (if C is the true one), so A ∧ B isn't forced.</div>
+<div class="why" data-k="b">C might be true, so ¬C isn't forced.</div>
+<div class="why" data-k="c">Yes. Either C is true, or A is true; and A gives B, which gives D. So C or D. Resolution finds this mechanically in two steps (step 4).</div>
+<div class="why" data-k="d">Nothing in the premises pushes C or D towards false.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The resolution rule</h2>
+<p>Take two clauses where one contains a literal and the other contains its <b>opposite</b> (like B and ¬B, called a <span class="term">complementary pair</span>). Cancel that pair, and join everything left over with OR. The result is called the <span class="term">resolvent</span>.</p>
+<div class="named"><span class="t">Resolution</span>$$\frac{A \lor B \qquad \lnot B \lor C}{A \lor C}$$ Read it: “from A ∨ B and ¬B ∨ C, conclude A ∨ C”. The line means “therefore”.</div>
+<p>Why is that allowed? Think about B, which must be either true or false:</p>
+<ul>
+<li>If B is <b>false</b>, the first clause A ∨ B needs A to be true.</li>
+<li>If B is <b>true</b>, then ¬B is false, so the second clause ¬B ∨ C needs C to be true.</li>
+</ul>
+<p>Either way, A or C is true. B was the thing we were unsure about, and it has dropped out of the conclusion.</p>
+<div class="analogy"><b>Picture it:</b> a friend says “I'll be at the library or the café.” Another friend says “if she's at the café, she'll be with Sam” (that is, “she's not at the café, or she's with Sam”). The café appears in one and its opposite in the other. If she's not at the café, she's at the library. If she is, she's with Sam. So: “she's at the library, or she's with Sam.” The café has been squeezed out.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Resolve (A ∨ B ∨ C) with (¬B ∨ D). The resolvent is…</p>
+<div class="opts">
+<button class="opt" data-k="a">A ∨ C</button>
+<button class="opt" data-k="b">A ∨ C ∨ D</button>
+<button class="opt" data-k="c">A ∧ C ∧ D</button>
+<button class="opt" data-k="d">B ∨ ¬B</button>
+</div>
+<div class="why" data-k="a">You dropped D. Everything left over from <b>both</b> clauses stays.</div>
+<div class="why" data-k="b">Yes. Cancel B / ¬B and OR together A, C (from the first) and D (from the second).</div>
+<div class="why" data-k="c">Resolution always produces a clause: an OR, never an AND.</div>
+<div class="why" data-k="d">B and ¬B are the pair that cancels; they don't appear in the result.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Three details that matter</h2>
+<p><b>Duplicates merge.</b> If the same literal appears in both clauses, keep it once. Resolving (A ∨ C) with (¬A ∨ C) gives C ∨ C, which is just <b>C</b>.</p>
+<p><b>The empty clause.</b> Resolving (P) with (¬P) cancels the pair and leaves <b>nothing</b>. That's the <span class="term">empty clause</span>, written □. It means a contradiction: P and not-P can't both be true. Finding □ is the goal of every resolution proof (step 5).</p>
+<p><b>Cancel exactly one pair at a time.</b> Look at (A ∨ B) and (¬A ∨ ¬B). It's tempting to cancel both pairs at once and shout “□!”. That's wrong. Cancelling A / ¬A gives B ∨ ¬B, which is always true and tells you nothing. In fact both clauses can be true together (A = T, B = F), so there's no contradiction here at all.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What do you get by correctly resolving (A ∨ B) with (¬A ∨ ¬B) on A?</p>
+<div class="opts">
+<button class="opt" data-k="a">□, a contradiction</button>
+<button class="opt" data-k="b">B ∨ ¬B, which is always true and useless</button>
+<button class="opt" data-k="c">They can't be resolved</button>
+</div>
+<div class="why" data-k="a">That cancels two pairs at once, which isn't allowed (and isn't sound).</div>
+<div class="why" data-k="b">Right. A clause containing a literal and its opposite is always true, so it can be thrown away.</div>
+<div class="why" data-k="c">They can: A and ¬A are a complementary pair. The result just isn't useful.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Mock 1 Q14, mechanically</h2>
+<p>The question asks what can be <b>derived</b>, so just resolve forwards: look for two clauses with a complementary pair.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>#</th><th>Clause</th><th style="font-family:var(--font)">Where it came from</th></tr>
+<tr><td>1</td><td>¬A ∨ B</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>2</td><td>A ∨ C</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>3</td><td>¬B ∨ D</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>4</td><td>B ∨ C</td><td style="font-family:var(--font)">resolve 1 and 2: cancel ¬A / A</td></tr>
+<tr><td>5</td><td>C ∨ D</td><td style="font-family:var(--font)">resolve 4 and 3: cancel B / ¬B</td></tr>
+</table></div>
+<p>Read line 4 as: “1 has ¬A, 2 has A. Cancel them. Left over: B from clause 1 and C from clause 2. So B ∨ C.” Line 5: “4 has B, 3 has ¬B. Cancel. Left over: C and D.”</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Mock 1 Q14: which conclusion can be derived by resolution from ¬A ∨ B, A ∨ C, ¬B ∨ D?</p>
+<div class="opts">
+<button class="opt" data-k="a">C ∨ D</button>
+<button class="opt" data-k="b">¬C ∨ ¬D</button>
+<button class="opt" data-k="c">A ∧ B</button>
+<button class="opt" data-k="d">¬C ∧ D</button>
+</div>
+<div class="why" data-k="a">Yes, in two resolution steps.</div>
+<div class="why" data-k="b">No clause contains ¬C or ¬D, so they can never appear in a resolvent.</div>
+<div class="why" data-k="c">An AND. Resolution only ever produces clauses (ORs), so cross it out on sight.</div>
+<div class="why" data-k="d">Also an AND. Cross it out.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Proving things: refutation</h2>
+<p>To <b>prove</b> that a KB entails some α, resolution uses the proof-by-contradiction idea from Lesson 3: KB ⊨ α exactly when KB ∧ ¬α is unsatisfiable. So we assume the opposite of what we want, ¬α, and resolve until we hit □. Reaching □ shows the assumption led to a contradiction. This is called a <span class="term">refutation</span> proof (to refute is to prove wrong; we refute ¬α).</p>
+<div class="named"><span class="t">The resolution algorithm</span>
+<ol style="margin:.3em 0">
+<li>Convert the KB to CNF. <b>Add the negation of what you want to prove</b> (¬α), also in CNF.</li>
+<li>Pick two clauses with a complementary pair that you haven't resolved before.</li>
+<li>If there are none left, stop: α is <b>not</b> entailed.</li>
+<li>Otherwise compute the resolvent and add it to the list.</li>
+<li>If the resolvent is the <b>empty clause</b> □, stop: KB ∧ ¬α is unsatisfiable, so <b>KB ⊨ α</b>.</li>
+<li>Otherwise go back to step 2.</li>
+</ol></div>
+<div class="analogy"><b>Picture it:</b> a lawyer says “suppose my client <i>was</i> at the scene”, then shows that this clashes with the CCTV, the train ticket and the witness. The assumption is impossible, so the client wasn't there. Resolution does that, one clash at a time, until the clash is total (□).</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In resolution refutation, what is added to the KB before resolving?</p>
+<div class="opts">
+<button class="opt" data-k="a">The query α itself</button>
+<button class="opt" data-k="b">The empty clause</button>
+<button class="opt" data-k="c">The negation of the query, ¬α</button>
+<button class="opt" data-k="d">Nothing</button>
+</div>
+<div class="why" data-k="a">Adding α can't produce a contradiction that proves α. We assume the opposite.</div>
+<div class="why" data-k="b">□ is what we hope to <i>derive</i>, not something we add.</div>
+<div class="why" data-k="c">Yes. Assume the opposite, then find the contradiction.</div>
+<div class="why" data-k="d">Without ¬α, resolution can only derive consequences; it can't refute anything.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>A full refutation, traced</h2>
+<p><b>KB = {A ∨ B, A ⇒ C, B ⇒ C}. Prove C.</b> In words: “A or B is true; A causes C; B causes C.” So whichever of A or B holds, C follows. Let's prove it mechanically.</p>
+<p>First put everything in CNF: A ⇒ C becomes ¬A ∨ C, and B ⇒ C becomes ¬B ∨ C. Then add ¬C, the negated query. Now resolve:</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>#</th><th>Clause</th><th style="font-family:var(--font)">Where it came from</th></tr>
+<tr><td>1</td><td>A ∨ B</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>2</td><td>¬A ∨ C</td><td style="font-family:var(--font)">given: A ⇒ C in CNF</td></tr>
+<tr><td>3</td><td>¬B ∨ C</td><td style="font-family:var(--font)">given: B ⇒ C in CNF</td></tr>
+<tr><td>4</td><td>¬C</td><td style="font-family:var(--font)">negation of the query (assume C is false)</td></tr>
+<tr><td>5</td><td>B ∨ C</td><td style="font-family:var(--font)">resolve 1 and 2: cancel A / ¬A</td></tr>
+<tr><td>6</td><td>¬A</td><td style="font-family:var(--font)">resolve 2 and 4: cancel C / ¬C</td></tr>
+<tr><td>7</td><td>¬B</td><td style="font-family:var(--font)">resolve 3 and 4: cancel C / ¬C</td></tr>
+<tr><td>8</td><td>C</td><td style="font-family:var(--font)">resolve 5 and 7: cancel B / ¬B</td></tr>
+<tr><td>9</td><td>□</td><td style="font-family:var(--font)">resolve 4 and 8: C and ¬C, a contradiction</td></tr>
+</table></div>
+<figure class="fig" aria-label="resolution proof tree"><svg viewBox="0 0 600 286" style="max-width:600px;font-family:var(--font)" role="img"><defs><marker id="m56" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="70" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><text x="97.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel A</text><line x1="210" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><line x1="370" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><text x="397.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><line x1="140" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><text x="207.0" y="149.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel B</text><line x1="440" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><line x1="290" y1="194" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><text x="337.0" y="216.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56)"/><rect x="24" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="70" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">A ∨ B</text><rect x="164" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬A ∨ C</text><rect x="324" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="370" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B ∨ C</text><rect x="464" y="15" width="92" height="30" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><text x="510" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬C</text><rect x="94" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="140" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">B ∨ C</text><rect x="394" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="440" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B</text><rect x="244" y="165" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="290" y="185" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">C</text><rect x="354" y="229" width="92" height="30" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="400" y="249" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">□</text><text x="560" y="54" font-size="11" fill="var(--warn)" text-anchor="middle">negated query</text><text x="400" y="276" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">empty clause: contradiction, so KB ⊨ C</text></svg><figcaption>The same proof as a tree. Each step cancels exactly one pair. ¬C is used twice, which is allowed.</figcaption></figure>
+<p>Assuming ¬C led to a contradiction, so the KB entails C. Two things to notice. Line 6 (¬A) turned out not to be needed, and that's fine: resolution often derives clauses that don't end up in the final proof. And a shorter route exists: 1 + 2 → B ∨ C, then with 3 → C ∨ C = C (duplicates merge), then with 4 → □. Any route to □ counts.</p>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Your turn: a chain of implications</h2>
+<p><b>KB = {P ⇒ Q, Q ⇒ R, P}. Prove R.</b> A good habit: always start from the negated query, and resolve the newest clause with something in the KB. Each step should remove one letter until nothing is left.</p>
+<ol class="steps">
+<li>CNF: P ⇒ Q is ¬P ∨ Q. Q ⇒ R is ¬Q ∨ R. P stays P.</li>
+<li>Add the negated query: ¬R.</li>
+<li>Resolve ¬R with something that contains R…</li>
+</ol>
+<div class="ask num">
+<p class="prompt">Following that habit, how many resolution steps does it take to reach □?</p>
+<div class="fields"><label class="field">steps = <input data-answer="3" data-tol="0"></label></div>
+<div class="hint">¬R cancels with ¬Q ∨ R, leaving ¬Q. What cancels with ¬Q? And then?</div>
+<div class="after">
+<div class="tbl-wrap"><table class="mono">
+<tr><th>#</th><th>Clause</th><th style="font-family:var(--font)">Where it came from</th></tr>
+<tr><td>1</td><td>¬P ∨ Q</td><td style="font-family:var(--font)">given: P ⇒ Q</td></tr>
+<tr><td>2</td><td>¬Q ∨ R</td><td style="font-family:var(--font)">given: Q ⇒ R</td></tr>
+<tr><td>3</td><td>P</td><td style="font-family:var(--font)">given</td></tr>
+<tr><td>4</td><td>¬R</td><td style="font-family:var(--font)">negated query</td></tr>
+<tr><td>5</td><td>¬Q</td><td style="font-family:var(--font)">step 1: resolve 4 and 2, cancel R</td></tr>
+<tr><td>6</td><td>¬P</td><td style="font-family:var(--font)">step 2: resolve 5 and 1, cancel Q</td></tr>
+<tr><td>7</td><td>□</td><td style="font-family:var(--font)">step 3: resolve 6 and 3, cancel P</td></tr>
+</table></div>
+<p><b>3 steps.</b> In words: “if R were false, Q would have to be false (or Q ⇒ R breaks), so P would have to be false (or P ⇒ Q breaks), but P is true. Contradiction.”</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Try the prover</h2>
+<p>Type any KB and query. It converts to CNF, adds ¬query, and shows the clauses used to reach □. Try the two proofs above, then try KB = “A =&gt; B, B” with query “A”: it should fail to find □, because that argument (affirming the consequent) isn't valid.</p>
+<div class="widget" data-widget="resolution"><span class="wt">Resolution prover</span><p class="small muted" style="margin:.2em 0">Write any KB and query. It converts to CNF, adds ¬query, and shows the clauses used to reach □.</p></div>
+<div class="video" data-yt="HWQLez87vqM" data-start="5431" data-title="Knowledge - Lecture 1 - CS50's Introduction to Artificial Intelligence with Python 2020" data-by="CS50" data-len="108 min">Starts at the Resolution section (1:30:31). About 8 minutes: CNF, the resolution rule and a proof by contradiction.</div>
+<div class="box ok"><span class="t">Key fact</span>Resolution is <b>sound and complete for propositional logic</b>: it proves exactly the things that are entailed.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Resolution: from two clauses with a complementary pair, cancel the pair and OR the rest. Duplicates merge.</li>
+<li>Cancel exactly <b>one</b> pair per step.</li>
+<li>To prove α: CNF the KB, add ¬α, resolve until □. Reaching □ means KB ⊨ α; running out of new clauses means it isn't entailed.</li>
+<li>Mock 1 Q14: ¬A ∨ B, A ∨ C, ¬B ∨ D give B ∨ C, then <b>C ∨ D</b>.</li>
+<li>Resolution only produces clauses (ORs). Options with ∧ can be crossed out.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

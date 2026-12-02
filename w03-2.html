@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 2 Minimax: assume the opponent plays perfectly · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/gametree.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 2 of 7 · about 13 minutes</div>
+<h1>Minimax: assume the opponent plays perfectly</h1>
+</div>
+
+<article class="lesson" data-next="w03-3.html" data-next-title="Deeper trees, and the cost of minimax">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You have three possible moves. After each one, your opponent gets to reply, and the game ends. Below are the final scores for every combination. One of your moves could lead to a score of 14, the biggest number on the board. Should you play it?</p>
+<figure class="fig"><svg viewBox="0 0 640 230" style="max-width:640px;font-family:var(--font)" font-size="13" role="img" aria-label="Game tree: MAX root with moves A1, A2, A3 to MIN nodes; leaves 3 12 8, 2 4 6, 14 5 2">
+<g stroke="var(--line2)" stroke-width="1.5"><line x1="320" y1="40" x2="120" y2="110"/><line x1="320" y1="40" x2="320" y2="110"/><line x1="320" y1="40" x2="520" y2="110"/>
+<line x1="120" y1="118" x2="60" y2="190"/><line x1="120" y1="118" x2="120" y2="190"/><line x1="120" y1="118" x2="180" y2="190"/>
+<line x1="320" y1="118" x2="260" y2="190"/><line x1="320" y1="118" x2="320" y2="190"/><line x1="320" y1="118" x2="380" y2="190"/>
+<line x1="520" y1="118" x2="460" y2="190"/><line x1="520" y1="118" x2="520" y2="190"/><line x1="520" y1="118" x2="580" y2="190"/></g>
+<polygon points="320,18 296,52 344,52" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<g fill="var(--hl)" stroke="var(--warn)"><polygon points="120,132 96,98 144,98"/><polygon points="320,132 296,98 344,98"/><polygon points="520,132 496,98 544,98"/></g>
+<g text-anchor="middle" fill="var(--ink)" font-weight="600"><text x="60" y="210">3</text><text x="120" y="210">12</text><text x="180" y="210">8</text><text x="260" y="210">2</text><text x="320" y="210">4</text><text x="380" y="210">6</text><text x="460" y="210">14</text><text x="520" y="210">5</text><text x="580" y="210">2</text></g>
+<g font-size="11" fill="var(--muted)"><text x="200" y="70">A1</text><text x="326" y="80">A2</text><text x="430" y="70">A3</text><text x="10" y="40">MAX ▲</text><text x="10" y="118">MIN ▼</text></g>
+</svg><figcaption>▲ = MAX (you) to move. ▼ = MIN (the opponent) to move. The leaves are final scores for MAX: higher is better for you.</figcaption></figure>
+<p>Read the picture from the top. The ▲ at the top is you, MAX, choosing between moves A1, A2 and A3. Each move leads to a ▼, where the opponent, MIN, chooses one of three replies. Each reply ends the game with the score shown at the bottom.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">Which move should you play?</p>
+<div class="opts">
+<button class="opt" data-k="a">A1</button>
+<button class="opt" data-k="b">A2</button>
+<button class="opt" data-k="c">A3, because it can reach 14</button>
+</div>
+<div class="why" data-k="a">Yes, and the next two steps show exactly why.</div>
+<div class="why" data-k="b">Under A2, the opponent can hold you to 2. You can do better.</div>
+<div class="why" data-k="c">A3 <i>can</i> reach 14, but only if the opponent lets it. They won't: they'll reply with 2.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Think like the opponent first</h2>
+<p>Here's how a careful player thinks: “If I play this move, what's the <b>best reply</b> my opponent has? And how good is the position for me after <i>that</i>?” You assume the opponent will make the reply that hurts you most.</p>
+<p>So start at the ▼ nodes, where the opponent chooses. MIN wants the score <b>low</b>. Under A1, MIN can choose 3, 12 or 8. They'll pick the smallest: <b>3</b>. So if you play A1, the game will end on 3. We say A1's <span class="term">minimax value</span> is 3.</p>
+<div class="analogy"><b>Picture it:</b> you're choosing between three restaurants, and at each one the chef (who dislikes you) picks your dish. You don't judge a restaurant by its best dish, because you'll never be served it. You judge it by its <b>worst</b> dish, because that's what you'll get.</div>
+<div class="ask num">
+<p class="prompt">Now do the other two ▼ nodes. What score does MIN choose under A2 (leaves 2, 4, 6), and under A3 (leaves 14, 5, 2)?</p>
+<div class="fields">
+<label class="field">A2 = <input data-answer="2" data-tol="0"></label>
+<label class="field">A3 = <input data-answer="2" data-tol="0"></label>
+</div>
+<div class="hint">MIN takes the smallest leaf under each node.</div>
+<div class="after">
+$$\begin{aligned} A2 &= \min(2, 4, 6) = 2 \\ A3 &= \min(14, 5, 2) = 2 \end{aligned}$$
+<p>A3's 14 has disappeared: MIN simply never chooses it.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Then choose your own move</h2>
+<p>Now the picture is simple. Each of your moves has a guaranteed outcome:</p>
+<ul>
+<li>A1 leads to 3.</li>
+<li>A2 leads to 2.</li>
+<li>A3 leads to 2.</li>
+</ul>
+<p>You are MAX: you want it <b>high</b>. So you pick the largest: max(3, 2, 2) = <b>3</b>, by playing <b>A1</b>. The root's minimax value is 3.</p>
+<p>Notice the order we worked in: the bottom row first, then the ▼ row, then the top. A node's value depends on the values of its children, so you always compute <b>from the bottom up</b>.</p>
+<div class="box trap"><span class="t">The wishful-thinking trap</span>A3 contains the biggest number on the board (14), and a careless player would go for it. But the opponent will never let you have 14: they'll answer with 2. In exam questions, the biggest leaf is a classic wrong option. Minimax protects you from wishful thinking: it judges every move by its <b>worst case</b>, and picks the move whose worst case is best.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What does the minimax value of the root, 3, actually promise you?</p>
+<div class="opts">
+<button class="opt" data-k="a">You will score exactly 3, whatever the opponent does</button>
+<button class="opt" data-k="b">You can guarantee at least 3, whatever the opponent does</button>
+<button class="opt" data-k="c">3 is the average score you'll get</button>
+</div>
+<div class="why" data-k="a">If the opponent makes a mistake under A1 (say they pick 12), you'll score more. 3 is a floor, not a fixed result.</div>
+<div class="why" data-k="b">Yes. 3 is guaranteed against a perfect opponent, and a weaker opponent can only give you more.</div>
+<div class="why" data-k="c">Minimax doesn't average anything. It assumes the opponent picks their best reply every time. (Averages come back with dice in Lesson 7.)</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The minimax rule</h2>
+<p>Everything you just did fits into three cases:</p>
+<div class="named"><span class="t">Minimax value</span>
+$$\text{value}(n) = \begin{cases} \text{UTILITY}(n) & \text{leaf} \\ \max \text{ of children} & \text{MAX moves} \\ \min \text{ of children} & \text{MIN moves} \end{cases}$$
+<ul style="margin:.4em 0 0">
+<li><b>Leaf</b> (game over): the value is just the score written there.</li>
+<li><b>MAX node</b>: MAX picks what's best for MAX, the maximum.</li>
+<li><b>MIN node</b>: MIN picks what's worst for MAX, the minimum.</li>
+</ul></div>
+<p>“max” and “min” just mean “the largest of” and “the smallest of”: max(3, 2, 2) = 3 and min(14, 5, 2) = 2. (There's a short refresher in the <a href="w00-3.html">Maths toolkit</a>.) The name minimax comes from these two operations taking turns as you go up the tree.</p>
+<p>Always start by <b>labelling the levels</b>. Write MAX or MIN next to each row of the tree before computing anything. Most mistakes come from applying max where min belongs.</p>
+<div class="ask num">
+<p class="prompt">A new tree: MAX root, three MIN children. Leaves under A1: 5, 6, 7. Under A2: 4, 8, 9. Under A3: 3, 2, 10. What is the root's value, and which move (1, 2 or 3) does MAX choose?</p>
+<div class="fields">
+<label class="field">root = <input data-answer="5" data-tol="0"></label>
+<label class="field">move = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">First take the minimum under each MIN node. Then take the maximum of those three numbers.</div>
+<div class="after">
+$$\begin{aligned} A1 &= \min(5, 6, 7) = 5 \\ A2 &= \min(4, 8, 9) = 4 \\ A3 &= \min(3, 2, 10) = 2 \\ \text{root} &= \max(5, 4, 2) = 5 \end{aligned}$$
+<p>MAX plays <b>A1</b>. Not 10: that's in A3, where MIN would answer with 2.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Another one: two replies each</h2>
+<p>Trees in exam questions don't always have three children per node. The rule doesn't care: MIN takes the smallest of whatever is underneath.</p>
+<p class="mono" style="margin-left:1em">MAX root → A1: (10, 5) · A2: (7, 11) · A3: (2, 9)</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which move should MAX choose?</p>
+<div class="opts">
+<button class="opt" data-k="a">A1, because it contains 10</button>
+<button class="opt" data-k="b">A2, value 7</button>
+<button class="opt" data-k="c">A3, because it contains 9</button>
+<button class="opt" data-k="d">All three are equal</button>
+</div>
+<div class="why" data-k="a">MIN would answer A1 with 5, not 10.</div>
+<div class="why" data-k="b">Yes. A1 = min(10, 5) = 5, A2 = min(7, 11) = 7, A3 = min(2, 9) = 2. The best worst case is A2's 7, even though A2 doesn't contain the biggest leaf.</div>
+<div class="why" data-k="c">MIN would answer A3 with 2.</div>
+<div class="why" data-k="d">The three MIN values are 5, 7 and 2: not equal.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The algorithm, line by line</h2>
+<p>The lecture writes minimax as two functions that call each other:</p>
+<pre>function MINIMAX-DECISION(state):
+    return the action a that maximises MIN-VALUE(RESULT(a, state))
+
+function MAX-VALUE(state):
+    if TERMINAL-TEST(state): return UTILITY(state)
+    v ← −∞
+    for each successor s: v ← MAX(v, MIN-VALUE(s))
+    return v
+
+function MIN-VALUE(state):
+    if TERMINAL-TEST(state): return UTILITY(state)
+    v ← +∞
+    for each successor s: v ← MIN(v, MAX-VALUE(s))
+    return v</pre>
+<p>Read it like this. MAX-VALUE starts with v = −∞ (“minus infinity”: “I haven't found anything yet, so anything at all is an improvement”). Then it looks at each child by asking “what would MIN do from there?”, and keeps the best so far. MIN-VALUE is the mirror image: it starts at +∞ and keeps the lowest.</p>
+<p>The two functions take turns calling each other, which is how the levels alternate MAX, MIN, MAX… And because each call goes all the way down one branch before trying the next, this is a <b>depth-first</b> exploration, exactly like DFS in Week 2. That fact matters in the next lesson.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Why does MIN-VALUE start with v = +∞?</p>
+<div class="opts">
+<button class="opt" data-k="a">Because MIN wants the score to be as high as possible</button>
+<button class="opt" data-k="b">Because every leaf is worth +∞</button>
+<button class="opt" data-k="c">So that the first child's value always replaces it: any real number is smaller than +∞</button>
+</div>
+<div class="why" data-k="a">MIN wants the score <i>low</i>.</div>
+<div class="why" data-k="b">Leaves have ordinary scores like 3 or 12.</div>
+<div class="why" data-k="c">Yes. +∞ means “nothing found yet”. The first real value beats it, and from then on v only goes down.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Try it in the solver</h2>
+<p>The solver starts with this lesson's tree. Press <b>Run minimax</b> and check the log against your own working. Then type your own tree as nested brackets, e.g. <code>[[5,6,7],[4,8,9],[3,2,10]]</code>, work it out on paper first, and check.</p>
+<div class="widget" data-widget="gametree"><span class="wt">Minimax and alpha-beta solver</span></div>
+<div class="video" data-yt="l-hh51ncgDI" data-title="Algorithms Explained – minimax and alpha-beta pruning" data-by="Sebastian Lague" data-len="11 min">A clear animated walk-through. The first half is minimax, exactly as you've just done it; the second half previews alpha-beta pruning (Lessons 4 and 5).</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Assume the opponent plays perfectly: MIN always picks what's worst for MAX.</li>
+<li>Leaf = its score; <b>MIN node = min</b> of its children; <b>MAX node = max</b> of its children.</li>
+<li>Label the levels first, then work <b>bottom-up</b>.</li>
+<li>Lecture tree (3 12 8 | 2 4 6 | 14 5 2): MIN values 3, 2, 2, root <b>3</b>, play A1. The biggest leaf (14) is a trap.</li>
+<li>The root value is a guarantee: at least that much against any opponent.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

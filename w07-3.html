@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 3 Split, scale, and don't leak · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 3 of 11 · about 14 minutes</div>
+<h1>Split, scale, and don't leak</h1>
+</div>
+
+<article class="lesson" data-next="w07-4.html" data-next-title="Fitting a straight line">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A student gets hold of last year's exam paper and memorises every answer. In the mock, which reuses that paper, they score 100%. In the real exam, with new questions, they fail. Their 100% measured their memory, not their understanding.</p>
+<p>Models can do exactly the same thing. Show a model 150 flowers, then test it on those same 150 flowers, and it can score brilliantly just by remembering them. That tells you nothing about how it will do on the next flower a botanist picks.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">A model gets 100% of its training flowers right. What can you conclude about how it will do on new flowers?</p>
+<div class="opts">
+<button class="opt" data-k="a">It will also get about 100%</button>
+<button class="opt" data-k="b">It will do badly</button>
+<button class="opt" data-k="c">Nothing yet: you have to test it on flowers it has never seen</button>
+</div>
+<div class="why" data-k="a">Only if it really learned the pattern. If it memorised, it could do badly on new flowers. The training score can't tell these apart.</div>
+<div class="why" data-k="b">Not necessarily. It might have learned well. You just can't tell from the training score.</div>
+<div class="why" data-k="c">Right. This is the single most important idea in ML: <b>test on data the model has never seen.</b></div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Three piles: train, validation, test</h2>
+<p>So before training, we split the data into three separate piles, each with its own job:</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th>Set</th><th>What it's used for</th><th>Iris (60/20/20)</th></tr>
+<tr><td><b>Training set</b></td><td>the model learns its <b>parameters</b> from it (the slope of a line, the questions in a tree, the centres of clusters)</td><td>90 flowers</td></tr>
+<tr><td><b>Validation set</b></td><td>comparing models and tuning <b>hyperparameters</b></td><td>30 flowers</td></tr>
+<tr><td><b>Test set</b></td><td>locked away until the very end, used once, for an honest estimate on unseen data</td><td>30 flowers</td></tr>
+</table></div>
+<p>Two words to separate. <span class="term">Parameters</span> are the numbers the model learns by itself from the training data. <span class="term">Hyperparameters</span> are settings <b>you</b> choose before training, like “how deep may this tree grow?” or “how big is each learning step?”. You choose them by trying a few values and seeing which does best on the validation set.</p>
+<div class="analogy"><b>Picture it:</b> the training data is the textbook exercises you learn from. The validation data is the practice papers you use to decide how to revise (more flashcards? more past questions?). The test set is the real exam. If you peek at the real exam while revising, your mark no longer shows what you actually know.</div>
+<p>How to split: 60% / 20% / 20% means 60% train, 20% validation, 20% test. For Iris that's 0.6 × 150 = 90, then 30 and 30. (Week 8 adds that big datasets often use 80/10/10, because 10% of a million is still plenty to test on: see <a href="w08-7.html">W8 Lesson 7</a>.)</p>
+<div class="ask num">
+<p class="prompt">You have 200 labelled flowers and split them 60/20/20. How many go into each set?</p>
+<div class="fields">
+<label class="field">train = <input data-answer="120" data-tol="0"></label>
+<label class="field">validation = <input data-answer="40" data-tol="0"></label>
+<label class="field">test = <input data-answer="40" data-tol="0"></label>
+</div>
+<div class="hint">60% of 200 is 0.6 × 200. Do the same with 0.2 for the other two.</div>
+<div class="after">
+$$\begin{aligned} \text{train} &= 0.6 \times 200 = 120 \\ \text{validation} &= 0.2 \times 200 = 40 \\ \text{test} &= 0.2 \times 200 = 40 \end{aligned}$$
+<p>Check: 120 + 40 + 40 = 200. Every flower goes in exactly one pile.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Keeping the mix fair: stratified splits</h2>
+<p>If you shuffle the flowers and cut, luck decides how many of each species land in each pile. With bad luck the test set might get 15 Setosa and only 5 Virginica, and then it's not a fair picture of the real mix.</p>
+<p>A <span class="term">stratified</span> split fixes this. It keeps the <b>class proportions the same in every set</b>. Iris is one-third of each species, so every set is one-third of each species too.</p>
+<p>It matters most when one class is rare. Imagine a fraud dataset with 2% fraud. A random 20% test set might, by chance, contain almost no fraud at all, and then you can't measure how well you catch it. Stratifying guarantees the test set has its fair 2%.</p>
+<div class="ask num">
+<p class="prompt">Iris (50 of each species) is split 60/20/20 with stratification. How many Virginica flowers are in the test set?</p>
+<div class="fields">
+<label class="field">Virginica in test = <input data-answer="10" data-tol="0"></label>
+</div>
+<div class="hint">The test set has 30 flowers. Stratified means it keeps the one-third share of each species.</div>
+<div class="after">
+$$\begin{aligned} \text{test size} &= 0.2 \times 150 = 30 \\ \text{Virginica} &= \tfrac{1}{3} \times 30 = 10 \end{aligned}$$
+<p>Equivalently: 20% of the 50 Virginica is 10. Every species gets exactly 10 test flowers.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Why features need the same scale</h2>
+<p>Iris petal length varies over 5.9 cm (from 1.0 to 6.9), but petal width only over 2.4 cm (from 0.1 to 2.5). That looks harmless. It isn't, for any method that measures <b>distance</b>.</p>
+<p>Make it extreme to see why. Describe houses by floor area (around 50 to 200 m²) and bedrooms (1 to 5). Two houses differing by 2 bedrooms but 10 m² of area: which difference does a distance calculation notice? The 10, because it's a bigger number, even though 2 extra bedrooms is a far bigger real difference. <b>The feature with the biggest numbers dominates</b>, just because of its units.</p>
+<p>So we put features on a common scale. Who needs it?</p>
+<ul>
+<li><b>Need scaling:</b> anything based on <b>distances</b> (k-nearest neighbours, k-means, SVM, PCA) or trained by <b>gradients</b> (gradient descent, neural networks). Unscaled features make gradient descent zig-zag slowly.</li>
+<li><b>Don't need it:</b> <b>tree-based</b> models (decision trees, random forests, boosted trees) and Naive Bayes. A tree asks “is petal length ≤ 2.45?”, one feature at a time. Rescale the feature and the threshold just moves with it; the same flowers go left and right.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which of these models does <b>not</b> need feature scaling?</p>
+<div class="opts">
+<button class="opt" data-k="a">A random forest</button>
+<button class="opt" data-k="b">k-nearest neighbours</button>
+<button class="opt" data-k="c">A neural network trained with gradient descent</button>
+</div>
+<div class="why" data-k="a">Right. It's made of decision trees, which compare one feature with a threshold at a time. No distances, no gradients.</div>
+<div class="why" data-k="b">k-NN is pure distance. Without scaling, the feature with the biggest numbers decides everything.</div>
+<div class="why" data-k="c">Gradient-trained models need scaling, or training becomes slow and unstable.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Scaling method 1: standardisation</h2>
+<p>Standardisation answers one question about a value: <b>how many “typical steps” is it away from the average?</b> Two ingredients:</p>
+<ul>
+<li>the <b>mean</b>, written \(\mu\) (Greek “mu”): the average of the column;</li>
+<li>the <b>standard deviation</b>, written \(\sigma\) (Greek “sigma”, lower case): roughly the typical distance of a value from the mean. Small σ means values huddle close to the mean; big σ means they're spread out. (Refresher: <a href="w00-9.html">Maths toolkit: mean and standard deviation</a>.)</li>
+</ul>
+<p>Subtract the mean (so the average becomes 0), then divide by the standard deviation (so the spread becomes 1). The result is called a <b>z-score</b>.</p>
+<p>The first Iris flower has sepal length 5.1 cm. For sepal length, μ = 5.84 and σ = 0.83:</p>
+<div class="calc">
+$$\begin{aligned} z &= \frac{5.1 - 5.84}{0.83} \\[6pt] &= \frac{-0.74}{0.83} \\[6pt] &\approx -0.89 \end{aligned}$$
+</div>
+<p>Read it as a sentence: “this flower's sepal is 0.89 standard deviations <i>below</i> average”. Negative means below the mean, positive above. (With unrounded μ and σ it comes out −0.90.)</p>
+<div class="named"><span class="t">Standardisation (z-score)</span>
+$$z = \frac{x - \mu}{\sigma}$$
+After standardising, the column has mean 0 and standard deviation 1. Values mostly land between −3 and 3. It's the default choice, and it's less thrown by outliers than min-max.</div>
+<div class="ask num">
+<p class="prompt">Test scores have mean μ = 50 and standard deviation σ = 10. What is the z-score of a score of 65?</p>
+<div class="fields">
+<label class="field">z = <input data-answer="1.5"></label>
+</div>
+<div class="hint">Subtract the mean from 65, then divide by 10.</div>
+<div class="after">
+$$\begin{aligned} z &= \frac{65 - 50}{10} \\[6pt] &= \frac{15}{10} = 1.5 \end{aligned}$$
+<p>The score is 1.5 standard deviations above average.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Scaling method 2: min-max normalisation</h2>
+<p>Min-max asks a different question: <b>where does the value sit between the smallest and the largest?</b> The smallest value becomes 0, the largest becomes 1, and everything else lands in between.</p>
+<p>Same flower, sepal length 5.1 cm. The shortest sepal in Iris is 4.3 cm and the longest is 7.9 cm:</p>
+<div class="calc">
+$$\begin{aligned} x' &= \frac{5.1 - 4.3}{7.9 - 4.3} \\[6pt] &= \frac{0.8}{3.6} \\[6pt] &\approx 0.22 \end{aligned}$$
+</div>
+<p>“This sepal is 22% of the way from the shortest to the longest.” The top of the fraction is “how far above the minimum”, the bottom is “the whole range”.</p>
+<div class="named"><span class="t">Min-max normalisation</span>
+$$x' = \frac{x - \min}{\max - \min}$$
+Squeezes every value into [0, 1]. Good for neural nets and image pixels. Sensitive to extremes: one huge outlier becomes the max and squashes everyone else towards 0.</div>
+<div class="tbl-wrap"><table style="max-width:620px">
+<tr><th></th><th>Standardisation</th><th>Min-max</th></tr>
+<tr><td>In words</td><td>how many standard deviations from the mean</td><td>where it sits between min and max</td></tr>
+<tr><td>Result</td><td>mean 0, standard deviation 1</td><td>range [0, 1]</td></tr>
+<tr><td>Outliers</td><td>less affected (the default)</td><td>sensitive to extreme values</td></tr>
+</table></div>
+<div class="ask num">
+<p class="prompt">A column runs from a minimum of 20 to a maximum of 100. What is the min-max value of 40?</p>
+<div class="fields">
+<label class="field">x′ = <input data-answer="0.25"></label>
+</div>
+<div class="hint">Top: 40 − 20. Bottom: 100 − 20.</div>
+<div class="after">
+$$\begin{aligned} x' &= \frac{40 - 20}{100 - 20} \\[6pt] &= \frac{20}{80} = 0.25 \end{aligned}$$
+<p>40 is a quarter of the way from the minimum to the maximum.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: swapped definitions</span>Exam options often swap them: “standardisation forces values into [0, 1]” is <b>false</b> (that's min-max), and “min-max gives mean 0 and standard deviation 1” is <b>false</b> (that's standardisation).</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Data leakage: the classic mistake</h2>
+<p>Here's a subtle trap. The scaler <i>learns</i> something from data: the mean and standard deviation (or the min and max). So which data should it learn them from?</p>
+<p>If you fit the scaler on all 150 flowers before splitting, the test flowers helped decide the mean and standard deviation. A little information about the test set has <b>leaked</b> into training. The model has had a sneak peek at the exam, and its test score comes out too optimistic. This is called <span class="term">data leakage</span>.</p>
+<p>The correct order:</p>
+<ol>
+<li><b>Split first.</b></li>
+<li><b>Fit</b> the scaler on the <b>training set only</b> (learn μ and σ from it).</li>
+<li><b>Transform</b> (apply) that same scaler to the validation and test sets, without re-learning anything.</li>
+</ol>
+<p>In scikit-learn (the Python ML library used in the module) that's <code>fit_transform</code> on the training data and <code>transform</code> on the test data. A scikit-learn <code>Pipeline</code> enforces the right order automatically.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why should a StandardScaler be fitted on the training set only?</p>
+<div class="opts">
+<button class="opt" data-k="a">Because it's faster on less data</button>
+<button class="opt" data-k="b">Otherwise the test set's mean and spread leak into training, and the test score is too optimistic</button>
+<button class="opt" data-k="c">Because the test set has no features</button>
+</div>
+<div class="why" data-k="a">Speed isn't the reason. Fitting on everything would be almost as fast, and wrong.</div>
+<div class="why" data-k="b">Yes. That's data leakage: the test set must stay truly unseen, including its statistics.</div>
+<div class="why" data-k="c">The test set has the same features as the training set. It just mustn't influence anything the model learns.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Wrapping up</h2>
+<p>The data is now clean, split and scaled. Next lesson, finally, a model learns something: a straight line.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Always test on data the model has never seen.</li>
+<li>Training set → learn parameters. Validation set → compare models and tune hyperparameters. Test set → one honest final score. Iris: 60/20/20 = 90/30/30.</li>
+<li>Stratified splits keep the class proportions the same in every set.</li>
+<li>Distance- and gradient-based methods need scaling; tree-based models and Naive Bayes don't.</li>
+<li>Standardisation \(z = (x-\mu)/\sigma\) gives mean 0, SD 1. Min-max \(x' = (x-\min)/(\max-\min)\) gives [0, 1].</li>
+<li>Split first, fit the scaler on training data only, then transform the test set. Anything else is data leakage.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

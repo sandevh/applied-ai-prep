@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 2 Features, and why hand-made ones failed · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w09" data-lesson="w09-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 2 of 9 · about 12 minutes</div>
+<h1>Features, and why hand-made ones failed</h1>
+</div>
+
+<article class="lesson" data-next="w09-3.html" data-next-title="Convolution by hand">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">How do <i>you</i> know a face is a face? You don't check every pixel. You notice <b>parts</b>: two eyes, a nose, a mouth, in the right arrangement. A car: headlights, a number plate, wheels. A house: windows, a door, steps.</p>
+<p>Different objects are characterised by different <span class="term">visual features</span>: small, recognisable pieces like edges, corners, curves and textures, and the larger parts built from them. If a computer could spot the parts, it could recognise the object.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Before deep learning, who do you think decided which visual features a computer should look for?</p>
+<div class="opts">
+<button class="opt" data-k="a">The computer worked them out from the images</button>
+<button class="opt" data-k="b">Human engineers designed them by hand</button>
+<button class="opt" data-k="c">Nobody: it compared whole images pixel by pixel</button>
+</div>
+<div class="why" data-k="a">That's the deep-learning idea, and it's where this lesson ends up. For decades it wasn't possible.</div>
+<div class="why" data-k="b">Yes. Experts used their knowledge of vision to hand-design feature detectors. Only the final decision step was learned.</div>
+<div class="why" data-k="c">That was tried, and it fails badly, as step 3 shows.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The traditional pipeline</h2>
+<p>For decades, computer vision worked in three stages:</p>
+<ol>
+<li>Engineers use <b>domain knowledge</b> (expertise about how images work) to decide which visual cues matter: edges, corners, textures, shapes.</li>
+<li>They hand-design a <span class="term">feature extractor</span>: a fixed procedure that measures those cues in an image and outputs a list of numbers. Famous ones are <b>edge detectors</b>, <b>HOG</b> (histograms of oriented gradients: “which way do the edges point, and how often?”), <b>SIFT</b> and <b>SURF</b> (which find distinctive key points that survive resizing and rotation).</li>
+<li>A <b>learning algorithm</b> learns to classify using those numbers. Any classifier from Week 7 would do: a support vector machine (SVM), a decision tree, a random forest, or k-NN.</li>
+</ol>
+<p>The key point, and an exam favourite: <b>the features were not learned</b>. Humans designed them. The algorithm only learned the final classifier on top.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In the traditional pipeline (for example HOG features + an SVM), what is learned from data?</p>
+<div class="opts">
+<button class="opt" data-k="a">Both the features and the classifier</button>
+<button class="opt" data-k="b">Only the features</button>
+<button class="opt" data-k="c">Only the classifier; the features are hand-designed</button>
+</div>
+<div class="why" data-k="a">That's deep learning. In the traditional pipeline, HOG is a fixed recipe, written by people.</div>
+<div class="why" data-k="b">It's the other way round. HOG is fixed; the SVM is trained.</div>
+<div class="why" data-k="c">Right. Human-designed features, machine-learned classifier.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Why matching whole pictures fails</h2>
+<p>Here are two 9 × 9 patterns. Are they the same letter?</p>
+<div class="two">
+<pre style="margin:0;text-align:center">0 0 0 0 0 0 0 0 0
+0 1 0 0 0 0 0 1 0
+0 0 1 0 0 0 1 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 0 1 0 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 1 0 0 0 1 0 0
+0 1 0 0 0 0 0 1 0
+0 0 0 0 0 0 0 0 0</pre>
+<pre style="margin:0;text-align:center">0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 1 0 0
+0 1 0 0 0 1 0 0 0
+0 0 1 1 0 1 0 0 0
+0 0 0 0 1 0 0 0 0
+0 0 0 1 0 1 1 0 0
+0 0 0 1 0 0 0 1 0
+0 0 1 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0</pre>
+</div>
+<p>You can see both are an X; the second is just drawn a bit wonky. But compare them pixel by pixel and many of the 1s are in different places. A program that demanded an exact pixel match would say “different letters”.</p>
+<p>What the two do share are <b>local features</b>: short diagonal strokes ↘ and ↙, and a crossing in the middle. They just appear at slightly <b>different positions</b>. So the smart move is not to match the whole image, but to <b>search for small patterns anywhere in it</b>.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why do the two X's fail a pixel-by-pixel comparison but share their local features?</p>
+<div class="opts">
+<button class="opt" data-k="a">The same small strokes are there, but shifted to slightly different positions</button>
+<button class="opt" data-k="b">One of them isn't really an X</button>
+<button class="opt" data-k="c">They have different numbers of pixels</button>
+</div>
+<div class="why" data-k="a">Yes. Small shifts wreck a pixel match, but a detector that looks for “a ↘ stroke somewhere” finds it in both.</div>
+<div class="why" data-k="b">Both are X's to any human. The problem is the method, not the letters.</div>
+<div class="why" data-k="c">Both are 9 × 9 = 81 pixels.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>A small pattern is a filter</h2>
+<p>How do you describe “a ↘ stroke” to a computer? As a tiny grid of numbers, with 1s where the stroke is:</p>
+<div class="tbl-wrap"><table class="mono center" style="width:auto">
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+<p>A small grid like this is called a <span class="term">filter</span> (also called a <span class="term">kernel</span>). It's a template for one local pattern. A ↙ stroke would be the mirror image, with 1s on the other diagonal.</p>
+<div class="analogy"><b>Picture it:</b> a filter is like a small stencil of a shape. Slide the stencil across a poster and you can spot every place where the shape appears, wherever it is.</div>
+<p>Sliding a filter across an image and measuring how well it matches at each spot is called <b>convolution</b>, and you'll do it by hand in the next lesson. Classic computer vision used many hand-designed filters like this: for edges, corners, textures, and also for blurring and sharpening images.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Why hand-designed features hit a wall</h2>
+<p>The same object looks wildly different from one photo to the next. A hand-designed feature extractor has to cope with <b>all</b> of these at once:</p>
+<div class="tbl-wrap"><table style="max-width:560px">
+<tr><th>Challenge</th><th>Example</th></tr>
+<tr><td>Viewpoint variation</td><td>a cat from the front vs from above</td></tr>
+<tr><td>Scale variation</td><td>filling the frame vs a few pixels in the distance</td></tr>
+<tr><td>Lighting</td><td>the same object in sunlight vs in shadow</td></tr>
+<tr><td>Deformation</td><td>people and animals bend and change pose</td></tr>
+<tr><td>Occlusion</td><td>other objects hide part of it</td></tr>
+<tr><td>Background clutter</td><td>busy patterns make it hard to pick out</td></tr>
+<tr><td>Within-class variation</td><td>chairs come in thousands of shapes</td></tr>
+</table></div>
+<p>Try writing, by hand, a “chair detector” that works for an office chair, a beanbag and a stool, in any lighting, from any angle, half hidden behind a table. As problems grew more complex, designing robust features became extremely difficult and specific to each task. And adding more data barely helped, because the hand-made features were the bottleneck, not the classifier.</p>
+<p>The question became: <b>can we learn the features automatically from data?</b></p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Why did hand-crafted features become a bottleneck?</p>
+<div class="opts">
+<button class="opt" data-k="a">Computers became too fast for them</button>
+<button class="opt" data-k="b">Classifiers such as SVMs can't be trained</button>
+<button class="opt" data-k="c">Objects vary enormously (viewpoint, scale, lighting, occlusion and more), and designing features robust to all of that by hand is extremely hard and task-specific</button>
+</div>
+<div class="why" data-k="a">Speed wasn't the problem. Quality of the features was.</div>
+<div class="why" data-k="b">SVMs train perfectly well. They can only be as good as the features they're given.</div>
+<div class="why" data-k="c">Yes. Real-world variation overwhelmed what people could design by hand.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The deep-learning answer: learn the features too</h2>
+<div class="tbl-wrap"><table style="max-width:600px">
+<tr><th></th><th>Traditional vision</th><th>Deep learning</th></tr>
+<tr><td>Feature design</td><td>humans design the features</td><td>features are <b>learned</b></td></tr>
+<tr><td>Representation</td><td>hand-crafted descriptors</td><td>learned filters</td></tr>
+<tr><td>Training</td><td>only the classifier is learned</td><td>the <b>whole pipeline</b> is learned end-to-end</td></tr>
+</table></div>
+<p><span class="term">Deep learning</span> means neural networks with many layers that learn the feature extractor and the classifier <b>together</b>, straight from labelled images. “Learn the filters” just means the numbers inside each filter are weights, adjusted by gradient descent exactly like the weights in Week 8.</p>
+<p>The phrase <span class="term">end-to-end</span> means one system goes all the way from raw input (pixels) to output (the label), and every part of it is learned. No human-designed stage in the middle.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What does “end-to-end learning” mean for deep networks?</p>
+<div class="opts">
+<button class="opt" data-k="a">The network is trained on the first and last images only</button>
+<button class="opt" data-k="b">The feature representation and the prediction are learned together, from raw input to output</button>
+<button class="opt" data-k="c">Humans design features, then a classifier is trained</button>
+</div>
+<div class="why" data-k="a">“End” here means the two ends of the pipeline, pixels and label, not the dataset.</div>
+<div class="why" data-k="b">Right. Nothing in between is hand-designed.</div>
+<div class="why" data-k="c">That's the traditional pipeline: exactly what end-to-end replaces.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Wrapping up</h2>
+<p>The plan for the rest of the week: first learn the basic operation, convolution, by hand. Then see how a network built from convolutions (a CNN) learns its own filters.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Objects are recognised through visual features: edges, corners, textures, parts.</li>
+<li>Traditional pipeline: domain knowledge → hand-crafted feature extractor (edge detectors, HOG, SIFT, SURF) → learned classifier (SVM, tree, random forest, k-NN). Only the classifier is learned.</li>
+<li>Pixel-by-pixel matching fails; search for small local patterns anywhere instead. A small pattern is a filter (kernel).</li>
+<li>Hand-crafted features couldn't cope with viewpoint, scale, lighting, deformation, occlusion, clutter and within-class variation.</li>
+<li>Deep learning learns the features and the classifier together, end-to-end.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

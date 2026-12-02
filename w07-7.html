@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 7 Entropy, and when to stop · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 7 of 11 · about 15 minutes</div>
+<h1>Entropy, and when to stop</h1>
+</div>
+
+<article class="lesson" data-next="w07-8.html" data-next-title="Distance and nearest neighbours">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Gini isn't the only way to measure how mixed a group is. When you build a tree in scikit-learn, one of its settings is <code>criterion</code>, and it has two common choices: <code>"gini"</code> (the default) and <code>"entropy"</code>. Entropy comes from information theory, and you'll meet it in many textbooks and past papers.</p>
+<div class="box idea"><span class="t">How this fits the module</span>The lecture's worked examples use <b>Gini</b>, and the chapter only names entropy as “a similar measure”. Steps 1–6 teach entropy and information gain so you can handle them if they appear; they're not from the slides. Steps 7–8 (overfitting and the tree's settings) are from the lecture.</div>
+<p>Entropy measures mixed-up-ness as <b>surprise</b>. If a bag holds only red sweets, pulling out a red one surprises nobody. If it's half red and half green, every pick is a coin toss: maximum surprise.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Which group would you expect to have the highest entropy (most surprise per pick)?</p>
+<div class="opts">
+<button class="opt" data-k="a">10 spam, 0 not spam</button>
+<button class="opt" data-k="b">9 spam, 1 not spam</button>
+<button class="opt" data-k="c">5 spam, 5 not spam</button>
+</div>
+<div class="why" data-k="a">Every pick is spam. Zero surprise, so entropy 0.</div>
+<div class="why" data-k="b">You'd nearly always guess right. A little surprise, but not much.</div>
+<div class="why" data-k="c">Yes. A 50/50 group is as unpredictable as two classes can be. Its entropy is 1, the maximum for two classes.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>A maths refresher: log base 2</h2>
+<p>Entropy uses \(\log_2\), read “log base 2”. It answers the question: <b>“2 to the power of what gives this number?”</b></p>
+<ul>
+<li>\(\log_2 8 = 3\), because \(2^3 = 8\).</li>
+<li>\(\log_2 1 = 0\), because \(2^0 = 1\).</li>
+<li>\(\log_2 0.5 = -1\), because \(2^{-1} = \tfrac{1}{2}\).</li>
+<li>\(\log_2 0.25 = -2\), because \(2^{-2} = \tfrac{1}{4}\).</li>
+</ul>
+<p>Notice: for any proportion between 0 and 1, the log is <b>negative</b>. That's why the entropy formula has a minus sign in front: to make the answer positive.</p>
+<p>On a calculator without a log₂ button, use \(\log_2 x = \ln x \div \ln 2\). For example \(\log_2 0.75 = \ln 0.75 \div \ln 2 = -0.2877 \div 0.6931 = -0.415\). (Refresher: <a href="w00-4.html">Maths toolkit: logs</a>.)</p>
+<div class="ask num">
+<p class="prompt">What is \(\log_2 0.125\)? (Hint: 0.125 is one eighth.)</p>
+<div class="fields">
+<label class="field">log₂ 0.125 = <input data-answer="-3"></label>
+</div>
+<div class="hint">2 to the power of what gives 1/8? You know 2³ = 8.</div>
+<div class="after">
+$$\begin{aligned} 0.125 &= \tfrac{1}{8} = \tfrac{1}{2^3} = 2^{-3} \\ \log_2 0.125 &= -3 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Entropy of a group</h2>
+<p>For each class: take its proportion \(p\), multiply it by \(\log_2 p\). Add those up over all classes, then flip the sign.</p>
+<p>The same 8 emails as last lesson: 6 spam, 2 not spam, so \(p = 0.75\) and \(0.25\).</p>
+<div class="calc">
+$$\begin{aligned} H &= -\big(0.75\log_2 0.75 + 0.25\log_2 0.25\big) \\ &= -\big(0.75 \times (-0.415) \\ &\qquad + 0.25 \times (-2)\big) \\ &= -(-0.311 - 0.5) \\ &= 0.811 \end{aligned}$$
+</div>
+<p class="calc-cap">H is the usual letter for entropy. Its unit is the “bit”.</p>
+<p>Some reference values to keep in your head:</p>
+<div class="tbl-wrap"><table style="max-width:560px">
+<tr><th>Group</th><th>Entropy</th><th>Gini, for comparison</th></tr>
+<tr><td>pure (one class)</td><td>0</td><td>0</td></tr>
+<tr><td>75 / 25</td><td>0.811</td><td>0.375</td></tr>
+<tr><td>50 / 50</td><td>1 (the max for 2 classes)</td><td>0.5</td></tr>
+<tr><td>three equal classes</td><td>\(\log_2 3 \approx 1.585\)</td><td>0.667</td></tr>
+</table></div>
+<p>Same story as Gini, on a different scale: 0 for pure, biggest when the classes are evenly mixed. A pure class contributes nothing, because \(1 \times \log_2 1 = 0\) (and by convention a class with \(p = 0\) also contributes 0).</p>
+<div class="named"><span class="t">Entropy</span>
+$$H = -\sum_k p_k \log_2 p_k$$
+\(p_k\) is the fraction of the group in class k. Skip any class with \(p_k = 0\).</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: entropy with three classes</h2>
+<div class="ask num">
+<p class="prompt">A node holds 8 flowers: 2 Setosa, 2 Versicolor and 4 Virginica. What is its entropy?</p>
+<div class="fields">
+<label class="field">H = <input data-answer="1.5"></label>
+</div>
+<div class="hint">Proportions 0.25, 0.25, 0.5. You know log₂ 0.25 = −2 and log₂ 0.5 = −1.</div>
+<div class="after">
+$$\begin{aligned} H &= -\big(0.25(-2) + 0.25(-2) \\ &\qquad + 0.5(-1)\big) \\ &= -(-0.5 - 0.5 - 0.5) \\ &= 1.5 \end{aligned}$$
+<p>Less than the 1.585 of three equal classes, because Virginica dominates a little.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Information gain</h2>
+<p>With entropy, a split is scored exactly as with Gini: take the <b>weighted average of the children's entropies</b>, and see how much it dropped from the parent. That drop is called <span class="term">information gain</span>: how much the question reduced our uncertainty.</p>
+<p>Take the two questions from Lesson 6. Parent: 8 A and 8 B, so \(H = 1\).</p>
+<p><b>Question 1</b> splits into (6 A, 2 B) and (2 A, 6 B). Each child is 75/25, so each has \(H = 0.811\):</p>
+$$\begin{aligned} \text{weighted} &= \tfrac{8}{16}(0.811) + \tfrac{8}{16}(0.811) \\ &= 0.811 \\ \text{IG} &= 1 - 0.811 = 0.189 \end{aligned}$$
+<p><b>Question 2</b> splits into (8 A, 4 B) and (0 A, 4 B). The left child is 2/3 and 1/3; the right is pure:</p>
+$$\begin{aligned} H_L &= -\big(\tfrac{2}{3}\log_2\tfrac{2}{3} + \tfrac{1}{3}\log_2\tfrac{1}{3}\big) \\ &= -\big(\tfrac{2}{3}(-0.585) + \tfrac{1}{3}(-1.585)\big) \\ &= 0.918 \\ \text{weighted} &= \tfrac{12}{16}(0.918) + \tfrac{4}{16}(0) \\ &= 0.689 \\ \text{IG} &= 1 - 0.689 = 0.311 \end{aligned}$$
+<p>Question 2 has the higher information gain, so it wins, just as it did with Gini. In practice, Gini and entropy almost always choose the same split. Gini is the default because it skips the logarithms and is a little faster.</p>
+<div class="named"><span class="t">Information gain</span>
+$$\text{IG} = H_{\text{parent}} - \Big(\tfrac{n_L}{n}H_L + \tfrac{n_R}{n}H_R\Big)$$
+Pick the split with the <b>highest</b> information gain.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: information gain</h2>
+<div class="ask num">
+<p class="prompt">A parent node has 5 A and 5 B. A question splits it into (4 A, 1 B) and (1 A, 4 B). Find the entropy of each child and the information gain. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">H of each child = <input data-answer="0.722" data-tol="0.002"></label>
+<label class="field">IG = <input data-answer="0.278" data-tol="0.002"></label>
+</div>
+<div class="hint">Each child is 0.8 / 0.2. log₂ 0.8 ≈ −0.322 and log₂ 0.2 ≈ −2.322. The parent is 50/50, so its entropy is 1.</div>
+<div class="after">
+$$\begin{aligned} H_{\text{child}} &= -\big(0.8\log_2 0.8 + 0.2\log_2 0.2\big) \\ &= -\big(0.8(-0.322) + 0.2(-2.322)\big) \\ &= 0.258 + 0.464 \\ &= 0.722 \\[4pt] \text{weighted} &= \tfrac{5}{10}(0.722) + \tfrac{5}{10}(0.722) \\ &= 0.722 \\ \text{IG} &= 1 - 0.722 = 0.278 \end{aligned}$$
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: which way is “better”?</span>For impurity (Gini, entropy, weighted averages of them) <b>lower is better</b>. For gain (Gini gain, information gain) <b>higher is better</b>. They pick the same split; just read which quantity the question asks for.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>When to stop: a tree that memorises</h2>
+<p>A tree can keep asking questions until every leaf is pure. Eventually it makes a leaf for nearly every training flower, and gets <b>100% of the training data right</b>. That sounds perfect. It isn't.</p>
+<p>Deep down the tree, the questions are fitting quirks of individual flowers: “sepal width ≤ 3.05 and petal length &gt; 4.95 and…”. Those rules describe <i>these</i> flowers, noise and all, not the species in general. On new flowers they make mistakes. The tree has <b>memorised</b> rather than learned. This is <span class="term">overfitting</span>.</p>
+<p>The lecture's Iris numbers show it clearly:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>tree depth</th><th>training accuracy</th><th>test accuracy</th></tr>
+<tr><td>3</td><td>–</td><td><b>0.967</b> (best)</td></tr>
+<tr><td>5</td><td>100%</td><td>0.933</td></tr>
+</table></div>
+<p>Going deeper made training better and testing <b>worse</b>. The sign of overfitting is exactly that gap: great on training data, worse on unseen data.</p>
+<div class="analogy"><b>Picture it:</b> the student from Lesson 3 who memorised last year's paper. Their mock score was perfect; their real exam score dropped. A depth-5 tree is that student.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A tree scores 100% on its training data at depth 5, but its test accuracy drops from 0.967 (depth 3) to 0.933. What is this?</p>
+<div class="opts">
+<button class="opt" data-k="a">Underfitting</button>
+<button class="opt" data-k="b">Overfitting: the deep tree memorises the training data</button>
+<button class="opt" data-k="c">Data leakage</button>
+</div>
+<div class="why" data-k="a">Underfitting means too simple to do well even on training data. This tree is perfect on training data.</div>
+<div class="why" data-k="b">Yes. Training up, test down: it's fitting noise in the training flowers.</div>
+<div class="why" data-k="c">Leakage would make the <i>test</i> score look too good. Here the test score went down.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Reining the tree in: hyperparameters</h2>
+<p>To stop a tree memorising, we set limits <b>before training</b>. Settings you choose, rather than ones the model learns, are <b>hyperparameters</b> (Lesson 3). For a decision tree the main ones, with their scikit-learn names, are:</p>
+<ul>
+<li><code>max_depth</code>: the most levels of questions the tree may ask. Depth 3 is best for Iris.</li>
+<li><code>min_samples_split</code>: a group must have at least this many items before it may be split again.</li>
+<li><code>min_samples_leaf</code>: every leaf must keep at least this many items. (No leaves for a single odd flower.)</li>
+<li><code>criterion</code>: how “mixed up” is measured, <code>"gini"</code> (default) or <code>"entropy"</code>.</li>
+</ul>
+<p>How do you pick max_depth? Try a few values, train each on the training set, and compare their scores on the <b>validation</b> set. Never on the test set: if you choose using the test set, it's no longer unseen, and its score is no longer honest.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">You're choosing between max_depth = 2, 3, 4 and 5. Which data should decide the winner?</p>
+<div class="opts">
+<button class="opt" data-k="a">The validation set</button>
+<button class="opt" data-k="b">The training set</button>
+<button class="opt" data-k="c">The test set</button>
+</div>
+<div class="why" data-k="a">Right. Validation data is for comparing models and tuning hyperparameters.</div>
+<div class="why" data-k="b">The training score always prefers the deepest tree, which is the one that overfits.</div>
+<div class="why" data-k="c">The test set is locked away for one final, honest score. Using it to choose leaks information.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="YtebGVx-Fxw" data-title="Entropy (for data science) Clearly Explained!!!" data-by="StatQuest with Josh Starmer" data-len="17 min">Builds entropy from the idea of surprise, with the same log base 2 you just used.</div>
+<div class="video" data-yt="EuBBz3bI-aA" data-title="Machine Learning Fundamentals: Bias and Variance" data-by="StatQuest with Josh Starmer" data-len="7 min">A short picture of overfitting: a model that hugs the training points but misses new ones.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Entropy \(H = -\sum p\log_2 p\): 0 when pure, 1 for 50/50, 1.585 for three equal classes.</li>
+<li>Information gain = parent entropy − weighted child entropy. Pick the highest gain. Gini and entropy almost always agree; Gini is the default (and the lecture's).</li>
+<li>Growing a tree too deep overfits: Iris depth 5 is 100% on training but 0.933 on test; depth 3 gives the best test score, 0.967.</li>
+<li>Limit trees with hyperparameters: max_depth, min_samples_split, min_samples_leaf, criterion. Tune them on the validation set.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

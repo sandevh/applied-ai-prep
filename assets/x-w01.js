@@ -20,7 +20,7 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w01.html#history">History of AI</a></p>`,
 "w1-06": `<h5>Key idea</h5><p><b>True.</b> In 1943 McCulloch and Pitts modelled a neuron as a simple on/off unit that “fires” when a weighted combination of its binary inputs passes a threshold.</p>
 <h5>Why it matters</h5><p>That's essentially the <b>perceptron</b> you calculate by hand in Week 8 (z = Σwx + b, fire if z &gt; threshold). Modern neural networks descend from this 1943 idea.</p>
-<p class="review">Review: <a href="w01.html#history">History</a> · <a href="w08.html#perceptron">The perceptron (Week 8)</a></p>`,
+<p class="review">Review: <a href="w01.html#history">History</a> · <a href="w08-1.html">The perceptron (Week 8)</a></p>`,
 "w1-07": `<h5>Key idea</h5><p>After the expert-systems crash, AI rebuilt itself on <b>probability and statistics</b> (1990–2012). Instead of hand-written certainties, systems represented <b>uncertainty</b> explicitly and increasingly <b>learned from data</b>.</p>
 <h5>Why the others are wrong</h5><ul><li>Hand-written rules were the 1970s–80s approach that had just failed.</li><li>LLMs arrived after 2017 (transformers).</li><li>Learning systems grew in this period; they weren't abandoned.</li></ul>
 <p class="review">Review: <a href="w01.html#history">History of AI</a></p>`,
@@ -42,10 +42,10 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w01.html#subfields">Sub-fields of AI</a></p>`,
 "w1-13": `<h5>Key idea</h5><p>Ontologies (formal definitions of concepts in a domain) and semantic networks (concepts as nodes, relations as edges) are ways of <b>representing knowledge</b> so a system can reason with it. That's the <b>knowledge representation and reasoning</b> sub-field, alongside logic and probabilistic reasoning.</p>
 <h5>Connection</h5><p>Week 5 covers this sub-field (logic in depth; semantic networks and ontologies as other representation families).</p>
-<p class="review">Review: <a href="w01.html#subfields">Sub-fields</a> · <a href="w05.html#kr">Representing knowledge (Week 5)</a></p>`,
+<p class="review">Review: <a href="w01.html#subfields">Sub-fields</a> · <a href="w05-1.html">Representing knowledge (Week 5)</a></p>`,
 "w1-14": `<h5>Key idea</h5><p>The lecture lists Markov decision processes, game theory and hierarchical planning under <b>planning and decision making</b> (applications: scheduling, logistics, strategic planning).</p>
 <h5>Common mistake</h5><p>Confusing it with “uncertainty and probabilistic models”, which lists Bayesian networks and Markov <i>models</i>. A Markov <i>decision</i> process adds actions and rewards, which makes it about deciding. That's also the maths behind reinforcement learning in Week 11.</p>
-<p class="review">Review: <a href="w01.html#subfields">Sub-fields</a> · <a href="w11.html#mdp">MDPs (Week 11)</a></p>`,
+<p class="review">Review: <a href="w01.html#subfields">Sub-fields</a> · <a href="w11-3.html">MDPs (Week 11)</a></p>`,
 "w1-15": `<h5>Key idea</h5><p>A system that is superhuman at one task but can do nothing else is <b>narrow (weak) AI</b>. Every AI that exists today is narrow.</p>
 <h5>Why the others are wrong</h5><ul><li><b>Strong AI</b> is the philosophical claim that a machine genuinely <i>has</i> a mind.</li><li><b>AGI</b> means human-level ability across <i>any</i> task.</li><li>The <b>singularity</b> is a hypothetical runaway intelligence explosion.</li></ul>
 <p class="review">Review: <a href="w01.html#what-is-ai">Narrow AI, strong AI and AGI</a></p>`,
@@ -57,7 +57,7 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w01.html#recent">Recent developments</a></p>`,
 "w1-18": `<h5>Key idea</h5><p><b>AlphaZero</b> (DeepMind) learned chess, shogi and Go by <b>playing against itself</b> (self-play reinforcement learning), starting from just the rules.</p>
 <h5>Why the others are wrong</h5><ul><li><b>Deep Blue</b> (1997, chess only) used massive search plus a hand-tuned evaluation function, not self-play.</li><li><b>Chinook</b> (1994, checkers) relied on an endgame database.</li><li><b>Logic Theorist</b> proved mathematical theorems in the 1950s.</li></ul>
-<p class="review">Review: <a href="w01.html#recent">Recent developments</a> · <a href="w03.html#limits">Games in practice (Week 3)</a></p>`,
+<p class="review">Review: <a href="w01.html#recent">Recent developments</a> · <a href="w03-6.html">Games in practice (Week 3)</a></p>`,
 "w1-19": `<h5>Key idea</h5><p><b>True.</b> The lecture frames tools like GitHub Copilot, Cursor and Claude Code as making developers <b>more productive and efficient</b> rather than replacing them, and asks whether software development is “just about code”. Design, requirements and judgement remain human work.</p>
 <p class="review">Review: <a href="w01.html#recent">Recent developments</a></p>`,
 "w1-20": `<h5>Key idea</h5><p>Machine-learning models learn whatever patterns are in their training data, <b>including unfair ones</b>. Nobody has to program the bias in.</p>
@@ -72,7 +72,7 @@ Object.assign(EXPL, {
 <p class="review">Review: <a href="w01.html#hype">Golden age or another winter?</a></p>`,
 "w1-23": `<h5>Key idea</h5><p>Choosing the action with the best <b>expected outcome</b>, whether or not a human would, is <b>acting rationally</b>: the rational-agent approach of Week 4 and of most of this module.</p>
 <h5>Why the others are wrong</h5><ul><li><b>Acting humanly</b> = behaving like a person (the Turing test), mistakes included.</li><li><b>Thinking humanly</b> = modelling how human minds work.</li><li><b>Thinking rationally</b> = correct logical reasoning (“laws of thought”), which is about thought rather than action.</li></ul>
-<p class="review">Review: <a href="w01.html#what-is-ai">Four ways to think about AI</a> · <a href="w04.html#rationality">Rationality (Week 4)</a></p>`,
+<p class="review">Review: <a href="w01.html#what-is-ai">Four ways to think about AI</a> · <a href="w04-2.html">Rationality (Week 4)</a></p>`,
 "w1-24": `<h5>Key idea</h5><p>The In-Class Test is multiple choice and short answer on Blackboard, taken <b>in person</b>, <b>90 minutes</b>, covering all topics up to Week 11, and worth 50% of the module. The mock description adds that it has 30 questions.</p>
 <h5>What this means for you</h5><p>That's about 3 minutes per question. The heavy marks are calculations (trees, A*, CNF, perceptron, convolution), so practise those until they're fast.</p>
 <p class="review">Review: <a href="w01.html#module">The module and exam</a></p>`,

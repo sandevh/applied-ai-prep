@@ -1,0 +1,138 @@
+/* ============ Lessons: step-by-step teaching pages ============ */
+
+/* progress bar that sticks to the top while you work through a lesson */
+.lesson-bar{position:sticky;top:0;z-index:5;margin:0 -4px 1.4em;padding:10px 4px 10px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;font-size:.84rem;color:var(--muted)}
+.lesson-bar .track{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.lesson-bar .track>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.lesson-bar button{font-size:.8rem;padding:4px 10px}
+
+/* steps: one idea each, revealed one at a time */
+.lesson .step{display:none;padding-bottom:.4em}
+.lesson .step.on{display:block;animation:stepin .35s ease}
+.lesson .step+.step.on{border-top:1px dashed var(--line);padding-top:1.4em;margin-top:1.2em}
+@keyframes stepin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lesson .step>h2{margin-top:.2em}
+.lesson.show-all .step{display:block}
+.lesson.show-all .continue{display:none}
+
+.continue{display:flex;align-items:center;gap:12px;margin:1.4em 0 .4em}
+.continue button{font-size:.95rem;padding:9px 20px}
+.continue .wait{font-size:.84rem;color:var(--muted)}
+
+/* the "problem" that opens a lesson */
+.hook{font-size:1.08rem;color:var(--ink2);border-left:3px solid var(--warn);padding:.2em 0 .2em 1em;margin:1em 0}
+
+/* "now give it a name": the formal idea, after you've worked it out */
+.named{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--radius);padding:14px 18px;margin:1.2em 0}
+.named>.t{display:block;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.3em}
+
+/* questions inside a lesson */
+.ask{border:1px solid var(--line2);background:var(--panel);border-radius:var(--radius);padding:16px 18px;margin:1.2em 0;box-shadow:var(--shadow)}
+.ask>.t{display:block;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--purple);margin-bottom:.4em}
+.ask .prompt{margin:.2em 0 .8em}
+.ask.done{border-color:var(--ok)}
+.ask .opts{display:grid;gap:8px}
+.ask .opt{text-align:left;width:100%;padding:10px 14px;font:inherit;font-size:.96rem;line-height:1.5;background:var(--bg);border:1px solid var(--line2);border-radius:8px;cursor:pointer;color:var(--ink)}
+.ask .opt:hover{border-color:var(--accent)}
+.ask .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.ask .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ask .opt.right::after{content:"  ✓";color:var(--ok);font-weight:700}
+.ask .opt.wrong::after{content:"  ✗";color:var(--bad);font-weight:700}
+.ask.done .opt{cursor:default}
+.ask .why{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:.94rem;background:var(--code)}
+.ask .why.good{background:var(--ok-soft)}
+.ask .why.bad{background:var(--bad-soft)}
+.ask .after{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ask .hint{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:.94rem;background:var(--warn-soft)}
+.ask .hint::before{content:"Hint: ";font-weight:600;color:var(--warn)}
+.ask .note{font-size:.84rem;color:var(--muted);margin:-.4em 0 .6em}
+
+.ask .fields{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:.4em 0 .8em}
+.ask .field{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.92rem}
+.ask .field input{width:96px;font-family:var(--mono)}
+.ask .field.ok input{border-color:var(--ok);background:var(--ok-soft)}
+.ask .field.bad input{border-color:var(--bad);background:var(--bad-soft)}
+.ask .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ask .msg{font-size:.9rem;font-weight:500}
+.ask .msg.ok{color:var(--ok)}
+.ask .msg.no{color:var(--bad)}
+
+/* maths: KaTeX display blocks scroll sideways on phones instead of breaking the page */
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:.8em 0}
+.calc{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 16px;margin:1em 0;overflow-x:auto}
+.calc .katex-display{margin:.4em 0}
+.calc-cap{font-size:.86rem;color:var(--muted);margin:-.4em 0 1em}
+
+/* video card: nothing loads from YouTube until you press play */
+.video{margin:1.2em 0;border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.video .vc{display:flex;gap:14px;align-items:center;padding:12px 14px;cursor:pointer;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:0}
+.video .vc:hover{background:var(--accent-soft)}
+.video .play{flex:none;width:46px;height:46px;border-radius:50%;background:#e11d48;display:grid;place-items:center}
+.video .play::before{content:"";border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.video .vt{font-weight:600;line-height:1.35}
+.video .vm{font-size:.82rem;color:var(--muted)}
+.video .vw{font-size:.88rem;color:var(--ink2);margin-top:2px}
+.video .frame{position:relative;aspect-ratio:16/9;background:#000}
+.video .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .vlink{display:block;font-size:.8rem;padding:6px 14px;border-top:1px solid var(--line)}
+
+/* end of lesson */
+.finish{border:1px solid var(--ok);background:var(--ok-soft);border-radius:var(--radius);padding:16px 18px;margin:1.6em 0}
+.finish h3{margin:0 0 .3em}
+.finish .next{display:inline-block;margin-top:.6em}
+
+/* recap list at the end of a lesson */
+.recap{margin:1em 0;padding:0;list-style:none}
+.recap li{position:relative;padding:.35em 0 .35em 1.8em}
+.recap li::before{content:"✓";position:absolute;left:0;top:.35em;color:var(--ok);font-weight:700}
+
+/* week hub: lesson list */
+.lessons{list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+.lessons a{display:flex;gap:14px;align-items:center;padding:12px 16px;border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);color:var(--ink)}
+.lessons a:hover{border-color:var(--accent);text-decoration:none}
+.lessons .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:.9rem;background:var(--accent-soft);color:var(--accent)}
+.lessons .done .n{background:var(--ok);color:var(--bg)}
+.lessons .lt{font-weight:600;line-height:1.35}
+.lessons .ld{font-size:.86rem;color:var(--muted)}
+.lessons .lm{margin-left:auto;font-size:.8rem;color:var(--muted);white-space:nowrap}
+
+/* sidebar: lesson list under the current week */
+#sidebar .toc a.on{color:var(--accent);font-weight:600}
+#sidebar .toc a .ck{display:inline-block;width:1.2em;color:var(--ok)}
+
+/* practice generator */
+.drill{border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);padding:16px 18px;margin:1.2em 0}
+.drill h3{margin:0 0 .2em}
+.drill .dd{font-size:.88rem;color:var(--muted);margin:0 0 .8em}
+.drill .streak{font-size:.82rem;color:var(--muted);margin-left:auto}
+.drill .qbox{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:.6em 0}
+.drill .sol{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+
+@media (max-width:960px){
+  /* leave room for the fixed Menu button when the bar sticks to the top */
+  .lesson-bar{padding-left:84px;min-height:58px}
+}
+@media (max-width:700px){
+  .katex-display>.katex{font-size:.98em}
+  .calc{padding:6px 10px}
+  .ask{padding:14px}
+  .ask .field input{width:84px}
+  .lessons .lm{display:none}
+}
+@media print{
+  .lesson .step{display:block!important}
+  .continue,.lesson-bar,.video .vc{display:none}
+}
+
+/* overrides of the chapter styles inside lessons */
+.lesson .step>h2{border-top:0;padding-top:0;margin:.2em 0 .6em;font-size:1.3rem}
+.lesson .step:first-child>h2{margin-top:0}
+a.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:9px 18px;font-size:.95rem}
+a.btn.primary:hover{opacity:.88;text-decoration:none}
+.lesson-head{margin-bottom:.4em}
+.lesson-head h1{margin-bottom:.2em}
+
+/* keep KaTeX's hidden screen-reader copy inside its scrolling box, so it can't widen the page */
+.katex-display,.calc,.qbox,.sol{position:relative}
+/* to-do-list chips inside tables may wrap on narrow screens */
+.lesson .fringe,td .fringe{white-space:normal}

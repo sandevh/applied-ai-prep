@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 5 Finding the best line · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 5 of 11 · about 15 minutes</div>
+<h1>Finding the best line</h1>
+</div>
+
+<article class="lesson" data-next="w07-6.html" data-next-title="Decision trees and Gini">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You now have a way to score any line: its MSE. The Iris line \(\hat{y} = -0.357 + 0.413x\) is supposed to be the one with the <b>smallest</b> MSE. But where did −0.357 and 0.413 come from? Nobody guessed them.</p>
+<p>You can't just try every possible line. The slope could be 0.41, or 0.411, or 0.4113… there are infinitely many. We need a method that homes in on the best values directly.</p>
+<p>There are two, and both matter for the exam:</p>
+<ul>
+<li><b>A formula</b> that gives the answer in one go: ordinary least squares (OLS). Works for straight lines.</li>
+<li><b>Walking downhill</b> in small steps: gradient descent. Works for almost any model, including every neural network in Week 8.</li>
+</ul>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">For a neural network with a million weights, which of the two would you expect to use?</p>
+<div class="opts">
+<button class="opt" data-k="a">Walking downhill in small steps</button>
+<button class="opt" data-k="b">A formula that gives the answer in one go</button>
+</div>
+<div class="why" data-k="a">Yes. For most models no neat formula exists, so step-by-step improvement is the only practical way. That's why gradient descent is the workhorse of all modern ML.</div>
+<div class="why" data-k="b">It would be lovely, but for most models no such formula exists. The formula is a special luxury of straight lines.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Method 1: the least-squares formula</h2>
+<p>Using calculus (finding where the slope of the MSE bowl is zero), mathematicians derived the best line exactly. The result is called <span class="term">ordinary least squares</span> (OLS): “least squares” because it makes the sum of squared residuals as small as it can be.</p>
+<p>It uses the means of x and y, written \(\bar{x}\) and \(\bar{y}\) (“x-bar”, “y-bar”). The idea behind the slope formula, in words:</p>
+<p style="text-align:center"><b>slope = how much x and y move together ÷ how much x moves on its own</b></p>
+<p>For each point, \(x - \bar{x}\) says how far it is from the average x, and \(y - \bar{y}\) how far from the average y. If a point is above average in both, the product \((x-\bar{x})(y-\bar{y})\) is positive: they “moved together”. Adding these products over all points measures how strongly x and y rise together. Dividing by \(\sum (x-\bar{x})^2\), how spread out x is by itself, turns that into “rise per unit of x”, which is exactly a slope.</p>
+<div class="named"><span class="t">Ordinary least squares</span>
+$$\begin{aligned} \beta_1 &= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} \\[8pt] \beta_0 &= \bar{y} - \beta_1 \bar{x} \end{aligned}$$
+The second line says the best line always passes through the point \((\bar{x}, \bar{y})\), the centre of the data.</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>OLS by hand, on five flowers</h2>
+<p>Five flowers, petal length x and width y: (1.4, 0.2), (3.5, 1.0), (3.8, 1.1), (5.1, 2.0), (5.6, 2.4). Four moves.</p>
+<p><b>1. Means.</b></p>
+$$\begin{aligned} \bar{x} &= \frac{1.4 + 3.5 + 3.8 + 5.1 + 5.6}{5} \\[4pt] &= \frac{19.4}{5} = 3.88 \\[6pt] \bar{y} &= \frac{0.2 + 1.0 + 1.1 + 2.0 + 2.4}{5} \\[4pt] &= \frac{6.7}{5} = 1.34 \end{aligned}$$
+<p><b>2. Deviations.</b> Subtract the mean from each value (columns 3 and 4). <b>3. Multiply and square.</b> For each flower, multiply its two deviations, and square its x-deviation (columns 5 and 6).</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:620px">
+<tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)(y − ȳ)</th><th>(x − x̄)²</th></tr>
+<tr><td>1.4</td><td>0.2</td><td>−2.48</td><td>−1.14</td><td>2.827</td><td>6.150</td></tr>
+<tr><td>3.5</td><td>1.0</td><td>−0.38</td><td>−0.34</td><td>0.129</td><td>0.144</td></tr>
+<tr><td>3.8</td><td>1.1</td><td>−0.08</td><td>−0.24</td><td>0.019</td><td>0.006</td></tr>
+<tr><td>5.1</td><td>2.0</td><td>1.22</td><td>0.66</td><td>0.805</td><td>1.488</td></tr>
+<tr><td>5.6</td><td>2.4</td><td>1.72</td><td>1.06</td><td>1.823</td><td>2.958</td></tr>
+<tr><td colspan="4"><b>sums</b></td><td><b>5.604</b></td><td><b>10.748</b></td></tr>
+</table></div>
+<p>Read the first row: “this flower is 2.48 cm shorter than average and 1.14 cm narrower than average. Both negative, so the product is positive: it agrees with the trend.”</p>
+<p><b>4. Divide, then find the intercept.</b></p>
+<div class="calc">
+$$\begin{aligned} \beta_1 &= \frac{5.604}{10.748} \approx 0.521 \\[8pt] \beta_0 &= 1.34 - 0.521 \times 3.88 \\ &= 1.34 - 2.021 \\ &= -0.681 \end{aligned}$$
+</div>
+<p class="calc-cap">β₀ uses the slope rounded to 0.521, as in the chapter.</p>
+<p>The best line for these five flowers is \(\hat{y} = -0.681 + 0.521x\). (It differs from the 150-flower line because it only sees five flowers.)</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: OLS on four points</h2>
+<p>Points (1, 2), (2, 3), (3, 5), (4, 6). Same four moves: means, deviations, products and squares, divide.</p>
+<div class="ask num">
+<p class="prompt">Find the slope β₁ and the intercept β₀ of the least-squares line.</p>
+<div class="fields">
+<label class="field">β₁ = <input data-answer="1.4"></label>
+<label class="field">β₀ = <input data-answer="0.5"></label>
+</div>
+<div class="hint">x̄ = 2.5 and ȳ = 4. The x-deviations are −1.5, −0.5, 0.5, 1.5 and the y-deviations are −2, −1, 1, 2. Multiply pairs and add; square the x-deviations and add.</div>
+<div class="after">
+$$\begin{aligned} \bar{x} &= 10/4 = 2.5 \\ \bar{y} &= 16/4 = 4 \\[4pt] \textstyle\sum (x-\bar{x})(y-\bar{y}) &= 3 + 0.5 + 0.5 + 3 \\ &= 7 \\ \textstyle\sum (x-\bar{x})^2 &= 2.25 + 0.25 \\ &\quad + 0.25 + 2.25 = 5 \\[4pt] \beta_1 &= 7/5 = 1.4 \\ \beta_0 &= 4 - 1.4 \times 2.5 \\ &= 4 - 3.5 = 0.5 \end{aligned}$$
+<p>The line is \(\hat{y} = 0.5 + 1.4x\). Check: it passes through the centre (2.5, 4), since 0.5 + 1.4 × 2.5 = 4.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Method 2: walking downhill</h2>
+<p>Now the general method. Picture the MSE as a landscape. Every possible pair of values (β₀, β₁) is a spot on the ground, and the height there is the MSE of that line. The best line is the lowest point in the valley.</p>
+<div class="analogy"><b>Picture it:</b> you're on a hillside in thick fog and want to reach the valley floor. You can't see the valley. But you can feel which way the ground slopes under your feet. So you take a step downhill, feel again, take another step, and eventually you reach the bottom.</div>
+<p>That's <span class="term">gradient descent</span>:</p>
+<ol>
+<li><b>Start anywhere</b>, for example β₀ = 0 and β₁ = 0.</li>
+<li><b>Measure the slope</b> of the loss where you stand. This slope is called the <span class="term">gradient</span>. It points in the direction where the loss <b>rises</b> fastest.</li>
+<li><b>Take a small step the opposite way</b>, downhill.</li>
+<li><b>Repeat</b> until the loss stops going down. Then we say it has <span class="term">converged</span>.</li>
+</ol>
+<p>The step for each parameter is:</p>
+$$\beta \leftarrow \beta - \alpha \times \text{gradient}$$
+<p>Read “←” as “is replaced by”. \(\alpha\) (Greek “alpha”) is the <span class="term">learning rate</span>: how big a step to take. And the <b>minus sign</b> is the heart of it. The gradient points uphill; subtracting it moves you downhill.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">At the current β₁, the gradient is <b>negative</b> (the loss goes down as β₁ increases). What does the update do to β₁?</p>
+<div class="opts">
+<button class="opt" data-k="a">Decreases it</button>
+<button class="opt" data-k="b">Increases it</button>
+<button class="opt" data-k="c">Leaves it alone</button>
+</div>
+<div class="why" data-k="a">Watch the signs: β − α × (negative) = β + something. Subtracting a negative adds.</div>
+<div class="why" data-k="b">Yes. Minus a negative is plus, so β₁ goes up, which is the downhill direction here. The minus sign always sends you downhill, whichever way that is.</div>
+<div class="why" data-k="c">Only a gradient of exactly 0 (the very bottom) leaves it alone.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>One step of gradient descent by hand</h2>
+<p>For a line, the gradients of the MSE have a neat form. The symbol \(\partial J/\partial \beta_0\) is read “the partial derivative of J with respect to β₀”. J is the loss (MSE). It just means: <b>if I nudge β₀ a tiny bit and keep everything else fixed, how fast does the loss change?</b> (Refresher: <a href="w00-6.html">partial derivatives</a>.)</p>
+$$\begin{aligned} \frac{\partial J}{\partial \beta_0} &= \frac{2}{n}\sum (\hat{y}_i - y_i) \\[6pt] \frac{\partial J}{\partial \beta_1} &= \frac{2}{n}\sum (\hat{y}_i - y_i)\,x_i \end{aligned}$$
+<p>Notice the error here is <b>ŷ − y</b> (predicted minus real), the opposite way round from a residual. And the β₁ gradient multiplies each error by its x: points far to the right have more say over the slope.</p>
+<p>Points (1, 2), (2, 4), (3, 6). (The true line is y = 2x.) Start at β₀ = β₁ = 0, with α = 0.1.</p>
+<p><b>Predictions.</b> With both βs at 0, every prediction is 0. So the errors ŷ − y are −2, −4, −6.</p>
+<p><b>Gradients.</b> n = 3, so 2/n = 2/3:</p>
+$$\begin{aligned} \frac{\partial J}{\partial \beta_0} &= \tfrac{2}{3}(-2 - 4 - 6) \\ &= \tfrac{2}{3}(-12) = -8 \\[6pt] \frac{\partial J}{\partial \beta_1} &= \tfrac{2}{3}(-2\cdot1 - 4\cdot2 - 6\cdot3) \\ &= \tfrac{2}{3}(-28) \approx -18.667 \end{aligned}$$
+<p><b>Update.</b></p>
+<div class="calc">
+$$\begin{aligned} \beta_0 &\leftarrow 0 - 0.1 \times (-8) = 0.8 \\ \beta_1 &\leftarrow 0 - 0.1 \times (-18.667) \\ &= 1.867 \end{aligned}$$
+</div>
+<p>After one step the slope has jumped from 0 to 1.87, close to the true 2. More steps refine it. On the full Iris training data with α = 0.02, gradient descent reaches β₀ = −0.357 and β₁ = 0.413 after about 1,000 steps, <b>exactly</b> the OLS answer. (scikit-learn's <code>LinearRegression</code> simply uses the OLS formula, so it has no learning rate.)</p>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Your turn: one step</h2>
+<p>Same recipe: predictions, errors ŷ − y, two gradients, two updates.</p>
+<div class="ask num">
+<p class="prompt">Two points, (1, 3) and (2, 5). Start at β₀ = β₁ = 0 with learning rate α = 0.1. Find both gradients, then β₀ and β₁ after one step.</p>
+<div class="fields">
+<label class="field">∂J/∂β₀ = <input data-answer="-8"></label>
+<label class="field">∂J/∂β₁ = <input data-answer="-13"></label>
+<label class="field">new β₀ = <input data-answer="0.8"></label>
+<label class="field">new β₁ = <input data-answer="1.3"></label>
+</div>
+<div class="hint">Predictions are both 0, so the errors ŷ − y are −3 and −5. With n = 2, 2/n = 1. For β₁ multiply each error by its x (1 and 2) before adding.</div>
+<div class="after">
+$$\begin{aligned} \frac{\partial J}{\partial \beta_0} &= \tfrac{2}{2}(-3 - 5) = -8 \\[6pt] \frac{\partial J}{\partial \beta_1} &= \tfrac{2}{2}(-3\cdot1 - 5\cdot2) \\ &= -3 - 10 = -13 \\[6pt] \beta_0 &\leftarrow 0 - 0.1\times(-8) = 0.8 \\ \beta_1 &\leftarrow 0 - 0.1\times(-13) = 1.3 \end{aligned}$$
+<p>Both gradients were negative, so both parameters went <b>up</b>, towards the line through the points.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: the sign of the update</span>The rule subtracts: β − α × gradient. A negative gradient makes β <b>bigger</b>. Students often add instead, which walks uphill. Also check whether the question's gradient uses ŷ − y (this course) or y − ŷ: they differ by a minus sign.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Choosing the step size</h2>
+<p>The learning rate α is a <b>hyperparameter</b>: you choose it, the model doesn't learn it. And it matters enormously.</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th>Learning rate</th><th>What happens</th><th>On the hillside</th></tr>
+<tr><td>Too small (0.002)</td><td>very slow: still far from the minimum after 60 steps</td><td>baby steps; it takes forever</td></tr>
+<tr><td>About right (0.02)</td><td>fast, steady decrease to the minimum</td><td>sensible strides</td></tr>
+<tr><td>Too large (0.07)</td><td><b>overshoots</b> the minimum; the loss bounces and then explodes (<b>diverges</b>)</td><td>giant leaps that jump over the valley onto the opposite slope, higher each time</td></tr>
+</table></div>
+<p>Why would a big step go <i>up</i>? Because the gradient only tells you the slope where you're standing. Take a huge stride in that direction and you sail past the bottom and land higher up the far side. There the slope is even steeper, so the next stride is even bigger, and the loss grows without limit.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">During training, the loss swings up and down wildly and then shoots towards infinity. What should you change?</p>
+<div class="opts">
+<button class="opt" data-k="a">Lower the learning rate</button>
+<button class="opt" data-k="b">Raise the learning rate</button>
+<button class="opt" data-k="c">Use a bigger test set</button>
+</div>
+<div class="why" data-k="a">Yes. Bouncing then exploding is the signature of steps that are too big.</div>
+<div class="why" data-k="b">That makes the overshooting worse.</div>
+<div class="why" data-k="c">The test set doesn't affect training at all.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>The widget fits a line to the five flowers by gradient descent. Try each learning rate. With the biggest one, watch the line go wild and the loss explode.</p>
+<div class="widget" data-widget="gd"><span class="wt">Gradient descent on the five flowers</span><p class="small muted" style="margin:.2em 0">Left: the line and its residuals (red). Right: the loss going down.</p></div>
+<div class="video" data-yt="sDv4f4s2SB8" data-title="Gradient Descent, Step-by-Step" data-by="StatQuest with Josh Starmer" data-len="24 min">Josh Starmer fits a line one small step at a time, exactly as you just did. Watch for how the step size shrinks as the slope flattens near the bottom.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>OLS: \(\beta_1 = \sum(x-\bar{x})(y-\bar{y}) / \sum(x-\bar{x})^2\), then \(\beta_0 = \bar{y} - \beta_1\bar{x}\). The line passes through \((\bar{x},\bar{y})\).</li>
+<li>Gradient descent: start anywhere, compute the gradient, step against it, repeat until it converges. Works for almost any model.</li>
+<li>Update: \(\beta \leftarrow \beta - \alpha \times \text{gradient}\). The minus sign means downhill.</li>
+<li>For a line: \(\partial J/\partial\beta_0 = \frac{2}{n}\sum(\hat{y}-y)\) and \(\partial J/\partial\beta_1 = \frac{2}{n}\sum(\hat{y}-y)x\).</li>
+<li>Learning rate too small: slow. Too large: overshoots and diverges.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 1 What is a search problem? · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 1 of 9 · about 12 minutes</div>
+<h1>What is a search problem?</h1>
+</div>
+
+<article class="lesson" data-next="w02-2.html" data-next-title="The to-do list and breadth-first search">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You're on holiday in <b>Arad</b>, a city in Romania. Your flight home leaves tomorrow from <b>Bucharest</b>. You have a paper map with the cities, the roads between them, and each road's length in kilometres. Which way do you drive?</p>
+<figure class="fig"><img src="img/romania.png" alt="Romania road map with road lengths, and a table of straight-line distances to Bucharest" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:600px"><figcaption>The map we use all week. Numbers on the roads are kilometres. Ignore the table on the right for now; it comes back in Lesson 7.</figcaption></figure>
+<p>You'd probably glance at the map, notice that Bucharest is to the south-east, and trace a few routes with your finger. You use your eyes and your sense of direction, and the answer seems almost obvious.</p>
+<p>A computer has neither. It can't “see” that Bucharest is south-east. All it can do is look at one city at a time and ask: <i>which roads leave from here, and where do they go?</i> So it has to <b>try possibilities in an organised way</b>: drive to a neighbouring city, look at <i>its</i> neighbours, and so on, until it stumbles on Bucharest. That organised trying is what AI calls <span class="term">search</span>.</p>
+<p>Route-finding is only the example. The same idea solves puzzles (the 8-puzzle, a Rubik's cube), plans robot movements, schedules deliveries and plays games (next week). Anything where you <b>start somewhere, can take actions, and want to reach a goal</b> is a search problem.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">A computer is given the Romania map as a list of roads. What's the most realistic way for it to find a route?</p>
+<div class="opts">
+<button class="opt" data-k="a">Look at the picture and spot the route, like you do</button>
+<button class="opt" data-k="b">Pick roads at random until it arrives</button>
+<button class="opt" data-k="c">Start at Arad and systematically try roads, keeping track of where it has been and what it still has to try</button>
+</div>
+<div class="why" data-k="a">That's what you do, but a computer has no eyes and no sense of direction. It only has the list of roads.</div>
+<div class="why" data-k="b">Random driving might arrive eventually, but it could take forever and wouldn't know whether the route is any good.</div>
+<div class="why" data-k="c">Yes. That's search. The whole of this week is about different ways of deciding <i>which</i> possibility to try next.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Describing the problem precisely</h2>
+<p>Before a computer can search, we have to describe the problem in a form it can use. It turns out four ingredients are always enough. Here they are, with the Romania example:</p>
+<ol class="steps">
+<li><b>Initial state</b>: where we start. Here: <i>in Arad</i>. A <span class="term">state</span> is simply a description of the situation. For route-finding, the state is just “which city am I in”.</li>
+<li><b>Actions</b> (also called the <span class="term">successor function</span>): what we can do in a state, and where each action leads. From Arad we can drive to Zerind, Sibiu or Timisoara. Written formally, S(Arad) = {(go to Zerind, Zerind), (go to Sibiu, Sibiu), (go to Timisoara, Timisoara)}: a list of (action, resulting state) pairs.</li>
+<li><b>Goal test</b>: how do we know we've finished? Here: <i>is the current city Bucharest?</i></li>
+<li><b>Path cost</b>: how good is a route? Here: total kilometres. Each road has a <span class="term">step cost</span> (Arad → Sibiu costs 140), and the path cost is the sum of the step costs along the route.</li>
+</ol>
+<div class="analogy"><b>Picture it:</b> it's like the rules of a board game. Where do the pieces start (initial state)? What moves are allowed (actions)? How do you win (goal test)? How is the score counted (path cost)? Once those four things are written down, anyone, or any program, can play.</div>
+<p>Notice what we left out: the scenery, the weather, the colour of your car. Describing a problem means keeping only what matters for the decision. A state here is just a city name, nothing more.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">You're solving a sliding-tile puzzle: 8 numbered tiles in a 3×3 frame with one gap. Which of these is the <b>goal test</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">Slide a tile next to the gap into the gap</button>
+<button class="opt" data-k="b">Are the tiles in the order 1 to 8?</button>
+<button class="opt" data-k="c">Each slide costs 1</button>
+<button class="opt" data-k="d">The jumbled arrangement you were given</button>
+</div>
+<div class="why" data-k="a">That's an <b>action</b>: something you can do in a state.</div>
+<div class="why" data-k="b">Right. The goal test is a yes/no question you ask about a state: “have I finished?”</div>
+<div class="why" data-k="c">That's the <b>step cost</b>. Adding them up gives the path cost.</div>
+<div class="why" data-k="d">That's the <b>initial state</b>: where you start.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Solutions, and the best solution</h2>
+<p>A <span class="term">solution</span> is a sequence of actions that takes you from the initial state to a goal state. For example: Arad → Sibiu → Fagaras → Bucharest. Any route that ends in Bucharest is a solution.</p>
+<p>But some solutions are better than others. An <span class="term">optimal solution</span> is the one with the <b>lowest path cost</b>. Several routes reach Bucharest, but only one is the shortest. Finding <i>a</i> route is one job; finding the <i>best</i> route is a harder one, and the algorithms this week differ in which of those jobs they promise to do.</p>
+<p>To work out a path cost, read the road lengths off the map one road at a time and add them up. Let's do it for two routes.</p>
+<div class="ask num">
+<p class="prompt">Use the map. What is the path cost of Route 1: Arad → Sibiu → Fagaras → Bucharest? And of Route 2: Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest?</p>
+<div class="fields">
+<label class="field">Route 1 = <input data-answer="450" data-tol="0"></label>
+<label class="field">Route 2 = <input data-answer="418" data-tol="0"></label>
+</div>
+<div class="hint">Route 1 uses the roads 140, 99 and 211. Route 2 uses 140, 80, 97 and 101.</div>
+<div class="after">
+$$\begin{aligned} \text{Route 1} &= 140 + 99 + 211 \\ &= 450 \\[6pt] \text{Route 2} &= 140 + 80 + 97 + 101 \\ &= 418 \end{aligned}$$
+<p>Route 2 is cheaper, <b>even though it passes through more cities</b>. Keep these two numbers in mind: 450 and 418 come up again and again this week. An algorithm that counts cities instead of kilometres would pick the worse route.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>From a map to a search tree</h2>
+<p>All the cities together, plus the roads between them, form the <span class="term">state space</span>: every situation you could possibly be in, and how they connect. The map <i>is</i> the state space.</p>
+<p>The computer explores the state space by building a <span class="term">search tree</span>. Put the start (Arad) at the top. Underneath, draw one branch for each action available from Arad. Then under each of those cities, draw a branch for each of <i>its</i> actions, and so on. Each box in the tree is a possible “where could I be after these moves?”.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" style="max-width:680px;font-family:var(--font)" font-size="13" role="img" aria-label="Search tree: Arad at the top with children Zerind, Sibiu, Timisoara; Sibiu has children Arad, Fagaras, Oradea, Rimnicu Vilcea">
+<g stroke="var(--line2)" stroke-width="1.5">
+<line x1="340" y1="40" x2="130" y2="110"/><line x1="340" y1="40" x2="340" y2="110"/><line x1="340" y1="40" x2="550" y2="110"/>
+<line x1="340" y1="120" x2="190" y2="200"/><line x1="340" y1="120" x2="290" y2="200"/><line x1="340" y1="120" x2="390" y2="200"/><line x1="340" y1="120" x2="500" y2="200"/>
+</g>
+<g fill="var(--ink)" text-anchor="middle">
+<rect x="300" y="22" width="80" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="340" y="41" font-weight="600">Arad</text>
+<rect x="90" y="102" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="130" y="121">Zerind</text>
+<rect x="300" y="102" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="340" y="121">Sibiu</text>
+<rect x="505" y="102" width="90" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="550" y="121">Timisoara</text>
+<rect x="150" y="190" width="80" height="28" rx="14" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="209">Arad</text>
+<rect x="250" y="190" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="290" y="209">Fagaras</text>
+<rect x="350" y="190" width="80" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="390" y="209">Oradea</text>
+<rect x="445" y="190" width="110" height="28" rx="14" fill="var(--panel)" stroke="var(--line2)"/><text x="500" y="209">Rimnicu Vilcea</text>
+</g>
+<g font-size="11" fill="var(--muted)"><text x="225" y="70">75</text><text x="348" y="80">140</text><text x="455" y="70">118</text><text x="245" y="165">140</text><text x="300" y="165">99</text><text x="375" y="165">151</text><text x="440" y="165">80</text></g>
+</svg><figcaption>The first two levels of the search tree from Arad. Expanding Sibiu produces Arad again (red): driving back the way you came is a legal action.</figcaption></figure>
+<p>Look at the red box: <b>Arad appears twice</b>. Once at the top, and again under Sibiu, because from Sibiu you can drive back to Arad. Nothing in the rules forbids it.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">The map has 20 cities. How many boxes could the search tree have?</p>
+<div class="opts">
+<button class="opt" data-k="a">Exactly 20, one per city</button>
+<button class="opt" data-k="b">At most 20 × 20 = 400</button>
+<button class="opt" data-k="c">Infinitely many</button>
+</div>
+<div class="why" data-k="a">The tree already has Arad twice after two levels, so it isn't one box per city.</div>
+<div class="why" data-k="b">There's no such limit. Keep going down the tree and it never stops.</div>
+<div class="why" data-k="c">Yes. You can drive Arad → Sibiu → Arad → Sibiu… forever, and every lap adds more boxes. A finite map can give an infinite tree. Some algorithms get trapped in exactly these loops (Lesson 3).</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>States and nodes are different things</h2>
+<p>Because the same city can appear in many places in the tree, we need two different words. This distinction sounds fussy, but the exam likes it.</p>
+<ul>
+<li>A <span class="term">state</span> is a situation in the world: “being in Arad”. There is only one Arad.</li>
+<li>A <span class="term">node</span> is one box in the search tree. It records the state <b>plus how we got there</b>: its <b>parent</b> node (the box we came from), the <b>action</b> taken, its <b>depth</b> (how many steps from the start) and the <b>path cost so far</b>.</li>
+</ul>
+<p>The path cost so far gets its own symbol, <b>g(n)</b>. Read it aloud as “g of n”: n is the node, and g(n) is the total cost of the route from the start to that node. You'll use g constantly from Lesson 6 on.</p>
+<div class="analogy"><b>Picture it:</b> a state is a <b>place</b>, and a node is a <b>travel-diary entry</b>: “I'm in Arad, I got here from Sibiu, it's my 2nd stop, and I've driven 280 km so far.” Two diary entries can be about the same place but describe different journeys. The place itself has no “previous stop” and no “kilometres so far”; only the diary entry does.</div>
+<p>Let's fill in a diary entry. In the tree above, find the Fagaras box. Its parent is Sibiu, and Sibiu's parent is Arad, the start. The depth counts the roads taken (the start has depth 0), and g adds up their lengths.</p>
+<div class="ask num">
+<p class="prompt">For the node “Fagaras, reached by Arad → Sibiu → Fagaras”, what are its depth and its path cost g?</p>
+<div class="fields">
+<label class="field">depth = <input data-answer="2" data-tol="0"></label>
+<label class="field">g = <input data-answer="239" data-tol="0"></label>
+</div>
+<div class="hint">Two roads were taken. Their lengths are 140 (Arad → Sibiu) and 99 (Sibiu → Fagaras).</div>
+<div class="after">
+$$\begin{aligned} \text{depth} &= 2 \text{ roads} \\ g &= 140 + 99 \\ &= 239 \end{aligned}$$
+<p>So this node stores: state Fagaras, parent Sibiu, action “drive to Fagaras”, depth 2, g = 239. The <b>state</b> Fagaras stores none of that; it's just the city.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The exam version</h2>
+<p>The lecture slides put it in one line: “states do not have parents, children, depth, or path cost”. Those belong to nodes. Exam questions like to swap the two words and see if you notice.</p>
+<div class="box exam"><span class="t">In the exam</span>A true/false question may say a <b>state</b> stores its parent, depth and path cost. That is <b>false</b>: a <b>node</b> stores them. (This is question w2-02 in the Week 2 bank.)</div>
+<p>Why does the difference matter in practice? Remember the two Arad boxes. The top one has depth 0 and g = 0. The one under Sibiu has depth 2 and g = 140 + 140 = 280. Same state, two different nodes, two different histories. An algorithm that only remembered states couldn't tell those two journeys apart.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“A node is a box in the search tree; it contains a state plus its parent, action, depth and path cost.” True or false?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">True. That's exactly the definition. The state is just one part of the node.</div>
+<div class="why" data-k="b">It's true. You may be thinking of the opposite statement: a <i>state</i> doesn't store those things.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Where we go from here</h2>
+<p>You now have the vocabulary every search algorithm uses. What you <i>don't</i> have yet is a way to decide which part of the tree to build next. The tree is infinite, so the computer can't draw it all. It has to choose: which box do I grow next?</p>
+<p>That single choice is the difference between every algorithm this week. Lesson 2 gives you the loop that all of them share, and the first and simplest choice rule: breadth-first.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A search problem has four ingredients: <b>initial state</b>, <b>actions</b> (successor function), <b>goal test</b>, <b>path cost</b> (the sum of step costs).</li>
+<li>A <b>solution</b> reaches the goal; the <b>optimal</b> solution has the lowest path cost. Arad to Bucharest: 450 via Fagaras, <b>418</b> via Rimnicu Vilcea and Pitesti.</li>
+<li>The search tree can be infinite even when the map is finite, because you can drive in circles.</li>
+<li>A <b>state</b> is a situation. A <b>node</b> is a tree box: state + parent + action + depth + path cost g(n). States have no parent, depth or cost.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

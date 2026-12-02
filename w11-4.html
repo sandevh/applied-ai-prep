@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 4 Q-learning: one update by hand · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 4 of 8 · about 15 minutes</div>
+<h1>Q-learning: one update by hand</h1>
+</div>
+
+<article class="lesson" data-next="w11-5.html" data-next-title="Watching values spread">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Last lesson we computed Q-values by knowing everything: the rewards, the slip probabilities, the values of every neighbour. A real agent dropped into a new world knows none of that. All it can do is act and see what happens. How can it ever work out the Q-values?</p>
+<p>Here's Q-learning's answer. Keep a table of <b>guesses</b> for every Q(s, a), all starting at 0. Every time the agent takes one action and sees one reward and one new state, use that single experience to <b>improve one guess a little</b>. Do this thousands of times and the guesses become accurate.</p>
+<p>The question for this lesson is: improve it <i>how</i>, exactly?</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">After one experience suggests a new value for Q(s, a), what should the agent do with its old guess?</p>
+<div class="opts">
+<button class="opt" data-k="a">Throw it away and use the new value</button>
+<button class="opt" data-k="b">Move the old guess part of the way towards the new value</button>
+<button class="opt" data-k="c">Ignore the new value until it has seen many more</button>
+</div>
+<div class="why" data-k="a">One experience can be a fluke (you slipped this time, or got lucky). Throwing away everything learned so far makes the table jump about.</div>
+<div class="why" data-k="b">Right. Nudge, don't jump, just like the perceptron in Week 8. How far to nudge is a setting called α.</div>
+<div class="why" data-k="c">Then it would never learn anything. Each experience should count a little.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The Q-table</h2>
+<p>Q-learning stores its guesses in a <span class="term">Q-table</span>: <b>one row per state, one column per action</b>. Each cell holds the current guess for Q(s, a). At the start every cell is 0, because the agent knows nothing yet.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>state</th><th>Left</th><th>Right</th></tr>
+<tr><td>A</td><td>0</td><td>0</td></tr>
+<tr><td>B</td><td>0</td><td>0</td></tr>
+</table></div>
+<p>Read a cell as a sentence: “my current guess for how good it is to go Right from A is 0”. Learning means changing these numbers, one cell at a time, as experiences come in.</p>
+<p>Each update follows three parts: <b>target</b>, <b>surprise</b>, <b>nudge</b>. We'll build them with the example from the Week 7 lecture. The agent is in state \(s\), its current guess is <b>Q(s, a) = 2</b>, it takes action \(a\), receives reward <b>r = 5</b>, and lands in state \(s'\), where the best Q-value in that row is <b>10</b>. We'll use γ = 0.9.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Part 1: the target</h2>
+<p>First question: <b>based on this one experience, what does Q(s, a) look like it should be?</b> Use the Bellman idea from Lesson 3: reward now, plus the discounted value of the best thing you can do from where you landed.</p>
+<div class="calc">
+$$\begin{aligned} \text{target} &= r + \gamma \max_{a'} Q(s', a') \\ &= 5 + 0.9\times10 \\ &= 14 \end{aligned}$$
+</div>
+<p class="calc-cap">Line 1: the Bellman target. Line 2: reward 5, plus 0.9 times the best Q in the new state's row. Line 3: the target.</p>
+<p>Why the <b>max</b>? Because Q(s, a) means “do a, then act well afterwards”. Acting well from \(s'\) means taking its best action, so we use the biggest value in \(s'\)'s row. The agent finds it just by reading its own table: no knowledge of the world needed.</p>
+<div class="analogy"><b>Picture it:</b> you guessed your commute takes 20 minutes. Today you've driven half of it in 12 minutes, and your sat-nav (your own past experience) says the rest usually takes 10. So today suggests 12 + 10 = 22. That's the target: what this one experience points to.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Part 2: how surprised are we?</h2>
+<p>Next: compare the target with the old guess.</p>
+<div class="calc">
+$$\begin{aligned} \text{surprise} &= \text{target} - Q(s, a) \\ &= 14 - 2 \\ &= 12 \end{aligned}$$
+</div>
+<p>This difference has a name: the <span class="term">temporal-difference error</span> (TD error). “Temporal difference” because it's the difference between what we predicted earlier and what we see one step later.</p>
+<ul>
+<li><b>Positive</b> surprise (like +12): things went better than expected, so the guess should go <b>up</b>.</li>
+<li><b>Negative</b> surprise: worse than expected, so the guess should go <b>down</b>.</li>
+<li><b>Zero</b> surprise: the guess was spot on; leave it alone.</li>
+</ul>
+<p>Here the old guess of 2 was far too pessimistic. This experience suggests 14.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Part 3: nudge part of the way (α)</h2>
+<p>Finally, move the old guess a <b>fraction</b> of the way towards the target. The fraction is the <span class="term">learning rate</span>, written α (the Greek letter “alpha”), between 0 and 1. Here α = 0.5, so we move halfway.</p>
+<div class="calc">
+$$\begin{aligned} Q(s, a) &\leftarrow 2 + 0.5\times12 \\ &= 2 + 6 \\ &= 8 \end{aligned}$$
+</div>
+<p>The arrow ← means “becomes”: the cell's new value is 8. It moved from 2 halfway towards 14.</p>
+<p>Now the formula. Every symbol is something you've just used:</p>
+<div class="named"><span class="t">The Q-learning update</span>
+$$\begin{aligned} Q(s, a) \leftarrow\ & Q(s, a) + \alpha\,\big[\, r \\ &+ \gamma \max_{a'} Q(s', a') \\ &- Q(s, a) \,\big] \end{aligned}$$
+Inside the bracket: <b>target</b> (\(r + \gamma \max Q(s', a')\)) minus <b>old guess</b> = the surprise. Multiply by α and add it to the old guess. α = learning rate (how far to move). γ = discount (how much the future counts).</div>
+<div class="box exam"><span class="t">In the exam</span>This is the Week 7 lecture's worked example: Q(s, a) = 2, r = 5, best next value 10, α = 0.5, γ = 0.9. Target 14, surprise 12, new Q = <b>8</b>.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What would α = 0 and α = 1 do?</p>
+<div class="opts">
+<button class="opt" data-k="a">α = 0: copy the target exactly. α = 1: never change</button>
+<button class="opt" data-k="b">Both stop the agent exploring</button>
+<button class="opt" data-k="c">α = 0: never learn (Q never changes). α = 1: replace the old guess with the latest target</button>
+</div>
+<div class="why" data-k="a">Backwards. α multiplies the surprise: 0 × anything = 0, so nothing changes.</div>
+<div class="why" data-k="b">α is about learning speed. Exploring is controlled by ε (Lesson 6).</div>
+<div class="why" data-k="c">Right. α = 1 is fast but noisy in a random world, because one fluke experience overwrites everything.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: an update with a step cost</h2>
+<p>Many tasks give a small <b>negative</b> reward, like −1, for every move. It's called a <span class="term">step cost</span>, and it makes wandering expensive, so the agent learns <i>short</i> routes, not just any route.</p>
+<p>Current guess Q(s, a) = 3. The agent moves, gets r = −1, and lands in \(s'\), whose best Q-value is 6. Settings: α = 0.1, γ = 0.9. Do the three parts in order.</p>
+<div class="ask num">
+<p class="prompt">Find the target, then the new Q(s, a).</p>
+<div class="fields">
+<label class="field">target = <input data-answer="4.4"></label>
+<label class="field">new Q(s, a) = <input data-answer="3.14"></label>
+</div>
+<div class="hint">Target = −1 + 0.9 × 6. Surprise = target − 3. New Q = 3 + 0.1 × surprise.</div>
+<div class="after">
+$$\begin{aligned} \text{target} &= -1 + 0.9\times6 \\ &= -1 + 5.4 = 4.4 \\ \text{surprise} &= 4.4 - 3 = 1.4 \\ Q(s,a) &\leftarrow 3 + 0.1\times1.4 \\ &= 3 + 0.14 = 3.14 \end{aligned}$$
+<p>With a small α like 0.1, each update only moves the guess a little (here by 0.14), even when the surprise is sizeable.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Terminal states have no future</h2>
+<p>Some moves end the episode: reaching the goal, falling into a pit. The state you land in is called <span class="term">terminal</span>. After it there's no next action and no future reward, so the target is <b>just r</b>. Don't add γ × anything.</p>
+<p>Example: Q(B, Right) = 5. Moving Right from B enters the Goal: reward +10, episode over. α = 0.5, γ = 0.9.</p>
+<div class="ask num">
+<p class="prompt">What is the new Q(B, Right)?</p>
+<div class="fields">
+<label class="field">new Q(B, Right) = <input data-answer="7.5"></label>
+</div>
+<div class="hint">The Goal is terminal, so target = 10. Then 5 + 0.5 × (10 − 5).</div>
+<div class="after">
+$$\begin{aligned} \text{target} &= 10 \quad (\text{terminal: no future}) \\ Q(B,\text{Right}) &\leftarrow 5 + 0.5\times(10 - 5) \\ &= 5 + 2.5 = 7.5 \end{aligned}$$
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: adding a future that doesn't exist</span>If the move ends the episode, the target is r. Writing 10 + 0.9 × (something) here is the classic slip. Check the question for words like “terminal”, “goal”, “episode ends”.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Two updates in a row: order matters</h2>
+<p>An agent makes two moves in one episode: A → B, then B → Goal. α = 0.5, γ = 0.9. The table before the episode: Q(A, Right) = 0, Q(B, Left) = 2, Q(B, Right) = 5. Each move costs −1, except entering the Goal, which gives +10 and ends the episode.</p>
+<p>Updates happen <b>in the order the agent moved</b>. So the first update (for A) uses B's values <b>as they are right now</b>, before B's own update.</p>
+<div class="ask num">
+<p class="prompt">First move: A → B with r = −1. What is the new Q(A, Right)?</p>
+<div class="fields">
+<label class="field">new Q(A, Right) = <input data-answer="1.75"></label>
+</div>
+<div class="hint">Best value in B's row right now is max(2, 5) = 5. Target = −1 + 0.9 × 5.</div>
+<div class="after">
+$$\begin{aligned} \text{target} &= -1 + 0.9\times\max(2, 5) \\ &= -1 + 4.5 = 3.5 \\ Q(A,\text{Right}) &\leftarrow 0 + 0.5\times(3.5 - 0) \\ &= 1.75 \end{aligned}$$
+<p>Then the second move, B → Goal, is the terminal update from step 7: Q(B, Right) becomes 7.5. Step 1 used the <b>old</b> Q(B, Right) = 5, because that update happened first.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: α or γ?</span>γ (gamma, discount) says how much the <b>future</b> is worth compared with now: it's part of the problem. α (alpha, learning rate) says how far each update <b>moves</b> the guess: it's a setting of the learning algorithm. γ goes inside the target; α multiplies the surprise.</div>
+<div class="video" data-yt="qhRNvCVVJaA" data-title="Q-Learning Explained - A Reinforcement Learning Technique" data-by="deeplizard" data-len="9 min">Introduces the Q-table and the idea of updating it from experience. Watch for the table starting at all zeros, exactly as here.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Q-table: one row per state, one column per action, all 0 at the start.</li>
+<li>Three parts: <b>target</b> = r + γ × max Q(s′, ·); <b>surprise</b> = target − old Q; <b>new Q</b> = old Q + α × surprise.</li>
+<li>Week 7 example: 2, r = 5, max 10, α = 0.5, γ = 0.9 → target 14, surprise 12, new Q = 8.</li>
+<li><b>Terminal</b> move: target = r, no γ term. Step costs (r = −1) push the agent towards short routes.</li>
+<li>Do updates in the order the agent moved, using the table as it is at that moment. α ≠ γ.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 5 Watching values spread · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/w11-lesson.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 5 of 8 · about 15 minutes</div>
+<h1>Watching values spread, and reading a Q-table</h1>
+</div>
+
+<article class="lesson" data-next="w11-6.html" data-next-title="Explore or exploit?">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A corridor of three states, S1 → S2 → S3 → Goal. The only reward is at the very end: moving Right from S3 into the Goal gives <b>+10</b> and ends the episode. Every other move gives 0. The agent starts at S1 every time and walks Right. All Q-values start at 0.</p>
+<p>This is the delayed-reward problem from Lesson 1 in miniature. When the agent is in S1, the reward is three moves away. How will S1 ever find out that going Right is a good idea? Let's run Q-learning by hand and watch. Settings: <b>α = 0.5, γ = 0.9</b>. We track Q(S1, Right), Q(S2, Right) and Q(S3, Right), written Q(S1), Q(S2), Q(S3) for short.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">After the first episode (one walk from S1 to the Goal), which Q-values have changed from 0?</p>
+<div class="opts">
+<button class="opt" data-k="a">All three</button>
+<button class="opt" data-k="b">Only Q(S3), the one next to the Goal</button>
+<button class="opt" data-k="c">None of them</button>
+</div>
+<div class="why" data-k="a">S1 and S2 see reward 0 and land on states whose Q is still 0, so their targets are 0.</div>
+<div class="why" data-k="b">Right. Only the move that actually received the +10 learns anything on the first walk. Let's check by hand.</div>
+<div class="why" data-k="c">The last move gets +10, which is a big surprise compared with 0.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Episode 1</h2>
+<p>Three moves, three updates, in order. Each one: target = r + γ × (Q of the next state), then new Q = old + α × (target − old).</p>
+<div class="calc">
+$$\begin{aligned} S1\to S2:\ \text{target} &= 0 + 0.9\times0 = 0 \\ Q(S1) &= 0 + 0.5\times(0-0) = 0 \\[6pt] S2\to S3:\ \text{target} &= 0 + 0.9\times0 = 0 \\ Q(S2) &= 0 + 0.5\times(0-0) = 0 \\[6pt] S3\to \text{Goal}:\ \text{target} &= 10 \\ Q(S3) &= 0 + 0.5\times(10-0) = 5 \end{aligned}$$
+</div>
+<p class="calc-cap">The Goal is terminal, so its target is just r = 10 (Lesson 4).</p>
+<p>After episode 1: Q(S1) = 0, Q(S2) = 0, <b>Q(S3) = 5</b>. Only the last state learned anything. S2 had no way of knowing yet: when it updated, Q(S3) was still 0.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Episode 2: the value leaks back one step</h2>
+<p>Walk again from S1. Now the table isn't all zeros: Q(S3) = 5. Watch what that does to S2's update.</p>
+<div class="ask num">
+<p class="prompt">Do episode 2's three updates. What are Q(S2) and Q(S3) afterwards?</p>
+<div class="fields">
+<label class="field">Q(S2) = <input data-answer="2.25"></label>
+<label class="field">Q(S3) = <input data-answer="7.5"></label>
+</div>
+<div class="hint">S1→S2 still gives 0 (Q(S2) is 0). S2→S3: target = 0 + 0.9 × 5. S3→Goal: target = 10, old Q(S3) = 5.</div>
+<div class="after">
+$$\begin{aligned} S1\to S2:\ \text{target} &= 0 + 0.9\times0 = 0 \\ Q(S1) &= 0 \\[6pt] S2\to S3:\ \text{target} &= 0 + 0.9\times5 = 4.5 \\ Q(S2) &= 0 + 0.5\times(4.5-0) \\ &= 2.25 \\[6pt] S3\to \text{Goal}:\ \text{target} &= 10 \\ Q(S3) &= 5 + 0.5\times(10-5) \\ &= 7.5 \end{aligned}$$
+<p>The value has spread back one step: S2 now “knows” that going Right leads somewhere good.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Episode 3: the start state finds out</h2>
+<p>Table going in: Q(S1) = 0, Q(S2) = 2.25, Q(S3) = 7.5. Same three updates.</p>
+<div class="ask num">
+<p class="prompt">After episode 3, what are Q(S1), Q(S2) and Q(S3)?</p>
+<div class="fields">
+<label class="field">Q(S1) = <input data-answer="1.0125"></label>
+<label class="field">Q(S2) = <input data-answer="4.5"></label>
+<label class="field">Q(S3) = <input data-answer="8.75"></label>
+</div>
+<div class="hint">S1: target = 0.9 × 2.25. S2: target = 0.9 × 7.5 (S3's value before its own update this episode). S3: target 10, old 7.5.</div>
+<div class="after">
+$$\begin{aligned} \text{target}_{S1} &= 0.9\times2.25 = 2.025 \\ Q(S1) &= 0 + 0.5\times2.025 \\ &= 1.0125 \approx 1.01 \\[6pt] \text{target}_{S2} &= 0.9\times7.5 = 6.75 \\ Q(S2) &= 2.25 + 0.5\times(6.75-2.25) \\ &= 2.25 + 0.5\times4.5 = 4.5 \\[6pt] \text{target}_{S3} &= 10 \\ Q(S3) &= 7.5 + 0.5\times(10-7.5) \\ &= 8.75 \end{aligned}$$
+<p class="calc-cap">target<sub>S1</sub> is the target for the move S1 → S2, and so on. Each uses the next state's value from the start of this episode.</p>
+<p>Now even the start state has a positive value for going Right.</p>
+</div>
+</div>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>after episode</th><th>Q(S1)</th><th>Q(S2)</th><th>Q(S3)</th></tr>
+<tr><td>0 (start)</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>5</td></tr>
+<tr><td>2</td><td>0</td><td>2.25</td><td>7.5</td></tr>
+<tr><td>3</td><td>1.01</td><td>4.5</td><td>8.75</td></tr>
+</table></div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Where does it end up?</h2>
+<p>Keep running episodes and the values keep creeping up until they stop changing (they <b>converge</b>). At that point every update has zero surprise: each Q equals its own target exactly.</p>
+<p>So work backwards using “Q = target”. Q(S3)'s target is always 10, so Q(S3) → 10. Then Q(S2) = 0 + 0.9 × Q(S3).</p>
+<div class="ask num">
+<p class="prompt">What does Q(S1, Right) converge to?</p>
+<div class="fields">
+<label class="field">Q(S1) → <input data-answer="8.1"></label>
+</div>
+<div class="hint">Q(S3) → 10. Q(S2) → 0.9 × 10. Q(S1) → 0.9 × Q(S2).</div>
+<div class="after">
+$$\begin{aligned} Q(S3) &\to 10 \\ Q(S2) &\to 0.9\times10 = 9 \\ Q(S1) &\to 0.9\times9 = 8.1 \end{aligned}$$
+<p>Exactly “the reward, discounted once for every step away”. That's what the Bellman equation (Lesson 3) said the values should be. Q-learning found them without knowing the rules, just by walking.</p>
+</div>
+</div>
+<p>This is how RL solves the <b>delayed reward</b> problem: the +10 at the end gradually <b>propagates backwards</b>, one step per episode, to the earlier decisions that led to it.</p>
+<figure class="fig" aria-label="Q values spreading through corridor"><svg viewBox="0 0 580 220" style="max-width:580px;font-family:var(--font)" role="img"><defs><marker id="m11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="140" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="185" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S1</text><line x1="232" y1="26" x2="248" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="250" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="295" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S2</text><line x1="342" y1="26" x2="358" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="360" y="10" width="90" height="32" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="405" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">S3</text><line x1="452" y1="26" x2="468" y2="26" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m11b)"/><rect x="470" y="10" width="96" height="32" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="518" y="31" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">Goal +10</text><text x="124" y="77" font-size="12" fill="var(--muted)" text-anchor="end">after episode 1</text><rect x="140" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="185" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="250" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="295" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="360" y="58" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.42"/><text x="405" y="76" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">5</text><text x="124" y="111" font-size="12" fill="var(--muted)" text-anchor="end">after episode 2</text><rect x="140" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.05"/><text x="185" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">0</text><rect x="250" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.22"/><text x="295" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2.25</text><rect x="360" y="92" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.61"/><text x="405" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">7.5</text><text x="124" y="145" font-size="12" fill="var(--muted)" text-anchor="end">after episode 3</text><rect x="140" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.13"/><text x="185" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1.01</text><rect x="250" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.39"/><text x="295" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4.5</text><rect x="360" y="126" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.71"/><text x="405" y="144" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8.75</text><text x="124" y="179" font-size="12" fill="var(--muted)" text-anchor="end">converged</text><rect x="140" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.66"/><text x="185" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8.1</text><rect x="250" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.73"/><text x="295" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">9</text><rect x="360" y="160" width="90" height="26" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.80"/><text x="405" y="178" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">10</text><text x="330" y="210" font-size="12.5" fill="var(--accent)" text-anchor="middle">← values flow backwards from the reward, one step per episode</text></svg><figcaption>Q(state, Right) in the corridor (α = 0.5, γ = 0.9). Darker = larger value.</figcaption></figure>
+<p>Try it: run episodes one at a time and check them against your table. Then set α = 1 or γ = 0.5 and see how the speed and the final values change.</p>
+<div class="widget" data-widget="qcorridor"><span class="wt">Q-learning on the corridor</span></div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Reading a Q-table: from values to a policy</h2>
+<p>Once the table is learned, the <b>policy</b> is simple: in each state, take the action with the biggest Q in that row. Picking “the action that gives the biggest value” is called the <b>argmax</b> (“the argument of the maximum”: not the biggest number itself, but <i>which</i> action has it). Refresher: <a href="w00-3.html">Maths toolkit: max and argmax</a>.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:600px">
+<tr><th>state</th><th>Up</th><th>Down</th><th>Left</th><th>Right</th><th>greedy action</th></tr>
+<tr><td>s₁</td><td>3.2</td><td>−1.0</td><td><b>3.5</b></td><td>0.0</td><td>Left</td></tr>
+<tr><td>s₂</td><td>0.4</td><td><b>2.0</b></td><td>1.1</td><td><b>2.0</b></td><td>Down or Right (a tie)</td></tr>
+<tr><td>s₃</td><td>−2.0</td><td>−0.5</td><td>−3.0</td><td>?</td><td>?</td></tr>
+</table></div>
+<p>Read row s₁ as a sentence: “from s₁, Left is worth 3.5, the most of any action, so the greedy policy goes Left.” Row s₂ has a tie: either action is greedy. And the <b>value of a state</b> is the best Q in its row: V(s₁) = 3.5.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">In row s₃, Q(s₃, Right) = −0.1. What's the greedy action in s₃?</p>
+<div class="opts">
+<button class="opt" data-k="a">Up (−2.0)</button>
+<button class="opt" data-k="b">Down (−0.5)</button>
+<button class="opt" data-k="c">None: every action is negative, so the agent should stop</button>
+<button class="opt" data-k="d">Right (−0.1)</button>
+</div>
+<div class="why" data-k="a">−2.0 is the second worst. Biggest means closest to positive here.</div>
+<div class="why" data-k="b">−0.5 is less than −0.1. On the number line, −0.1 is further right.</div>
+<div class="why" data-k="c">The agent must act. “Least bad” is still best.</div>
+<div class="why" data-k="d">Right. −0.1 is the largest value in the row. So V(s₃) = −0.1.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How big is the table?</h2>
+<p>The Q-table has one row per state and one column per action, so it has <b>(number of states) × (number of actions)</b> cells. A 5-state world with 4 moves has 5 × 4 = 20. A 10 × 10 grid with 4 moves has 100 × 4 = 400.</p>
+<div class="ask num">
+<p class="prompt">A world has 12 states and 4 actions in each. How many entries does its Q-table have?</p>
+<div class="fields">
+<label class="field">entries = <input data-answer="48" data-tol="0"></label>
+</div>
+<div class="hint">States × actions.</div>
+<div class="after">
+$$\begin{aligned} \text{entries} &= 12\times4 \\ &= 48 \end{aligned}$$
+</div>
+</div>
+<p>This is why tables stop working for big problems. A Go board or a video-game screen has more possible states than there are atoms in the universe. With huge state spaces the Q-table is replaced by a <b>neural network</b> that estimates Q-values from the state: that's <b>deep reinforcement learning</b> (e.g. DeepMind's Atari agents).</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>In the corridor (α = 0.5, γ = 0.9): after episodes 1, 2, 3, Q(S3) = 5, 7.5, 8.75; Q(S2) = 0, 2.25, 4.5; Q(S1) = 0, 0, 1.01.</li>
+<li>Values <b>propagate backwards</b> one step per episode, solving delayed reward. They converge to 10, 9, 8.1.</li>
+<li>Greedy policy = the <b>argmax</b> of each row. Ties allowed. With all-negative values, pick the least negative.</li>
+<li>V(s) = the biggest Q in s's row.</li>
+<li>Table size = states × actions. Huge state spaces need a neural network instead: deep RL.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

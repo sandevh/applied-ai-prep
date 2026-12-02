@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 7 Chaining and Prolog · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/logic.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 7 of 8 · about 15 minutes</div>
+<h1>Chaining and Prolog</h1>
+</div>
+
+<article class="lesson" data-next="w05-8.html" data-next-title="First-order logic">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Most real knowledge bases don't look like the tangled sentences of the last two lessons. They look like a list of simple rules (“if A and B, then L”) plus plain facts (“A is true”). For KBs like that, there are two methods far faster than truth tables or full resolution, and they're how expert systems and the language Prolog actually work.</p>
+<p>Sentences of this shape are called <span class="term">Horn clauses</span>: either a plain fact, or a rule whose conditions are joined by ∧ and whose conclusion is a single symbol. (Formally, a clause with at most one positive literal: A ∧ B ⇒ L is ¬A ∨ ¬B ∨ L, and only L is positive.)</p>
+<p>Here's the lecture's KB, the standard one from the textbook. The question: does it entail <b>Q</b>?</p>
+<pre>P ⇒ Q        L ∧ M ⇒ P        B ∧ L ⇒ M
+A ∧ P ⇒ L    A ∧ B ⇒ L        A        B</pre>
+<div class="ask choice" data-predict data-answer="d">
+<p class="prompt">You know A and B. Which rule can you use straight away?</p>
+<div class="opts">
+<button class="opt" data-k="a">P ⇒ Q</button>
+<button class="opt" data-k="b">L ∧ M ⇒ P</button>
+<button class="opt" data-k="c">A ∧ P ⇒ L</button>
+<button class="opt" data-k="d">A ∧ B ⇒ L</button>
+</div>
+<div class="why" data-k="a">We don't know P yet.</div>
+<div class="why" data-k="b">We don't know L or M yet.</div>
+<div class="why" data-k="c">We know A, but not P. A rule needs <b>all</b> its conditions.</div>
+<div class="why" data-k="d">Yes: both its conditions are known facts, so we learn L. That's the first step of forward chaining.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Forward chaining: start from the facts</h2>
+<p>Idea: look for any rule whose conditions are <b>all</b> known to be true, “fire” it (add its conclusion to the known facts), and repeat until the query appears or nothing new can be added.</p>
+<ol class="steps">
+<li>Known facts: <b>A, B</b>.</li>
+<li>A ∧ B ⇒ L has both conditions known. Fire it: now we know <b>L</b>.</li>
+<li>With L known, B ∧ L ⇒ M can fire: now <b>M</b>.</li>
+<li>With L and M known, L ∧ M ⇒ P fires: now <b>P</b>.</li>
+<li>With P known, P ⇒ Q fires: now <b>Q</b>. That's our query: proved.</li>
+</ol>
+<p>Forward chaining is <span class="term">data-driven</span>: it starts from what it knows and sees where that leads. That's like automatic, unconscious thinking, such as recognising a face. The downside: it may derive lots of facts that have nothing to do with your question.</p>
+<div class="analogy"><b>Picture it:</b> dominoes. Knocking over the first ones (the facts) knocks over every rule they reach, and so on down the line, whether or not you cared about the far end.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which symbol is inferred <b>last</b>, just before Q?</p>
+<div class="opts">
+<button class="opt" data-k="a">M</button>
+<button class="opt" data-k="b">P</button>
+<button class="opt" data-k="c">L</button>
+</div>
+<div class="why" data-k="a">M comes second, and it's needed for P.</div>
+<div class="why" data-k="b">Yes. P needs both L and M, and then P ⇒ Q gives Q.</div>
+<div class="why" data-k="c">L is the first new fact.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>How a computer runs it: counts and an agenda</h2>
+<p>Checking every rule against every fact over and over would be slow. The standard algorithm keeps two simple records:</p>
+<ul>
+<li>For each rule, a <b>count</b> of how many of its conditions are not yet known. A ∧ B ⇒ L starts at 2.</li>
+<li>An <b>agenda</b>: a queue of facts that have just become known but haven't been processed. It starts with the given facts, A and B.</li>
+</ul>
+<p>Then it repeats: take a fact off the agenda; for every rule that has it as a condition, <b>reduce that rule's count by 1</b>; when a count reaches 0, every condition is known, so the rule's conclusion joins the agenda.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th style="font-family:var(--font)">Take</th><th style="font-family:var(--font)">Counts that change</th><th style="font-family:var(--font)">New on agenda</th></tr>
+<tr><td>A</td><td>A∧P⇒L: 2→1 · A∧B⇒L: 2→1</td><td>–</td></tr>
+<tr><td>B</td><td>B∧L⇒M: 2→1 · A∧B⇒L: 1→<b>0</b></td><td>L</td></tr>
+<tr><td>L</td><td>L∧M⇒P: 2→1 · B∧L⇒M: 1→<b>0</b></td><td>M</td></tr>
+<tr><td>M</td><td>L∧M⇒P: 1→<b>0</b></td><td>P</td></tr>
+<tr><td>P</td><td>P⇒Q: 1→<b>0</b> · A∧P⇒L: 1→0 (L already known)</td><td>Q</td></tr>
+</table></div>
+<p>Each fact is processed once and each condition is counted down once. That's why forward chaining runs in <b>linear time</b>: the work grows in step with the size of the KB, not exponentially.</p>
+<div class="ask num">
+<p class="prompt">Right after L has been taken off the agenda, what is the count for the rule L ∧ M ⇒ P?</p>
+<div class="fields"><label class="field">count = <input data-answer="1" data-tol="0"></label></div>
+<div class="hint">It started at 2. Which of its conditions (L, M) have been processed by then?</div>
+<div class="after">
+$$\begin{aligned} \text{start} &= 2 \\ \text{after } L &= 2 - 1 = 1 \end{aligned}$$
+<p>Only L has been processed; M is still waiting on the agenda. When M is taken next, the count reaches 0 and P is added.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Backward chaining: start from the question</h2>
+<p>Idea: to prove a goal q, either q is already a known fact, or find a rule that <b>concludes</b> q and prove <b>all its conditions</b> the same way, working backwards.</p>
+<ol class="steps">
+<li>Goal <b>Q</b>. Not a fact. The rule P ⇒ Q concludes Q, so the new goal is <b>P</b>.</li>
+<li>Goal <b>P</b>. Rule L ∧ M ⇒ P, so the new goals are <b>L</b> and <b>M</b>.</li>
+<li>Goal <b>L</b>. Try A ∧ P ⇒ L first: it needs P, but P is <i>already on our list of goals we're trying to prove</i>. Following it would go round in a circle (to prove P we need L, to prove L we need P…). Skip it. Try A ∧ B ⇒ L: A and B are facts, so <b>L is proved</b>.</li>
+<li>Goal <b>M</b>. Rule B ∧ L ⇒ M: B is a fact and L was just proved, so <b>M is proved</b>.</li>
+<li>So P is proved, and so Q is proved.</li>
+</ol>
+<p>Backward chaining is <span class="term">goal-driven</span>, like problem-solving: “Where are my keys?” or “How do I get into a PhD programme?” It only looks at rules relevant to the question, so its cost can be <b>much less than linear</b> in the size of the KB. It needs two safeguards: <b>avoid loops</b> (don't pursue a goal that's already on the goal stack) and <b>avoid repeated work</b> (remember goals already proved or already failed).</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Why did backward chaining skip A ∧ P ⇒ L when trying to prove L?</p>
+<div class="opts">
+<button class="opt" data-k="a">A is unknown</button>
+<button class="opt" data-k="b">Rules are always tried in reverse order</button>
+<button class="opt" data-k="c">P was already a goal being proved, so it would loop forever</button>
+</div>
+<div class="why" data-k="a">A is a known fact.</div>
+<div class="why" data-k="b">There's no such rule; it's about loops.</div>
+<div class="why" data-k="c">Yes: proving P needs L, and this rule would make proving L need P. That's the loop safeguard.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Forward or backward?</h2>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
+<tr><td>Starts from</td><td>the known facts</td><td>the query</td></tr>
+<tr><td>Style</td><td><b>data-driven</b> (automatic, like recognising a face)</td><td><b>goal-driven</b> (problem-solving)</td></tr>
+<tr><td>Risk</td><td>derives lots of irrelevant facts</td><td>loops and repeated work, unless guarded</td></tr>
+<tr><td>Cost</td><td>linear in the size of the KB</td><td>can be much less than linear</td></tr>
+</table></div>
+<div class="named"><span class="t">Key fact</span>Forward and backward chaining are both <b>linear-time and complete</b> for Horn-clause knowledge bases.</div>
+<p>“Complete” here means they'll find every entailed fact, as long as the KB is made of Horn clauses. For general sentences (like A ∨ B, which isn't a rule with a single conclusion) you need resolution from Lesson 6.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which statement about forward and backward chaining is correct?</p>
+<div class="opts">
+<button class="opt" data-k="a">Forward chaining is goal-driven</button>
+<button class="opt" data-k="b">Backward chaining is goal-driven and only looks at rules relevant to the query</button>
+<button class="opt" data-k="c">Both work for any propositional sentence</button>
+<button class="opt" data-k="d">Both take exponential time</button>
+</div>
+<div class="why" data-k="a">It's data-driven: it starts from the facts.</div>
+<div class="why" data-k="b">Yes.</div>
+<div class="why" data-k="c">They're complete only for Horn clauses.</div>
+<div class="why" data-k="d">Both are linear-time for Horn KBs. Truth tables are the exponential method.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Logic programming and Prolog</h2>
+<p>Normally, to solve a problem you write step-by-step instructions (a procedure). <span class="term">Logic programming</span> works differently: you write down <b>facts and rules</b> about the problem, then <b>ask questions</b>, and the system works out the answers by inference. Computation becomes reasoning.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Logic programming</th><th>Ordinary programming</th></tr>
+<tr><td>Identify the problem</td><td>Identify the problem</td></tr>
+<tr><td>Assemble information</td><td>Assemble information</td></tr>
+<tr><td>(Tea break: you don't have to work out how to solve it)</td><td>Figure out the solution</td></tr>
+<tr><td>Encode the information in a KB</td><td>Program the solution</td></tr>
+<tr><td>Encode the problem instance as facts</td><td>Encode the problem instance as data</td></tr>
+<tr><td>Ask queries</td><td>Apply the program to the data</td></tr>
+<tr><td>Find false facts</td><td>Debug procedural errors</td></tr>
+</table></div>
+<p>The big difference is the third row. In ordinary programming <b>you</b> work out how to solve the problem; in logic programming you only describe it. Debugging is different too: instead of hunting for a wrong line of code like <code>x := x + 2</code>, you look for a wrong fact like Capital(NewYork, US), which is usually easier to spot.</p>
+<p><b>Prolog</b> is the best-known logic programming language (widely used in Europe and Japan; it was the basis of Japan's “5th Generation” computer project). How it works:</p>
+<ul>
+<li>A program is a set of <b>Horn clauses</b>, written <code>head :- condition1, condition2.</code> Read <code>:-</code> as “if” and the commas as “and”. A fact has no conditions: <code>parent(tom, bob).</code></li>
+<li>It answers queries by <b>backward chaining</b>, trying rules <b>depth-first and left to right</b>.</li>
+<li>Built-in arithmetic: <code>X is Y*Z+3</code>.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Prolog's inference is based on…</p>
+<div class="opts">
+<button class="opt" data-k="a">Backward chaining, depth-first, left to right</button>
+<button class="opt" data-k="b">Forward chaining from all facts</button>
+<button class="opt" data-k="c">Truth tables</button>
+<button class="opt" data-k="d">Resolution on CNF with the full algorithm</button>
+</div>
+<div class="why" data-k="a">Yes: it starts from your query and works back through the rules.</div>
+<div class="why" data-k="b">That's data-driven; Prolog is goal-driven.</div>
+<div class="why" data-k="c">Far too slow, and impossible once variables are involved.</div>
+<div class="why" data-k="d">Not the general algorithm; Prolog uses backward chaining on Horn clauses.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How Prolog answers a query: a full trace</h2>
+<p>Two ideas do all the work:</p>
+<ul>
+<li><span class="term">Unification</span>: matching two terms by finding values for their variables that make them identical. <code>parent(tom, Y)</code> unifies with <code>parent(tom, bob)</code> by setting <b>Y = bob</b>. It does <i>not</i> unify with <code>parent(ann, bob)</code>, because tom ≠ ann. (In Prolog, words starting with a capital letter are variables.)</li>
+<li><b>Backtracking</b>: if something fails, go back to the most recent choice and try the next option.</li>
+</ul>
+<pre>parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+
+?- grandparent(tom, W).</pre>
+<ol class="steps">
+<li><b>Goal:</b> grandparent(tom, W). It unifies with the rule head grandparent(X, Z) with <b>X = tom, Z = W</b>. New goals, left to right: <code>parent(tom, Y)</code>, then <code>parent(Y, W)</code>.</li>
+<li><b>Goal:</b> parent(tom, Y). The first matching fact is parent(tom, bob), so <b>Y = bob</b>. Prolog remembers there's another option, parent(tom, liz), in case it needs to backtrack.</li>
+<li><b>Goal:</b> parent(bob, W). The fact parent(bob, ann) matches, so <b>W = ann</b>.</li>
+<li>All goals proved. Answer: <b>W = ann</b>. Tom is Ann's grandparent.</li>
+<li>If you ask for more answers (by typing “;”), Prolog <b>backtracks</b> to the last choice: Y = liz. Then the goal parent(liz, W) matches no fact, so it fails. No choices left, so Prolog says “false”: no more solutions.</li>
+</ol>
+<div class="ask num">
+<p class="prompt">How many answers does <code>?- grandparent(tom, W).</code> produce in total?</p>
+<div class="fields"><label class="field">answers = <input data-answer="1" data-tol="0"></label></div>
+<div class="hint">Count how many of Tom's children have a child of their own in the facts.</div>
+<div class="after"><p><b>1</b> (W = ann). Bob has a child (Ann); Liz has none in the facts, so that branch fails.</p></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Negation as failure, and running “backwards”</h2>
+<p>Prolog has a special kind of “not”. <span class="term">Negation as failure</span>: <code>not P</code> succeeds if P <b>cannot be proved</b>. This is the <span class="term">closed-world assumption</span>: anything not known is assumed false.</p>
+<pre>alive(X) :- not dead(X).
+?- alive(joe).</pre>
+<p>If there's no fact or rule that proves dead(joe), then <code>not dead(joe)</code> succeeds, and Prolog answers that Joe is alive. That's different from logical ¬, which means “definitely false”. Prolog's not means “I can't show it's true”.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Given <code>alive(X) :- not dead(X).</code> and no facts about joe, the query <code>alive(joe)</code>…</p>
+<div class="opts">
+<button class="opt" data-k="a">Succeeds, because dead(joe) can't be proved</button>
+<button class="opt" data-k="b">Fails, because nothing says Joe is alive</button>
+<button class="opt" data-k="c">Gives an error</button>
+</div>
+<div class="why" data-k="a">Yes. Under the closed-world assumption, unprovable means false, so “not dead” holds.</div>
+<div class="why" data-k="b">The rule says alive if not dead. dead(joe) can't be proved, so not dead(joe) succeeds.</div>
+<div class="why" data-k="c">It's a perfectly valid query.</div>
+</div>
+<p>Finally, Prolog describes <b>relationships</b>, not procedures, so programs can run “backwards”. The lecture's examples:</p>
+<pre>% depth-first search, in two lines
+dfs(X) :- goal(X).
+dfs(X) :- successor(X, S), dfs(S).
+
+% joining two lists
+append([], Y, Y).
+append([X|L], Y, [X|Z]) :- append(L, Y, Z).
+
+?- append(A, B, [1,2]).
+A = [],    B = [1,2] ;
+A = [1],   B = [2] ;
+A = [1,2], B = []</pre>
+<p>Instead of joining two lists, the last query asks Prolog to find <i>every way to split</i> [1, 2], and it finds all <b>3</b>. You can try SWI-Prolog or SWISH online.</p>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch forward chaining run</h2>
+<p>The tool prints exactly the count-and-agenda steps from step 3 (“premises left = …”). Run it on the lecture's KB, then change a rule and see what happens.</p>
+<div class="widget" data-widget="fc"><span class="wt">Forward chaining step by step</span></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Horn clauses: facts, or rules “conditions joined by ∧ ⇒ one conclusion”.</li>
+<li>Forward chaining: data-driven; fire rules whose conditions are all known; uses counts and an agenda.</li>
+<li>Backward chaining: goal-driven; work back from the query; avoid loops and repeated work.</li>
+<li>Both are linear-time and complete for Horn KBs.</li>
+<li>Prolog: Horn clauses, backward chaining depth-first left to right, unification, backtracking, negation as failure (closed world).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

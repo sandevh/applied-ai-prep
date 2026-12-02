@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 2 If… then: the arrow that confuses everyone · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 2 of 8 · about 15 minutes</div>
+<h1>If… then: the arrow that confuses everyone</h1>
+</div>
+
+<article class="lesson" data-next="w05-3.html" data-next-title="Entailment, validity and satisfiability">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">I tell you: “If you pass the exam, I'll buy you dinner.” You fail the exam. I buy you dinner anyway, to cheer you up. Did I break my promise?</p>
+<p>Most people say no, and that intuition is exactly what logic uses. But it leads to a rule that looks very strange written down: <b>“if false, then anything” counts as true</b>. That rule causes more lost marks in this topic than anything else, so this whole lesson is about getting it to make sense.</p>
+<p>The connective is written <b>P ⇒ Q</b>, read “P implies Q” or “if P then Q”. P is the “if” part and Q is the “then” part.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">You failed, and I still bought dinner. Was my statement “if you pass, I'll buy you dinner” true or false?</p>
+<div class="opts">
+<button class="opt" data-k="a">False: I bought dinner when I didn't have to</button>
+<button class="opt" data-k="b">True: I never broke the promise</button>
+<button class="opt" data-k="c">Neither: it doesn't apply</button>
+</div>
+<div class="why" data-k="a">The promise only said what I'd do if you passed. It never said “and only then”. Being generous anyway doesn't break it.</div>
+<div class="why" data-k="b">That's how logic sees it. The promise was never broken, so the statement stands as true.</div>
+<div class="why" data-k="c">That's a very natural feeling. But in propositional logic every sentence must be either true or false; there's no third option. Since it wasn't broken, it counts as true.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>When is a promise broken?</h2>
+<p>Let P = “you pass” and Q = “I buy dinner”. There are four possible worlds. Go through each and ask the only question that matters: <b>did I break my promise?</b></p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px">
+<tr><th>P (pass)</th><th>Q (dinner)</th><th style="font-family:var(--font)">What happened</th><th>P ⇒ Q</th></tr>
+<tr><td>F</td><td>F</td><td style="font-family:var(--font)">You failed, no dinner. The promise never kicked in.</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td style="font-family:var(--font)">You failed, dinner anyway. Nothing was broken.</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td style="font-family:var(--font)">You passed, no dinner. <b>Promise broken.</b></td><td><b>F</b></td></tr>
+<tr><td>T</td><td>T</td><td style="font-family:var(--font)">You passed, dinner. Promise kept.</td><td>T</td></tr>
+</table></div>
+<p>Only one row is false: <b>the “if” part is true and the “then” part is false</b>. That's the only way to catch an implication lying. In every other row, it's true.</p>
+<div class="named"><span class="t">Implication ⇒</span>P ⇒ Q is <b>false only when P is true and Q is false</b>. Otherwise it is true.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">True or false: “P ⇒ Q is false only when P is true and Q is false.”</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">Correct. That's the one broken-promise row.</div>
+<div class="why" data-k="b">It is true. Check the table: that's the only F in the column.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Why “false implies anything” is true</h2>
+<p>The two top rows, where P is false, are the ones that feel wrong. An implication with a false “if” part is called <span class="term">vacuously true</span>: true because it was never tested, not because it was confirmed. Here are three ways to see why that's the only sensible choice.</p>
+<p><b>1 · Nothing broke it.</b> Logic only has T and F. A statement that was never contradicted can't be called false, so it must be T.</p>
+<p><b>2 · Rules about “every” need it.</b> Take a rule you definitely believe: “if something is a dog, it's an animal”. Now test the rule on a cat. “If the cat is a dog, the cat is an animal.” The cat isn't a dog, so the “if” is false. If that made the implication <i>false</i>, then the rule “every dog is an animal” would be false just because cats exist. That's absurd. The rule only makes claims about dogs; for everything else it must quietly come out true. Now test it on a rock: “if the rock is a dog, the rock is an animal”. The “if” is false <i>and</i> the “then” is false, and we still need the rule to hold. That's the F, F row: true.</p>
+<p><b>3 · It matches a sentence you already understand.</b> “If P then Q” means the same as “either P is false, or Q is true”: \(\lnot P \lor Q\). Read it as “either you didn't pass, or I buy dinner”. When P is false, “you didn't pass” is true, so the whole “or” is true, whatever Q is. Check all four rows of ¬P ∨ Q yourself: they match the ⇒ column exactly. You'll use this rewrite constantly in Lessons 4–6.</p>
+<div class="analogy"><b>Picture it:</b> a sign at a pool says “If you are under 12, you must be with an adult.” A 30-year-old swims alone. Did they break the rule? No: the rule doesn't apply to them, so they're obeying it. A rule you're not covered by is a rule you can't break.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">What is the truth value of “If 2 + 2 = 5, then the Moon is made of cheese”?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">Yes. The “if” part is false, so the implication is vacuously true. It looks silly in English, but logic's ⇒ only checks the broken-promise row.</div>
+<div class="why" data-k="b">Both parts are false, but that's the F, F row, which is true. The only false row is true ⇒ false.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Evaluating sentences with ⇒</h2>
+<p>Same method as before: inside out, one step per line. The ⇒ is usually the <b>last</b> thing you evaluate, because it joins two bigger pieces. Once you have the two sides, ask only: “is it true ⇒ false?” If yes, the answer is F. Otherwise, T.</p>
+<div class="ask num">
+<p class="prompt">Evaluate (P₁ ∨ P₂) ⇒ (P₂ ∧ P₃) in the model P₁ = T, P₂ = F, P₃ = T. Type 1 for true, 0 for false.</p>
+<div class="fields"><label class="field">value = <input data-answer="0" data-tol="0"></label></div>
+<div class="hint">Left side: T ∨ F. Right side: F ∧ T. Then is it “true ⇒ false”?</div>
+<div class="after">
+$$\begin{aligned} P_1 \lor P_2 &= T \lor F = T \\ P_2 \land P_3 &= F \land T = F \\ T &\Rightarrow F \;=\; F \end{aligned}$$
+<p>True “if”, false “then”: the one broken-promise row. The answer is <b>false (0)</b>.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: don't evaluate left to right</span>Students sometimes see “P₁ is true” and stop. Always finish both sides before applying ⇒.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>⇔: “if and only if”</h2>
+<p>The fifth connective is <b>P ⇔ Q</b>, read “P if and only if Q” (often shortened to “P iff Q”). It's called the <span class="term">biconditional</span>. It means the implication goes <b>both ways</b>: P ⇒ Q and Q ⇒ P.</p>
+<p>The easy way to remember it: <b>P ⇔ Q is true when P and Q have the same truth value</b>. Both true, or both false.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>P</th><th>Q</th><th>P ⇒ Q</th><th>Q ⇒ P</th><th>P ⇔ Q</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+</table></div>
+<p>Read across a row: “P false, Q true: P ⇒ Q is true, but Q ⇒ P is true ⇒ false, which is false. Both directions are needed, so ⇔ is false.” The ⇔ column is T exactly where the two arrows are both T.</p>
+<p>An everyday example: “the light is on if and only if the switch is up”. Switch up and light on: fine. Switch down and light off: fine. Any mismatch means the statement is false.</p>
+<div class="ask num">
+<p class="prompt">Evaluate ¬(P₁ ∧ P₂) ⇔ P₃ in the model P₁ = T, P₂ = F, P₃ = T. Type 1 for true, 0 for false.</p>
+<div class="fields"><label class="field">value = <input data-answer="1" data-tol="0"></label></div>
+<div class="hint">Inside first: P₁ ∧ P₂. Then the ¬. Then ask: do the two sides of ⇔ match?</div>
+<div class="after">
+$$\begin{aligned} P_1 \land P_2 &= T \land F = F \\ \lnot(P_1 \land P_2) &= \lnot F = T \\ T &\Leftrightarrow T \;=\; T \end{aligned}$$
+<p>Both sides are true, so they match: <b>true (1)</b>.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Turning an implication round</h2>
+<p>“If it's a dog, it's an animal” is true. What about turning it round?</p>
+<ul>
+<li>The <span class="term">converse</span> swaps the two sides: Q ⇒ P. “If it's an animal, it's a dog.” <b>False</b>: cats exist. So the converse is <b>not</b> the same as the original.</li>
+<li>The <span class="term">contrapositive</span> swaps <b>and</b> negates both: ¬Q ⇒ ¬P. “If it's not an animal, it's not a dog.” <b>True</b>, and it always means exactly the same as the original.</li>
+</ul>
+<p>Why is the contrapositive the same? The original is only false when P is true and Q is false. The contrapositive ¬Q ⇒ ¬P is only false when ¬Q is true and ¬P is false, which is when Q is false and P is true. Same single false row, so same meaning.</p>
+<div class="box trap"><span class="t">Trap: affirming the consequent</span>“If it rained, the grass is wet. The grass is wet. So it rained.” This reasoning uses the converse, and it's wrong: a sprinkler could have wet the grass. You'll prove it's wrong with a truth table in the next lesson.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">True or false: (α ⇒ β) is logically equivalent to (β ⇒ α). (α and β, “alpha” and “beta”, stand for any two sentences.)</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">That's the converse. Counter-example: α = F, β = T makes α ⇒ β true but β ⇒ α false.</div>
+<div class="why" data-k="b">Correct. Swapping the sides gives the converse, which can differ. Only the contrapositive (¬β ⇒ ¬α) is equivalent.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Counting true rows with ⇒</h2>
+<p>A single implication A ⇒ B is true in 3 of its 4 rows: every row except A = T, B = F. For bigger sentences, the fastest method is often to <b>count the false rows</b> and subtract, because ⇒ fails in only one pattern.</p>
+<p>Example: (A ⇒ B) ∧ (B ⇒ C), with 8 rows. The ∧ is false if <i>either</i> implication breaks:</p>
+<ul>
+<li>A ⇒ B breaks when A = T, B = F. C can be anything: rows (T, F, F) and (T, F, T).</li>
+<li>B ⇒ C breaks when B = T, C = F. A can be anything: rows (F, T, F) and (T, T, F).</li>
+</ul>
+<p>Those are 4 different rows, and none of them is counted twice.</p>
+<div class="ask num">
+<p class="prompt">So in how many of the 8 rows is (A ⇒ B) ∧ (B ⇒ C) true?</p>
+<div class="fields"><label class="field">rows = <input data-answer="4" data-tol="0"></label></div>
+<div class="hint">8 rows in total, minus the false ones listed above.</div>
+<div class="after">
+$$\begin{aligned} \text{false rows} &= 2 + 2 = 4 \\ \text{true rows} &= 8 - 4 = 4 \end{aligned}$$
+<p>The 4 true rows are (A, B, C) = (F, F, F), (F, F, T), (F, T, T), (T, T, T). Check one: (F, T, T) gives F ⇒ T = T and T ⇒ T = T, so T ∧ T = T.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Summary</h2>
+<div class="video" data-yt="F3544ZyO-eU" data-title="Conditional Statements: if p then q" data-by="Dr. Trefor Bazett" data-len="7 min">Builds the truth table for “if p then q” and shows it's the same as “not p or q”. Exactly this lesson's step 3.</div>
+<p>Here's the full table of all five connectives, for reference:</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>P</th><th>Q</th><th>¬P</th><th>P ∧ Q</th><th>P ∨ Q</th><th>P ⇒ Q</th><th>P ⇔ Q</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td><b>F</b></td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+</table></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>P ⇒ Q is false <b>only</b> when P is true and Q is false.</li>
+<li>If P is false, P ⇒ Q is <b>vacuously true</b>, whatever Q is.</li>
+<li>P ⇒ Q means the same as ¬P ∨ Q.</li>
+<li>P ⇔ Q is true when both sides have the same value.</li>
+<li>The converse (Q ⇒ P) is <b>not</b> equivalent; the contrapositive (¬Q ⇒ ¬P) is.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

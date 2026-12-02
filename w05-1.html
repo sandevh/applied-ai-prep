@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 1 Facts a computer can reason with · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 1 of 8 · about 15 minutes</div>
+<h1>Facts a computer can reason with</h1>
+</div>
+
+<article class="lesson" data-next="w05-2.html" data-next-title="If… then: the arrow that confuses everyone">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Tell a child two things: “All birds have feathers” and “Tweety is a bird.” Then ask: “Does Tweety have feathers?” They'll say yes straight away, even though nobody told them that fact. They <i>worked it out</i>.</p>
+<p>The agents of Weeks 2–4 couldn't do that. They knew “states” and “actions”, but not <b>facts</b>. This week gives an agent a way to write facts down, and a way to work out new facts from old ones automatically.</p>
+<p>An agent that does this is called a <span class="term">knowledge-based agent</span>. It keeps a <span class="term">knowledge base</span>, or <b>KB</b>: a collection of facts about the world, written as sentences. Then it uses <span class="term">inference</span> (a fancy word for reasoning) to derive facts it wasn't told directly:</p>
+<div class="box"><span class="t">Knowledge base</span>“All birds have feathers.” “Tweety is a bird.”<br><b>Inference:</b> “Tweety has feathers.”</div>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What's the hard part of making a computer do what the child did?</p>
+<div class="opts">
+<button class="opt" data-k="a">Storing the two sentences</button>
+<button class="opt" data-k="b">Printing the answer</button>
+<button class="opt" data-k="c">Writing the facts so precisely that new facts can be worked out mechanically</button>
+</div>
+<div class="why" data-k="a">Storing text is easy. But a computer can't reason from ordinary English: it's too vague.</div>
+<div class="why" data-k="b">That's the easy bit.</div>
+<div class="why" data-k="c">Yes. English is ambiguous. We need a precise language where “working it out” becomes a set of rules a machine can follow. That language is <b>logic</b>.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Four ways to write knowledge down</h2>
+<p>Logic isn't the only option. The lecture lists four families of <b>knowledge representation</b>. Picture storing facts about animals in each style:</p>
+<ul>
+<li><b>Logical</b>: precise sentences such as “every bird has feathers”. Because the meaning is exact, a computer can <b>prove</b> new facts from them. Examples: propositional logic and first-order logic. <b>This week is about this family.</b></li>
+<li><b>Rule-based</b>: “if… then…” rules that trigger an action, such as “if the animal has feathers, label it a bird”. Examples: production rules, and constraint satisfaction problems (variables plus rules they must obey, like a Sudoku grid).</li>
+<li><b>Graphical</b>: a diagram. Each concept is a dot (a node), each relationship a line (an edge): “canary → is a → bird → has → feathers”. Examples: semantic networks; Bayesian networks, whose arrows carry probabilities (“rain makes wet grass likely”); Markov networks, similar but with lines that have no direction.</li>
+<li><b>Structured</b>: a form with labelled slots, like a record card. A “bird” card has slots “covering: feathers” and “moves by: flying”. Examples: frames, and ontologies (organised dictionaries of concepts and how they relate).</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> four ways to describe your family. Write sentences about them (logical). Write house rules (“if you're home after 11, text first”: rule-based). Draw a family tree (graphical). Fill in a form for each person (structured).</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Bayesian networks belong to which family?</p>
+<div class="opts">
+<button class="opt" data-k="a">Logical</button>
+<button class="opt" data-k="b">Rule-based</button>
+<button class="opt" data-k="c">Graphical</button>
+<button class="opt" data-k="d">Structured</button>
+</div>
+<div class="why" data-k="a">They aren't sentences in a logic; they're diagrams with probabilities.</div>
+<div class="why" data-k="b">They don't fire if–then actions.</div>
+<div class="why" data-k="c">Yes: nodes and arrows, with probabilities on the arrows.</div>
+<div class="why" data-k="d">Frames and ontologies are the structured family.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>What every logic has: syntax and semantics</h2>
+<p>A <span class="term">logic</span> is a formal language for writing information so that conclusions can be drawn. Every logic has two basic ingredients. You already know them from arithmetic:</p>
+<ul>
+<li><span class="term">Syntax</span> is the grammar: which strings of symbols are proper sentences. “x + 2 ≥ y” is a sentence. “x2 + y &gt;” is not; it's gibberish.</li>
+<li><span class="term">Semantics</span> is the meaning: when a sentence is <b>true</b>. “x + 2 ≥ y” is true when x = 7 and y = 1, but false when x = 0 and y = 6.</li>
+</ul>
+<p>Notice that “x + 2 ≥ y” isn't simply true or false. It depends on the values of x and y: on the <b>world</b> you're in. In logic, one possible world is called a <span class="term">model</span>. Truth is always truth <i>in a model</i>.</p>
+<p>There's a third ingredient, <b>entailment</b> (when one sentence follows from another), which needs Lessons 1 and 2 first. It's the subject of Lesson 3.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which part of a logic decides whether a sentence is <i>true</i> in a given world?</p>
+<div class="opts">
+<button class="opt" data-k="a">Syntax</button>
+<button class="opt" data-k="b">Semantics</button>
+<button class="opt" data-k="c">The knowledge base</button>
+</div>
+<div class="why" data-k="a">Syntax only says whether a string is a well-formed sentence, not whether it's true.</div>
+<div class="why" data-k="b">Yes. Semantics is meaning, and meaning decides truth in each model.</div>
+<div class="why" data-k="c">The KB is a set of sentences. The rules for their truth are the semantics.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Propositional logic: true/false building blocks</h2>
+<p>The simplest logic is <span class="term">propositional logic</span>. Its building blocks are <span class="term">proposition symbols</span>: capital letters like P, Q, Rain, each standing for a statement that is either <b>true</b> or <b>false</b>. For example, P = “it is raining”, Q = “it is cold”. We write true as T (or 1) and false as F (or 0).</p>
+<p>We build bigger sentences by joining symbols with <span class="term">connectives</span>. Three of them work just like everyday English:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>Read aloud</th><th>True when…</th></tr>
+<tr><td>¬P</td><td>negation</td><td>“not P”</td><td>P is false</td></tr>
+<tr><td>P ∧ Q</td><td>conjunction</td><td>“P and Q”</td><td><b>both</b> are true</td></tr>
+<tr><td>P ∨ Q</td><td>disjunction</td><td>“P or Q”</td><td><b>at least one</b> is true</td></tr>
+</table></div>
+<p>A memory trick: ∧ looks like the A in “And”. ∨ is the other way up.</p>
+<p>One detail catches people: logical “or” is <b>inclusive</b>. P ∨ Q is true when both are true. “Do you want tea or coffee?” in English often means “pick one”, but in logic “rain or cold” is still true on a day that's rainy <i>and</i> cold.</p>
+<p>There are two more connectives, ⇒ (“if… then”) and ⇔ (“if and only if”). They're trickier, so they get the whole of the next lesson.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">With P = “it is raining” and Q = “it is cold”, how do you write “it is raining but not cold”?</p>
+<div class="opts">
+<button class="opt" data-k="a">¬(P ∧ Q)</button>
+<button class="opt" data-k="b">P ∨ ¬Q</button>
+<button class="opt" data-k="c">P ∧ ¬Q</button>
+</div>
+<div class="why" data-k="a">That's “not (raining and cold)”, which is also true on a dry, cold day.</div>
+<div class="why" data-k="b">That's “raining or not cold”: true on a dry warm day too.</div>
+<div class="why" data-k="c">Yes. “But” in English means “and” in logic: raining, and not cold.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Truth tables: every world at once</h2>
+<p>A <span class="term">truth table</span> lists every possible combination of true and false for the symbols, one combination per row, and shows the result in each. Each row is one model: one possible world.</p>
+<p>How many rows? Each symbol can be T or F, so each new symbol <b>doubles</b> the number of rows. One symbol: 2 rows. Two symbols: 2 × 2 = 4. Three: 2 × 2 × 2 = 8. In general, \(n\) symbols give \(2^n\) rows (read “2 to the power n”; see <a href="w00-3.html">powers</a> in the Maths toolkit).</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>P</th><th>Q</th><th>¬P</th><th>P ∧ Q</th><th>P ∨ Q</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td></tr>
+<tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+</table></div>
+<p>Read the rows as sentences. Row 3: “P is true and Q is false. Then not-P is false, P-and-Q is false because Q isn't true, and P-or-Q is true because P is.” Notice how rows are ordered: the last column of inputs (Q) flips every row, the one before (P) every two rows. With three symbols, the first flips every four. That system guarantees you never miss or repeat a row.</p>
+<div class="ask num">
+<p class="prompt">How many rows does a truth table with <b>4</b> proposition symbols have?</p>
+<div class="fields"><label class="field">rows = <input data-answer="16" data-tol="0"></label></div>
+<div class="hint">Each symbol doubles the count: 2 × 2 × 2 × 2.</div>
+<div class="after">
+$$2^4 = 2\times2\times2\times2 = 16$$
+<p>This doubling is why truth tables get slow: 20 symbols already need over a million rows.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Evaluating a bigger sentence</h2>
+<p>To find the value of a sentence in one model, work <b>from the inside out</b>, exactly like arithmetic: brackets first, then what's around them. Here's the lecture's example.</p>
+<p><b>Sentence:</b> P₁ ∧ (¬P₂ ∨ ¬P₃) in the model P₁ = T, P₂ = T, P₃ = F. (The small numbers just name different symbols: “P-one, P-two, P-three”.)</p>
+<div class="calc">
+$$\begin{aligned} \lnot P_2 &= \lnot T = F \\ \lnot P_3 &= \lnot F = T \\ \lnot P_2 \lor \lnot P_3 &= F \lor T = T \\ P_1 \land (\dots) &= T \land T = T \end{aligned}$$
+</div>
+<p class="calc-cap">Innermost parts first (the two negations), then the bracket, then the outer ∧.</p>
+<p>Say it aloud: “not P₂ is false, not P₃ is true, false-or-true is true, and true-and-true is true.” One line per step, and you can't go wrong.</p>
+<div class="ask num">
+<p class="prompt">Evaluate (P ∨ Q) ∧ ¬R in the model P = F, Q = T, R = T. Type 1 for true, 0 for false.</p>
+<div class="fields"><label class="field">value = <input data-answer="0" data-tol="0"></label></div>
+<div class="hint">Do the bracket first: F ∨ T. Then ¬R. Then join them with ∧.</div>
+<div class="after">
+$$\begin{aligned} P \lor Q &= F \lor T = T \\ \lnot R &= \lnot T = F \\ (P \lor Q) \land \lnot R &= T \land F = F \end{aligned}$$
+<p>The value is <b>false (0)</b>. An ∧ needs both sides true, and ¬R is false.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Counting the rows where a sentence is true</h2>
+<p>Exams like to ask “in how many models is this sentence true?” You could write out all the rows, but there's a faster way: <b>split on one symbol</b>, then count each half.</p>
+<p>Take (A ∧ B) ∨ C. It has 3 symbols, so 8 rows. Split on C:</p>
+<ul>
+<li><b>C = T</b> (4 rows): an ∨ with a true side is true, so <b>all 4</b> rows work, whatever A and B are.</li>
+<li><b>C = F</b> (4 rows): now we need A ∧ B, which is true only when A = T and B = T. That's <b>1</b> row.</li>
+</ul>
+<p>Total: 4 + 1 = 5 rows. Pick the symbol to split on that makes one half trivially true or false: here C, because it sits alone on one side of the ∨.</p>
+<div class="ask num">
+<p class="prompt">In how many of the 8 rows is (A ∨ B) ∧ ¬C true?</p>
+<div class="fields"><label class="field">rows = <input data-answer="3" data-tol="0"></label></div>
+<div class="hint">Split on C. If C = T, then ¬C is false, so the ∧ is false. If C = F, you need A ∨ B: in how many of the 4 (A, B) combinations is that true?</div>
+<div class="after">
+$$\begin{aligned} C = T &: \lnot C = F, \text{ so } 0 \text{ rows} \\ C = F &: A \lor B \text{ true in } 3 \text{ of } 4 \\ \text{total} &= 0 + 3 = 3 \end{aligned}$$
+<p>A ∨ B is false only when A = F and B = F, so it's true in the other 3 combinations.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="7mulE-zramc" data-title="Intro to Truth Tables | Negation, Conjunction, and Disjunction" data-by="Dr. Trefor Bazett" data-len="6 min">A short, clear walk through ¬, ∧ and ∨ truth tables, including how to lay out all the rows.</div>
+<div class="video" data-yt="HWQLez87vqM" data-start="292" data-title="Knowledge - Lecture 1 - CS50's Introduction to Artificial Intelligence with Python 2020" data-by="CS50" data-len="108 min">Starts at the propositional logic section (4:52). Watch about 15 minutes: knowledge-based agents and the connectives, with the same vocabulary as this week.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A knowledge-based agent keeps a <b>KB</b> of sentences and uses <b>inference</b> to derive new ones.</li>
+<li>Four families of knowledge representation: logical, rule-based, graphical (e.g. Bayesian networks), structured.</li>
+<li><b>Syntax</b> = grammar; <b>semantics</b> = truth in a <b>model</b> (one possible world).</li>
+<li>¬ = not, ∧ = and (both), ∨ = or (at least one, inclusive).</li>
+<li>n symbols give \(2^n\) rows. Evaluate inside out, one step per line. To count true rows, split on one symbol.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

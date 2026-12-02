@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 1 Sense, decide, act · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 1 of 6 · about 12 minutes</div>
+<h1>Sense, decide, act</h1>
+</div>
+
+<article class="lesson" data-next="w04-2.html" data-next-title="Doing the right thing">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A robot vacuum, a chess program, a spam filter and ChatGPT look nothing alike. One has wheels, one has a board, one reads email, one writes essays. Yet AI textbooks describe all four with exactly the same handful of words. What could they possibly have in common?</p>
+<p>This matters because AI is a huge field. If every system needed its own vocabulary, you'd never be able to compare them, or say why one problem is hard and another is easy. So the first job of this week is to find a single, simple way of describing <i>any</i> AI system.</p>
+<p>Start with yourself. Think about what you do when you cross a road. Your eyes and ears take in information. Your brain decides “it's safe now”. Your legs carry you across. Then you look again, and the cycle repeats.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What do the vacuum, the chess program, the spam filter and ChatGPT all do, again and again?</p>
+<div class="opts">
+<button class="opt" data-k="a">They all learn from huge amounts of data</button>
+<button class="opt" data-k="b">They all move around in the physical world</button>
+<button class="opt" data-k="c">They all take something in, decide, then do something</button>
+</div>
+<div class="why" data-k="a">Some do (ChatGPT), but a simple vacuum doesn't learn anything. We want something true of every one of them.</div>
+<div class="why" data-k="b">Only the vacuum moves. A chess program never leaves the computer.</div>
+<div class="why" data-k="c">Yes. The vacuum senses dirt and sucks. The chess program sees the board and moves a piece. The filter reads an email and files it. ChatGPT reads your message and replies. Take in, decide, act. That loop is the whole idea of this lesson.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The agent loop</h2>
+<p>Anything that works in this sense–decide–act loop is called an <span class="term">agent</span>. The word just means “something that acts”. It's deliberately broad: a person is an agent, and so is a thermostat.</p>
+<p>Every agent has three kinds of part around it:</p>
+<ul>
+<li><span class="term">Sensors</span> are the parts that take information <b>in</b>. Your sensors are your eyes, ears and skin.</li>
+<li><span class="term">Actuators</span> are the parts that send effects <b>out</b> and change the world. Your actuators are your hands, legs and voice. (“Actuate” means “put into action”.)</li>
+<li>The <span class="term">environment</span> is everything outside the agent: for you crossing the road, that's the road, the cars and the weather.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 170" style="max-width:640px;font-family:var(--font)" role="img" aria-label="The agent loop: percepts flow from the environment to the agent through sensors, actions flow back through actuators">
+ <defs><marker id="ar41" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+ <rect x="10" y="30" width="200" height="110" rx="12" fill="var(--panel)" stroke="var(--line2)"/><text x="110" y="90" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Environment</text>
+ <rect x="430" y="30" width="200" height="110" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="530" y="80" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Agent</text><text x="530" y="102" text-anchor="middle" font-size="12" fill="var(--muted)">decides: percepts → action</text>
+ <line x1="210" y1="60" x2="425" y2="60" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar41)"/><text x="318" y="52" text-anchor="middle" font-size="13" fill="var(--ink2)">percepts (through sensors)</text>
+ <line x1="430" y1="112" x2="215" y2="112" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar41)"/><text x="318" y="132" text-anchor="middle" font-size="13" fill="var(--ink2)">actions (through actuators)</text>
+</svg><figcaption>Sense (information comes in), decide, act (effects go out), and repeat.</figcaption></figure>
+<p>Here are four very different agents described in exactly the same way. Read each row as a sentence: “a robot vacuum takes in information through a dirt sensor and a bump sensor, and acts through its wheels and suction.”</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Sensors (in)</th><th>Actuators (out)</th></tr>
+<tr><td>A person</td><td>eyes, ears, touch</td><td>hands, legs, voice</td></tr>
+<tr><td>A robot vacuum</td><td>a dirt sensor, a bump sensor</td><td>wheels, suction</td></tr>
+<tr><td>A shopping bot (a program, sometimes called a “softbot”)</td><td>the web pages it reads</td><td>clicking links, filling in forms</td></tr>
+<tr><td>A thermostat</td><td>a thermometer</td><td>switching the heating on or off</td></tr>
+</table></div>
+<p>Notice the shopping bot. It has no body at all, but it still senses (by reading pages) and acts (by clicking). Software counts as an agent too.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A smart doorbell has a camera, a microphone, a speaker and a button that unlocks the door. Which of these is an <b>actuator</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">The camera</button>
+<button class="opt" data-k="b">The door-unlocking mechanism</button>
+<button class="opt" data-k="c">The microphone</button>
+</div>
+<div class="why" data-k="a">The camera brings pictures <b>in</b>. That makes it a sensor.</div>
+<div class="why" data-k="b">Right. Unlocking the door changes the world: an effect going <b>out</b>. (The speaker is an actuator too, for the same reason.)</div>
+<div class="why" data-k="c">The microphone brings sound <b>in</b>, so it's a sensor.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Percepts: what the agent senses</h2>
+<p>We need a word for “what the agent senses at one moment”. That's a <span class="term">percept</span>. Everything it has sensed so far, in order, is its <span class="term">percept sequence</span>: its complete history of observations.</p>
+<p>To make this concrete, we'll use the tiny world the lecture uses all week, the <b>two-square vacuum world</b>. Picture a floor with just two squares, A and B. Each square is either clean or dirty. The vacuum can sense two things: which square it is in, and whether that square is dirty. So a percept looks like <b>[A, Dirty]</b>: “I'm in A and it's dirty.”</p>
+<p>It can do four things: move <b>Left</b>, move <b>Right</b>, <b>Suck</b> up dirt, or do nothing, called <b>NoOp</b> (short for “no operation”).</p>
+<figure class="fig"><svg viewBox="0 0 340 110" style="max-width:340px;font-family:var(--font)" role="img" aria-label="Two squares, A and B; the vacuum is in A">
+ <g font-size="14" fill="var(--ink)">
+ <rect x="20" y="20" width="140" height="70" fill="var(--panel)" stroke="var(--line2)"/><text x="34" y="40" font-weight="600">A</text>
+ <rect x="160" y="20" width="140" height="70" fill="var(--panel)" stroke="var(--line2)"/><text x="174" y="40" font-weight="600">B</text>
+ <circle cx="90" cy="60" r="18" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="90" y="65" text-anchor="middle" font-size="11">vac</text>
+ <text x="250" y="72" font-size="12" fill="var(--muted)">dirt?</text>
+ </g></svg><figcaption>The two-square vacuum world. The vacuum can only sense the square it's in.</figcaption></figure>
+<p>Each percept has two parts: a location (2 choices: A or B) and a status (2 choices: Clean or Dirty). To count how many different percepts exist, multiply the choices: every location can come with every status.</p>
+<div class="ask num">
+<p class="prompt">How many different single percepts can the vacuum possibly receive?</p>
+<div class="fields"><label class="field">percepts = <input data-answer="4" data-tol="0"></label></div>
+<div class="hint">List them: location A or B, each with Clean or Dirty.</div>
+<div class="after">
+$$2 \text{ locations} \times 2 \text{ statuses} = 4$$
+<p>They are [A, Clean], [A, Dirty], [B, Clean], [B, Dirty]. Keep that number 4 in mind for the next step.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The agent function: a giant rule book</h2>
+<p>Now imagine writing down, in advance, exactly what the agent should do in <b>every</b> possible situation. Since the agent can only know what it has sensed, “situation” means “percept sequence”. So we'd need a rule book with one row for every possible history, and the action for each:</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:420px"><tr><th>Percept sequence</th><th>Action</th></tr>
+<tr><td>[A, Clean]</td><td>Right</td></tr><tr><td>[A, Dirty]</td><td>Suck</td></tr><tr><td>[B, Clean]</td><td>Left</td></tr><tr><td>[B, Dirty]</td><td>Suck</td></tr><tr><td>[A, Clean], [A, Clean]</td><td>Right</td></tr><tr><td>[A, Clean], [A, Dirty]</td><td>Suck</td></tr><tr><td>…</td><td>…</td></tr></table></div>
+<p>That rule book is called the <span class="term">agent function</span>. It's a <b>description</b> of the behaviour, not real code. Written in maths it looks like</p>
+$$f : P^* \to A$$
+<p>Read it aloud as “f turns a percept history into an action”. \(P\) stands for the set of possible percepts, and the little star means “a sequence of any length”, so \(P^*\) is “any history of percepts”. \(A\) is the set of actions, and the arrow means “maps to”.</p>
+<p>Here's the problem. The table never ends. With 4 possible percepts, there are 4 histories of length 1. Each of those can be followed by any of 4 percepts, so there are 4 × 4 = 16 histories of length 2, and so on. Every extra step multiplies the count by 4.</p>
+<div class="ask num">
+<p class="prompt">How many rows would the table need just to cover every history of length 1, 2 <b>or</b> 3?</p>
+<div class="fields"><label class="field">rows = <input data-answer="84" data-tol="0"></label></div>
+<div class="hint">Length 1: 4. Length 2: 4 × 4. Length 3: 4 × 4 × 4. Add the three together.</div>
+<div class="after">
+$$\begin{aligned} \text{length 1} &= 4 \\ \text{length 2} &= 4^2 = 16 \\ \text{length 3} &= 4^3 = 64 \\ \text{total} &= 4 + 16 + 64 = 84 \end{aligned}$$
+<p>84 rows after only three steps, for a world with two squares. After 20 steps you'd need more than a million million rows. For a real robot with a camera, the table couldn't fit in the universe.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The agent program: the short version</h2>
+<p>Look at what that huge table actually <i>does</i>, though. Every row follows the same simple pattern. So we can write the same behaviour as four lines of code:</p>
+<pre>function REFLEX-VACUUM-AGENT([location, status]):
+    if status = Dirty: return Suck
+    else if location = A: return Right
+    else if location = B: return Left</pre>
+<p>That code is the <span class="term">agent program</span>: the actual software that produces the behaviour. It runs on some physical machine (a computer, a robot body), which is called the <span class="term">architecture</span>. Together they make the agent:</p>
+<div class="named"><span class="t">Agent = Architecture + Program</span>The <b>agent function</b> is the abstract rule book (what should happen for every percept history). The <b>agent program</b> is the concrete code that makes it happen. The <b>architecture</b> is the hardware it runs on.</div>
+<div class="analogy"><b>Picture it:</b> a recipe written in a book is like the agent function: it describes what should happen. A cook following it is like the agent program: it actually makes it happen. The kitchen is the architecture.</div>
+<div class="box idea"><span class="t">Key idea</span>A table of every situation would be impossibly big. The real job of AI is to get good behaviour out of a <b>small program</b> instead of a huge table.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">The vacuum running this program senses <b>[B, Clean]</b>. What does it do?</p>
+<div class="opts">
+<button class="opt" data-k="a">Suck</button>
+<button class="opt" data-k="b">Right</button>
+<button class="opt" data-k="c">Left</button>
+<button class="opt" data-k="d">NoOp</button>
+</div>
+<div class="why" data-k="a">It only sucks when the status is Dirty. Here it's Clean.</div>
+<div class="why" data-k="b">Right is for location A. It's in B.</div>
+<div class="why" data-k="c">Yes. Not dirty, and the location is B, so the third line fires: Left. (Next lesson but one, you'll see this cause a silly problem.)</div>
+<div class="why" data-k="d">The program has no NoOp line at all. It never stops moving.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What makes an agent “intelligent”?</h2>
+<p>A thermostat is an agent, but nobody calls it intelligent. The lecture lists four characteristics that make the difference. For each one, ask “does the agent do this?”:</p>
+<ul>
+<li><b>Autonomy</b>: it works on its own, without a person controlling each step. A robot vacuum cleans the house while you're out.</li>
+<li><b>Reactivity</b>: it notices changes and responds in time. A self-driving car brakes when someone steps into the road.</li>
+<li><b>Proactiveness</b>: it takes the first step towards its goals instead of only reacting. A phone assistant reminds you about a meeting before you ask.</li>
+<li><b>Social ability</b>: it communicates and works with other agents or people. Trading programs negotiate prices with each other.</li>
+</ul>
+<p>Reactivity and proactiveness are easy to mix up. Reactive means “something happened, so I respond”. Proactive means “nothing happened yet, but I'm taking the initiative because of my goal”.</p>
+<p>The lecture's examples of agents in use are robotics, software agents and virtual assistants. Those are <i>applications</i>: things agents are used for. They're not characteristics.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q9 asked which is <b>not</b> a primary characteristic of an intelligent agent. The options were reactivity, proactiveness, autonomy and “ability to play board games”. The answer was the board games: playing a game is something an agent might <i>do</i>, not one of the four characteristics.</div>
+<div class="ask choice" data-answer="d">
+<p class="prompt">An agent takes the initiative to work towards its goals, rather than only responding to events. Which characteristic is that?</p>
+<div class="opts">
+<button class="opt" data-k="a">Reactivity</button>
+<button class="opt" data-k="b">Social ability</button>
+<button class="opt" data-k="c">Autonomy</button>
+<button class="opt" data-k="d">Proactiveness</button>
+</div>
+<div class="why" data-k="a">Reactivity is the opposite case: responding to events as they happen.</div>
+<div class="why" data-k="b">Social ability is about communicating and cooperating with others.</div>
+<div class="why" data-k="c">Autonomy means no human controls each step. An autonomous agent could still be purely reactive.</div>
+<div class="why" data-k="d">Yes. “Takes the initiative” is the giveaway word for proactiveness.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Putting the words together</h2>
+<p>Here's the whole vocabulary in one place, using the vacuum:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Word</th><th>Meaning</th><th>Vacuum example</th></tr>
+<tr><td>agent</td><td>anything that senses and acts</td><td>the robot vacuum</td></tr>
+<tr><td>sensor</td><td>brings information in</td><td>the dirt sensor</td></tr>
+<tr><td>actuator</td><td>sends effects out</td><td>wheels, suction</td></tr>
+<tr><td>environment</td><td>everything outside the agent</td><td>squares A and B and the dirt</td></tr>
+<tr><td>percept</td><td>what it senses at one moment</td><td>[A, Dirty]</td></tr>
+<tr><td>percept sequence</td><td>everything sensed so far, in order</td><td>[A, Dirty], [A, Clean], [B, Dirty]</td></tr>
+<tr><td>agent function</td><td>the rule book: history → action</td><td>the endless table</td></tr>
+<tr><td>agent program</td><td>the code that implements it</td><td>REFLEX-VACUUM-AGENT</td></tr>
+</table></div>
+<div class="box trap"><span class="t">Trap: function or program?</span>The <b>function</b> is abstract and maps whole percept <b>histories</b> to actions. The <b>program</b> is real code running on a machine. If a question says “maps percept sequences to actions”, it means the function.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>An agent senses its environment through <b>sensors</b> (in) and acts on it through <b>actuators</b> (out), over and over.</li>
+<li>A <b>percept</b> is one observation; the <b>percept sequence</b> is the whole history.</li>
+<li>The <b>agent function</b> \(f : P^* \to A\) maps histories to actions. The <b>agent program</b> is the code. Agent = architecture + program.</li>
+<li>Good AI gets good behaviour from a small program, not a giant table.</li>
+<li>The four characteristics of an intelligent agent: autonomy, reactivity, proactiveness, social ability.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

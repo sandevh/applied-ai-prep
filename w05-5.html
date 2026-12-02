@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 5 Converting to CNF step by step · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/logic.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 5 of 8 · about 15 minutes</div>
+<h1>Converting to CNF step by step</h1>
+</div>
+
+<article class="lesson" data-next="w05-6.html" data-next-title="Resolution: proof by contradiction">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Next lesson you'll meet <b>resolution</b>, a proof method a computer can run on any propositional sentence. It's simple and powerful, but fussy: it only accepts sentences in one exact shape. A sentence like B₁ ⇔ (P₁ ∨ P₂) has to be rewritten first. This lesson is the recipe for doing that, every time, without thinking.</p>
+<p>The shape is called <span class="term">conjunctive normal form</span>, or <b>CNF</b>. (“Conjunction” is the posh word for ∧, and “normal form” means “standard shape”.) Three words build it up:</p>
+<ul>
+<li>A <span class="term">literal</span> is a symbol or its negation: A, ¬B.</li>
+<li>A <span class="term">clause</span> is literals joined by <b>OR</b>: (A ∨ ¬B ∨ C). A single literal on its own, like (¬A), is a clause too.</li>
+<li><b>CNF</b> is clauses joined by <b>AND</b>: (A ∨ ¬B) ∧ (B ∨ C) ∧ (¬A).</li>
+</ul>
+<p>So CNF is “an AND of ORs”. Think of it as a checklist of demands, all of which must hold (the ANDs), where each demand can be met in several ways (the ORs). No ⇒, no ⇔, no ¬ in front of a bracket, and no ∧ inside a bracket.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which sentence is in CNF?</p>
+<div class="opts">
+<button class="opt" data-k="a">(A ∨ ¬B) ∧ (B ∨ C)</button>
+<button class="opt" data-k="b">(A ∧ B) ∨ C</button>
+<button class="opt" data-k="c">¬(A ∨ B)</button>
+<button class="opt" data-k="d">(A ⇒ B) ∧ C</button>
+</div>
+<div class="why" data-k="a">Yes: two clauses (ORs of literals) joined by AND.</div>
+<div class="why" data-k="b">The outermost connective is ∨, with an ∧ inside. That's the wrong way round.</div>
+<div class="why" data-k="c">A ¬ in front of a bracket isn't allowed: negations must sit directly on symbols.</div>
+<div class="why" data-k="d">CNF has no ⇒.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The four-step recipe</h2>
+<p>Every sentence can be converted to CNF using the equivalences from Lesson 4, always in the same four steps:</p>
+<div class="named"><span class="t">The CNF recipe (memorise the order)</span>
+<ol style="margin:.3em 0"><li><b>Get rid of ⇔</b>: α ⇔ β becomes (α ⇒ β) ∧ (β ⇒ α).</li>
+<li><b>Get rid of ⇒</b>: α ⇒ β becomes ¬α ∨ β.</li>
+<li><b>Push ¬ inwards</b> until it sits directly on symbols: De Morgan (¬(α ∧ β) → ¬α ∨ ¬β; ¬(α ∨ β) → ¬α ∧ ¬β) and double negation (¬¬α → α).</li>
+<li><b>Distribute ∨ over ∧</b>: α ∨ (β ∧ γ) becomes (α ∨ β) ∧ (α ∨ γ).</li></ol></div>
+<figure class="fig" aria-label="CNF conversion steps"><svg viewBox="0 0 680 130" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m55" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="8" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="83" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1 · remove ⇔</text><text x="83" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇔ β becomes</text><text x="83" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ⇒ β) ∧ (β ⇒ α)</text><line x1="160" y1="54" x2="174" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55)"/><rect x="176" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="251" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2 · remove ⇒</text><text x="251" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇒ β becomes</text><text x="251" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬α ∨ β</text><line x1="328" y1="54" x2="342" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55)"/><rect x="344" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="419" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3 · push ¬ inwards</text><text x="419" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">De Morgan, and</text><text x="419" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬¬α becomes α</text><line x1="496" y1="54" x2="510" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55)"/><rect x="512" y="14" width="150" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="587" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4 · distribute ∨</text><text x="587" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ∨ (β ∧ γ) becomes</text><text x="587" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ∨ β) ∧ (α ∨ γ)</text><text x="340" y="118" font-size="12.5" fill="var(--ink2)" text-anchor="middle">the result is an AND of ORs: (… ∨ …) ∧ (… ∨ …) ∧ …</text></svg><figcaption>Each step creates something the next step removes, so the order is fixed.</figcaption></figure>
+<p>Why this order? Step 1 <b>creates</b> ⇒ signs, which step 2 removes. Step 2 <b>creates</b> ¬ signs in front of brackets, which step 3 moves. Step 3 can leave an ∧ inside an ∨, which step 4 fixes. Do them in a different order and you'll have to go back.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Why must ⇒ be removed <b>before</b> pushing ¬ inwards?</p>
+<div class="opts">
+<button class="opt" data-k="a">It doesn't matter, it's just convention</button>
+<button class="opt" data-k="b">Because ⇒ is harder</button>
+<button class="opt" data-k="c">Because removing ⇒ creates new ¬ signs that then need pushing in</button>
+</div>
+<div class="why" data-k="a">It does matter. Pushing negations first would leave new ones behind once you remove the ⇒.</div>
+<div class="why" data-k="b">Difficulty isn't the reason; what each step leaves behind is.</div>
+<div class="why" data-k="c">Yes. α ⇒ β becomes ¬α ∨ β, and if α was a bracket, that's a brand-new ¬ in front of a bracket.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Trace 1: (A ∨ B) ⇒ C</h2>
+<p>Go slowly, one step at a time, and at each step ask “is there anything this step needs to fix?”</p>
+<p><b>Step 1, remove ⇔.</b> There's no ⇔. Nothing to do.</p>
+<p><b>Step 2, remove ⇒.</b> The whole sentence is α ⇒ β with α = (A ∨ B) and β = C. So it becomes ¬α ∨ β, keeping the bracket:</p>
+$$\lnot(A \lor B) \lor C$$
+<p><b>Step 3, push ¬ in.</b> There's a ¬ in front of a bracket. It's ¬(A ∨ B), so De Morgan turns it into ¬A ∧ ¬B (the ∨ flips to ∧):</p>
+$$(\lnot A \land \lnot B) \lor C$$
+<p><b>Step 4, distribute.</b> Now there's an ∧ inside an ∨, which CNF doesn't allow. The lone C gets “or”-ed onto each part of the ∧:</p>
+$$(\lnot A \lor C) \land (\lnot B \lor C)$$
+<p>That's an AND of ORs: done. Read it back in English: “either not A or C” and “either not B or C”, which is “if A then C” and “if B then C”. That's exactly what “if A or B, then C” should mean.</p>
+<div class="ask num">
+<p class="prompt">How many clauses does the CNF of (A ∨ B) ⇒ C have?</p>
+<div class="fields"><label class="field">clauses = <input data-answer="2" data-tol="0"></label></div>
+<div class="hint">Count the bracketed ORs joined by ∧.</div>
+<div class="after"><p>Two: (¬A ∨ C) and (¬B ∨ C).</p></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Trace 2: B₁ ⇔ (P₁ ∨ P₂)</h2>
+<p>This is the worked example from the chapter, and it uses all four steps. Read B₁ ⇔ (P₁ ∨ P₂) aloud as “B-one if and only if P-one or P-two”.</p>
+<p><b>Step 1, remove ⇔.</b> α ⇔ β with α = B₁ and β = (P₁ ∨ P₂). It becomes two implications, one each way:</p>
+$$\begin{aligned} &(B_1 \Rightarrow (P_1 \lor P_2)) \\ &\land\; ((P_1 \lor P_2) \Rightarrow B_1) \end{aligned}$$
+<p><b>Step 2, remove both ⇒.</b> Do each half separately with α ⇒ β → ¬α ∨ β. First half: the “if” part is B₁, so it becomes ¬B₁ ∨ P₁ ∨ P₂. Second half: the “if” part is the whole bracket (P₁ ∨ P₂), so the ¬ goes in front of the bracket:</p>
+$$\begin{aligned} &(\lnot B_1 \lor P_1 \lor P_2) \\ &\land\; (\lnot(P_1 \lor P_2) \lor B_1) \end{aligned}$$
+<p><b>Step 3, push ¬ in.</b> The first half is fine: its ¬ sits on a symbol. In the second half, De Morgan turns ¬(P₁ ∨ P₂) into ¬P₁ ∧ ¬P₂:</p>
+$$\begin{aligned} &(\lnot B_1 \lor P_1 \lor P_2) \\ &\land\; ((\lnot P_1 \land \lnot P_2) \lor B_1) \end{aligned}$$
+<p><b>Step 4, distribute.</b> The first half is already a clause. The second half has an ∧ inside an ∨: (¬P₁ ∧ ¬P₂) ∨ B₁. The lone B₁ gets “or”-ed onto each part.</p>
+<div class="ask num">
+<p class="prompt">After distributing, how many clauses does the final CNF have in total?</p>
+<div class="fields"><label class="field">clauses = <input data-answer="3" data-tol="0"></label></div>
+<div class="hint">The first half is one clause. The second half splits into how many?</div>
+<div class="after">
+$$\begin{aligned} &(\lnot B_1 \lor P_1 \lor P_2) \\ &\land\; (\lnot P_1 \lor B_1) \\ &\land\; (\lnot P_2 \lor B_1) \end{aligned}$$
+<p><b>Three clauses.</b> Sanity check in English: “if B₁ then P₁ or P₂”, “if P₁ then B₁”, “if P₂ then B₁”. Together: B₁ holds exactly when P₁ or P₂ does. That's the original ⇔.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: ¬(A ∧ B) ⇒ C</h2>
+<p>Work it on paper, one step per line, before you answer. There's a small trap at step 3.</p>
+<div class="ask num">
+<p class="prompt">Convert ¬(A ∧ B) ⇒ C to CNF. How many clauses does it have, and how many literals in total (count every letter, with or without ¬)?</p>
+<div class="fields">
+<label class="field">clauses = <input data-answer="2" data-tol="0"></label>
+<label class="field">literals = <input data-answer="4" data-tol="0"></label>
+</div>
+<div class="hint">Step 2 puts a ¬ in front of ¬(A ∧ B), giving a double negation. Remove it in step 3, then distribute C.</div>
+<div class="after">
+$$\begin{aligned} &\lnot(A \land B) \Rightarrow C \\ \equiv\;& \lnot\lnot(A \land B) \lor C \\ \equiv\;& (A \land B) \lor C \\ \equiv\;& (A \lor C) \land (B \lor C) \end{aligned}$$
+<p class="calc-cap">Line 2: remove ⇒ (the whole left side gets a ¬). Line 3: double negation, ¬¬α = α. Line 4: distribute C over the ∧.</p>
+<p><b>2 clauses</b>, with 2 + 2 = <b>4 literals</b>. The trap: people push the outer ¬ through De Morgan first and get lost. A double negation just cancels.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>An exam question: (P ⇒ P) ⇔ Q</h2>
+<p>This was Mock 1 Q13, worth 6 marks. It looks strange because of the P ⇒ P inside, but the recipe doesn't care: just follow it.</p>
+<p><b>Step 1, remove ⇔.</b> α = (P ⇒ P), β = Q:</p>
+$$\begin{aligned} &((P \Rightarrow P) \Rightarrow Q) \\ &\land\; (Q \Rightarrow (P \Rightarrow P)) \end{aligned}$$
+<p><b>Step 2, remove all three ⇒.</b> The inner P ⇒ P becomes ¬P ∨ P (twice). The outer (X ⇒ Q) becomes ¬X ∨ Q, and (Q ⇒ X) becomes ¬Q ∨ X:</p>
+$$\begin{aligned} &(\lnot(\lnot P \lor P) \lor Q) \\ &\land\; (\lnot Q \lor \lnot P \lor P) \end{aligned}$$
+<p><b>Step 3, push ¬ in.</b> De Morgan on ¬(¬P ∨ P): flip ∨ to ∧ and negate each part, giving ¬¬P ∧ ¬P, which is P ∧ ¬P:</p>
+$$\begin{aligned} &((P \land \lnot P) \lor Q) \\ &\land\; (\lnot Q \lor \lnot P \lor P) \end{aligned}$$
+<p><b>Step 4, distribute.</b> (P ∧ ¬P) ∨ Q becomes (P ∨ Q) ∧ (¬P ∨ Q):</p>
+$$\begin{aligned} &(P \lor Q) \land (\lnot P \lor Q) \\ &\land\; (\lnot Q \lor \lnot P \lor P) \end{aligned}$$
+<div class="ask choice" data-answer="a">
+<p class="prompt">Mock 1 Q13: which option is the CNF of (P ⇒ P) ⇔ Q?</p>
+<div class="opts">
+<button class="opt" data-k="a">(P ∨ ¬P ∨ ¬Q) ∧ (¬P ∨ Q) ∧ (P ∨ Q)</button>
+<button class="opt" data-k="b">(¬P ∨ ¬Q) ∧ (¬P ∨ Q) ∧ (P ∨ Q)</button>
+<button class="opt" data-k="c">(P ∧ ¬Q) ∨ (¬P ∧ Q) ∨ (P ∧ Q)</button>
+<button class="opt" data-k="d">(P ∧ ¬P) ∨ (¬Q ∧ ¬P) ∨ (Q ∧ P)</button>
+</div>
+<div class="why" data-k="a">Yes. The same three clauses, in a different order (order doesn't matter in CNF).</div>
+<div class="why" data-k="b">The clause (¬P ∨ ¬Q) was never produced. Compare it with (¬Q ∨ ¬P ∨ P).</div>
+<div class="why" data-k="c">That's an OR of ANDs, the opposite shape. Not CNF at all.</div>
+<div class="why" data-k="d">Also an OR of ANDs. Cross it out on sight.</div>
+</div>
+<p><b>Sanity check:</b> P ⇒ P is always true, so the whole sentence just means “Q”. Does our answer agree? (¬Q ∨ ¬P ∨ P) contains P and ¬P, so it's always true. And (P ∨ Q) ∧ (¬P ∨ Q) is true exactly when Q is (whichever P is, one clause needs Q). So the CNF means Q. ✓</p>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Spotting CNF fast</h2>
+<div class="box trap"><span class="t">Spotting CNF in multiple choice</span>The <b>outermost</b> connective must be ∧, and every bracket must contain only ∨ and literals. Options shaped like (… ∧ …) ∨ (… ∧ …) are the opposite form, called DNF (an OR of ANDs), and can be crossed out immediately.</div>
+<p>One more small one, because it tests the meaning of ⇒. Convert ¬(P ⇒ Q):</p>
+$$\begin{aligned} \lnot(P \Rightarrow Q) &\equiv \lnot(\lnot P \lor Q) \\ &\equiv \lnot\lnot P \land \lnot Q \\ &\equiv P \land \lnot Q \end{aligned}$$
+<p class="calc-cap">Remove ⇒, then De Morgan, then double negation.</p>
+<p>That's two one-literal clauses, (P) and (¬Q). It makes sense: an implication is false only when P is true and Q is false.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What is the CNF of A ⇔ B?</p>
+<div class="opts">
+<button class="opt" data-k="a">(A ∨ B) ∧ (¬A ∨ ¬B)</button>
+<button class="opt" data-k="b">(¬A ∨ B) ∧ (¬B ∨ A)</button>
+<button class="opt" data-k="c">(A ∧ B) ∨ (¬A ∧ ¬B)</button>
+</div>
+<div class="why" data-k="a">That's true when exactly one of them is true: the opposite of ⇔ (it's “exclusive or”).</div>
+<div class="why" data-k="b">Yes. Step 1: (A ⇒ B) ∧ (B ⇒ A). Step 2: (¬A ∨ B) ∧ (¬B ∨ A). Steps 3 and 4 have nothing to do.</div>
+<div class="why" data-k="c">That's equivalent, but it's an OR of ANDs (DNF), not CNF.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Check your own conversions</h2>
+<p>Type any sentence and the converter shows all four steps. Use it to check the traces above, then make up your own. The Practice page also has a drill that generates a new sentence each time and asks how many clauses its CNF has.</p>
+<div class="widget" data-widget="cnf"><span class="wt">Step-by-step CNF converter</span><p class="small muted" style="margin:.2em 0">You can type ~ &amp; | =&gt; &lt;=&gt; instead of the symbols.</p></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Literal = symbol or its negation; clause = ORs of literals; CNF = ANDs of clauses.</li>
+<li>The recipe, in order: remove ⇔, remove ⇒, push ¬ in (De Morgan, double negation), distribute ∨ over ∧.</li>
+<li>When the “if” part is a bracket, the ¬ goes in front of the whole bracket.</li>
+<li>The CNF of (P ⇒ P) ⇔ Q is (P ∨ Q) ∧ (¬P ∨ Q) ∧ (¬Q ∨ ¬P ∨ P) (Mock 1 Q13).</li>
+<li>In multiple choice, cross out anything whose outer connective is ∨.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

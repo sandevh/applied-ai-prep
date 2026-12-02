@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 7 ReLU and pooling · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/cv.js"></script>
+<script defer src="assets/lesson.js"></script>
+<style>.g td{min-width:2.2em}.g td.b1{background:var(--accent-soft)}.g td.b2{background:var(--ok-soft)}.g td.b3{background:var(--warn-soft)}.g td.b4{background:var(--purple-soft)}</style>
+</head>
+<body data-page="w09" data-lesson="w09-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 7 of 9 · about 15 minutes</div>
+<h1>ReLU and pooling</h1>
+</div>
+
+<article class="lesson" data-next="w09-8.html" data-next-title="A whole CNN, and how it learns">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A convolutional layer has just produced 16 feature maps, each 28 × 28. That's 12,544 numbers, some of them negative (filters with negative weights give negative responses). Two problems: stacking convolutions alone can't learn complex patterns, and the maps are big. A CNN fixes each with one simple operation.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">Recall Week 8: what goes wrong if you stack layers that only multiply and add, with nothing else in between?</p>
+<div class="opts">
+<button class="opt" data-k="a">The whole stack collapses into one linear function, so extra layers add no power</button>
+<button class="opt" data-k="b">The network becomes too powerful and always overfits</button>
+<button class="opt" data-k="c">Nothing: more layers always means more power</button>
+</div>
+<div class="why" data-k="a">Yes. A linear function of a linear function is still linear. You need a non-linear step between layers (<a href="w08-4.html">W8 Lesson 4</a>). Convolution is multiply-and-add, so the same applies.</div>
+<div class="why" data-k="b">The opposite: it can't become more powerful than a single layer.</div>
+<div class="why" data-k="c">Only if there's a non-linear activation between the layers.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>ReLU on a feature map</h2>
+<p>After each convolution, a CNN passes every value in every feature map through <b>ReLU</b> (rectified linear unit). The rule couldn't be simpler: <b>if a value is negative, make it 0; if it's positive, leave it alone</b>.</p>
+$$\text{ReLU}(z) = \max(0, z)$$
+<p>Read “max(0, z)” as “whichever is bigger, 0 or z”. Applied to a small feature map:</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Before</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>3</td><td>−2</td></tr>
+<tr><td>−5</td><td>4</td></tr>
+</table></div></div>
+<div><p class="small muted" style="margin:0">After ReLU</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>3</td><td>0</td></tr>
+<tr><td>0</td><td>4</td></tr>
+</table></div></div>
+</div>
+<p>One way to read it: a negative response means “this filter's pattern is definitely <i>not</i> here”. ReLU turns all those into a plain 0, “nothing found”, and keeps the positive evidence as it is. It's applied to every value separately, so the map's size doesn't change.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">What does ReLU do to a feature map?</p>
+<div class="opts">
+<button class="opt" data-k="a">Replaces every negative value with 0 and leaves positive values unchanged</button>
+<button class="opt" data-k="b">Squashes every value into the range 0 to 1</button>
+<button class="opt" data-k="c">Averages each 2 × 2 block</button>
+</div>
+<div class="why" data-k="a">Yes, value by value. The map keeps its size.</div>
+<div class="why" data-k="b">That's sigmoid. ReLU leaves positive values as large as they are.</div>
+<div class="why" data-k="c">That's average pooling, coming up in step 6.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Why ReLU and not sigmoid?</h2>
+<p>To see why, remember how learning works (<a href="w08-6.html">W8 Lesson 6</a>). Each weight is nudged in proportion to a gradient. That gradient is passed backwards through every layer, and at each layer it gets <b>multiplied by the slope of the activation function</b>.</p>
+<ul>
+<li><b>Sigmoid</b> squashes everything into 0 to 1. For large or very negative inputs its curve goes flat, so its slope is almost 0. We say the neuron is <span class="term">saturated</span>. Multiply by “almost 0” at layer after layer and the learning signal disappears before it reaches the early layers, which stop learning. People say saturated neurons “kill the gradient”. This is the <b>vanishing gradient</b> problem.</li>
+<li><b>tanh</b> is a similar S-shaped curve from −1 to 1. Its outputs are centred on 0, which helps a little, but it also goes flat at both ends, so it has the same problem.</li>
+<li><b>ReLU</b> has a slope of exactly 1 for every positive input. It never goes flat on the positive side, so the learning signal passes back through many layers without fading. It's also very cheap to compute: just “is it below 0?”. In the AlexNet experiments, networks with ReLU trained about <b>6 times faster</b> than with tanh. Its one small weakness: its outputs are never negative, so they're not centred on 0.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> passing a whisper down a line of people. Sigmoid is like each person repeating it at a tenth of the volume: after a few people, nobody can hear anything. ReLU is each person repeating it at full volume (as long as there's something to say).</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why is ReLU preferred over sigmoid in deep CNNs?</p>
+<div class="opts">
+<button class="opt" data-k="a">It outputs probabilities</button>
+<button class="opt" data-k="b">It doesn't saturate for positive inputs (so gradients don't vanish), it's cheap to compute, and it converges about 6× faster in practice</button>
+<button class="opt" data-k="c">It's zero-centred and has learnable weights</button>
+</div>
+<div class="why" data-k="a">ReLU outputs can be any non-negative number. Softmax gives probabilities.</div>
+<div class="why" data-k="b">Yes: the three reasons the lecture gives.</div>
+<div class="why" data-k="c">Both false. Not being zero-centred is ReLU's weakness, and it has no weights of its own.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Pooling: shrinking the maps</h2>
+<p><span class="term">Pooling</span> summarises small regions of a feature map, making it smaller. Shrinking like this is called <span class="term">downsampling</span>. The most common kind is <b>2 × 2 max pooling with stride 2</b>:</p>
+<ol>
+<li>Split the map into <b>non-overlapping</b> 2 × 2 blocks. (Stride 2 with a 2 × 2 window means each block starts where the last one ended.)</li>
+<li>From each block, keep only the <b>largest</b> value.</li>
+</ol>
+<p>Here's Mock 2 Q9. The four blocks are coloured:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="b1">34</td><td class="b1">3</td><td class="b2">99</td><td class="b2">66</td></tr>
+<tr><td class="b1">0</td><td class="b1">34</td><td class="b2">70</td><td class="b2">38</td></tr>
+<tr><td class="b3">11</td><td class="b3">12</td><td class="b4">12</td><td class="b4">2</td></tr>
+<tr><td class="b3">12</td><td class="b3">11</td><td class="b4">45</td><td class="b4">6</td></tr>
+</table></div>
+<div class="calc">
+$$\begin{aligned} \text{top-left: } & \max(34, 3, 0, 34) = 34 \\ \text{top-right: } & \max(99, 66, 70, 38) = 99 \\ \text{bottom-left: } & \max(11, 12, 12, 11) = 12 \\ \text{bottom-right: } & \max(12, 2, 45, 6) = 45 \end{aligned}$$
+</div>
+<p>Result: <b>34 99 / 12 45</b>. The 4 × 4 map has become 2 × 2: each block became one number, in the same arrangement.</p>
+<p>Why keep the max? A feature-map value says how strongly a pattern was found. Keeping the biggest says “this pattern appeared somewhere in this little region”, and throws away exactly where. That also makes the network tolerant of small shifts: nudge the image a pixel and the max of each block usually stays the same.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q9 had exactly this map. The answer was <b>34 99 / 12 45</b>. A wrong option was built from block <i>averages</i> (the top-left average is (34 + 3 + 0 + 34)/4 ≈ 18): read whether the question says max or average.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: max pooling</h2>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="b1">2</td><td class="b1">7</td><td class="b2">1</td><td class="b2">0</td></tr>
+<tr><td class="b1">4</td><td class="b1">3</td><td class="b2">6</td><td class="b2">5</td></tr>
+<tr><td class="b3">8</td><td class="b3">1</td><td class="b4">0</td><td class="b4">2</td></tr>
+<tr><td class="b3">3</td><td class="b3">9</td><td class="b4">4</td><td class="b4">4</td></tr>
+</table></div>
+<div class="ask num">
+<p class="prompt">Apply 2 × 2 max pooling with stride 2. Give the four outputs.</p>
+<div class="fields">
+<label class="field">top-left = <input data-answer="7" data-tol="0"></label>
+<label class="field">top-right = <input data-answer="6" data-tol="0"></label>
+<label class="field">bottom-left = <input data-answer="9" data-tol="0"></label>
+<label class="field">bottom-right = <input data-answer="4" data-tol="0"></label>
+</div>
+<div class="hint">Take each coloured block on its own and pick its largest number.</div>
+<div class="after">
+$$\begin{aligned} \max(2, 7, 4, 3) &= 7 \\ \max(1, 0, 6, 5) &= 6 \\ \max(8, 1, 3, 9) &= 9 \\ \max(0, 2, 4, 4) &= 4 \end{aligned}$$
+<p>Result: 7 6 / 9 4. (A tie inside a block, like the two 4s, doesn't matter: the max is still 4.)</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Average pooling</h2>
+<p><b>Average pooling</b> works the same way, but keeps the <b>mean</b> of each block instead of the max. On the Mock 2 Q9 map, the top-left block gives:</p>
+$$\begin{aligned} \text{average} &= \frac{34 + 3 + 0 + 34}{4} \\[4pt] &= \frac{71}{4} = 17.75 \end{aligned}$$
+<p>Max pooling keeps the strongest signal; average pooling keeps a smoothed summary of the whole block. Max pooling is the more common choice inside CNNs.</p>
+<div class="ask num">
+<p class="prompt">Apply 2 × 2 <b>average</b> pooling (stride 2) to the map from step 5 (2 7 1 0 / 4 3 6 5 / 8 1 0 2 / 3 9 4 4).</p>
+<div class="fields">
+<label class="field">top-left = <input data-answer="4"></label>
+<label class="field">top-right = <input data-answer="3"></label>
+<label class="field">bottom-left = <input data-answer="5.25"></label>
+<label class="field">bottom-right = <input data-answer="2.5"></label>
+</div>
+<div class="hint">Add the four numbers in each block and divide by 4.</div>
+<div class="after">
+$$\begin{aligned} \tfrac{2 + 7 + 4 + 3}{4} &= \tfrac{16}{4} = 4 \\[4pt] \tfrac{1 + 0 + 6 + 5}{4} &= \tfrac{12}{4} = 3 \\[4pt] \tfrac{8 + 1 + 3 + 9}{4} &= \tfrac{21}{4} = 5.25 \\[4pt] \tfrac{0 + 2 + 4 + 4}{4} &= \tfrac{10}{4} = 2.5 \end{aligned}$$
+<p>Compare with max pooling (7 6 / 9 4): the averages are always smaller or equal, because one big value gets diluted by its neighbours.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Facts about pooling, and its output size</h2>
+<p>Four facts the exam likes:</p>
+<ul>
+<li>Pooling is applied to <b>each channel separately</b>. Sixteen feature maps in, sixteen pooled maps out.</li>
+<li>It has <b>no learned weights</b>. “Take the max” is a fixed rule, so there's nothing to train.</li>
+<li>Height and width shrink, but the <b>number of channels stays the same</b>.</li>
+<li>Keeping the max gives some <b>tolerance to small shifts</b>: a feature counts as present if it appears anywhere in the block.</li>
+</ul>
+<p>The output size uses the same formula as convolution, with f = 2, s = 2 and no padding: (n − 2)/2 + 1, which is just <b>n ÷ 2</b> for even n. So 2 × 2 max pooling halves height and width. For example 28 × 28 × 16 becomes 14 × 14 × 16.</p>
+<div class="ask num">
+<p class="prompt">A 56 × 56 × 64 block of feature maps goes through 2 × 2 max pooling with stride 2. What are the output's width and depth?</p>
+<div class="fields">
+<label class="field">width = <input data-answer="28" data-tol="0"></label>
+<label class="field">depth = <input data-answer="64" data-tol="0"></label>
+</div>
+<div class="hint">Width: (56 − 2)/2 + 1. Depth: pooling works on each channel separately.</div>
+<div class="after">
+$$\begin{aligned} \text{width} &= \frac{56 - 2}{2} + 1 \\[4pt] &= 27 + 1 = 28 \\ \text{depth} &= 64 \text{ (unchanged)} \end{aligned}$$
+<p>Output: 28 × 28 × 64. Pooling has no weights, so this step adds 0 parameters.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: pooling never changes the depth</span>Options like “28 × 28 × 32” after pooling a 64-channel input are wrong. Only a convolution (with a different number of filters) changes the depth.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>Switch between max and average on the lecture example and the Mock 2 Q9 preset. Edit a cell and predict the new output before you look.</p>
+<div class="widget" data-widget="pool"><span class="wt">Max and average pooling</span></div>
+<div class="video" data-yt="8oOgPUO-TBY" data-title="C4W1L09 Pooling Layers" data-by="DeepLearningAI" data-len="10 min">Max and average pooling, why pooling has no parameters to learn, and how it works channel by channel.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>ReLU(z) = max(0, z): negatives become 0, positives stay. Applied value by value; size unchanged.</li>
+<li>ReLU beat sigmoid and tanh: no saturation for positive inputs (no vanishing gradient), cheap, about 6× faster to train. Weakness: not zero-centred.</li>
+<li>2 × 2 max pooling, stride 2: keep the largest of each non-overlapping block. Mock 2 Q9 → 34 99 / 12 45.</li>
+<li>Average pooling keeps each block's mean.</li>
+<li>Pooling: per channel, no weights, halves height and width, keeps the depth.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

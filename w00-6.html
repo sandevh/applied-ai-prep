@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 6 Slopes and gradient descent · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 6 of 9 · about 15 minutes</div>
+<h1>Slopes and gradient descent</h1>
+</div>
+
+<article class="lesson" data-next="w00-7.html" data-next-title="The chain rule">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You're standing on a hillside in thick fog, and you want to get down to the bottom of the valley. You can't see more than a metre. All you can do is feel the ground under your feet. How do you find your way down?</p>
+<p>This is not a puzzle about hiking. It's exactly the problem every learning algorithm in Weeks 7–9 has to solve. A model has a <b>loss</b>: a number that measures how wrong it is (Lesson 2's MSE, Lesson 5's cross-entropy). Each setting of the model's weights gives a different loss, so the loss is like the height of a landscape, and the best weights are at the bottom of the valley. The computer can't see the whole landscape either. It can only test what happens near where it is.</p>
+<p>Let's make it concrete. Suppose the loss is \(L = w^2\) and the model's weight is currently \(w = 4\), so the loss is 16. The computer tries nudging \(w\) up a tiny bit, to 4.01, and finds the loss goes up, to 16.08.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Which way should the computer move w to make the loss smaller?</p>
+<div class="opts">
+<button class="opt" data-k="a">Increase w</button>
+<button class="opt" data-k="b">Decrease w</button>
+<button class="opt" data-k="c">There's no way to tell without seeing the whole curve</button>
+</div>
+<div class="why" data-k="a">Increasing w made the loss go up. That's walking uphill.</div>
+<div class="why" data-k="b">Yes. Going up made things worse, so go the other way. That's all the fog-walker does: feel which way the ground tilts and step downhill. The tilt has a name, the <b>slope</b>, and this lesson is about measuring it.</div>
+<div class="why" data-k="c">You don't need the whole curve. Knowing which way the ground tilts right where you're standing is enough to take a step downhill.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The slope of a straight line</h2>
+<p>The <span class="term">slope</span> of a line says how steep it is: <b>how much the output changes for each step of 1 in the input</b>. You calculate it as “change in output divided by change in input”, sometimes called “rise over run”.</p>
+$$\text{slope} = \frac{\text{change in } y}{\text{change in } x}$$
+<p>Lesson 3's line \(y = 1 + 2x\) goes through (0, 1), (1, 3) and (2, 5). From \(x = 0\) to \(x = 2\), y changes by 5 − 1 = 4 while x changes by 2. Slope = 4 / 2 = <b>2</b>. That's the \(\beta_1\) in \(y = \beta_0 + \beta_1 x\): for a straight line the slope is the number multiplying x, and it's the same everywhere along the line.</p>
+<div class="analogy"><b>Picture it:</b> a road sign saying “gradient 10%” means you climb 10 metres for every 100 metres along. That's a slope of 0.1. A steeper hill has a bigger slope.</div>
+<p>Slopes can be <b>negative</b>: if y goes <i>down</i> as x goes up, the change in y is negative, so the slope is negative. A slope of 0 means flat.</p>
+<div class="ask num">
+<p class="prompt">A line goes through the points (1, 5) and (3, 1). What is its slope?</p>
+<div class="fields"><label class="field">slope = <input data-answer="-2"></label></div>
+<div class="hint">Change in y: from 5 to 1. Change in x: from 1 to 3. Divide the first by the second (watch the sign).</div>
+<div class="after">
+$$\begin{aligned} \text{slope} &= \frac{1 - 5}{3 - 1} \\[6pt] &= \frac{-4}{2} = -2 \end{aligned}$$
+<p>Negative: the line goes downhill as you move right.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The slope of a curve: nudge and measure</h2>
+<p>A curve like \(f(x) = x^2\) isn't equally steep everywhere: it's flat at the bottom and steep at the sides. So for a curve we talk about the slope <b>at a point</b>, meaning how steep it is right there. That slope-at-a-point is called the <span class="term">derivative</span>.</p>
+<p>You can always estimate it the way the fog-walker does: <b>nudge the input by a tiny amount, see how much the output changes, and divide</b>. It's “rise over run” again, over a very short run.</p>
+$$\text{slope at } x \approx \frac{f(x + \text{tiny}) - f(x)}{\text{tiny}}$$
+<p>Slope of \(x^2\) at \(x = 3\), with a nudge of 0.01:</p>
+<div class="calc">
+$$\begin{aligned} f(3) &= 9 \\ f(3.01) &= 9.0601 \\ \text{slope} &\approx \frac{9.0601 - 9}{0.01} \\[6pt] &= \frac{0.0601}{0.01} = 6.01 \end{aligned}$$
+</div>
+<p>That's basically <b>6</b>. (The smaller the nudge, the closer it gets to exactly 6.) Do the same at \(x = -3\) and you get about −6: the curve is going <i>down</i> as you move right. At \(x = 0\) you get 0: the flat bottom of the bowl.</p>
+<div class="analogy"><b>Picture it:</b> a speedometer. Your car's speed changes all the time, but the speedometer tells you how fast you're going <i>right now</i>: distance covered in a tiny moment, divided by that moment. A derivative is a speedometer for any function.</div>
+<div class="ask num">
+<p class="prompt">Estimate the slope of \(f(x) = x^2\) at \(x = 5\), using a nudge of 0.01. (\(5.01^2 = 25.1001\).)</p>
+<div class="fields"><label class="field">slope ≈ <input data-answer="10.01" data-tol="0.02"></label></div>
+<div class="hint">Change in output: 25.1001 − 25. Divide by the change in input, 0.01.</div>
+<div class="after">
+$$\begin{aligned} \text{slope} &\approx \frac{25.1001 - 25}{0.01} \\[6pt] &= \frac{0.1001}{0.01} = 10.01 \end{aligned}$$
+<p>About 10. Notice the pattern: at x = 3 the slope was about 6, at x = 5 about 10. It's always double x. That's the next step.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Shortcuts: the few rules you need</h2>
+<p>Nudging always works, but for common functions there are shortcut rules. You'll never be asked to derive a hard derivative in this module, but these explain where the course's formulas come from:</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th>Function</th><th>Slope (derivative)</th><th>Why it's true</th></tr>
+<tr><td>a constant, like 5</td><td>0</td><td>a constant never changes, so it's flat</td></tr>
+<tr><td>\(a x\)</td><td>\(a\)</td><td>a straight line's slope is its multiplier</td></tr>
+<tr><td>\(x^2\)</td><td>\(2x\)</td><td>what you just found: 6 at x = 3, 10 at x = 5</td></tr>
+<tr><td>\(a x^2\)</td><td>\(2ax\)</td><td>a multiplier in front just scales the slope</td></tr>
+<tr><td>a sum, like \(x^2 + 3x\)</td><td>add the slopes: \(2x + 3\)</td><td>each part's change adds up</td></tr>
+<tr><td>ReLU(z)</td><td>0 if z &lt; 0, 1 if z &gt; 0</td><td>flat on the left, a 45° line on the right (Lesson 3's graph)</td></tr>
+<tr><td>σ(z)</td><td>σ(z) × (1 − σ(z))</td><td>at most 0.25, at z = 0 (used in Lesson 7)</td></tr>
+</table></div>
+<p>Worked example: the slope of \(f(x) = 3x^2 + 2x + 1\) at \(x = 2\). Take each part's slope and add them up: \(3x^2\) gives \(6x\), \(2x\) gives 2, and the constant 1 gives 0.</p>
+$$\begin{aligned} \text{slope} &= 6x + 2 + 0 \\ &= 6\times 2 + 2 \\ &= 14 \end{aligned}$$
+<p>You'll often see a slope written as \(\frac{df}{dx}\), read “d f by d x”: “how much f changes per change in x”. It's just a name for the slope, not a fraction you need to simplify.</p>
+<div class="ask num">
+<p class="prompt">What is the slope of \(f(x) = x^2 - 4x\) at \(x = 5\)?</p>
+<div class="fields"><label class="field">slope = <input data-answer="6"></label></div>
+<div class="hint">The slope of x² is 2x. The slope of −4x is −4. Add them, then put x = 5 in.</div>
+<div class="after">
+$$\begin{aligned} \text{slope} &= 2x - 4 \\ &= 2\times 5 - 4 \\ &= 6 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Gradient descent: step against the slope</h2>
+<p>Now the slope tells the fog-walker everything they need. Read its sign:</p>
+<ul>
+<li><b>Positive slope</b>: increasing x increases the loss (uphill to the right), so <b>decrease</b> x.</li>
+<li><b>Negative slope</b>: increasing x decreases the loss (downhill to the right), so <b>increase</b> x.</li>
+<li><b>Zero slope</b>: flat. You're at the bottom (or on a flat spot). Stop.</li>
+</ul>
+<p>In every case, you move in the <b>opposite</b> direction to the slope. That's the rule called <span class="term">gradient descent</span>:</p>
+$$x \leftarrow x - \eta \times \text{slope}$$
+<p>\(\eta\) (eta) is the <b>learning rate</b>, a small number that sets how big each step is. The <b>minus sign</b> is the “move against the slope” part. And there's a bonus: when the ground is steep, the slope is big and you take a big step; as the ground flattens near the bottom, the slope shrinks and so do your steps. You slow down automatically as you arrive.</p>
+<figure class="fig"><svg viewBox="0 0 500 250" style="max-width:500px;font-family:var(--font)" role="img" aria-label="The curve x squared with gradient descent steps from x = 4 to 2 to 1 to 0.5, moving down towards the minimum at 0"><defs><marker id="m0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="40" y1="218.9" x2="460" y2="218.9" stroke="var(--line2)"/><polyline points="40.0,11.4 44.7,20.6 49.3,29.5 54.0,38.2 58.7,46.7 63.3,55.0 68.0,63.1 72.7,71.0 77.3,78.6 82.0,86.1 86.7,93.4 91.3,100.5 96.0,107.3 100.7,114.0 105.3,120.4 110.0,126.7 114.7,132.7 119.3,138.6 124.0,144.2 128.7,149.6 133.3,154.9 138.0,159.9 142.7,164.7 147.3,169.3 152.0,173.7 156.7,177.9 161.3,181.9 166.0,185.7 170.7,189.3 175.3,192.7 180.0,195.8 184.7,198.8 189.3,201.6 194.0,204.1 198.7,206.5 203.3,208.6 208.0,210.6 212.7,212.3 217.3,213.9 222.0,215.2 226.7,216.3 231.3,217.2 236.0,218.0 240.7,218.5 245.3,218.8 250.0,218.9 254.7,218.8 259.3,218.5 264.0,218.0 268.7,217.2 273.3,216.3 278.0,215.2 282.7,213.9 287.3,212.3 292.0,210.6 296.7,208.6 301.3,206.5 306.0,204.1 310.7,201.6 315.3,198.8 320.0,195.8 324.7,192.7 329.3,189.3 334.0,185.7 338.7,181.9 343.3,177.9 348.0,173.7 352.7,169.3 357.3,164.7 362.0,159.9 366.7,154.9 371.3,149.6 376.0,144.2 380.7,138.6 385.3,132.7 390.0,126.7 394.7,120.4 399.3,114.0 404.0,107.3 408.7,100.5 413.3,93.4 418.0,86.1 422.7,78.6 427.3,71.0 432.0,63.1 436.7,55.0 441.3,46.7 446.0,38.2 450.7,29.5 455.3,20.6 460.0,11.4" fill="none" stroke="var(--accent)" stroke-width="2.4"/><line x1="399.3" y1="120.5" x2="460.0" y2="14.0" stroke="var(--warn)" stroke-width="2"/><text x="455.33333333333337" y="19.121951219512194" font-size="12" fill="var(--warn)" text-anchor="end" font-weight="600">slope 8 at x = 4</text><circle cx="436.7" cy="55.0" r="5" fill="var(--ok)"/><text x="446.66666666666663" y="58.97560975609756" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 4</text><path d="M431.7,49.0 Q376.0,90.4 345.3,169.9" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="343.3" cy="177.9" r="5" fill="var(--ok)"/><text x="353.3333333333333" y="181.90243902439025" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 2</text><path d="M338.3,171.9 Q306.0,167.3 298.7,200.6" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="296.7" cy="208.6" r="5" fill="var(--ok)"/><path d="M291.7,202.6 Q271.0,186.5 275.3,208.3" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="273.3" cy="216.3" r="5" fill="var(--ok)"/><text x="138.0" y="65.21951219512195" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">f(x) = x²</text><text x="250.0" y="236.8780487804878" font-size="11.5" fill="var(--muted)" text-anchor="middle">minimum (slope 0)</text><text x="128.66666666666669" y="157.41463414634148" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">steps: x = 4 → 2 → 1 → 0.5</text></svg><figcaption>Gradient descent on \(x^2\) with learning rate 0.25: \(x \leftarrow x - 0.25\times 2x\). 4 → 2 → 1 → 0.5. The steps shrink as the slope flattens.</figcaption></figure>
+<p>The picture's first step, from \(x = 4\) with \(\eta = 0.25\):</p>
+$$\begin{aligned} \text{slope} &= 2\times 4 = 8 \\ x &\leftarrow 4 - 0.25\times 8 \\ &= 4 - 2 = 2 \end{aligned}$$
+<div class="ask num">
+<p class="prompt">Loss \(L = x^2\) (slope \(2x\)), learning rate \(\eta = 0.1\), current \(x = 3\). Where is x after one gradient descent step?</p>
+<div class="fields"><label class="field">new x = <input data-answer="2.4"></label></div>
+<div class="hint">Slope at 3 is 2 × 3. Multiply by 0.1, then subtract from 3.</div>
+<div class="after">
+$$\begin{aligned} \text{slope} &= 2\times 3 = 6 \\ x &\leftarrow 3 - 0.1\times 6 \\ &= 3 - 0.6 = 2.4 \end{aligned}$$
+<p>Closer to 0, the bottom of the bowl.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>When the step is too big</h2>
+<p>Why not use a big learning rate and get there faster? Try \(\eta = 1.1\) on \(L = x^2\), starting at \(x = 1\):</p>
+<div class="calc">
+$$\begin{aligned} x &\leftarrow 1 - 1.1\times(2\times 1) = -1.2 \\ x &\leftarrow -1.2 - 1.1\times(2\times(-1.2)) = 1.44 \\ x &\leftarrow 1.44 - 1.1\times(2\times 1.44) \approx -1.73 \end{aligned}$$
+</div>
+<p class="calc-cap">The loss \(x^2\) goes 1 → 1.44 → 2.07 → 2.99. It's getting worse every step.</p>
+<p>Each step jumps right over the bottom and lands higher up the other side. The walker bounces back and forth across the valley, further out each time, and the loss explodes. This is called <b>divergence</b>. Too small a learning rate has the opposite problem: every step is tiny and learning crawls.</p>
+<div class="analogy"><b>Picture it:</b> parking a car. Tiny touches of the accelerator get you into the space slowly but surely. Stamping on it sends you past the space, then you reverse too hard and overshoot the other way.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A student's training loss gets bigger every step and soon becomes enormous. What's the most likely cause?</p>
+<div class="opts">
+<button class="opt" data-k="a">The learning rate is too small</button>
+<button class="opt" data-k="b">The learning rate is too big</button>
+<button class="opt" data-k="c">The slope is zero</button>
+</div>
+<div class="why" data-k="a">Too small makes learning slow, but the loss would still go down, just gradually.</div>
+<div class="why" data-k="b">Yes. Each step overshoots the bottom further than the last, so the loss grows instead of shrinking. You'll see this in <a href="w07.html">Week 7</a>.</div>
+<div class="why" data-k="c">A zero slope means you'd stop moving, so the loss would stay the same, not explode.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Many weights at once: partial derivatives</h2>
+<p>Real models have more than one number to adjust. A straight line has two (\(\beta_0\) and \(\beta_1\)); a neural network can have thousands. The loss depends on all of them at once.</p>
+<p>The trick is to handle them one at a time. A <span class="term">partial derivative</span> is the slope with respect to <b>one</b> number while all the others are <b>frozen</b>. It's written with a curly d, ∂ (say “partial” or “del”):</p>
+$$\frac{\partial J}{\partial w}$$
+<p>Read it as “how much the loss J changes when I nudge w, keeping everything else the same”. (\(J\) and \(L\) are both common letters for a loss.)</p>
+<div class="analogy"><b>Picture it:</b> your exam mark depends on hours of sleep and hours of study. The partial derivative with respect to study is: “if I study one more hour but sleep exactly the same, how much does my mark change?” You change one thing and hold the rest still.</div>
+<p>The list of all the partial derivatives, one per weight, is called the <span class="term">gradient</span>. That's where gradient descent gets its name: each weight takes its own step against its own partial derivative, all at the same time.</p>
+<p>For a straight line with one data point, the loss is \(J = (\hat{y} - y)^2\) where \(\hat{y} = \beta_0 + \beta_1 x\). Here's a rule you'll see proved in the next lesson: the slope of <b>(something)²</b> is <b>2 × (something) × (the slope of the something)</b>. Apply it:</p>
+<ul>
+<li>The “something” is \(\hat{y} - y = \beta_0 + \beta_1 x - y\).</li>
+<li>Freeze \(\beta_1\) and nudge \(\beta_0\): the something changes by 1 per unit, so \(\frac{\partial J}{\partial \beta_0} = 2(\hat{y} - y)\times 1\).</li>
+<li>Freeze \(\beta_0\) and nudge \(\beta_1\): \(\beta_1\) is multiplied by \(x\), so the something changes by \(x\) per unit, and \(\frac{\partial J}{\partial \beta_1} = 2(\hat{y} - y)\times x\).</li>
+</ul>
+<div class="named"><span class="t">The Week 7 gradients</span>
+$$\begin{aligned} \frac{\partial J}{\partial \beta_0} &= \frac{2}{n}\sum (\hat{y}_i - y_i) \\[6pt] \frac{\partial J}{\partial \beta_1} &= \frac{2}{n}\sum (\hat{y}_i - y_i)\,x_i \end{aligned}$$
+With \(n\) data points, MSE averages the squared errors (Lesson 2), so the gradients average too: \(\frac{2}{n}\sum\). With one point, n = 1. These are exactly the formulas in <a href="w07.html">Week 7</a>. Now they aren't magic.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>One full step for a straight line</h2>
+<p>Here's one gradient descent step for a line, all the way through. One data point, \(x = 2\), \(y = 5\). Current line \(\beta_0 = 0\), \(\beta_1 = 1\). Learning rate 0.1.</p>
+<div class="calc">
+$$\begin{aligned} \hat{y} &= 0 + 1\times 2 = 2 \\ \hat{y} - y &= 2 - 5 = -3 \\ \tfrac{\partial J}{\partial \beta_0} &= 2\times(-3) = -6 \\ \tfrac{\partial J}{\partial \beta_1} &= 2\times(-3)\times 2 = -12 \\ \beta_0 &\leftarrow 0 - 0.1\times(-6) = 0.6 \\ \beta_1 &\leftarrow 1 - 0.1\times(-12) = 2.2 \end{aligned}$$
+</div>
+<p class="calc-cap">Predict, find the error, two partial derivatives, then each weight steps against its own slope.</p>
+<p>Both numbers went <b>up</b>, because the line was predicting too low (2 instead of 5). The new prediction is 0.6 + 2.2 × 2 = 5.0, spot on. (One step doesn't usually land exactly; this one happens to.) Notice the double minus in the last two lines: subtracting a negative slope means adding. Lesson 1 again.</p>
+<div class="ask num">
+<p class="prompt">Your turn. One point \(x = 3\), \(y = 4\). Line \(\beta_0 = 0\), \(\beta_1 = 1\). Learning rate 0.05. Find the new \(\beta_0\) and \(\beta_1\).</p>
+<div class="fields">
+<label class="field">new β₀ = <input data-answer="0.1"></label>
+<label class="field">new β₁ = <input data-answer="1.3"></label>
+</div>
+<div class="hint">ŷ = 0 + 1 × 3. Error ŷ − y. Then ∂J/∂β₀ = 2 × error and ∂J/∂β₁ = 2 × error × x. Each weight: subtract 0.05 × its slope.</div>
+<div class="after">
+$$\begin{aligned} \hat{y} &= 0 + 1\times 3 = 3 \\ \hat{y} - y &= 3 - 4 = -1 \\ \tfrac{\partial J}{\partial \beta_0} &= 2\times(-1) = -2 \\ \tfrac{\partial J}{\partial \beta_1} &= 2\times(-1)\times 3 = -6 \\ \beta_0 &\leftarrow 0 - 0.05\times(-2) = 0.1 \\ \beta_1 &\leftarrow 1 - 0.05\times(-6) = 1.3 \end{aligned}$$
+<p>New prediction: 0.1 + 1.3 × 3 = 4.0. The line moved up to meet the point. β₁ moved more than β₀ because its slope was multiplied by x = 3.</p>
+</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch it, then wrap up</h2>
+<p>Gradient descent is the engine of Weeks 7, 8 and 9. In <a href="w08-6.html">Week 8, Lesson 6</a> the same rule, \(w \leftarrow w - \eta\,\frac{\partial L}{\partial w}\), trains a whole neural network.</p>
+<div class="video" data-yt="9vKqVkMQHKk" data-title="The paradox of the derivative | Chapter 2, Essence of calculus" data-by="3Blue1Brown" data-len="17 min">What “slope at a single point” really means, built from the same nudge-and-divide idea.</div>
+<div class="video" data-yt="sDv4f4s2SB8" data-title="Gradient Descent, Step-by-Step" data-by="StatQuest with Josh Starmer" data-len="24 min">Gradient descent fitting a straight line, step by step: the intercept and slope updates you just did.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Slope = change in output ÷ change in input. For a curve, the slope at a point is the derivative: nudge, measure, divide.</li>
+<li>Rules: constant → 0, ax → a, x² → 2x, sums add. ReLU's slope is 0 or 1; sigmoid's is σ(1 − σ).</li>
+<li>Gradient descent: \(x \leftarrow x - \eta\times\text{slope}\). Move against the slope; steps shrink as it flattens.</li>
+<li>Too big a learning rate overshoots and diverges; too small crawls.</li>
+<li>∂J/∂w is the slope for one weight with the others frozen. The gradient is the list of them all.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

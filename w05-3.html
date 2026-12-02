@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 3 Entailment, validity and satisfiability · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/logic.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 3 of 8 · about 15 minutes</div>
+<h1>Entailment, validity and satisfiability</h1>
+</div>
+
+<article class="lesson" data-next="w05-4.html" data-next-title="Rewriting sentences">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A detective knows two things. “If it rained last night, the grass is wet.” And, looking out of the window, “the grass is wet.” She announces: “So it rained last night.” Is she right?</p>
+<p>It sounds reasonable, and people make this kind of argument all the time. But a sprinkler could have wet the grass. The facts she has don't <i>force</i> her conclusion.</p>
+<p>We need a precise test for “these facts force this conclusion”, one a computer can run. That test is called <b>entailment</b>, and it's the third ingredient of every logic (after syntax and semantics from Lesson 1).</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">From “if rain then wet” and “wet”, can you conclude “rain”?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes</button>
+<button class="opt" data-k="b">No</button>
+</div>
+<div class="why" data-k="a">There's a possible world where both facts are true but it didn't rain: the sprinkler world. One such world is enough to say no.</div>
+<div class="why" data-k="b">Right. Both facts can be true in a world where it didn't rain, so the conclusion isn't forced. You'll check this with a truth table in step 3.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Entailment: no world where it fails</h2>
+<p>Remember: a <b>model</b> is one possible world, one row of the truth table. Here's the definition, then we'll unpack it.</p>
+<div class="named"><span class="t">Entailment</span>A knowledge base KB <b>entails</b> a sentence α, written \(KB \models \alpha\), if α is true in <b>every</b> model where KB is true.</div>
+<p>Symbols: α is the Greek letter “alpha”, used for “any sentence”. \(\models\) is read “entails”, and \(\not\models\) is “does not entail”. “KB is true” means <b>all</b> its sentences are true at once, as if they were joined with ∧.</p>
+<p>In plain words: <b>there's no possible world where the KB holds but α fails.</b> If the facts are true, the conclusion has to be.</p>
+<p>That gives a mechanical test. List every row. Throw away the rows where the KB is false: they're worlds that contradict what we know. In the rows that remain, check α. This is called <span class="term">inference by enumeration</span>, or <span class="term">model checking</span>.</p>
+<p>Worked example: KB = P ∧ Q. Does KB ⊨ P? KB is true in only one row: P = T, Q = T. In that row P is true. So yes, <b>KB ⊨ P</b>. Does KB ⊨ ¬P? In that same row ¬P is false. So <b>KB ⊭ ¬P</b>.</p>
+<div class="analogy"><b>Picture it:</b> a detective with a list of every possible suspect. Each clue crosses some suspects off. If every suspect still left on the list was left-handed, then “the culprit is left-handed” is entailed. If even one remaining suspect is right-handed, it isn't.</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Hunting for a counter-example</h2>
+<p>Back to the detective. Let A = “it rained” and B = “the grass is wet”. KB = {A ⇒ B, B}. Does KB ⊨ A?</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>A</th><th>B</th><th>A ⇒ B</th><th>B</th><th>KB true?</th><th>A</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>no</td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>T</td><td><b>yes</b></td><td><b>F</b></td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>no</td><td>T</td></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>T</td><td><b>yes</b></td><td>T</td></tr>
+</table></div>
+<p>Read it out. “KB is true in rows 2 and 4. In row 4, A is true. But in row 2, A is false.” Row 2 is a <span class="term">counter-example</span>: a world where every fact in the KB is true and the conclusion is false. It's the sprinkler world: no rain, wet grass.</p>
+<p>One counter-example is enough. <b>KB ⊭ A.</b> This mistake has a name: <b>affirming the consequent</b> (the “consequent” is the “then” part).</p>
+<div class="box exam"><span class="t">Exam method</span>For “does KB entail α?”, don't write the whole table if you can avoid it. Look straight for a counter-example: a row where KB is true and α is false. If you can't make one exist, α is entailed.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“{A ⇒ B, B} ⊨ A.” True or false?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">Row A = F, B = T makes both KB sentences true but A false. That's a counter-example.</div>
+<div class="why" data-k="b">Correct. Affirming the consequent is not valid reasoning.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: modus ponens</h2>
+<p>Now the argument that <i>does</i> work: “If it rained, the grass is wet. It rained. So the grass is wet.” KB = {A ⇒ B, A}. Does KB ⊨ B? This pattern is so common it has a Latin name, <span class="term">modus ponens</span>.</p>
+<p>Use the same four rows as before. Mark the rows where <b>both</b> A ⇒ B and A are true, then look at B in those rows.</p>
+<div class="ask num">
+<p class="prompt">In how many rows is the KB {A ⇒ B, A} true? Is B true in all of them (1 = yes, entailed; 0 = no)?</p>
+<div class="fields">
+<label class="field">KB-true rows = <input data-answer="1" data-tol="0"></label>
+<label class="field">entailed = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">A must be true, which leaves rows 3 and 4. In which of those is A ⇒ B also true?</div>
+<div class="after">
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>A</th><th>B</th><th>A ⇒ B</th><th>KB true?</th><th>B</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>no (A false)</td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>no (A false)</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>no</td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>T</td><td><b>yes</b></td><td><b>T</b></td></tr>
+</table></div>
+<p>Only <b>1</b> row makes the KB true, and B is true there. No counter-example exists, so <b>{A ⇒ B, A} ⊨ B</b>.</p>
+</div>
+</div>
+<p>A related one: KB = {A ⇒ B, ¬B}. The only row with A ⇒ B true and B false is A = F, B = F. So this KB entails <b>¬A</b> (“no wet grass, so it didn't rain”).</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Valid, satisfiable, unsatisfiable</h2>
+<p>Now look at a single sentence on its own, and count how many rows make it true. There are three possibilities, each with a name:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Word</th><th>Meaning</th><th>True in how many rows?</th><th>Examples</th></tr>
+<tr><td><b>Valid</b> (a tautology)</td><td>true in <b>every</b> model, no matter what</td><td>all \(2^n\)</td><td>A ∨ ¬A (“it's raining or it isn't”); A ⇒ A</td></tr>
+<tr><td><b>Satisfiable</b></td><td>true in <b>at least one</b> model</td><td>1 or more</td><td>A ∨ B; C</td></tr>
+<tr><td><b>Unsatisfiable</b> (a contradiction)</td><td>true in <b>no</b> model</td><td>0</td><td>A ∧ ¬A (“raining and not raining”)</td></tr>
+</table></div>
+<p>Note the overlap: every valid sentence is also satisfiable (true in all rows means true in at least one). When a question says “satisfiable but not valid”, it means true in some rows and false in others.</p>
+<p>Example: (A ∧ (A ⇒ B)) ⇒ B. Is it ever false? An ⇒ is false only when its left side is true and its right side false. So we'd need A ∧ (A ⇒ B) true, and B false. But A true and A ⇒ B true force B true (that's modus ponens). So it can never be false: it's <b>valid</b>.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">(A ⇒ B) ∧ A ∧ ¬B is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Valid</button>
+<button class="opt" data-k="b">Satisfiable but not valid</button>
+<button class="opt" data-k="c">Unsatisfiable</button>
+</div>
+<div class="why" data-k="a">It's false in the row A = T, B = T (¬B fails), so it's not true everywhere.</div>
+<div class="why" data-k="b">Try to make it true: A must be T and B must be F. Then A ⇒ B is T ⇒ F = F. No row works.</div>
+<div class="why" data-k="c">Yes. A true and A ⇒ B true force B true, but the sentence also demands ¬B. No world satisfies it.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Two bridges to entailment</h2>
+<p>Validity and satisfiability connect back to entailment in two ways. The second is the foundation of the resolution method in Lesson 6, so take it slowly.</p>
+<div class="two">
+<div class="box idea"><span class="t">Deduction theorem</span>KB ⊨ α exactly when the sentence (KB ⇒ α) is <b>valid</b>.</div>
+<div class="box idea"><span class="t">Proof by contradiction</span>KB ⊨ α exactly when (KB ∧ ¬α) is <b>unsatisfiable</b>.</div>
+</div>
+<p>Why does the second one hold? Entailment means there's no world where KB is true and α is false. “KB is true and α is false” is just the sentence KB ∧ ¬α. So entailment means KB ∧ ¬α is never true: unsatisfiable. You've already seen this: in step 5, {A ⇒ B, A} ∧ ¬B was unsatisfiable, which matches {A ⇒ B, A} ⊨ B from step 4.</p>
+<p>Here's the idea in words, with Tweety:</p>
+<ol class="steps">
+<li>KB: all birds have feathers; Tweety is a bird. We want to show α: Tweety has feathers.</li>
+<li><b>Assume the opposite</b>, ¬α: Tweety has no feathers.</li>
+<li>Put it together: “all birds have feathers, Tweety is a bird, and Tweety has no feathers.” That contradicts itself: unsatisfiable.</li>
+<li>So the assumption was impossible, and α must be true.</li>
+</ol>
+<div class="ask choice" data-answer="b">
+<p class="prompt">KB ⊨ α holds if and only if…</p>
+<div class="opts">
+<button class="opt" data-k="a">KB ∧ α is satisfiable</button>
+<button class="opt" data-k="b">KB ∧ ¬α is unsatisfiable</button>
+<button class="opt" data-k="c">KB ⇒ α is unsatisfiable</button>
+</div>
+<div class="why" data-k="a">That only says KB and α can be true together somewhere, which is much weaker.</div>
+<div class="why" data-k="b">Yes: proof by contradiction.</div>
+<div class="why" data-k="c">It's the other way: KB ⇒ α must be <b>valid</b>.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Two ways to prove things, and what we want from them</h2>
+<ul>
+<li><b>Model checking</b>: try every possible world (truth tables). Simple and always right, but the work is exponential: \(2^n\) rows for n symbols, so 20 symbols already need \(2^{20} = 1{,}048{,}576\) rows. There are also heuristic versions (e.g. hill-climbing) that are sound but incomplete.</li>
+<li><b>Inference rules</b>: start from the KB and apply rules that produce new true sentences, step by step, like modus ponens. A proof is a chain of rule applications. These methods usually need sentences in a standard shape called a <span class="term">normal form</span>: <b>Horn clauses</b> for chaining (Lesson 7) and <b>CNF</b> for resolution (Lessons 5–6).</li>
+</ul>
+<p>Two properties we want from any inference method:</p>
+<div class="two">
+<div class="box"><span class="t">Sound</span>Only derives things that really are entailed. It never “proves” something false.</div>
+<div class="box"><span class="t">Complete</span>Can derive <b>everything</b> that is entailed. It never misses a true conclusion.</div>
+</div>
+<div class="analogy"><b>Picture it:</b> a fishing net. A <b>sound</b> net never catches rubbish: everything in it is a real fish. A <b>complete</b> net never lets a fish escape. You want both.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">An inference procedure that derives only entailed sentences is called…</p>
+<div class="opts">
+<button class="opt" data-k="a">Sound</button>
+<button class="opt" data-k="b">Complete</button>
+<button class="opt" data-k="c">Valid</button>
+</div>
+<div class="why" data-k="a">Yes: “only true things”.</div>
+<div class="why" data-k="b">Complete is the other direction: “all true things”.</div>
+<div class="why" data-k="c">Valid describes a sentence (true in every model), not a procedure.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Try the entailment checker</h2>
+<p>Type a KB and a query. The tool builds the whole truth table and checks every row where the KB is true. Try these:</p>
+<ul>
+<li>KB = “A =&gt; B, A”, α = “B”: modus ponens, entailed.</li>
+<li>KB = “A =&gt; B, B”, α = “A”: affirming the consequent. Find the counter-example row.</li>
+<li>KB = “A | B, ~A”, α = “B”: if one of two is true and it isn't the first, it's the second.</li>
+</ul>
+<div class="widget" data-widget="truthtable"><span class="wt">Truth-table entailment checker</span><p class="small muted" style="margin:.2em 0">You can type ~ &amp; | =&gt; &lt;=&gt; instead of the symbols.</p></div>
+<div class="video" data-yt="HWQLez87vqM" data-start="1307" data-title="Knowledge - Lecture 1 - CS50's Introduction to Artificial Intelligence with Python 2020" data-by="CS50" data-len="108 min">Starts at the Inference section (21:47). Watch about 18 minutes: entailment and model checking, with a worked example.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>KB ⊨ α: α is true in <b>every</b> model where KB is true. One counter-example (KB true, α false) disproves it.</li>
+<li>{A ⇒ B, A} ⊨ B (modus ponens). {A ⇒ B, B} ⊭ A (affirming the consequent).</li>
+<li>Valid = true in every row; satisfiable = true in at least one; unsatisfiable = true in none.</li>
+<li>KB ⊨ α iff KB ⇒ α is valid, iff KB ∧ ¬α is unsatisfiable (proof by contradiction).</li>
+<li>Sound = proves only entailed things; complete = proves all of them. Model checking costs \(2^n\) rows.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

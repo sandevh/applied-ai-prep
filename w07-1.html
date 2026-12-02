@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 1 What machine learning is · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 1 of 11 · about 15 minutes</div>
+<h1>What machine learning is</h1>
+</div>
+
+<article class="lesson" data-next="w07-2.html" data-next-title="Getting the data ready">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A botanist hands you a flower and four measurements: its sepal is 5.1 cm long and 3.5 cm wide, its petal is 1.4 cm long and 0.2 cm wide. Your job is to write a program that names the species. There are three possibilities: Setosa, Versicolor and Virginica.</p>
+<p>The obvious approach is to sit down with the botanist and write rules: “IF the petal is shorter than 2.5 cm THEN it's Setosa”. That one rule actually works, because Setosa has tiny petals. But Versicolor and Virginica look very alike. To tell them apart you'd need dozens of rules with fiddly cut-offs, and even the botanist might not be able to say exactly what they are. They just “know it when they see it”.</p>
+<p>Every program you've seen in the earlier weeks worked like this. Search, heuristics, logic: a human wrote the intelligence, and the computer followed it. This week flips that round.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Suppose you can't write the rules, but you do have 150 flowers that botanists have already measured and named. What could a computer do with them?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing: without rules a computer can't decide anything</button>
+<button class="opt" data-k="b">Look for patterns in the 150 named flowers and work out its own rules</button>
+<button class="opt" data-k="c">Memorise the 150 flowers and refuse to answer for any other flower</button>
+</div>
+<div class="why" data-k="a">That was true of the programs so far. Machine learning is exactly the trick that gets round it.</div>
+<div class="why" data-k="b">Yes. That's machine learning: the computer finds the rules from examples where the answer is already known.</div>
+<div class="why" data-k="c">Memorising is useless: the whole point is to name flowers it has never seen. (Memorising instead of learning has a name, overfitting, and it comes back all week.)</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Data plus answers gives rules</h2>
+<p>Put the two approaches side by side. In <b>traditional programming</b>, you supply the rules and the data, and the computer produces answers. In <b>machine learning</b>, you supply the data <i>and the answers</i>, and the computer produces the rules.</p>
+<div class="two">
+<div class="box"><span class="t">Traditional programming</span>Rules + Data → Answers</div>
+<div class="box idea"><span class="t">Machine learning</span>Data + Answers → Rules (a model)</div>
+</div>
+<p>The rules the computer works out are called the <span class="term">model</span>. A model is just “the learned rule that turns inputs into an answer”. Once you have it, you use it like any program: give it a new flower, get a species back.</p>
+<div class="analogy"><b>Picture it:</b> nobody teaches a toddler a written rule for “dog”. They point at lots of animals and say “dog”, “cat”, “dog”. The child works out the pattern on their own, and can then recognise a breed of dog they've never met. That's learning from labelled examples.</div>
+<p>But what counts as “learning”? Tom Mitchell (you met him in Week 1) gave a precise definition. A program <b>learns</b> from experience <b>E</b> at a task <b>T</b>, measured by a performance measure <b>P</b>, if its performance at T, as measured by P, improves with experience E. For our flowers:</p>
+<ul>
+<li><b>T</b> (the task) = predict the species from the 4 measurements;</li>
+<li><b>E</b> (the experience) = the 150 flowers measured and labelled by botanists;</li>
+<li><b>P</b> (the performance measure) = accuracy, the share of <i>unseen</i> flowers it names correctly.</li>
+</ul>
+<p>Notice the word <i>unseen</i> in P. Getting the 150 training flowers right proves nothing; anyone can copy answers. Doing well on new flowers is what shows real learning.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A spam filter is trained on 10,000 emails that users marked as spam or not spam. Which of these is the experience E?</p>
+<div class="opts">
+<button class="opt" data-k="a">Deciding whether a new email is spam</button>
+<button class="opt" data-k="b">The percentage of new emails it classifies correctly</button>
+<button class="opt" data-k="c">The 10,000 emails users have already marked</button>
+</div>
+<div class="why" data-k="a">That's the task T: the job the program has to do.</div>
+<div class="why" data-k="b">That's the performance measure P: how we score it.</div>
+<div class="why" data-k="c">Right. E is the examples it learns from. More (good) experience should make P go up.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The flowers we'll use all week</h2>
+<p>This week uses one small dataset throughout, so you can focus on the ideas instead of a new story each time. It's the <b>Iris dataset</b>, collected by Edgar Anderson and made famous by the statistician Ronald Fisher in 1936. It has <b>150 flowers</b>, 50 of each species, and <b>4 measurements in cm</b> for each one. (A sepal is the leafy part underneath the petals.) It's small, clean (nothing is missing) and easy to plot, which is why every ML course uses it.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:600px">
+<tr><th>sepal length</th><th>sepal width</th><th>petal length</th><th>petal width</th><th>species</th></tr>
+<tr><td>5.1</td><td>3.5</td><td>1.4</td><td>0.2</td><td>Setosa</td></tr>
+<tr><td>6.0</td><td>2.9</td><td>4.5</td><td>1.5</td><td>Versicolor</td></tr>
+<tr><td>6.3</td><td>3.3</td><td>6.0</td><td>2.5</td><td>Virginica</td></tr>
+</table></div>
+<p>Read the first row out loud: “This flower has a 5.1 cm sepal length, 3.5 cm sepal width, 1.4 cm petal length, 0.2 cm petal width, and it's a Setosa.” Now the vocabulary, using this table:</p>
+<ul>
+<li>Each <b>row</b> is one <span class="term">observation</span> (also called a sample or example): one flower.</li>
+<li>Each measurement <b>column</b> is a <span class="term">feature</span> (also called an attribute, predictor or input variable): one measurable property used as input.</li>
+<li>The column we want to predict, species, is the <span class="term">label</span> or <span class="term">target</span>.</li>
+</ul>
+<p>So Iris has 150 observations, 4 features and 1 label. The label is only there because botanists named each flower. As you'll see in step 6, some datasets don't have one.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">A dataset of houses records floor area, number of bedrooms, distance to the station and sale price. We want to predict the sale price. How many features are there?</p>
+<div class="opts">
+<button class="opt" data-k="a">3</button>
+<button class="opt" data-k="b">4</button>
+<button class="opt" data-k="c">1</button>
+</div>
+<div class="why" data-k="a">Yes. Area, bedrooms and distance are the inputs (features). Price is what we predict, so it's the label, not a feature.</div>
+<div class="why" data-k="b">That counts the price too. The thing you predict is the label, and it's never one of the inputs.</div>
+<div class="why" data-k="c">One is the label (price). The features are the inputs used to predict it.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Inputs X, output y</h2>
+<p>Statisticians have their own words for the same thing, and the exam uses both sets.</p>
+<ul>
+<li>The inputs are the <span class="term">independent variables</span>. We write them all together as a capital <b>X</b>. For Iris, X is a table of 150 rows and 4 columns (a “150 × 4” table, read “150 by 4”).</li>
+<li>The output is the <span class="term">dependent variable</span>, written lower-case <b>y</b>. It's called dependent because its value <i>depends</i> on the inputs: change the measurements and the species may change.</li>
+</ul>
+<p>A quick way to never mix these up: ask “what goes into the model, and what comes out?” What comes out is dependent.</p>
+<p>The model is a function: a machine that takes X in and gives a prediction out. We write it \(f\), and the whole idea of ML fits in one line:</p>
+$$y = f(X) + \varepsilon$$
+<p>Read it aloud as “y equals f of X, plus epsilon”. \(f(X)\) is the part of y that the inputs can explain. \(\varepsilon\) (the Greek letter epsilon) is the <b>noise</b>: the random wobble no model can explain. Two flowers with identical measurements might still differ slightly, because of things nobody measured. Learning means finding a good \(f\). It never means getting \(\varepsilon\) to zero.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A model predicts a student's exam mark from hours of revision and lectures attended. The exam mark is…</p>
+<div class="opts">
+<button class="opt" data-k="a">an independent variable, because it's measured on its own</button>
+<button class="opt" data-k="b">the dependent variable (the target), because it's what comes out</button>
+<button class="opt" data-k="c">a feature, because it's a number</button>
+</div>
+<div class="why" data-k="a">Every variable is measured. What matters is the direction: hours and lectures go in, the mark comes out.</div>
+<div class="why" data-k="b">Yes. The mark depends on the inputs, so it's the dependent variable, y.</div>
+<div class="why" data-k="c">Features are inputs. Being a number doesn't make something a feature.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Kind 1: supervised learning</h2>
+<p>What kind of learning you can do depends on <b>what feedback your data gives you</b>. There are three kinds, and the exam loves asking which is which.</p>
+<p>In <span class="term">supervised learning</span>, every training example comes with the <b>correct answer</b> (its label). It's as if a teacher supervised: for every flower, someone says “this one's a Setosa”. The model learns to predict y from X, and we can check it against the right answers. Iris species prediction is supervised, and so are spam filters and house-price predictors.</p>
+<p>Supervised learning comes in two flavours, depending on <b>what kind of thing</b> you predict:</p>
+<div class="two">
+<div class="box"><span class="t">Classification: predict a category</span>spam / not spam · disease yes / no · Iris species (one of 3)</div>
+<div class="box"><span class="t">Regression: predict a number</span>house price £245,000 · temperature 17.8 °C · petal width 1.5 cm</div>
+</div>
+<p>The test is simple: could the answer be any value on a scale (regression), or is it one of a fixed set of boxes (classification)? Watch out for the word “regression”: it has nothing to do with going backwards. It's just the historical name for predicting numbers.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Using past weather records that include the rainfall that actually fell, you predict tomorrow's rainfall in millimetres. What is this?</p>
+<div class="opts">
+<button class="opt" data-k="a">Supervised classification</button>
+<button class="opt" data-k="b">Unsupervised learning</button>
+<button class="opt" data-k="c">Supervised regression</button>
+</div>
+<div class="why" data-k="a">Classification predicts a category. Millimetres of rain is a number on a scale.</div>
+<div class="why" data-k="b">The records include the true rainfall, which is a label. That makes it supervised.</div>
+<div class="why" data-k="c">Yes: labelled examples (supervised) and a numeric answer (regression). If the question were “will it rain, yes or no?”, it would be classification.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Kind 2: unsupervised learning</h2>
+<p>Now delete the species column. All that's left is measurements. No one tells the computer what any flower is. Can it still learn anything?</p>
+<p>Yes. It can notice that the flowers fall into <b>natural groups</b>: some have tiny petals, some medium, some large. That's <span class="term">unsupervised learning</span>: <b>no labels at all</b>, and the algorithm finds structure on its own. The most common job is <b>clustering</b>, putting similar items into groups. The lecture's example is customer segmentation: a shop groups its customers by what they buy, without anyone defining the groups in advance. You'll run the classic clustering algorithm, <b>k-means</b>, by hand in Lesson 9.</p>
+<div class="analogy"><b>Picture it:</b> you tip a bag of mixed buttons onto a table and sort them into piles. Nobody told you the categories. You just put similar ones together: big black ones here, small white ones there. That's clustering.</div>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q8 asked for the key difference in terms of data. Answer: <b>supervised learning uses labelled data; unsupervised learning does not need labelled data.</b> Mock 2 Q6: supervised learning “uses labeled data to train a model” (it is <i>not</i> limited to classification: regression is supervised too). Mock 2 Q10: “k-means is an unsupervised algorithm that groups points into K clusters by similarity” was <b>true</b>.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A news site wants to group 50,000 articles into topics. None of the articles has a topic label. Which kind of learning fits?</p>
+<div class="opts">
+<button class="opt" data-k="a">Supervised classification</button>
+<button class="opt" data-k="b">Unsupervised clustering</button>
+<button class="opt" data-k="c">Supervised regression</button>
+</div>
+<div class="why" data-k="a">Classification needs labelled training articles. Here there are none.</div>
+<div class="why" data-k="b">Right. No labels and “find the groups” means clustering.</div>
+<div class="why" data-k="c">Regression predicts a number, and needs labels.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Kind 3: reinforcement learning</h2>
+<p>The third kind has no dataset of answers at all. Instead there's an <span class="term">agent</span> (the learner) in an <span class="term">environment</span>. The agent is in some <span class="term">state</span> (its situation), takes an <span class="term">action</span>, and the environment responds with a new state and a <span class="term">reward</span>: a number saying how good or bad that was. Over many tries the agent learns a <span class="term">policy</span>, a rule for which action to take in each state, that collects the most <b>total reward over time</b>.</p>
+<div class="analogy"><b>Picture it:</b> training a dog. You can't explain the rules of “sit”. You wait until it does something close, then give a treat. Over many tries it works out which actions earn treats. Nobody showed it the right answer; it found it by trial and error.</div>
+<p>Examples: AlphaGo learning Go; robots learning to walk or grasp; controlling traffic lights, data-centre cooling or trading.</p>
+<p>One dilemma runs through all of it: <b>exploration versus exploitation</b>. Should the agent take the action it already knows is good (<b>exploit</b>), or try something new that might be better (<b>explore</b>)? Like choosing between your favourite restaurant and a new one. An <span class="term">ε-greedy</span> agent (read “epsilon-greedy”) settles it with a small probability ε: with probability ε it picks a random action (explore), and otherwise it picks the best-known action (exploit).</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+<tr><td>Training data</td><td>features + labels (X, y)</td><td>features only (X)</td><td>states, actions, rewards</td></tr>
+<tr><td>Goal</td><td>predict y for new inputs</td><td>find hidden structure</td><td>learn a policy that maximises reward</td></tr>
+<tr><td>Feedback</td><td>the right answer for every example</td><td>none</td><td>a reward signal, often delayed</td></tr>
+<tr><td>Tasks</td><td>classification, regression</td><td>clustering, dimension reduction</td><td>control, games, robotics</td></tr>
+<tr><td>This week</td><td>linear regression, decision trees, k-NN</td><td>k-means</td><td>Q-learning (a first look)</td></tr>
+</table></div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">An ε-greedy agent uses ε = 0.1. What does it do?</p>
+<div class="opts">
+<button class="opt" data-k="a">Always picks the best-known action</button>
+<button class="opt" data-k="b">Picks a random action 10% of the time and the best-known action the other 90%</button>
+<button class="opt" data-k="c">Picks the worst action 10% of the time</button>
+</div>
+<div class="why" data-k="a">That's ε = 0: pure exploitation. It would never discover anything better.</div>
+<div class="why" data-k="b">Yes. ε = 0.1 means 10% exploring at random, 90% exploiting what it knows.</div>
+<div class="why" data-k="c">Exploring means a <i>random</i> action, not deliberately the worst one.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>How an agent updates what it believes</h2>
+<p>Week 11 covers this properly. Here's a first taste, because the original chapter includes one worked update. A Q-learning agent keeps a score \(Q(s, a)\) for every state \(s\) and action \(a\): “how good is it to take action a in state s?” After each experience, it nudges that score.</p>
+<p>Here's one experience. The agent is in state s and its current estimate is \(Q(s,a) = 2\). It takes action a, receives reward \(r = 5\), and lands in a new state s′ (read “s-prime”), whose best action it currently rates at 10. It uses a learning rate \(\alpha = 0.5\) (how far to move) and a discount \(\gamma = 0.9\) (read “gamma”: how much future rewards count compared with rewards now).</p>
+<p><b>First, what did this experience suggest the score should be?</b> The reward you got now, plus the discounted value of where you ended up. This is called the <b>target</b>:</p>
+$$\begin{aligned} \text{target} &= r + \gamma \times 10 \\ &= 5 + 0.9 \times 10 \\ &= 14 \end{aligned}$$
+<p><b>How wrong was the old score?</b> target − old = 14 − 2 = 12. <b>Move part of the way</b> towards the target, using α:</p>
+$$\begin{aligned} Q(s,a) &\leftarrow 2 + 0.5 \times 12 \\ &= 2 + 6 \\ &= 8 \end{aligned}$$
+<p>With α = 0.5, the score moved halfway from 2 towards 14. The arrow \(\leftarrow\) means “is replaced by”.</p>
+<div class="named"><span class="t">Q-learning update</span>
+$$\begin{aligned} Q(s,a) \leftarrow\; & Q(s,a) \\ & + \alpha\,[\,r + \gamma \max_{a'} Q(s',a') - Q(s,a)\,] \end{aligned}$$
+\(\max_{a'} Q(s',a')\) is “the best score available in the new state”. The bracket is exactly the “how wrong was I” you just worked out.</div>
+<div class="ask num">
+<p class="prompt">Old score \(Q(s,a) = 4\). The agent gets reward \(r = 1\), and the best score in the new state is 10. With \(\alpha = 0.5\) and \(\gamma = 0.9\), what is the target, and what is the new \(Q(s,a)\)?</p>
+<div class="fields">
+<label class="field">target = <input data-answer="10"></label>
+<label class="field">new Q = <input data-answer="7"></label>
+</div>
+<div class="hint">Target = r + γ × (best score in new state). Then new Q = old + α × (target − old).</div>
+<div class="after">
+$$\begin{aligned} \text{target} &= 1 + 0.9 \times 10 \\ &= 1 + 9 = 10 \\ Q(s,a) &\leftarrow 4 + 0.5 \times (10 - 4) \\ &= 4 + 0.5 \times 6 \\ &= 7 \end{aligned}$$
+<p>The score moved halfway from 4 towards the target of 10.</p>
+</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="Gv9_4yMHFhI" data-title="A Gentle Introduction to Machine Learning" data-by="StatQuest with Josh Starmer" data-len="13 min">A friendly overview of what ML does. Watch for the idea that a model is judged on data it hasn't seen, which is the “unseen” in Mitchell's P.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Traditional programming: rules + data → answers. ML: data + answers → rules (a model).</li>
+<li>Mitchell: a program learns if its performance P at task T improves with experience E. P is measured on <i>unseen</i> data.</li>
+<li>Rows are observations, input columns are features (independent variables, X), the predicted column is the label or target (dependent variable, y).</li>
+<li>Labels → supervised (classification predicts a category, regression a number). No labels → unsupervised (e.g. clustering). Rewards from trial and error → reinforcement.</li>
+<li>ε-greedy: explore at random with probability ε, otherwise exploit the best-known action.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

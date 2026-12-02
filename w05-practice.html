@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 Practice · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/q-w05.js"></script>
+<script src="assets/x-w05.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+<script defer src="assets/drill.js"></script>
+<script defer src="assets/drills-w05.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-practice"><main><div class="wrap prose">
+<div class="kicker">Week 5 · Practice</div>
+<h1>Practice until it's automatic</h1>
+<p class="lead">Every drill below makes a brand-new sentence or knowledge base each time you press <b>New question</b>, and every answer has been worked out by checking all the rows of the truth table. Work it out on paper first, type your answers, then check. A topic is ready for the exam when you can get it right <b>three times in a row</b> without opening the solution.</p>
+
+<h2 class="nodone">Calculations</h2>
+<p class="small muted">All answers are whole numbers and must match exactly. Truth values are typed as 1 (true) and 0 (false).</p>
+<div class="drills" data-set="DRILLS_W05"></div>
+
+<h2 class="nodone">How to attack logic questions</h2>
+<div class="box exam"><span class="t">In the exam</span><ul style="margin:.3em 0">
+<li><b>“CNF of …”</b>: do the four steps in order (⇔, ⇒, push ¬, distribute), then cross out any option that isn't an AND of ORs.</li>
+<li><b>“Which conclusion can be derived?”</b>: resolve pairs that share an opposite literal; the answer is always a clause (ORs).</li>
+<li><b>“Does KB entail α?”</b>: look for a counter-example row (KB true, α false). If there isn't one, it's entailed.</li>
+<li><b>“What does this FOL mean?”</b>: read it aloud slowly (“for every x, if… then…”), and look for patterns like “⇒ x = y” (at most one).</li>
+</ul></div>
+
+<h2 class="nodone">Quick recall</h2>
+<p>Say each answer out loud before you open it.</p>
+<details class="qa"><summary>Is (A ∧ (A ⇒ B)) ⇒ B valid, satisfiable or unsatisfiable?</summary><div>Valid. It's modus ponens, true in all four rows.</div></details>
+<details class="qa"><summary>Convert ¬(P ⇒ Q) to CNF.</summary><div>¬(¬P ∨ Q) → P ∧ ¬Q: two one-literal clauses. (An implication is false only when P is true and Q is false.)</div></details>
+<details class="qa"><summary>Resolve (P ∨ Q ∨ R) with (¬Q ∨ S).</summary><div>Cancel Q / ¬Q: (P ∨ R ∨ S).</div></details>
+<details class="qa"><summary>Why is Prolog's “not” different from logical negation?</summary><div>It means “cannot be proved from what I know” (closed-world assumption), not “is definitely false”.</div></details>
+<details class="qa"><summary>What's the difference between sound and complete?</summary><div>Sound: derives only entailed sentences. Complete: derives every entailed sentence. Resolution is both, for propositional logic.</div></details>
+<details class="qa"><summary>Which quantifier goes with ⇒, and which with ∧?</summary><div>∀ goes with ⇒ (“for every x, if… then…”). ∃ goes with ∧ (“some x is… and…”).</div></details>
+<details class="qa"><summary>What do forward and backward chaining have in common?</summary><div>Both are linear-time and complete for Horn-clause knowledge bases. Forward is data-driven; backward is goal-driven.</div></details>
+
+<h2 class="nodone">Exam-style questions</h2>
+<p>Multiple choice, true/false and numeric questions in the style of the In-Class Test. Your results are saved, and the <a href="practice.html">question bank</a> can filter to “only questions I missed”.</p>
+<div class="quiz" data-week="5"></div>
+
+<div class="pager"><a class="card" href="w05-8.html"><div class="n">← Previous</div><div>First-order logic</div></a><a class="card" href="w07.html" style="text-align:right"><div class="n">Next →</div><div>Week 7: Machine Learning</div></a></div>
+</div></main></body></html>

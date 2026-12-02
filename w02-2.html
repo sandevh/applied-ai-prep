@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 2 The to-do list and breadth-first search · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 2 of 9 · about 15 minutes</div>
+<h1>The to-do list and breadth-first search</h1>
+</div>
+
+<article class="lesson" data-next="w02-3.html" data-next-title="Depth-first search, and getting stuck in loops">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">The search tree from Arad is infinite, so the computer can never draw all of it. It has to grow the tree one box at a time. But after a few steps there are many unexplored boxes waiting. How does it keep track of them, and which one should it grow next?</p>
+<p>Think about how you'd explore a new town without a map. You walk to a junction and notice three streets you haven't tried. You pick one, but you <b>write the other two down</b> so you don't forget them. At the next junction you add more streets to the list. At any moment, your list holds every place you've <i>discovered</i> but not yet <i>explored</i>.</p>
+<p>A search algorithm keeps exactly that list. It's called the <span class="term">fringe</span>. Some books say <span class="term">frontier</span>; it's the same thing. Picture it as the edge of the explored part of the tree: everything inside has been looked at, everything on the edge is waiting.</p>
+<p>Two verbs go with it, and the exam uses both:</p>
+<ul>
+<li><span class="term">Generating</span> a node means creating it and putting it on the fringe (“I've noticed this street exists”).</li>
+<li><span class="term">Expanding</span> a node means taking it off the fringe and generating all its children (“I've walked down this street and noted where it leads”).</li>
+</ul>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">The fringe holds [Sibiu, Timisoara, Zerind]. The algorithm expands Sibiu. What happens to the fringe?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing changes: expanding only means “looking at” Sibiu</button>
+<button class="opt" data-k="b">Sibiu is removed, and Sibiu's neighbours (Arad, Fagaras, Oradea, Rimnicu Vilcea) are added</button>
+<button class="opt" data-k="c">Sibiu's neighbours are added, and Sibiu stays on the list</button>
+</div>
+<div class="why" data-k="a">Expanding changes the fringe: one node leaves, its children arrive.</div>
+<div class="why" data-k="b">Right. Expanding = take it off, generate its children. Sibiu is now explored; its children are the new “discovered but not explored” places.</div>
+<div class="why" data-k="c">Then the algorithm would expand Sibiu again and again. Once expanded, a node leaves the fringe.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>One loop runs every algorithm</h2>
+<p>Here's the key insight that makes this whole topic simple. Every search algorithm this week runs <b>exactly the same loop</b>:</p>
+<ol class="steps">
+<li>Put the start node on the fringe.</li>
+<li>If the fringe is empty, give up: there is no solution.</li>
+<li><b>Choose</b> one node from the fringe and take it off.</li>
+<li>If that node is the goal, stop. Follow the parent links back up to read off the route.</li>
+<li>Otherwise, <b>expand</b> it: generate its children and add them to the fringe.</li>
+<li>Go back to step 2.</li>
+</ol>
+<p>The lecture writes the same thing as pseudocode (code-like steps in plain English):</p>
+<pre>function TREE-SEARCH(problem, strategy):
+    initialise the search tree using the initial state
+    loop:
+        if there are no candidates for expansion: return failure
+        choose a leaf node for expansion according to strategy
+        if the node contains a goal state: return the solution
+        else expand the node and add the resulting nodes to the tree</pre>
+<p>Look at step 3: “choose one node”. Choose <i>how</i>? That is the <b>only</b> thing that changes between algorithms. The word <i>strategy</i> in the pseudocode is exactly this choice. Learn the loop once, then learn one rule per algorithm:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Algorithm</th><th>Which node is chosen next?</th><th>Everyday picture</th></tr>
+<tr><td>Breadth-first</td><td>the <b>oldest</b> one added (first in, first out)</td><td>a queue at a bank counter</td></tr>
+<tr><td>Depth-first</td><td>the <b>newest</b> one added (last in, first out)</td><td>a stack of plates: you take the top one</td></tr>
+<tr><td>Uniform-cost</td><td>the one with the <b>lowest cost so far</b>, g</td><td>always continue the cheapest trip so far</td></tr>
+<tr><td>Greedy best-first</td><td>the one that <b>looks closest to the goal</b>, h</td><td>head towards where the goal seems to be</td></tr>
+<tr><td>A*</td><td>the one with the lowest <b>g + h</b></td><td>cost paid so far + estimated cost still to pay</td></tr>
+</table></div>
+<p>Don't worry about g and h yet; they arrive in Lessons 6 to 8. For now, just notice the pattern: five algorithms, one loop, five different “choose” rules.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Two search algorithms run the same loop on the same tree but expand nodes in a different order. What must be different between them?</p>
+<div class="opts">
+<button class="opt" data-k="a">The goal test</button>
+<button class="opt" data-k="b">How children are generated</button>
+<button class="opt" data-k="c">The rule for choosing which fringe node to take next</button>
+</div>
+<div class="why" data-k="a">The goal test is part of the problem, not the algorithm. Both use the same one.</div>
+<div class="why" data-k="b">Children come from the problem's actions; they're the same for every algorithm.</div>
+<div class="why" data-k="c">Yes. The choose rule (the “strategy”) is the only thing that differs.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>When do we check for the goal?</h2>
+<p>One detail of the loop is worth slowing down for, because it changes answers. Look at the order of steps 3 to 5: a node is checked against the goal <b>when it is taken off the fringe</b>, not when it is first generated.</p>
+<p>So if a node's child happens to be the goal, the algorithm doesn't stop on the spot. It puts the goal on the fringe like any other node, and only stops when the goal's turn comes to be chosen.</p>
+<p>Why do it this way? For breadth-first and depth-first it makes little difference to the route. But for the cost-based algorithms (uniform-cost and A*) it's essential: the first route to reach the goal is not always the cheapest one, and checking on removal gives a cheaper route a chance to overtake. You'll see this happen in Lesson 6 and in A* on Romania.</p>
+<div class="box trap"><span class="t">Counting questions</span>Questions like “how many nodes are expanded?” or “how many are taken off the fringe?” count the goal too, because it's taken off before the test says “stop”. All the questions on this site, and in the Week 2 bank, use this convention and say so.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">The algorithm expands Fagaras, and one of Fagaras's children is Bucharest, the goal. What happens immediately?</p>
+<div class="opts">
+<button class="opt" data-k="a">Bucharest is added to the fringe; the search stops only when Bucharest is later taken off</button>
+<button class="opt" data-k="b">The search stops at once and returns the route through Fagaras</button>
+</div>
+<div class="why" data-k="a">Right. Generated isn't the same as chosen. The goal test happens on removal.</div>
+<div class="why" data-k="b">That's stopping on generation. The lecture's loop tests the node it has just chosen, so Bucharest has to wait its turn.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Breadth-first search: oldest first</h2>
+<p>Our first algorithm is <span class="term">breadth-first search</span> (BFS). Its idea: explore <b>level by level</b>. First the start, then everything one step away, then everything two steps away, and so on.</p>
+<div class="analogy"><b>Picture it:</b> drop a stone in a pond. The ripple spreads outward in circles and reaches everything 1 metre away before anything 2 metres away. BFS spreads through the tree the same way.</div>
+<p>The choose rule that produces this is simple: the fringe is a <span class="term">FIFO queue</span>, which stands for “first in, first out”. New nodes join the <b>back</b> of the queue; we always take from the <b>front</b>. Like a queue at a bank, whoever has been waiting longest goes next. Since shallow nodes are generated first, they're always served first.</p>
+<p>We'll practise on the tree the lecture uses. A has children B and C; B has D and E; C has F and G; and the bottom level is H to O. When a node has several children, they are added <b>left to right</b> (alphabetical order).</p>
+<figure class="fig"><svg viewBox="0 0 560 210" style="max-width:560px;font-family:var(--font)" font-size="13" role="img" aria-label="Binary tree: A; B C; D E F G; H I J K L M N O">
+<g stroke="var(--line2)"><line x1="280" y1="25" x2="150" y2="85"/><line x1="280" y1="25" x2="410" y2="85"/><line x1="150" y1="85" x2="85" y2="145"/><line x1="150" y1="85" x2="215" y2="145"/><line x1="410" y1="85" x2="345" y2="145"/><line x1="410" y1="85" x2="475" y2="145"/>
+<line x1="85" y1="145" x2="55" y2="190"/><line x1="85" y1="145" x2="115" y2="190"/><line x1="215" y1="145" x2="185" y2="190"/><line x1="215" y1="145" x2="245" y2="190"/><line x1="345" y1="145" x2="315" y2="190"/><line x1="345" y1="145" x2="375" y2="190"/><line x1="475" y1="145" x2="445" y2="190"/><line x1="475" y1="145" x2="505" y2="190"/></g>
+<g fill="var(--panel)" stroke="var(--ink2)"><circle cx="280" cy="25" r="14"/><circle cx="150" cy="85" r="14"/><circle cx="410" cy="85" r="14"/><circle cx="85" cy="145" r="14"/><circle cx="215" cy="145" r="14"/><circle cx="345" cy="145" r="14"/><circle cx="475" cy="145" r="14"/></g>
+<g text-anchor="middle" fill="var(--ink)" font-weight="600"><text x="280" y="30">A</text><text x="150" y="90">B</text><text x="410" y="90">C</text><text x="85" y="150">D</text><text x="215" y="150">E</text><text x="345" y="150">F</text><text x="475" y="150">G</text></g>
+<g text-anchor="middle" fill="var(--ink)" font-size="12"><text x="55" y="204">H</text><text x="115" y="204">I</text><text x="185" y="204">J</text><text x="245" y="204">K</text><text x="315" y="204">L</text><text x="375" y="204">M</text><text x="445" y="204">N</text><text x="505" y="204">O</text></g>
+</svg><figcaption>The lecture's A–O tree. Children are listed left to right.</figcaption></figure>
+<p>Here are the first four turns of the loop. Read each row as a sentence: “take the front node off; it isn't the goal; add its children to the back”.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>step</th><th>take off the front</th><th>children added to the back</th><th>fringe afterwards (front → back)</th></tr>
+<tr><td>start</td><td>–</td><td>–</td><td>[A]</td></tr>
+<tr><td>1</td><td>A</td><td>B, C</td><td>[B, C]</td></tr>
+<tr><td>2</td><td>B</td><td>D, E</td><td>[C, D, E]</td></tr>
+<tr><td>3</td><td>C</td><td>F, G</td><td>[D, E, F, G]</td></tr>
+</table></div>
+<p>Look at step 3: C goes before D and E even though D and E are B's children and B was just expanded. That's because C has been waiting longer. D and E joined the queue <i>behind</i> C.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Carry on for one more step. The fringe is [D, E, F, G]. What is it after expanding D?</p>
+<div class="opts">
+<button class="opt" data-k="a">[H, I, E, F, G]</button>
+<button class="opt" data-k="b">[E, F, G]</button>
+<button class="opt" data-k="c">[E, F, G, H, I]</button>
+<button class="opt" data-k="d">[D, E, F, G, H, I]</button>
+</div>
+<div class="why" data-k="a">That puts D's children at the front, which is what depth-first search does (next lesson). In BFS they go to the back.</div>
+<div class="why" data-k="b">D is removed, but its children H and I must be added.</div>
+<div class="why" data-k="c">Yes. D leaves the front; H and I join the back, behind everything already waiting.</div>
+<div class="why" data-k="d">Once D is expanded it leaves the fringe.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Running BFS all the way to a goal</h2>
+<p>Now give BFS a goal: <b>M</b>, on the bottom level. Here is the complete run. The bottom-level nodes are leaves (they have no children), so expanding them adds nothing.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>step</th><th>take off</th><th>children added</th><th>fringe afterwards</th></tr>
+<tr><td>1</td><td>A</td><td>B, C</td><td>[B, C]</td></tr>
+<tr><td>2</td><td>B</td><td>D, E</td><td>[C, D, E]</td></tr>
+<tr><td>3</td><td>C</td><td>F, G</td><td>[D, E, F, G]</td></tr>
+<tr><td>4</td><td>D</td><td>H, I</td><td>[E, F, G, H, I]</td></tr>
+<tr><td>5</td><td>E</td><td>J, K</td><td>[F, G, H, I, J, K]</td></tr>
+<tr><td>6</td><td>F</td><td>L, M</td><td>[G, H, I, J, K, L, M]</td></tr>
+<tr><td>7</td><td>G</td><td>N, O</td><td>[H, I, J, K, L, M, N, O]</td></tr>
+<tr><td>8</td><td>H</td><td>none (leaf)</td><td>[I, J, K, L, M, N, O]</td></tr>
+<tr><td>9</td><td>I</td><td>none</td><td>[J, K, L, M, N, O]</td></tr>
+<tr><td>10</td><td>J</td><td>none</td><td>[K, L, M, N, O]</td></tr>
+<tr><td>11</td><td>K</td><td>none</td><td>[L, M, N, O]</td></tr>
+<tr><td>12</td><td>L</td><td>none</td><td>[M, N, O]</td></tr>
+<tr><td>13</td><td><b>M</b></td><td>goal: stop</td><td>[N, O]</td></tr>
+</table></div>
+<p>The order of expansion is A, B, C, D, E, F, G, H, I, J, K, L, M: exactly level by level, left to right. Notice M was <i>generated</i> at step 6, but BFS only stopped at step 13 when M reached the front of the queue. N and O are never expanded.</p>
+<p>A quick way to count without the table: level 0 has 1 node, level 1 has 2, level 2 has 4. That's 7 nodes before the bottom level. M is the 6th node on the bottom level (H, I, J, K, L, M), so it's taken off at 7 + 6 = 13.</p>
+<div class="ask num">
+<p class="prompt">Same tree, same BFS, but now the goal is <b>K</b>. How many nodes are taken off the fringe, counting K itself?</p>
+<div class="fields">
+<label class="field">nodes taken off = <input data-answer="11" data-tol="0"></label>
+</div>
+<div class="hint">Count the 7 nodes on levels 0 to 2, then count along the bottom level until you reach K.</div>
+<div class="after">
+$$\begin{aligned} \text{levels 0 to 2} &= 1 + 2 + 4 = 7 \\ \text{bottom: H, I, J, K} &= 4 \\ \text{total} &= 7 + 4 = 11 \end{aligned}$$
+<p>In the table, K is taken off at step 11. The order is A, B, C, D, E, F, G, H, I, J, K.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What BFS is good at</h2>
+<p>Because BFS finishes every level before going deeper, the first goal it takes off is always the <b>shallowest</b> one: the goal reachable in the <b>fewest steps</b>. It can never miss a goal at depth 2 because it was busy at depth 5.</p>
+<p>But “fewest steps” is not the same as “cheapest”. On the Romania map, roads have different lengths. Arad → Sibiu → Fagaras → Bucharest takes 3 roads (450 km). Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest takes 4 roads but only 418 km. BFS, counting roads, would happily return the 450 route.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">When is the route BFS finds guaranteed to be the cheapest?</p>
+<div class="opts">
+<button class="opt" data-k="a">Always</button>
+<button class="opt" data-k="b">When every step costs the same</button>
+<button class="opt" data-k="c">Never</button>
+</div>
+<div class="why" data-k="a">Romania is the counter-example: 3 roads cost 450, but 4 roads cost 418.</div>
+<div class="why" data-k="b">Yes. If every step costs 1, then fewest steps = cheapest. With unequal costs, BFS can return a worse route. (Lesson 4 calls this “optimal only for equal step costs”.)</div>
+<div class="why" data-k="c">It does find the cheapest route when all steps cost the same, because then cost just counts steps.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch it run</h2>
+<p>The visualiser below runs the same loop. Choose <b>A–O tree</b>, then <b>Breadth-first</b>, set the goal to M, and press <b>Step</b> repeatedly. The log shows the fringe after every step. Before each press, say the next fringe out loud and check yourself.</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<div class="video" data-yt="oDqjPvD54Ss" data-title="Breadth First Search Algorithm | Shortest Path | Graph Theory" data-by="WilliamFiset" data-len="7 min">A clear animation of BFS using a queue. It marks places as visited so it never adds the same one twice; you'll meet that idea (the explored set) in Lesson 3.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The <b>fringe</b> (or frontier) is the to-do list of generated but not yet expanded nodes. <b>Generate</b> = put on the fringe; <b>expand</b> = take off and generate its children.</li>
+<li>Every algorithm runs the same loop. Only the rule for <b>choosing</b> the next node differs.</li>
+<li>The goal test happens when a node is <b>taken off</b> the fringe, and counts include the goal.</li>
+<li>BFS uses a <b>FIFO queue</b>: children join the back, take from the front. It goes level by level and finds the goal with the fewest steps.</li>
+<li>Fewest steps = cheapest only when every step costs the same.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

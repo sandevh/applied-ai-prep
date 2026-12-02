@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 8 First-order logic · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 8 of 8 · about 15 minutes</div>
+<h1>First-order logic</h1>
+</div>
+
+<article class="lesson" data-next="w05-practice.html" data-next-title="Week 5 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Try to say “every bird has feathers” in propositional logic. You can't. You'd need a separate symbol for each bird: TweetyHasFeathers, PollyHasFeathers, and so on, for every bird that exists. The same happens in the textbook's grid game: to say “pits cause breezes in the squares next to them” you'd need a separate sentence for every square.</p>
+<p>Propositional logic does have real strengths. It's <b>declarative</b> (pieces of syntax correspond to facts). It can express <b>partial, disjunctive and negated</b> information (“A or B”, “not C”), which most databases can't. It's <b>compositional</b> (the meaning of B ∧ P comes from the meanings of B and P). And its meaning is <b>context-independent</b>, unlike English.</p>
+<p>But its weakness is huge: <b>very limited expressive power</b>. It treats the world as a bag of facts, with no way to talk about objects, or to say “all” or “some”.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What does a logic need, to say “every bird has feathers” in one sentence?</p>
+<div class="opts">
+<button class="opt" data-k="a">More proposition symbols</button>
+<button class="opt" data-k="b">A faster computer</button>
+<button class="opt" data-k="c">A way to talk about objects, and to say “for all”</button>
+</div>
+<div class="why" data-k="a">More symbols is the problem, not the fix: you'd need one per bird.</div>
+<div class="why" data-k="b">Speed doesn't help; the language itself can't express it.</div>
+<div class="why" data-k="c">Yes. That's exactly what first-order logic adds: objects, relations, and quantifiers.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Objects, relations, functions</h2>
+<p><span class="term">First-order logic</span> (FOL) sees the world the way language does, as made of:</p>
+<ul>
+<li><b>Objects</b>: people, houses, numbers, colours, wars…</li>
+<li><b>Relations</b> between them, or properties of them: is red, is prime, brother of, bigger than, owns…</li>
+<li><b>Functions</b>: things that point to exactly one object: father of, best friend of, one more than…</li>
+</ul>
+<div class="tbl-wrap"><table>
+<tr><th>Piece</th><th>What it is</th><th>Examples</th></tr>
+<tr><td>Constants</td><td>names of specific objects</td><td>KingJohn, Richard, 2</td></tr>
+<tr><td>Predicates</td><td>relations or properties: true or false</td><td>Brother(x, y), Smart(x), &gt;</td></tr>
+<tr><td>Functions</td><td>map objects to an object</td><td>LeftLegOf(x), Sqrt(x)</td></tr>
+<tr><td>Variables</td><td>placeholders for objects</td><td>x, y, a, b</td></tr>
+<tr><td>Connectives</td><td>as before</td><td>¬ ∧ ∨ ⇒ ⇔</td></tr>
+<tr><td>Equality</td><td>two terms name the same object</td><td>=</td></tr>
+<tr><td>Quantifiers</td><td>“for all” and “there exists”</td><td>∀, ∃</td></tr>
+</table></div>
+<p>The key distinction is between things that <b>name an object</b> and things that are <b>true or false</b>:</p>
+<ul>
+<li>A <span class="term">term</span> names an object: a constant, a variable, or a function applied to terms. <b>LeftLegOf(Richard)</b> refers to a leg. A leg isn't true or false.</li>
+<li>An <span class="term">atomic sentence</span> is a predicate applied to terms: <b>Brother(KingJohn, Richard)</b>. That <i>is</i> true or false.</li>
+<li>Complex sentences combine these with connectives: Sibling(KingJohn, Richard) ⇒ Sibling(Richard, KingJohn).</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> terms are the nouns (“Richard's left leg”); predicates make a claim about the nouns (“...is broken”). Only a claim can be true or false.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In FOL, LeftLegOf(Richard) is a…</p>
+<div class="opts">
+<button class="opt" data-k="a">Predicate</button>
+<button class="opt" data-k="b">Term (a function applied to a constant)</button>
+<button class="opt" data-k="c">Atomic sentence</button>
+<button class="opt" data-k="d">Quantifier</button>
+</div>
+<div class="why" data-k="a">A predicate gives true or false. This names an object.</div>
+<div class="why" data-k="b">Yes. It refers to an object: Richard's left leg.</div>
+<div class="why" data-k="c">An atomic sentence is true or false, like Broken(LeftLegOf(Richard)). This alone isn't.</div>
+<div class="why" data-k="d">Quantifiers are ∀ and ∃.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Truth in a small world</h2>
+<p>In propositional logic a model was a row of T/F values. In FOL a <b>model</b> is a little world: a set of objects and the relations between them. An <b>interpretation</b> says which object each constant names and which relation each predicate means. Here's the lecture's world:</p>
+<p><b>Five objects:</b> Richard the Lionheart (call him R), King John (J), R's left leg, J's left leg, and a crown.</p>
+<ul>
+<li><b>Brother</b> holds for the pairs (R, J) and (J, R).</li>
+<li><b>OnHead</b> holds for (crown, J): the crown is on John's head.</li>
+<li><b>Person</b> holds for R and J. <b>King</b> holds for J only. <b>Crown</b> holds for the crown.</li>
+<li>The function <b>LeftLeg</b> maps R to R's left leg and J to J's left leg.</li>
+</ul>
+<p>The constant <i>Richard</i> refers to R and <i>John</i> to J. Checking an atomic sentence is just a look-up:</p>
+<ol class="steps">
+<li><span class="mono">Brother(Richard, John)</span>: is the pair (R, J) in Brother? Yes, so <b>true</b>.</li>
+<li><span class="mono">King(Richard)</span>: is R in King? No (only J is), so <b>false</b>.</li>
+<li><span class="mono">OnHead(Crown, John) ∧ Person(John)</span>: both hold, so <b>true</b>.</li>
+</ol>
+<p>Because there are infinitely many possible models, checking FOL entailment by listing models (like truth tables) isn't practical. That's why FOL uses inference rules instead.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In this world, which sentence is <b>false</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">Brother(John, Richard)</button>
+<button class="opt" data-k="b">Person(Richard)</button>
+<button class="opt" data-k="c">OnHead(Crown, Richard)</button>
+</div>
+<div class="why" data-k="a">(J, R) is in Brother: true.</div>
+<div class="why" data-k="b">R is a person: true.</div>
+<div class="why" data-k="c">Correct, it's false. The only OnHead pair is (crown, J): the crown is on John's head, not Richard's.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Quantifiers: “for all” and “there exists”</h2>
+<p><b>∀</b> is read “for all” (an upside-down A, for “All”). <b>∀x P</b> is true if P holds for <b>every</b> object x. It's like a giant AND over all the objects.</p>
+<p><b>∃</b> is read “there exists” (a backwards E, for “Exists”). <b>∃x P</b> is true if P holds for <b>at least one</b> object x. It's like a giant OR.</p>
+<p>Check <span class="mono">∀x King(x) ⇒ Person(x)</span> in our world by trying every object in turn:</p>
+<ul>
+<li>x = J: King(J) is true and Person(J) is true. T ⇒ T = T ✓</li>
+<li>x = R: King(R) is false, so F ⇒ anything = T ✓ (vacuously true, from Lesson 2)</li>
+<li>x = the legs and the crown: King(x) is false for each, so each is vacuously true ✓</li>
+</ul>
+<p>Every object passes, so the sentence is <b>true</b>. Notice how much the vacuous-truth rule matters here: without it, the legs and the crown would make the sentence false.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Is <span class="mono">∃x Crown(x) ∧ OnHead(x, Richard)</span> true in this world?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">We need one object that is a crown <b>and</b> on Richard's head. The only crown is on John's head.</div>
+<div class="why" data-k="b">Correct. No object satisfies both parts.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>∀ goes with ⇒</h2>
+<p>Translate “Everyone at Berkeley is smart”.</p>
+<p>Correct: <span class="mono">∀x At(x, Berkeley) ⇒ Smart(x)</span>, read “for every x, <i>if</i> x is at Berkeley, <i>then</i> x is smart.”</p>
+<p>Why ⇒? Because ∀ ranges over <b>every object in the universe</b>, including people who aren't at Berkeley (and rocks, and crowns). For them, At(x, Berkeley) is false, so the implication is vacuously true: the sentence makes no claim about them. That's exactly what we want.</p>
+<p>Wrong: <span class="mono">∀x At(x, Berkeley) ∧ Smart(x)</span>. This says “every object in the universe is at Berkeley, <i>and</i> every object is smart”. One person in London makes it false. Far too strong.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which is the correct FOL for “Every student who studies passes”?</p>
+<div class="opts">
+<button class="opt" data-k="a">∀x (Student(x) ∧ Studies(x)) ⇒ Passes(x)</button>
+<button class="opt" data-k="b">∀x Student(x) ∧ Studies(x) ∧ Passes(x)</button>
+<button class="opt" data-k="c">∃x Student(x) ∧ Studies(x) ⇒ Passes(x)</button>
+</div>
+<div class="why" data-k="a">Yes. ∀ with ⇒: “for everything, if it's a student who studies, then it passes”.</div>
+<div class="why" data-k="b">That claims every object is a student who studies and passes. Far too strong.</div>
+<div class="why" data-k="c">“Every” needs ∀, not ∃.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>∃ goes with ∧</h2>
+<p>Translate “Someone at Stanford is smart”.</p>
+<p>Correct: <span class="mono">∃x At(x, Stanford) ∧ Smart(x)</span>, read “there's some x who is at Stanford <i>and</i> smart.”</p>
+<p>Wrong: <span class="mono">∃x At(x, Stanford) ⇒ Smart(x)</span>. To make an ∃ true you need just one object that makes the inside true. Pick anyone not at Stanford (or a rock): the “if” is false, so the implication is vacuously true. So this sentence is true as long as <i>anything at all</i> isn't at Stanford. It says almost nothing.</p>
+<div class="box trap"><span class="t">The rule of thumb</span><b>∀ goes with ⇒. ∃ goes with ∧.</b> It catches most FOL mistakes.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which is the correct FOL for “Some student at Stanford is smart”?</p>
+<div class="opts">
+<button class="opt" data-k="a">∃x (Student(x) ∧ At(x, Stanford)) ⇒ Smart(x)</button>
+<button class="opt" data-k="b">∀x (Student(x) ∧ At(x, Stanford)) ⇒ Smart(x)</button>
+<button class="opt" data-k="c">∃x Student(x) ∧ At(x, Stanford) ∧ Smart(x)</button>
+</div>
+<div class="why" data-k="a">∃ with ⇒: true as soon as any object isn't a Stanford student. Almost meaningless.</div>
+<div class="why" data-k="b">That says <i>every</i> Stanford student is smart.</div>
+<div class="why" data-k="c">Yes. ∃ with ∧: there's one object that is all three.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Order of quantifiers, and ¬</h2>
+<ul>
+<li>Two of the same kind can swap: ∀x ∀y = ∀y ∀x, and ∃x ∃y = ∃y ∃x.</li>
+<li><b>Mixed ones cannot.</b> ∃x ∀y Loves(x, y) says “there's <i>one</i> person who loves everyone”. ∀y ∃x Loves(x, y) says “everyone is loved by <i>at least one</i> person”, and they can be different people.</li>
+<li>∀ and ∃ are linked through ¬. “Everyone likes ice cream” = “nobody dislikes ice cream”: ∀x Likes(x, IceCream) ≡ ¬∃x ¬Likes(x, IceCream).</li>
+</ul>
+<p>Read mixed quantifiers left to right, as a game. ∀y ∃x: “you pick any person y, then I get to pick an x who loves them”; I can pick a different x each time. ∃x ∀y: “I pick one x first, and then it has to work for every y you name”. Choosing first is a much bigger promise.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">∀y ∃x Loves(x, y) means…</p>
+<div class="opts">
+<button class="opt" data-k="a">There is someone who loves everyone</button>
+<button class="opt" data-k="b">Everyone is loved by at least one person</button>
+<button class="opt" data-k="c">Everyone loves everyone</button>
+</div>
+<div class="why" data-k="a">That's ∃x ∀y Loves(x, y): the order is swapped.</div>
+<div class="why" data-k="b">Yes. For each y there's some x (possibly different) with Loves(x, y).</div>
+<div class="why" data-k="c">That would be ∀x ∀y Loves(x, y).</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Translations, and equality</h2>
+<div class="tbl-wrap"><table>
+<tr><th>English</th><th>FOL</th><th>How to read it</th></tr>
+<tr><td>Brothers are siblings</td><td class="mono">∀x,y Brother(x,y) ⇒ Sibling(x,y)</td><td>for any pair, if brothers then siblings</td></tr>
+<tr><td>“Sibling” is symmetric</td><td class="mono">∀x,y Sibling(x,y) ⇔ Sibling(y,x)</td><td>it works both ways round</td></tr>
+<tr><td>One's mother is one's female parent</td><td class="mono">∀x,y Mother(x,y) ⇔ (Female(x) ∧ Parent(x,y))</td><td>a definition: both directions</td></tr>
+<tr><td>A first cousin is a child of a parent's sibling</td><td class="mono">∀x,y FirstCousin(x,y) ⇔ ∃p,ps Parent(p,x) ∧ Sibling(ps,p) ∧ Parent(ps,y)</td><td>there's a parent p of x, whose sibling ps is a parent of y</td></tr>
+</table></div>
+<p><b>Equality.</b> term₁ = term₂ is true when both terms refer to the <b>same object</b>. It lets us say “at most one” or “different”. Read this one slowly:</p>
+<p class="mono" style="margin-left:1em">∀x,y,z Spouse(x,z) ∧ Spouse(y,z) ⇒ x = y</p>
+<p>“For any x, y, z: if x is z's spouse and y is z's spouse, then x and y are the same person.” So you can't have two <i>different</i> spouses: <b>each person has at most one spouse</b>. This “if two things both…, then they're equal” pattern always means “at most one”.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Mock 1 Q3: with Spouse(x, z) meaning “x is the spouse of z”, the formula ∀x,y,z Spouse(x,z) ∧ Spouse(y,z) ⇒ x = y means “everyone can be the spouse of any given person.” True or false?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">It does the opposite: it restricts spouses. Any two spouses of z must be the same person.</div>
+<div class="why" data-k="b">Correct. It means each person has at most one spouse.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>What each logic says the world is made of</h2>
+<p>Different logics see the world differently. Two questions compare them (the long official names are in brackets):</p>
+<ul>
+<li><b>What does the logic say exists?</b> (its <span class="term">ontological commitment</span>). Propositional logic sees only facts. First-order logic sees objects and relations between them. Temporal logic adds times.</li>
+<li><b>What can you believe about a sentence?</b> (its <span class="term">epistemological commitment</span>). In ordinary logic a sentence is true, false or unknown to you. In probability theory you hold a degree of belief, a number from 0 to 1, like “I'm 70% sure it will rain”.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<tr><th>Logic</th><th>What exists (ontological)</th><th>What you can believe (epistemological)</th></tr>
+<tr><td>Propositional</td><td>facts</td><td>true / false / unknown</td></tr>
+<tr><td>First-order</td><td>facts, objects, relations</td><td>true / false / unknown</td></tr>
+<tr><td>Temporal</td><td>facts, objects, relations, times</td><td>true / false / unknown</td></tr>
+<tr><td>Probability theory</td><td>facts</td><td>degree of belief in [0, 1]</td></tr>
+<tr><td>Fuzzy logic</td><td>facts with a degree of truth</td><td>known interval value</td></tr>
+</table></div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">What is the <b>ontological</b> commitment of first-order logic?</p>
+<div class="opts">
+<button class="opt" data-k="a">Facts only</button>
+<button class="opt" data-k="b">Degrees of belief</button>
+<button class="opt" data-k="c">Facts, objects and relations</button>
+<button class="opt" data-k="d">Facts, objects, relations and times</button>
+</div>
+<div class="why" data-k="a">That's propositional logic.</div>
+<div class="why" data-k="b">That's an epistemological commitment (probability theory).</div>
+<div class="why" data-k="c">Yes.</div>
+<div class="why" data-k="d">That's temporal logic.</div>
+</div>
+<div class="video" data-yt="GJpezCUMOxA" data-title="Universal and Existential Quantifiers, ∀ &quot;For All&quot; and ∃ &quot;There Exists&quot;" data-by="Dr. Trefor Bazett" data-len="10 min">What ∀ and ∃ mean, with examples of translating sentences.</div>
+<div class="video" data-yt="q1rKFGSiZE8" data-title="Negating Universal and Existential Quantifiers" data-by="Dr. Trefor Bazett" data-len="8 min">How ¬ moves through ∀ and ∃, the link in step 7.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Propositional logic can't say “all” or “some”; FOL adds objects, relations, functions and quantifiers.</li>
+<li>A term names an object (LeftLegOf(Richard)); an atomic sentence is true or false (Brother(John, Richard)).</li>
+<li>∀ = giant AND, goes with ⇒. ∃ = giant OR, goes with ∧.</li>
+<li>Mixed quantifiers can't swap: ∃x ∀y ≠ ∀y ∃x.</li>
+<li>“Spouse(x,z) ∧ Spouse(y,z) ⇒ x = y” means at most one spouse (Mock 1 Q3: the “anyone” reading is false).</li>
+<li>FOL's ontological commitment: facts, objects, relations.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

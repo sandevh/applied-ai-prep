@@ -1,281 +1,57 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>W10 Generative AI & LLMs · Applied AI Prep</title>
+<title>W10 Generative AI &amp; LLMs · Applied AI Prep</title>
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/q-w10.js"></script>
-<script src="assets/x-w10.js"></script>
+<link rel="stylesheet" href="assets/lesson.css">
 <script src="assets/app.js"></script>
 </head>
 <body data-page="w10"><main><div class="wrap prose">
-<div class="kicker">Week 10 · Generative AI and large language models · approx. 80 minutes</div>
-<h1>Generative AI: how ChatGPT and Claude actually work</h1>
-<p class="lead">You've probably used ChatGPT or Claude. But what happens between typing your question and the answer appearing? This chapter opens the box step by step: text becomes <b>tokens</b>, tokens become <b>vectors</b>, a <b>transformer</b> uses <b>attention</b> to work out context, and the model predicts <b>one token at a time</b>. Then we cover how image generators work, why these systems confidently make things up, and the ethical issues. Everything builds on Weeks 7–9: an LLM is a very large neural network trained by the same loop.</p>
+<div class="kicker">Week 10 · Generative AI and large language models · 8 short lessons + practice</div>
+<h1>Generative AI &amp; LLMs</h1>
+<p class="lead">This week opens the box on ChatGPT and Claude. You'll find out that an LLM has one job, predicting the next token, and that a whole answer is that job run in a loop with a bit of randomness. Then you'll follow text through the machine: cut into tokens, turned into vectors, mixed by attention. You'll see how such a model is trained without anyone labelling anything, why it confidently makes things up, how image generators work, and the ethical risks.</p>
 
-<div class="objectives"><b>By the end of this chapter you can</b>
-<ul>
-<li>Explain what tokenisation is.</li>
-<li>Describe how an LLM generates one token at a time.</li>
-<li>Explain at a concept level how the transformer works (embeddings, position, self-attention).</li>
-<li>Describe the main types of model used to generate images (VAE, GAN, diffusion).</li>
-<li>Understand the importance of prompt engineering.</li>
-<li>Evaluate outputs critically: errors, bias, privacy, trust.</li>
+<h2 class="nodone">Lessons</h2>
+<p class="small muted">Each lesson is a short, step-by-step conversation. You'll be asked to guess or calculate before each new idea is explained, so you work things out rather than just read them. Do them in order.</p>
+<ol class="lessons" id="lessonList">
+<li><a href="w10-1.html"><span class="n">1</span><span><div class="lt">One token at a time</div><div class="ld">Generative vs labelling, the four model families, and next-token prediction in a loop.</div></span><span class="lm">12 min</span></a></li>
+<li><a href="w10-2.html"><span class="n">2</span><span><div class="lt">Same question, different answers</div><div class="ld">Greedy vs sampling, and expected counts. Why chatbots vary on purpose.</div></span><span class="lm">10 min</span></a></li>
+<li><a href="w10-3.html"><span class="n">3</span><span><div class="lt">Cutting text into tokens</div><div class="ld">Characters, words or word pieces? IDs, the strawberry problem, and limits in tokens.</div></span><span class="lm">10 min</span></a></li>
+<li><a href="w10-4.html"><span class="n">4</span><span><div class="lt">Embeddings: giving tokens meaning</div><div class="ld">Learned vectors, meaning as geometry, the dot product, and position vectors.</div></span><span class="lm">14 min</span></a></li>
+<li><a href="w10-5.html"><span class="n">5</span><span><div class="lt">Attention and the transformer</div><div class="ld">Compare, weight, mix: self-attention by hand. Encoder, decoder and the whole pipeline.</div></span><span class="lm">15 min</span></a></li>
+<li><a href="w10-6.html"><span class="n">6</span><span><div class="lt">How an LLM learns</div><div class="ld">Free labels, pretraining, instruction tuning, preference tuning (RLHF), transfer learning.</div></span><span class="lm">12 min</span></a></li>
+<li><a href="w10-7.html"><span class="n">7</span><span><div class="lt">Using LLMs critically</div><div class="ld">Hallucination, grounding, checking claims, limitations, prompt mistakes, myth or reality.</div></span><span class="lm">14 min</span></a></li>
+<li><a href="w10-8.html"><span class="n">8</span><span><div class="lt">Generating images, and the risks</div><div class="ld">VAE, GAN and diffusion. Deepfakes, bias, privacy, copyright, integrity, energy.</div></span><span class="lm">14 min</span></a></li>
+<li><a href="w10-practice.html"><span class="n">◆</span><span><div class="lt">Practice &amp; exam questions</div><div class="ld">Dot products, attention weights and sampling counts with fresh numbers, a recall check, then the Week 10 exam-style questions.</div></span><span class="lm">as long as it takes</span></a></li>
+</ol>
+
+<div class="box idea"><span class="t">Maths you'll use</span>If any of these feel shaky, read the matching section first: <a href="w00-8.html">vectors and the dot product</a> (embeddings and attention), <a href="w00-4.html">e<sup>x</sup> and softmax</a> (attention weights, next-token probabilities), <a href="w00-9.html">probability</a> (sampling).</div>
+
+<h2 class="nodone">Exam corner</h2>
+<p>The two mocks covered Weeks 1 to 9, so neither asked about this week. These are the lecture's own quiz items and the calculations the question bank uses, and where each one is taught:</p>
+<div class="tbl-wrap"><table style="max-width:760px">
+<tr><th>Question</th><th>Answer</th><th>Lesson</th></tr>
+<tr><td>Lecture poll: where does ChatGPT's answer come from?</td><td><b>Generated token by token</b> from learned patterns (not a database, search or rules)</td><td><a href="w10-1.html">1</a></td></tr>
+<tr><td>Order the families VAE, GAN, Transformer, Diffusion</td><td><b>2013, 2014, 2017, 2020</b></td><td><a href="w10-1.html">1</a></td></tr>
+<tr><td>200 samples, P(model) = 25%. About how many “model”?</td><td><b>50</b></td><td><a href="w10-2.html">2</a></td></tr>
+<tr><td>network = (0.9, 0.8), model = (0.8, 0.9). Dot product?</td><td><b>1.44</b></td><td><a href="w10-4.html">4</a></td></tr>
+<tr><td>Lecture example: “dog” (0.8, 0.9, 0.1) + position-3 vector (0.1, 0.3, 0.0)</td><td><b>(0.9, 1.2, 0.1)</b></td><td><a href="w10-4.html">4</a></td></tr>
+<tr><td>What turns attention scores into weights that sum to 1?</td><td><b>Softmax</b></td><td><a href="w10-5.html">5</a></td></tr>
+<tr><td>Which stage teaches what people prefer (RLHF)?</td><td><b>Preference tuning</b></td><td><a href="w10-6.html">6</a></td></tr>
+<tr><td>Lecture quiz: myth or reality? (six statements)</td><td>Weights change as you chat, fluent = correct, sources guaranteed: <b>myths</b>. Answers vary, pretraining predicts the next token, earlier text matters: <b>reality</b></td><td><a href="w10-7.html">7</a></td></tr>
+<tr><td>The lecture's three prompt mistakes</td><td>Mixing topics in one session, too many instructions in one prompt, no context</td><td><a href="w10-7.html">7</a></td></tr>
+<tr><td>GAN training stops when…</td><td>the <b>discriminator can't tell</b> fake from real</td><td><a href="w10-8.html">8</a></td></tr>
+</table></div>
+<div class="box trap"><span class="t">Marks lost most often this week</span><ul style="margin:.3em 0">
+<li>Saying the model “looks up” or “retrieves” its answer. It generates it, token by token.</li>
+<li>Thinking close token IDs mean close meanings. IDs are labels; embeddings carry meaning.</li>
+<li>Multiplying the position vector instead of <b>adding</b> it.</li>
+<li>Calling instruction tuning “pretraining”, or putting RLHF in the wrong stage. Only stage 1 is pretraining; RLHF is preference tuning.</li>
+<li>Mixing up the image families: VAE = latent space, GAN = two competing networks, diffusion = noise removed step by step.</li>
 </ul></div>
-
-<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00.html">Maths toolkit</a> first: <ul><li><a href="w00.html#vectors">vectors and the dot product</a> (embeddings and attention)</li><li><a href="w00.html#exp-log">softmax</a> (attention weights and next-token probabilities)</li><li><a href="w00.html#probability">probability</a> (sampling the next token)</li></ul></div>
-
-<!-- ============================================================ -->
-<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Weeks 7–9: training, softmax, deep networks and evaluation.<br><b>Leads to</b> Week 11: preference tuning (RLHF) uses reinforcement learning.<br><b>Big ideas in this chapter</b>: <a href="ideas.html#learning">3 · learning = shrinking an error</a>, <a href="ideas.html#weightedsum">4 · the weighted sum</a>, <a href="ideas.html#uncertainty">6 · uncertainty</a>, <a href="ideas.html#generalise">7 · generalise, don't memorise</a>.</div>
-<div class="box deep"><span class="t">Watch</span><a href="https://www.3blue1brown.com/lessons/mini-llm" target="_blank" rel="noopener"><b>Large Language Models explained briefly (3Blue1Brown, 8 min)</b></a>. A short, plain overview of next-word prediction, training and transformers. The page has the video and a text version. Videos are optional extras; this chapter has everything you need.</div>
-
-<div class="part">Part 1 · What is generative AI?</div>
-<h2 id="genai" data-short="What is generative AI?">Generating vs labelling</h2>
-<p>Everything in Weeks 7–9 <b>labelled or predicted something about an input</b>: “this flower is Setosa”, “this email is spam”, “this image contains a dog”. <span class="term">Generative AI</span> is different:</p>
-<div class="box ok"><span class="t">Definition</span>Generative AI is any model that <b>produces new content</b> (text, images, audio, video, code, even molecules) rather than only labelling or predicting something about its input. The term describes <b>what the system does</b>, not a specific architecture.</div>
-<p>Most modern generative AI uses deep neural networks: input → neural network → new (synthetic) content. <b>Large language models (LLMs)</b> are one type of generative AI, the kind that produces text. Examples: Google Flow (music), GitHub Copilot (code), ChatGPT and Claude (text), DALL·E and Stable Diffusion (images).</p>
-<h3>It's not that new: four model families</h3>
-<div class="tbl-wrap"><table>
-<tr><th>Year</th><th>Model</th><th>Core idea</th><th>Typical output</th></tr>
-<tr><td>2013</td><td><b>VAE</b> (variational autoencoder)</td><td>compress to a small space, then decode</td><td>images, voice</td></tr>
-<tr><td>2014</td><td><b>GAN</b> (generative adversarial network)</td><td>two networks competing with each other</td><td>images</td></tr>
-<tr><td>2017</td><td><b>Transformer</b></td><td>attention over a sequence</td><td>text, audio</td></tr>
-<tr><td>2020</td><td><b>Diffusion</b></td><td>add noise, then learn to remove it step by step</td><td>images, audio, video</td></tr>
-</table></div>
-<p>We'll spend most of this chapter on transformers (they power LLMs) and come back to the other three in Part 5.</p>
-
-<!-- ============================================================ -->
-<div class="part">Part 2 · How an LLM produces an answer</div>
-<h2 id="nexttoken" data-short="Next-token prediction">Where does the answer come from?</h2>
-<p>When you ask ChatGPT “What is a neural network?”, where does the answer come from? Make a guess before reading on. Is it (A) looked up in a stored database of answers, (B) found by a live web search, (C) produced by rules that programmers wrote, or (D) <b>generated token by token from learned patterns</b>? The answer is <b>D</b>. The rest of this chapter explains what that means.</p>
-<div class="box idea"><span class="t">The single most important idea in this chapter</span>An LLM has <b>one job</b>: given the text so far, estimate the <b>probability of each possible next token</b>. It doesn't retrieve stored answers. A whole answer is just <b>many next-token predictions in a loop</b>.</div>
-<h3>Walkthrough: continuing a sentence</h3>
-<p>Try it yourself first: add the next word to “Neural networks are a type of ____”. You probably thought “machine” or “model”. Why? Because you've seen similar sentences before. An LLM does the same thing, statistically.</p>
-<p>Imagine scanning every book and web page that describes neural networks and looking at what word comes after “Neural networks are a type of”. You might find “…machine learning approach”, “…model”, “…machine learning model”, “…artificial intelligence”. Counting gives a probability table:</p>
-<div class="tbl-wrap"><table class="mono" style="max-width:360px"><tr><th>next word</th><th>probability</th></tr><tr><td>machine</td><td>50%</td></tr><tr><td>model</td><td>25%</td></tr><tr><td>artificial</td><td>24%</td></tr><tr><td>other</td><td>1%</td></tr></table></div>
-<ol class="steps">
-<li>The model picks a word, say <b>“machine”</b>, and appends it: “Neural networks are a type of machine”.</li>
-<li>It predicts again from the <b>new</b>, longer text: “learning” 99%, “where” 0.1%… and picks <b>“learning”</b>.</li>
-<li>Again: “model” 60%, “algorithm” 30%, “that” 10%. It picks <b>“model”</b>.</li>
-<li>…and so on, until it predicts an end-of-text token, giving “Neural networks are a type of machine learning model.”</li>
-</ol>
-<p>A real LLM doesn't literally count web pages, of course. It has <b>learned</b> to produce these probabilities with a neural network trained on enormous amounts of text. But the loop is exactly this.</p>
-<figure class="fig" aria-label="LLM generation loop"><svg viewBox="0 0 680 165" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="62" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">text so far</text><text x="62" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">“Neural networks are</text><text x="62" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">a type of”</text><rect x="132" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="184" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">tokens → IDs</text><text x="184" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">word pieces,</text><text x="184" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">each a number</text><rect x="254" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="306" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">embeddings</text><text x="306" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">+ position</text><text x="306" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">(vectors)</text><rect x="376" y="30" width="104" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="428" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">transformer</text><text x="428" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">self-attention,</text><text x="428" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">many layers</text><line x1="114" y1="65" x2="130" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="236" y1="65" x2="252" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="358" y1="65" x2="374" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="480" y1="65" x2="496" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><rect x="498" y="22" width="172" height="86" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="584" y="40" font-size="12" fill="var(--ink)" text-anchor="middle" font-weight="600">next-token probabilities</text><text x="560" y="62" font-size="11.5" fill="var(--ink2)" text-anchor="end">machine</text><rect x="566" y="52" width="75.0" height="12" rx="2" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="645.0" y="62" font-size="11" fill="var(--muted)" text-anchor="start">50%</text><text x="560" y="79" font-size="11.5" fill="var(--ink2)" text-anchor="end">model</text><rect x="566" y="69" width="37.5" height="12" rx="2" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="607.5" y="79" font-size="11" fill="var(--muted)" text-anchor="start">25%</text><text x="560" y="96" font-size="11.5" fill="var(--ink2)" text-anchor="end">artificial</text><rect x="566" y="86" width="36.0" height="12" rx="2" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="606.0" y="96" font-size="11" fill="var(--muted)" text-anchor="start">24%</text><path d="M584,110 L584,150 L62,150 L62,104" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#m10a)"/><text x="323" y="143" font-size="12.5" fill="var(--accent)" text-anchor="middle">pick “machine”, append it to the text, and predict again (until an end token)</text></svg><figcaption>An LLM's only job: probabilities for the next token. A whole answer is this loop run many times.</figcaption></figure>
-
-<h3>It's Week 8's softmax, with more classes</h3>
-<p>Remember the cat/dog network with a softmax output (cat 0.73, dog 0.27)? An LLM's final layer is the same thing, except there's <b>one class per token in its vocabulary</b>, typically tens of thousands to a few hundred thousand. <b>An LLM is a classifier over its vocabulary</b>, run again and again.</p>
-<h3>Why the same question gives different answers</h3>
-<p>If the model always picked the single most probable word, its writing would be flat, repetitive and boring. So LLMs <b>randomly sample</b> from the probability distribution: “machine” is chosen about 50% of the time, “model” about 25%, and so on. That's why asking the same prompt twice usually gives different answers. Try it yourself with a friend: type the same question and compare.</p>
-<div class="widget" id="sampler"><span class="wt">Sampling the next words</span><p class="small muted" style="margin:.2em 0">Press Generate several times. Each word is drawn at random according to the probabilities, so you'll get different sentences. “Greedy” always takes the top word.</p></div>
-
-<h2 id="tokens" data-short="Tokenisation">Tokenisation: turning text into numbers</h2>
-<p>Neural networks only understand numbers. So the first step is to cut the text into pieces called <span class="term">tokens</span> and give each piece an ID number. But what size should the pieces be?</p>
-<div class="tbl-wrap"><table>
-<tr><th>Unit</th><th>Vocabulary size</th><th>Sequence length</th><th>Problem</th></tr>
-<tr><td>Characters</td><td>tiny (~100)</td><td>very long</td><td>each symbol carries little meaning</td></tr>
-<tr><td>Whole words</td><td>huge</td><td>short</td><td>a new word, name or typo has no entry</td></tr>
-<tr><td><b>Pieces of words</b> (what LLMs use)</td><td>moderate</td><td>moderate</td><td>the splitting rule has to be learned</td></tr>
-</table></div>
-<details class="qa worked" open><summary>Worked: tokenising a sentence (illustrative IDs)</summary><div>
-<p>“Neural networks are a type of machine learning model.” → <b>10 tokens</b>:</p>
-<div class="tbl-wrap"><table class="mono"><tr><th>token</th><td>Neural</td><td>␣networks</td><td>␣are</td><td>␣a</td><td>␣type</td><td>␣of</td><td>␣machine</td><td>␣learning</td><td>␣model</td><td>.</td></tr>
-<tr><th>ID</th><td>47291</td><td>7686</td><td>389</td><td>257</td><td>2099</td><td>286</td><td>4572</td><td>4673</td><td>2746</td><td>13</td></tr></table></div>
-<p>The ␣ marks a leading space, which is part of the token. Common words are one token; a rarer word gets split into pieces, e.g. “learning” might become “learn” + “ing” (IDs 181, 220). The IDs are just positions in the vocabulary list.</p></div></details>
-<p><b>Consequences you can now explain:</b></p>
-<ul>
-<li><b>The model sees IDs, not letters.</b> That's why spelling and counting letters (“how many r's in strawberry?”) can be surprisingly hard: the letters aren't directly visible.</li>
-<li><b>Numbers get chopped into chunks</b> (“12345” might become “123” + “45”), which makes arithmetic harder.</li>
-<li><b>Limits are in tokens, not words.</b> The context window (how much text the model can consider at once) and usage limits count tokens.</li>
-</ul>
-
-<h2 id="embeddings" data-short="Embeddings">Embeddings: giving tokens meaning</h2>
-<p>A token ID like 4572 is just a label. The number itself means nothing (4572 isn't “bigger” than 2746 in any useful sense). So each ID is looked up in an <span class="term">embedding table</span> to get a <b>vector</b>, a list of numbers that represents the token's meaning.</p>
-<div class="tbl-wrap"><table class="mono" style="max-width:420px"><tr><th>token</th><th>id</th><th>dim 1</th><th>dim 2</th><th>dim 3</th></tr>
-<tr><td>Neural</td><td>47291</td><td>0.2</td><td>−0.7</td><td>0.1</td></tr><tr><td>networks</td><td>7686</td><td>0.5</td><td>0.3</td><td>−0.4</td></tr><tr><td>machine</td><td>4572</td><td>−0.6</td><td>0.2</td><td>0.8</td></tr><tr><td>model</td><td>2746</td><td>0.4</td><td>0.4</td><td>−0.3</td></tr></table></div>
-<p>The rows of this table are <b>parameters</b>: they start random and are adjusted by gradient descent during training, exactly like the weights in Week 8. Real tables have one row per vocabulary token and hundreds to thousands of columns.</p>
-<p>After training, something remarkable appears: <b>tokens used in similar contexts get nearby vectors</b>. “cat”, “dog” and “kitten” cluster together; “car”, “truck” and “bicycle” cluster elsewhere; “network”, “model” and “algorithm” somewhere else. <b>Meaning becomes geometry.</b></p>
-<h3>Measuring similarity with the dot product</h3>
-<p>To compare two vectors, multiply matching entries and add them up: the <span class="term">dot product</span>. Large and positive means they point the same way (similar meaning); negative means roughly opposite.</p>
-<details class="qa worked" open><summary>Worked: dot products with 2-D vectors</summary><div>
-network = (0.9, 0.8), model = (0.8, 0.9), car = (0.1, −0.9), truck = (0.2, −0.8).
-<ol class="steps">
-<li>network · model = 0.9 × 0.8 + 0.8 × 0.9 = 0.72 + 0.72 = <b>1.44</b>: very similar.</li>
-<li>network · car = 0.9 × 0.1 + 0.8 × (−0.9) = 0.09 − 0.72 = <b>−0.63</b>: unrelated, pointing apart.</li>
-<li>car · truck = 0.1 × 0.2 + (−0.9) × (−0.8) = 0.02 + 0.72 = <b>0.74</b>: similar.</li>
-</ol>
-Attention (next) is built on exactly this operation.</div></details>
-
-<h2 id="position" data-short="Position">Position: word order matters</h2>
-<p>“Dog bites man” and “man bites dog” contain exactly the same tokens with completely different meanings. The attention mechanism compares vectors, and a token's embedding is the same wherever it appears, so <b>without extra information the model would treat the sentence as an unordered bag of tokens</b>.</p>
-<p>The fix: add a <b>position vector</b> to each token's embedding, so the same word at a different position becomes a slightly different input:</p>
-<div class="formula">“dog” at position 1: (0.8, 0.9, 0.1) + (0.0, 0.1, 0.0) = (0.8, 1.0, 0.1)<br>“dog” at position 3: (0.8, 0.9, 0.1) + (0.1, 0.3, 0.0) = (0.9, 1.2, 0.1)<span class="cap">same token, different position, different input to the transformer (illustrative numbers)</span></div>
-
-<h2 id="attention" data-short="Self-attention">Self-attention: using context</h2>
-<p>Take the word “model”. Alone it's ambiguous: a fashion model? A model train? A machine-learning model? You resolve it from <b>context</b>: in “Neural networks are a type of machine learning model”, the words “machine learning” tell you which meaning. <span class="term">Self-attention</span> lets every token do exactly that: <b>look at every other token in the sequence and pull in information from the ones that help interpret it</b>.</p>
-<p>For each word, attention asks: <i>which words help me understand this one?</i> It compares the word with every word in the sequence (using dot products), turns those scores into weights (with softmax), and builds a new, context-aware vector as a weighted mix.</p>
-<figure class="fig" aria-label="self-attention diagram"><svg viewBox="0 0 620 226" style="max-width:620px;font-family:var(--font)" role="img"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><text x="90" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">words in the sentence</text><text x="215" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">score → weight</text><text x="520" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">new vector for “model”</text><rect x="20" y="40" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="58" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">machine</text><text x="90" y="73" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.7, 0.6)</text><line x1="262" y1="60" x2="438" y2="114" stroke="var(--accent)" stroke-width="3.9" stroke-opacity=".55"/><text x="170" y="65" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.10 → 0.28</text><rect x="20" y="92" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">learning</text><text x="90" y="125" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.6, 0.8)</text><line x1="262" y1="112" x2="438" y2="114" stroke="var(--accent)" stroke-width="4.3" stroke-opacity=".55"/><text x="170" y="117" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.20 → 0.31</text><rect x="20" y="144" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="162" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">model</text><text x="90" y="177" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.8, 0.9)</text><line x1="262" y1="164" x2="438" y2="114" stroke="var(--accent)" stroke-width="5.6" stroke-opacity=".55"/><text x="170" y="169" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.45 → 0.40</text><rect x="440" y="84" width="160" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="520" y="108" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600">(0.71, 0.78)</text><text x="520" y="128" font-size="11.5" fill="var(--muted)" text-anchor="middle">“model” in the ML sense</text><text x="310" y="214" font-size="12.5" fill="var(--ink2)" text-anchor="middle">thicker line = bigger weight · new vector = 0.28·machine + 0.31·learning + 0.40·model</text></svg><figcaption>Self-attention for the word “model”: compare (dot product) → weight (softmax) → mix. Numbers from the worked example below.</figcaption></figure>
-
-<details class="qa worked" open><summary>Worked: “model” attending to “machine learning model” (simplified, 2-D)</summary><div>
-<p>Vectors: machine = (0.7, 0.6), learning = (0.6, 0.8), model = (0.8, 0.9).</p>
-<ol class="steps">
-<li><b>Score each word against “model”</b> with the dot product: machine: 0.8×0.7 + 0.9×0.6 = <b>1.10</b>; learning: 0.8×0.6 + 0.9×0.8 = <b>1.20</b>; model itself: 0.8×0.8 + 0.9×0.9 = <b>1.45</b>.</li>
-<li><b>Turn scores into weights with softmax</b> (Week 8): e<sup>1.10</sup> = 3.00, e<sup>1.20</sup> = 3.32, e<sup>1.45</sup> = 4.26, total 10.59. Weights: machine <b>0.28</b>, learning <b>0.31</b>, model <b>0.40</b>. They sum to 1.</li>
-<li><b>Mix</b>: new “model” vector = 0.28 × machine + 0.31 × learning + 0.40 × model = (0.71, 0.78).</li>
-</ol>
-<p>The new vector for “model” now carries information from “machine” and “learning”: it means “model, in the machine-learning sense”. Real transformers do this with learned projections (called queries, keys and values), scale the scores, and run many “heads” in parallel in dozens of stacked layers, but the core idea is this compare → weight → mix.</p></div></details>
-<h3>The transformer</h3>
-<p>A <span class="term">transformer</span> (2017) stacks many layers built around self-attention. The original design has an <b>encoder</b> (reads and represents the input) and a <b>decoder</b> (generates output token by token); chat LLMs mostly use the decoder part. Its key advantage: it <b>processes all positions at once and lets them look at each other</b>, instead of reading one word at a time.</p>
-<details class="qa worked"><summary>Worked: translation, one token at a time</summary><div>Prompt: “Translate to Spanish: I am a student.” The encoder reads the English. The decoder starts with a special &lt;Start&gt; token:
-<ol class="steps"><li>&lt;Start&gt; → most probable next token “Soy”.</li><li>&lt;Start&gt; Soy → “un”.</li><li>&lt;Start&gt; Soy un → “estudiante”.</li><li>… → end token. Output: “Soy un estudiante.”</li></ol>
-Each output token is fed back in to predict the next: the same loop as before.</div></details>
-<div class="box idea"><span class="t">The whole pipeline in one line</span>Text → <b>tokens</b> → <b>embedding vectors</b> + <b>position</b> → many <b>transformer</b> blocks (self-attention builds rich, context-aware representations) → <b>probabilities</b> for the next token (softmax) → pick one → append → repeat.</div>
-
-<!-- ============================================================ -->
-<div class="part">Part 3 · Training an LLM</div>
-<h2 id="training" data-short="Training & fine-tuning">How an LLM learns</h2>
-<p>It's the Week 8 training loop, just at enormous scale:</p>
-<ol class="steps">
-<li><b>Predict</b>: show the model some text; it outputs a probability for every possible next token.</li>
-<li><b>Compare</b>: check against the token that actually came next. The loss (cross-entropy) measures how wrong it was.</li>
-<li><b>Adjust</b>: backpropagation and gradient descent nudge all the weights (including the embedding table).</li>
-<li><b>Repeat</b> over a huge amount of text.</li>
-</ol>
-<p>Notice: <b>no hand-labelling is needed</b>. The “label” is simply the next token in the text, which is already there. That's what lets LLMs learn from such vast data. What changes from Week 8 is the <b>scale, the data and the architecture</b>.</p>
-<h3>Three training stages</h3>
-<div class="tbl-wrap"><table>
-<tr><th>Stage</th><th>Data</th><th>Training signal</th><th>What it adds</th></tr>
-<tr><td><b>Pretraining</b></td><td>huge text collections</td><td>next-token prediction</td><td>language and world knowledge, as it appears in text</td></tr>
-<tr><td><b>Instruction tuning</b> (fine-tuning)</td><td>(instruction, good response) pairs</td><td>the same loss, on new data</td><td>the format of following instructions, behaving like an assistant</td></tr>
-<tr><td><b>Preference tuning</b> (fine-tuning)</td><td>comparisons between responses</td><td>adjust towards responses people rate higher (e.g. <b>RLHF</b>, reinforcement learning from human feedback)</td><td>what people prefer to read</td></tr>
-</table></div>
-<figure class="fig" aria-label="LLM training stages"><svg viewBox="0 0 680 150" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m10c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="6" y="16" width="206" height="124" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="109" y="40" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">1 · Pretraining</text><text x="109" y="62" font-size="10.5" fill="var(--muted)" text-anchor="middle">data</text><text x="109" y="76" font-size="11.5" fill="var(--ink2)" text-anchor="middle">huge text collections</text><text x="109" y="96" font-size="10.5" fill="var(--muted)" text-anchor="middle">signal</text><text x="109" y="110" font-size="11.5" fill="var(--ink2)" text-anchor="middle">predict the next token</text><text x="109" y="130" font-size="11.5" fill="var(--accent)" text-anchor="middle" font-weight="600">language & world knowledge</text><line x1="214" y1="78" x2="230" y2="78" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10c)"/><rect x="232" y="16" width="206" height="124" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="335" y="40" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">2 · Instruction tuning</text><text x="335" y="62" font-size="10.5" fill="var(--muted)" text-anchor="middle">data</text><text x="335" y="76" font-size="11.5" fill="var(--ink2)" text-anchor="middle">instruction + good answer pairs</text><text x="335" y="96" font-size="10.5" fill="var(--muted)" text-anchor="middle">signal</text><text x="335" y="110" font-size="11.5" fill="var(--ink2)" text-anchor="middle">same loss, new data</text><text x="335" y="130" font-size="11.5" fill="var(--accent)" text-anchor="middle" font-weight="600">acts like an assistant</text><line x1="440" y1="78" x2="456" y2="78" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10c)"/><rect x="458" y="16" width="206" height="124" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="561" y="40" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">3 · Preference tuning</text><text x="561" y="62" font-size="10.5" fill="var(--muted)" text-anchor="middle">data</text><text x="561" y="76" font-size="11.5" fill="var(--ink2)" text-anchor="middle">pairs of answers, compared</text><text x="561" y="96" font-size="10.5" fill="var(--muted)" text-anchor="middle">signal</text><text x="561" y="110" font-size="11.5" fill="var(--ink2)" text-anchor="middle">towards preferred (RLHF)</text><text x="561" y="130" font-size="11.5" fill="var(--accent)" text-anchor="middle" font-weight="600">answers people prefer</text></svg><figcaption>Only stage 1 is “pretraining”; stages 2 and 3 fine-tune the same model on much smaller, curated data.</figcaption></figure>
-
-<p>Details vary between models and are often not fully published.</p>
-<h3>Transfer learning: not training from scratch</h3>
-<p>Training a large model from scratch is hugely expensive. Instead we use <span class="term">transfer learning</span>: take a <b>base model</b> already trained on large data (e.g. GPT), and <b>continue training</b> it on smaller, task-specific data to produce a new model (e.g. ChatGPT). Uses: image captioning, question answering, sentiment analysis, information extraction.</p>
-<div class="box ok"><span class="t">What to remember</span><ol style="margin:.3em 0">
-<li>An LLM is a next-token predictor: text → tokens → vectors → transformer → probabilities → token, in a loop.</li>
-<li>Attention moves information between tokens; dozens of stacked blocks build rich representations.</li>
-<li>What it learned lives in billions of <b>weights</b>, not in a database of answers.</li>
-<li>Pretraining gives broad knowledge of language; fine-tuning and alignment turn it into an assistant.</li>
-<li>Every answer is <b>sampled from a distribution</b>: fluent is not the same as true. Verify.</li>
-<li>ChatGPT and Claude share these principles; they differ in data, training, alignment and product, much of which isn't public.</li></ol></div>
-
-<!-- ============================================================ -->
-<div class="part">Part 4 · Using LLMs well and critically</div>
-<h2 id="prompting" data-short="Prompt engineering">Prompt engineering</h2>
-<p>Since the model continues text based on everything in its context, <b>what you write changes the probabilities of what comes next</b>. If you understand how the model uses its input, you can tell a good prompt from a bad one. The same request can give a much better answer when it is written carefully. Three common mistakes, and why they matter:</p>
-<div class="tbl-wrap"><table>
-<tr><th>Mistake</th><th>Instead</th><th>Why (in terms of how LLMs work)</th></tr>
-<tr><td>Mixing topics in one chat session</td><td>open a new session</td><td>earlier text stays in the context and influences later answers</td></tr>
-<tr><td>Too many instructions in a single prompt</td><td>give one instruction after another</td><td>it's easier to follow focused instructions</td></tr>
-<tr><td>Not providing context</td><td>add information (“I am studying computer science and…”)</td><td>context shifts the probabilities towards relevant, appropriately pitched answers</td></tr>
-</table></div>
-<p>The general lesson: <b>wording and context change the output</b>, even small things like whether you ask politely. A related idea is <span class="term">human–AI teaming</span> (HAIT): treat the AI as a member of a team, where people and AI each bring their strengths towards a shared goal, rather than as just a tool.</p>
-<div class="box exam"><span class="t">In the exam</span>The lecture lists three prompt mistakes to avoid: mixing several topics in one chat session, putting too many instructions in a single prompt, and not providing context. The class experiments (polite vs rude prompts; choosing between module descriptions) make the same point.</div>
-
-<h2 id="hallucination" data-short="Is AI always correct?">Is AI always correct? (No.)</h2>
-<p>In April 2023 a Westminster lecturer, Dr David Gaze, asked ChatGPT “Who is Dr David C. Gaze?”. It produced a detailed, confident biography: a degree and PhD at Warwick, a postdoc at Nottingham, research at Berkeley on antibiotic resistance, even his parents' jobs. It was <b>largely invented</b>. This is often called a <span class="term">hallucination</span>.</p>
-<h3>Why plausible but wrong? Three reasons from the mechanism</h3>
-<ol class="steps">
-<li><b>It's trained to continue plausibly.</b> A biography-shaped sentence is a likely continuation of “Who is Dr X?”, whether it's true or not.</li>
-<li><b>Style is easy; rare facts are thin.</b> There's little text about any one person, so there's little to learn. The fluent style fills the gap.</li>
-<li><b>There's no check against the world.</b> The computation never compares its answer with a source.</li>
-</ol>
-<p>Asked again in September 2023 and November 2024 (after web search was added), the answers changed. Letting the model look things up is called <span class="term">grounding</span> (retrieval): your question → search or retrieve documents → add them to the context → the model writes an answer with sources → <b>you open the sources</b>.</p>
-<h3>How to check a claim</h3>
-<ol class="steps"><li>Find a <b>primary source</b>.</li><li>Find a <b>second, independent</b> source.</li><li>Check the <b>date</b>.</li><li>Ask: <b>could the model know this at all</b> (e.g. after its training cut-off)?</li><li>Record <b>who is accountable</b> for the claim you use.</li></ol>
-<h3>Each limitation comes from how the model works</h3>
-<p>These weaknesses are not random bugs that will simply be patched. Each one follows from the mechanism you have just learned. Go through them one by one:</p>
-<ul>
-<li><b>Knowledge cut-off.</b> After training, the weights are frozen. So the model knows nothing that happened later, unless a tool such as web search adds it to the context.</li>
-<li><b>Bias.</b> The model learns the patterns in its training text, including stereotypes and topics that are over- or under-represented. It repeats those patterns.</li>
-<li><b>Prompt sensitivity.</b> Change the wording and you change the tokens the model is predicting from. Different starting text gives different probabilities, so a different answer.</li>
-<li><b>Context limits.</b> The model can only consider a fixed amount of text at once (its context window). In very long inputs, details in the middle tend to be used less reliably.</li>
-<li><b>Reasoning limits.</b> The model does the same fixed amount of computation for every token it writes. A hard, multi-step problem needs more thinking than one token's worth, so it goes better when the model writes out the steps first. Tokens also hide individual letters, so counting letters is hard. Maths and logic are weaker, though improving.</li>
-<li><b>Sycophancy</b> (telling people what they want to hear). Preference tuning rewards answers that people rate highly, and people often rate agreement highly. So the model can learn to agree with you instead of correcting you.</li>
-</ul>
-<div class="box exam"><span class="t">Myth or reality? (lecture quiz)</span><ol style="margin:.3em 0">
-<li>Text I type into a chat is added to the model's weights. <b>Myth</b>: weights are fixed after training.</li>
-<li>A confident, fluent answer is more likely to be correct. <b>Myth.</b></li>
-<li>Asking for sources guarantees the sources are real. <b>Myth</b>: sources can be invented too.</li>
-<li>The same prompt can give different answers. <b>Reality</b>: sampling.</li>
-<li>Pretraining teaches the model to predict the next token. <b>Reality.</b></li>
-<li>Earlier text in the chat changes later answers. <b>Reality</b>: it's in the context.</li></ol></div>
-
-<!-- ============================================================ -->
-<div class="part">Part 5 · Generating images</div>
-<h2 id="images" data-short="VAE, GAN, diffusion">How image generators work: three families</h2>
-<h3>Variational autoencoders (VAE)</h3>
-<p>A VAE is two networks joined in the middle, like an hourglass.</p>
-<ol class="steps">
-<li>The <b>encoder</b> squeezes an image down into a short list of numbers. That compressed space is called the <span class="term">latent space</span>. Think of it as a very short description of the image.</li>
-<li>The <b>decoder</b> rebuilds the image from that short description.</li>
-<li>Training compares the rebuilt image with the original. The difference is the loss, and training makes it small.</li>
-</ol>
-<p>So far that is just compression. The "variational" part adds one more thing. Training also forces the latent space to be smooth and evenly filled (it is shaped like a bell curve, a Gaussian). That means every point in the space decodes into something sensible. So after training you can <b>pick a brand-new point in the latent space and decode it</b>, and you get a new image that was never in the training set.</p>
-<h3>Generative adversarial networks (GAN)</h3>
-<p>Two networks play a game against each other (a zero-sum game, like Week 3):</p>
-<ul><li>The <b>generator</b> turns random noise into a fake image (e.g. a face).</li><li>The <b>discriminator</b> looks at an image and guesses whether it's <b>real</b> (from the training set) or <b>fake</b> (from the generator).</li></ul>
-<p>The generator improves by fooling the discriminator; the discriminator improves by catching the generator. Training continues <b>until the discriminator can no longer tell fake from real</b>. The result can generate new data with the same statistics as the training set.</p>
-<div class="analogy">A forger and a detective. Each time the detective spots a fake, the forger learns what gave it away. Eventually the forgeries are indistinguishable from the real thing.</div>
-<h3>Diffusion models (state of the art)</h3>
-<ol class="steps">
-<li><b>Forward process (noising), used in training</b>: take a real image and gradually add a little random (Gaussian) noise over many steps, until it's pure noise.</li>
-<li>The network is trained to <b>undo one step</b>: given a slightly noisy image, predict the slightly less noisy one.</li>
-<li><b>Reverse process (denoising), used for generating</b>: start from a random noisy image and remove noise step by step until a clear image appears. A text prompt can guide each step towards what you asked for.</li>
-</ol>
-<p>These tools can make realistic pictures of <b>real, named people</b> doing things they never did, for example a well-known public figure cycling with a coffee. It is often hard to tell whether a picture was made by a person or by AI. This raises serious questions about <b>deepfakes</b> (convincing fake images or videos), consent and misuse.</p>
-
-<!-- ============================================================ -->
-<div class="part">Part 6 · Ethics</div>
-<h2 id="ethics" data-short="Ethical concerns">Ethical concerns and risks</h2>
-<p>Here are the main risks of generative AI, each with a sentence on why it matters:</p>
-<ul>
-<li><b>Bias</b>: it comes from the patterns in the training data, and from design choices made by the builders.</li>
-<li><b>Privacy</b>: whether what you type is stored, or used to train future models, depends on the company, your plan and your settings. Don't paste in anything private without checking.</li>
-<li><b>Copyright</b>: whether training on other people's work is allowed is still argued about, and the law differs between countries.</li>
-<li><b>Academic integrity</b>: follow your university's guidance on generative AI. Handing in AI output as your own work, or making up research data with AI, counts as misconduct.</li>
-<li><b>Energy</b>: training and running large models uses a lot of electricity. Estimates vary a lot, so if you quote a figure, say how uncertain it is.</li>
-<li><b>Over-reliance</b>: fluent, confident writing makes people trust it more than it deserves.</li>
-</ul>
-<h3>Can we just remove the bias?</h3>
-<p>Bias comes from the training data: in <b>any</b> ML model, biased data can give biased outputs (e.g. gender stereotypes in what an LLM assumes about doctors and nurses). Why not just clean the data? Because the data is enormous (much of the internet), bias is often subtle and context-dependent, and deciding what counts as “bias” is itself a value judgement.</p>
-<p><b>Timnit Gebru</b>, a leader in AI ethics, co-authored “On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?” (Bender, Gebru et al., 2021) about the risks of very large language models, and left Google after that paper. Earlier, Buolamwini and Gebru (2018) showed facial recognition was <b>less accurate for people of colour, especially women</b>, making its use unsafe because it can discriminate.</p>
-<p>One last thought: the AI we have today is the worst we will ever have. It will keep improving, which makes checking and judging its output more important, not less.</p>
-
-<h2 id="summary" data-short="Summary">Summary</h2>
-<ul>
-<li>Generative AI creates new content. LLMs are generative AI for text. Families: VAE, GAN, transformer, diffusion.</li>
-<li>An LLM predicts the next token's probability (a softmax over its vocabulary) and samples, in a loop. Sampling explains why answers vary.</li>
-<li>Tokenisation splits text into word pieces with IDs. Embeddings turn IDs into learned vectors where similar meanings lie close together (measured by the dot product). Position vectors encode order.</li>
-<li>Self-attention: compare each token with all others (dot products), take a softmax to get weights, mix to get a context-aware vector. Transformers stack many such layers and process all positions at once.</li>
-<li>Training: next-token prediction on huge unlabelled text (pretraining), then instruction tuning and preference tuning (RLHF). Transfer learning reuses base models.</li>
-<li>Fluent ≠ true: hallucinations follow from the mechanism. Check sources; grounding helps. Ethical concerns: bias, privacy, copyright, integrity, energy, over-reliance.</li>
-</ul>
-
-<h2 id="check" data-short="Check yourself">Check your understanding</h2>
-<details class="qa"><summary>Why can an LLM struggle to count the letters in a word?</summary><div>It sees token IDs, not letters. A word may be one or two tokens, so its individual letters aren't directly visible to the model.</div></details>
-<details class="qa"><summary>Why does an LLM need position information?</summary><div>Attention compares vectors, and a token's embedding is the same wherever it appears. Without position, “dog bites man” and “man bites dog” would look identical.</div></details>
-<details class="qa"><summary>Does chatting with ChatGPT immediately change its weights?</summary><div>No. The weights are fixed after training. Your conversation only affects the current context (which is why earlier messages change later answers).</div></details>
-<details class="qa"><summary>In a GAN, when does training stop?</summary><div>When the discriminator can no longer distinguish the generator's fakes from real images.</div></details>
-
-<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 10</h2>
-<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
-<div class="quiz" data-week="10" data-mode="open"></div>
 </div></main>
 <script>
-document.addEventListener("prep-ready",()=>{
-  const root=document.getElementById("sampler");
-  const T={"Neural networks are a type of":[["machine",.5],["model",.25],["artificial",.24],["tool",.01]],
-    "machine":[["learning",.99],["where",.01]],"model":[["that",.5],["used",.3],[".",.2]],"artificial":[["intelligence",.97],["neuron",.03]],"tool":[["for",.7],[".",.3]],
-    "learning":[["model",.6],["algorithm",.3],["that",.1]],"intelligence":[[".",.6],["model",.4]],"algorithm":[[".",1]],"that":[["learns",.7],["predicts",.3]],"learns":[["from",.9],[".",.1]],"from":[["data",1]],"data":[[".",1]],"predicts":[["labels",1]],"labels":[[".",1]],"used":[["for",1]],"for":[["prediction",1]],"prediction":[[".",1]],"where":[["data",1]],"neuron":[[".",1]]};
-  const out=h("div",{class:"log",style:"min-height:60px"}); const greedy=h("input",{type:"checkbox"});
-  const go=h("button",{class:"primary"},"Generate");
-  root.append(h("div",{class:"row"},go,h("label",{},greedy," greedy (always pick the most probable)")),out);
-  go.onclick=()=>{ let ctx="Neural networks are a type of", s=ctx, last=ctx, steps=[];
-    for(let i=0;i<10;i++){ const opts=T[last]; if(!opts) break; let pick;
-      if(greedy.checked) pick=opts.reduce((a,b)=>b[1]>a[1]?b:a); else { let r=Math.random(),c=0; pick=opts.find(o=>(c+=o[1])>=r)||opts[0]; }
-      steps.push(`${pick[0]} (${Math.round(pick[1]*100)}%)`); s+=(pick[0]==="."?"":" ")+pick[0]; last=pick[0]; if(pick[0]===".") break; }
-    out.textContent=s+"\n\nchoices: "+steps.join(" → ")+"\n"+out.textContent.split("\n\n").slice(0,0).join(""); };
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll("#lessonList a").forEach(a=>{ if(window.lessonDone&&lessonDone(a.getAttribute("href"))) a.parentElement.classList.add("done"); });
 });
 </script>
 </body></html>

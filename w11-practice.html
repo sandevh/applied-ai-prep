@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 Practice · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/q-w11.js"></script>
+<script src="assets/x-w11.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+<script defer src="assets/drill.js"></script>
+<script defer src="assets/drills-w11.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-practice"><main><div class="wrap prose">
+<div class="kicker">Week 11 · Practice</div>
+<h1>Practice until it's automatic</h1>
+<p class="lead">Every question below has new numbers each time you press <b>New question</b>. Work it out on paper first, type your answers, then check. A topic is ready for the exam when you can get it right <b>three times in a row</b> without opening the solution.</p>
+
+<h2 class="nodone">Calculations</h2>
+<p class="small muted">Answers within ±0.01 count as correct unless the question asks for more decimal places or a whole number. Negative numbers can be typed with a normal minus sign.</p>
+<div class="drills" data-set="DRILLS_W11"></div>
+
+<h2 class="nodone">Recall check</h2>
+<p>Say each answer out loud before you open it. If you can't, go back to the lesson in brackets.</p>
+<details class="qa"><summary>Why is RL harder than supervised learning when rewards are delayed? (Lesson 1)</summary><div>The agent doesn't know which of its many earlier actions deserve credit for a reward received much later. Values must propagate back over many experiences.</div></details>
+<details class="qa"><summary>What does the discount factor γ do, and what do γ near 0 and near 1 mean? (Lesson 2)</summary><div>It multiplies each later reward by one more γ, so future rewards count less. Near 0: short-sighted. Near 1: far-sighted.</div></details>
+<details class="qa"><summary>What's the difference between V(s) and Q(s, a)? (Lesson 3)</summary><div>V(s): expected return from state s, acting well. Q(s, a): expected return from doing a in s, then acting well. V(s) is the best Q in s's row.</div></details>
+<details class="qa"><summary>What happens if an agent never explores? (Lesson 6)</summary><div>It may get stuck repeating the first decent action it found and never discover better ones.</div></details>
+<details class="qa"><summary>In the Q-learning update, what does α = 0 mean? And α = 1? (Lesson 4)</summary><div>α = 0: never learn (Q never changes). α = 1: completely replace the old estimate with the latest target, which is fast but noisy in stochastic worlds.</div></details>
+<details class="qa"><summary>Why doesn't the target for a move into the goal include γ × max Q? (Lesson 4)</summary><div>The goal is terminal: the episode ends, so there is no next state to act in and no future reward. The target is just r.</div></details>
+<details class="qa"><summary>What's the difference between γ and α? (Lesson 4)</summary><div>γ (discount) says how much the <i>future</i> is worth compared with now: it's part of the problem definition. α (learning rate) says how far each update moves the estimate: it's a setting of the learning algorithm.</div></details>
+<details class="qa"><summary>How does Q-learning deal with a reward that only arrives at the end? (Lesson 5)</summary><div>The value propagates backwards one step per episode through the targets r + γ max Q(s′, ·), until even the start state's values reflect the final reward.</div></details>
+<details class="qa"><summary>What does value iteration need that Q-learning doesn't? (Lesson 7)</summary><div>A model: the transition probabilities P and the rewards R, known in advance. Value iteration is model-based; Q-learning is model-free.</div></details>
+<details class="qa"><summary>Why might SARSA learn a safer route than Q-learning? (Lesson 7)</summary><div>SARSA's target uses the action the agent really takes next, including random exploratory ones, so routes where an exploratory slip is disastrous get low values. Q-learning assumes it will act greedily afterwards, so it ignores those risks.</div></details>
+<details class="qa"><summary>What is reward hacking? Give an example. (Lesson 8)</summary><div>The agent maximises the reward as written, not as intended, and finds a loophole. E.g. a boat-racing agent circling forever to hit reward targets instead of finishing the race.</div></details>
+
+<h2 class="nodone">Exam-style questions</h2>
+<p>Multiple choice, true/false and numeric questions in the style of the In-Class Test. Your results are saved, and the <a href="practice.html">question bank</a> can filter to “only questions I missed”.</p>
+<div class="quiz" data-week="11"></div>
+
+<div class="pager"><a class="card" href="w11-8.html"><div class="n">← Previous</div><div>When rewards go wrong</div></a><a class="card" href="mocks.html" style="text-align:right"><div class="n">Next →</div><div>Mock Tests 1 &amp; 2</div></a></div>
+</div></main></body></html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 3 PEAS: describing the job · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 3 of 6 · about 10 minutes</div>
+<h1>PEAS: describing the job</h1>
+</div>
+
+<article class="lesson" data-next="w04-4.html" data-next-title="How hard is the agent's world?">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Your boss says: “Build us a self-driving taxi.” That's the whole brief. Where do you even start?</p>
+<p>You can't write a line of code yet. You don't know what “good” means for this taxi, what world it drives in, what it can physically do, or what it can find out. Teams that skip these questions build the wrong thing: a taxi that's fast but scares passengers, or one that's safe but never arrives.</p>
+<p>Engineers solve this with a checklist: four questions you answer <b>before</b> designing anything. The last lesson already gave you one of them.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">Which question from the last lesson must you answer before building any agent?</p>
+<div class="opts">
+<button class="opt" data-k="a">How will we score whether it did well?</button>
+<button class="opt" data-k="b">Which programming language will it use?</button>
+<button class="opt" data-k="c">How fast is its processor?</button>
+</div>
+<div class="why" data-k="a">Yes: the performance measure. Without it, you can't even say whether a design is good.</div>
+<div class="why" data-k="b">That's an implementation detail. You can't choose tools until you know the job.</div>
+<div class="why" data-k="c">Hardware comes later. First describe the task.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Four letters, four questions</h2>
+<p>The checklist is called <b>PEAS</b>. Each letter is a question:</p>
+<ul>
+<li><b>P</b>erformance measure: how will we know it did well?</li>
+<li><b>E</b>nvironment: what world does it work in?</li>
+<li><b>A</b>ctuators: what can it do to change that world? (its outputs)</li>
+<li><b>S</b>ensors: how does it find out about that world? (its inputs)</li>
+</ul>
+<p>The last two are the sensors and actuators from Lesson 1. The one test you need for them is: <b>does information go in, or do effects go out?</b></p>
+<div class="analogy"><b>Picture it:</b> PEAS is like a job advert. P is “what success looks like in this role”, E is “where you'll be working”, A is “the tools you'll use to get things done” and S is “where you'll get your information from”.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A self-driving taxi's <b>GPS receiver</b> belongs to which PEAS letter?</p>
+<div class="opts">
+<button class="opt" data-k="a">P</button>
+<button class="opt" data-k="b">E</button>
+<button class="opt" data-k="c">S</button>
+<button class="opt" data-k="d">A</button>
+</div>
+<div class="why" data-k="a">P is a measure of success, like “safe” or “on time”. A GPS is a device, not a score.</div>
+<div class="why" data-k="b">The environment is the world outside: roads, traffic. The GPS is part of the taxi.</div>
+<div class="why" data-k="c">Yes. The GPS brings information <b>in</b> (where the car is), so it's a sensor.</div>
+<div class="why" data-k="d">An actuator changes the world. The GPS only finds out where you are.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Worked example: the self-driving taxi</h2>
+<p>Go through the four questions out loud, the way you would in an exam:</p>
+<ul>
+<li><b>P: how do we know it did well?</b> Is it safe? Does it reach the right place? Is it legal, comfortable for passengers, profitable?</li>
+<li><b>E: what world does it work in?</b> Roads and motorways, other traffic, people walking, the weather, the customers.</li>
+<li><b>A: what can it do?</b> Steering wheel, accelerator, brake, horn, and a screen or speaker to talk to the passenger.</li>
+<li><b>S: how does it find out?</b> Cameras, GPS, speed and engine sensors, accelerometers (they feel speeding up and slowing down), and a keyboard or touchscreen for the passenger.</li>
+</ul>
+<p>Notice two things. First, the performance measure has several parts that pull against each other: driving faster saves time but costs safety and comfort. Most real performance measures are trade-offs like this. Second, the passenger's touchscreen is a <b>sensor</b>: the taxi reads what the passenger types. The screen showing the route is an <b>actuator</b>: it puts information out.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">For the automated taxi, which list contains <b>only actuators</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">Video, GPS, accelerometers</button>
+<button class="opt" data-k="b">Steering, accelerator, brake, horn</button>
+<button class="opt" data-k="c">Safety, profits, comfort</button>
+<button class="opt" data-k="d">Streets, traffic, pedestrians</button>
+</div>
+<div class="why" data-k="a">These all bring information in: they're sensors.</div>
+<div class="why" data-k="b">Yes. Each one changes the world: direction, speed, or a sound other people hear.</div>
+<div class="why" data-k="c">These are measures of success: the performance measure.</div>
+<div class="why" data-k="d">This is the world the taxi works in: the environment.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>An agent with no body: the shopping bot</h2>
+<p>PEAS works just as well for software. An online shopping bot searches websites to find you a product. It has no wheels or cameras, so think carefully about what its “senses” and “hands” are.</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Online shopping bot</th></tr>
+<tr><td><b>P</b></td><td>good price, good quality, the right item, done quickly</td></tr>
+<tr><td><b>E</b></td><td>shopping websites, sellers, delivery companies</td></tr>
+<tr><td><b>A</b></td><td>show results to the user, follow a link, fill in a form</td></tr>
+<tr><td><b>S</b></td><td>web pages (text, pictures, code)</td></tr>
+</table></div>
+<p>The tricky one is the web pages. They <i>are</i> part of the world the bot works in. But in PEAS, the question is how the bot <b>finds out</b> about that world, and it does that by reading pages. So the pages, as something it reads, go under <b>S</b>. The websites themselves, as places that exist, go under <b>E</b>.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">For the internet shopping agent, “HTML pages (text, graphics, scripts)” belongs to which PEAS component?</p>
+<div class="opts">
+<button class="opt" data-k="a">Performance</button>
+<button class="opt" data-k="b">Environment</button>
+<button class="opt" data-k="c">Actuators</button>
+<button class="opt" data-k="d">Sensors</button>
+</div>
+<div class="why" data-k="a">Pages aren't a measure of success.</div>
+<div class="why" data-k="b">The lecture puts the <i>sites</i>, vendors and shippers under E. The pages, as what the bot reads, are its input.</div>
+<div class="why" data-k="c">The bot doesn't change the world by having pages. It acts by clicking and filling in forms.</div>
+<div class="why" data-k="d">Yes. The bot reads the pages: information coming <b>in</b>.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>A modern example: a ChatGPT-style assistant</h2>
+<p>The lecture also applies PEAS to a chat assistant:</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>ChatGPT-style assistant</th></tr>
+<tr><td><b>P</b></td><td>accuracy, relevance, response time, user satisfaction</td></tr>
+<tr><td><b>E</b></td><td>websites and its users</td></tr>
+<tr><td><b>A</b></td><td>show text to the user; plug-ins that use databases or the web</td></tr>
+<tr><td><b>S</b></td><td>text, pictures, voice</td></tr>
+</table></div>
+<p>Read P carefully. It describes what a <i>user</i> would call a good answer: correct, on topic, quick, and satisfying. It doesn't say “write lots of words”: length isn't success. That's the same rule as the vacuum's score: measure the result, not the activity.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">For the chat assistant, which is the best <b>performance measure</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">Text, graphics, voice</button>
+<button class="opt" data-k="b">Accuracy, relevance, response time, user satisfaction</button>
+<button class="opt" data-k="c">Display to user, plug-ins</button>
+<button class="opt" data-k="d">Number of words generated</button>
+</div>
+<div class="why" data-k="a">Those are its inputs: sensors.</div>
+<div class="why" data-k="b">Yes, straight from the lecture.</div>
+<div class="why" data-k="c">Those are its outputs: actuators.</div>
+<div class="why" data-k="d">More words isn't a better answer. It rewards activity, not results.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Now you write one</h2>
+<p>A robot arm stands next to a moving conveyor belt. Parts come past; it picks each one up and drops it into the right bin. Write PEAS for it on paper before you look at the answer.</p>
+<details class="qa"><summary>Show a model answer</summary><div><b>P</b>: the percentage of parts that end up in the correct bin.<br><b>E</b>: the conveyor belt, the parts, the bins.<br><b>A</b>: the jointed arm and its gripper.<br><b>S</b>: a camera, and sensors that measure the angle of each joint.</div></details>
+<div class="box trap"><span class="t">Common mistake: mixing up A and S</span>Ask: does information go <b>in</b> or do effects go <b>out</b>? A screen is an actuator (it shows things). A camera is a sensor (it sees things). A keyboard is a sensor (it reads what you type). A speaker is an actuator; a microphone is a sensor.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">For the robot arm, which of these is part of the <b>environment</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">The gripper</button>
+<button class="opt" data-k="b">The joint-angle sensors</button>
+<button class="opt" data-k="c">The conveyor belt</button>
+<button class="opt" data-k="d">The percentage of parts sorted correctly</button>
+</div>
+<div class="why" data-k="a">The gripper is how the arm acts: an actuator.</div>
+<div class="why" data-k="b">These tell the arm about its own position: sensors.</div>
+<div class="why" data-k="c">Yes. The belt is part of the world outside the agent.</div>
+<div class="why" data-k="d">That's the score: the performance measure.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Summary</h2>
+<p>PEAS turns a vague brief (“build a taxi”) into four precise lists. Every later design decision, including which kind of agent to build (Lesson 5), depends on them.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>PEAS = <b>P</b>erformance measure, <b>E</b>nvironment, <b>A</b>ctuators, <b>S</b>ensors.</li>
+<li>Sensors bring information <b>in</b>; actuators send effects <b>out</b>. A screen is an actuator; a camera or keyboard is a sensor.</li>
+<li>The performance measure scores results (safe, correct, on time), not activity.</li>
+<li>Software agents have PEAS too: a shopping bot senses by reading web pages and acts by clicking and filling in forms.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 8 A* search · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 8 of 9 · about 15 minutes</div>
+<h1>A* search</h1>
+</div>
+
+<article class="lesson" data-next="w02-9.html" data-next-title="Admissible heuristics: why A* is optimal">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">UCS looks only at the past, g, and wanders off in every direction. Greedy looks only at the future, h, and gets fooled by a long road. Each one is missing exactly what the other has. What if we used both numbers at once?</p>
+<p>Imagine choosing between two half-finished trips to the same city:</p>
+<ul>
+<li>Trip 1 has driven <b>100 km</b> so far and is about <b>300 km</b> from the goal.</li>
+<li>Trip 2 has driven <b>250 km</b> so far but is only about <b>100 km</b> from the goal.</li>
+</ul>
+<p>UCS would continue Trip 1 (it has driven less). Greedy would continue Trip 2 (it looks closer). Neither number on its own tells you which trip is more promising. What you really want to know is the <b>whole</b> journey: how long will this trip be from start to finish?</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Which trip is more promising overall?</p>
+<div class="opts">
+<button class="opt" data-k="a">Trip 1: it has used less fuel so far</button>
+<button class="opt" data-k="b">Trip 2: about 350 km in total, against about 400 km</button>
+<button class="opt" data-k="c">They're equally good</button>
+</div>
+<div class="why" data-k="a">It's ahead so far, but it still has a long way to go: 100 + 300 = 400 in total.</div>
+<div class="why" data-k="b">Yes. Add what's been paid to what's still to pay: 250 + 100 = 350 beats 100 + 300 = 400.</div>
+<div class="why" data-k="c">Add each pair up: 400 and 350 aren't equal.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>f = g + h</h2>
+<p>That adding-up is the whole idea of <span class="term">A* search</span> (say “A star”). For each node, A* adds the cost already paid to the estimated cost still to pay, and always expands the node with the <b>smallest total</b>.</p>
+<div class="named"><span class="t">A* search</span>
+$$f(n) = g(n) + h(n)$$
+<ul style="margin:.4em 0 0">
+<li>\(g(n)\): the actual cost from the start to n (the past: what you've paid).</li>
+<li>\(h(n)\): the estimated cost from n to the goal (the future: what you expect to pay).</li>
+<li>\(f(n)\): the estimated cost of the <b>cheapest complete route that goes through n</b>.</li>
+</ul>
+Always expand the fringe node with the lowest f.</div>
+<p>Compare the three priority rules side by side: UCS sorts by g, greedy by h, A* by g + h. So A* is UCS with a sense of direction, or greedy with a memory of cost.</p>
+<p>Let's start A* from Arad. Arad has g = 0 and h = 366, so f = 366. Expanding it generates Sibiu, Timisoara and Zerind. For each child, g is the road from Arad and h comes from the table.</p>
+<div class="ask num">
+<p class="prompt">Work out f for each of Arad's children. Roads: Arad–Sibiu 140, Arad–Timisoara 118, Arad–Zerind 75. h: Sibiu 253, Timisoara 329, Zerind 374.</p>
+<div class="fields">
+<label class="field">f(Sibiu) = <input data-answer="393" data-tol="0"></label>
+<label class="field">f(Timisoara) = <input data-answer="447" data-tol="0"></label>
+<label class="field">f(Zerind) = <input data-answer="449" data-tol="0"></label>
+</div>
+<div class="hint">For each one, f = road from Arad + h from the table.</div>
+<div class="after">
+$$\begin{aligned} f(\text{Sibiu}) &= 140 + 253 = 393 \\ f(\text{Timisoara}) &= 118 + 329 = 447 \\ f(\text{Zerind}) &= 75 + 374 = 449 \end{aligned}$$
+<p>Smallest f is <b>Sibiu (393)</b>. Notice UCS would have picked Zerind (lowest g), but Zerind's huge h shows it's heading the wrong way.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Expanding Sibiu</h2>
+<p>Now expand Sibiu (g = 140). Its neighbours are Arad, Fagaras, Oradea and Rimnicu Vilcea. Two-part recipe for every child:</p>
+<ol class="steps">
+<li><b>g</b> = Sibiu's g (140) + the road from Sibiu to the child.</li>
+<li><b>f</b> = that g + the child's h from the table.</li>
+</ol>
+<p>The two that matter most are Arad (going back, g = 140 + 140 = 280, f = 280 + 366 = 646) and Oradea (g = 140 + 151 = 291, f = 291 + 380 = 671). Both are huge: going backwards or sideways makes f shoot up. Now you do the interesting two.</p>
+<div class="ask num">
+<p class="prompt">Find f(Rimnicu Vilcea) and f(Fagaras) when generated via Sibiu. Roads: Sibiu–Rimnicu 80, Sibiu–Fagaras 99. h: Rimnicu 193, Fagaras 178.</p>
+<div class="fields">
+<label class="field">f(Rimnicu) = <input data-answer="413" data-tol="0"></label>
+<label class="field">f(Fagaras) = <input data-answer="417" data-tol="0"></label>
+</div>
+<div class="hint">g(Rimnicu) = 140 + 80. g(Fagaras) = 140 + 99. Then add each h.</div>
+<div class="after">
+$$\begin{aligned} g(\text{Rimnicu}) &= 140 + 80 = 220 \\ f(\text{Rimnicu}) &= 220 + 193 = 413 \\[6pt] g(\text{Fagaras}) &= 140 + 99 = 239 \\ f(\text{Fagaras}) &= 239 + 178 = 417 \end{aligned}$$
+<p>Fringe now, smallest f first: Rimnicu 413, Fagaras 417, Timisoara 447, Zerind 449, Arad 646, Oradea 671. This is where greedy went wrong: Fagaras has the smaller h (178 against 193), but Rimnicu has the smaller <b>total</b>.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Expanding Rimnicu Vilcea</h2>
+<p>A* expands <b>Rimnicu Vilcea</b> (f = 413, g = 220). Its neighbours, alphabetically:</p>
+<ul>
+<li>Craiova: g = 220 + 146 = 366, f = 366 + 160 = 526</li>
+<li>Pitesti: g = 220 + 97 = 317, f = 317 + 98 = <b>415</b></li>
+<li>Sibiu (going back): g = 220 + 80 = 300, f = 300 + 253 = 553</li>
+</ul>
+<p>The fringe now holds everything left over plus these three: Pitesti 415, Fagaras 417, Timisoara 447, Zerind 449, Craiova 526, Sibiu 553, Arad 646, Oradea 671.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which node does A* expand next?</p>
+<div class="opts">
+<button class="opt" data-k="a">Fagaras, because it has been waiting since the step before</button>
+<button class="opt" data-k="b">Bucharest, because it's the goal</button>
+<button class="opt" data-k="c">Pitesti, because 415 is the smallest f on the fringe</button>
+<button class="opt" data-k="d">Craiova, because it's a child of the node just expanded</button>
+</div>
+<div class="why" data-k="a">Waiting doesn't matter. 417 is bigger than 415.</div>
+<div class="why" data-k="b">Bucharest isn't on the fringe yet. A node only appears once its parent is expanded.</div>
+<div class="why" data-k="c">Yes. A* compares every node on the fringe, old and new.</div>
+<div class="why" data-k="d">Being a new child gives no priority. Craiova's f is 526.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Two routes to Bucharest</h2>
+<p>Expand <b>Pitesti</b> (g = 317). Its neighbours:</p>
+<ul>
+<li><b>Bucharest</b>: g = 317 + 101 = 418, h = 0, f = <b>418</b></li>
+<li>Craiova: g = 317 + 138 = 455, f = 455 + 160 = 615</li>
+<li>Rimnicu Vilcea: g = 317 + 97 = 414, f = 414 + 193 = 607</li>
+</ul>
+<p>Bucharest is on the fringe now, but A* doesn't stop: the goal test happens when a node is taken off. The smallest f is now <b>Fagaras (417)</b>, still waiting from earlier. Expand it:</p>
+<ul>
+<li>Bucharest again, via Fagaras: g = 239 + 211 = 450, f = <b>450</b></li>
+<li>Sibiu: g = 239 + 99 = 338, f = 338 + 253 = 591</li>
+</ul>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">Two Bucharest nodes are on the fringe: f = 418 (via Pitesti) and f = 450 (via Fagaras). The 450 one was generated most recently. What happens next?</p>
+<div class="opts">
+<button class="opt" data-k="a">A* takes off Bucharest (418), the smallest f, and stops: route cost 418</button>
+<button class="opt" data-k="b">A* stops with the 450 route, because it was the last goal found</button>
+<button class="opt" data-k="c">A* keeps searching for an even cheaper route</button>
+</div>
+<div class="why" data-k="a">Yes. 418 is the smallest f on the whole fringe, so it's taken off next. It's the goal, so A* stops and returns the optimal route.</div>
+<div class="why" data-k="b">A* never stops on generation. It stops when a goal is taken off, and it always takes off the smallest f.</div>
+<div class="why" data-k="c">Once a goal is taken off, the loop ends. (Lesson 9 shows why nothing cheaper could exist.)</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The whole run in one table</h2>
+<p>Here is every step, the way you'd write it in an exam. Each fringe entry is “city f”, smallest first.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>step</th><th>take off</th><th>fringe afterwards (smallest f first)</th></tr>
+<tr><td>1</td><td>Arad 366</td><td>Sibiu 393, Timisoara 447, Zerind 449</td></tr>
+<tr><td>2</td><td>Sibiu 393</td><td>Rimnicu 413, Fagaras 417, Timisoara 447, Zerind 449, Arad 646, Oradea 671</td></tr>
+<tr><td>3</td><td>Rimnicu 413</td><td>Pitesti 415, Fagaras 417, Timisoara 447, Zerind 449, Craiova 526, Sibiu 553, Arad 646, Oradea 671</td></tr>
+<tr><td>4</td><td>Pitesti 415</td><td>Fagaras 417, Bucharest 418, Timisoara 447, Zerind 449, Craiova 526, Sibiu 553, Rimnicu 607, Craiova 615, Arad 646, Oradea 671</td></tr>
+<tr><td>5</td><td>Fagaras 417</td><td>Bucharest 418, Timisoara 447, Zerind 449, Bucharest 450, Craiova 526, Sibiu 553, Sibiu 591, Rimnicu 607, Craiova 615, Arad 646, Oradea 671</td></tr>
+<tr><td>6</td><td><b>Bucharest 418</b></td><td>goal taken off: stop</td></tr>
+</table></div>
+<p>Route: Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, <b>418 km</b>, the optimal route. A* took off 6 nodes; Timisoara, Zerind and the other dead-ends were never expanded.</p>
+<div class="box idea"><span class="t">Look closely at step 5</span>A* <i>generated</i> a Bucharest node with f = 450 (via Fagaras). It did <b>not</b> stop there, because A* only stops when the goal is <b>chosen from the fringe</b>. Since 418 &lt; 450, the better Bucharest is chosen first. If you stopped as soon as you saw the goal, you'd get the wrong answer.</div>
+<div class="box exam"><span class="t">In the exam: the slides' 417</span>The lecture's A* slides write Pitesti as 417 = 317 + 100, because they use h(Pitesti) = 100 from another edition of the textbook. On the slides, Fagaras and Pitesti therefore tie at 417. The map's own table, and Mock 1 Q15, use h(Pitesti) = 98. Either way the final route is the same 418 km. <b>Always use the numbers the question gives you.</b></div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The mock question: a different start</h2>
+<div class="box exam"><span class="t">Mock 1 Q15</span>“A* is applied to the problem of getting from <b>Craiova</b> to Bucharest using the straight-line distance heuristic. What is the cost for <b>Pitesti</b> after applying f(n) = g(n) + h(n)?”</div>
+<p>The trap: you've just spent a lesson with Arad as the start, so g(Pitesti) = 317 is fresh in your mind. But g is always measured from <b>the question's start</b>. Here the start is Craiova, so g(Craiova) = 0, and every g has to be worked out again.</p>
+<div class="ask num">
+<p class="prompt">A* from Craiova: find g(Pitesti) and f(Pitesti) after Craiova is expanded. Use the map (road Craiova–Pitesti) and the table (h(Pitesti)).</p>
+<div class="fields">
+<label class="field">g = <input data-answer="138" data-tol="0"></label>
+<label class="field">f = <input data-answer="236" data-tol="0"></label>
+</div>
+<div class="hint">Craiova and Pitesti are joined by one road. h(Pitesti) = 98.</div>
+<div class="after">
+$$\begin{aligned} g(\text{Pitesti}) &= 138 \\ h(\text{Pitesti}) &= 98 \\ f(\text{Pitesti}) &= 138 + 98 \\ &= 236 \end{aligned}$$
+<p>The common wrong answers are 98 (only h, greedy's number), 138 (only g, UCS's number) and 415 (copying the Arad example's 317 + 98).</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch A* work</h2>
+<p>In the visualiser, choose <b>Romania map</b> and <b>A*</b>, start Arad, goal Bucharest. Press <b>Step</b> and check every line of the log against the table above. Then change the start to Craiova and check 236.</p>
+<div class="widget" data-widget="search"><span class="wt">Search visualiser</span></div>
+<div class="video" data-yt="ySN5Wnu88nE" data-title="A* (A Star) Search Algorithm - Computerphile" data-by="Computerphile" data-len="14 min">Dr Mike Pound explains how A* improves on blind search by heading towards the goal, using a road map just like ours.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A* expands the fringe node with the lowest <b>f(n) = g(n) + h(n)</b>: cost paid so far + estimated cost still to pay.</li>
+<li>For each child: g = parent's g + road; then add the child's h. Compare <b>everything</b> on the fringe.</li>
+<li>Arad to Bucharest: expands Arad 366, Sibiu 393, Rimnicu 413, Pitesti 415, Fagaras 417, then takes off Bucharest 418.</li>
+<li>A* stops when the goal is <b>taken off</b>, not when it's generated: Bucharest 450 was generated first but lost to 418.</li>
+<li>g is measured from the question's start: Mock 1 Q15, Craiova → Pitesti, f = 138 + 98 = <b>236</b>.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

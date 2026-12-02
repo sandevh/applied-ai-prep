@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 5 Logs, cross-entropy and entropy · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 5 of 9 · about 15 minutes</div>
+<h1>ln, log₂, cross-entropy and entropy</h1>
+</div>
+
+<article class="lesson" data-next="w00-6.html" data-next-title="Slopes and gradient descent">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A photo shows a dog. Classifier A says “dog: 0.1”. Classifier B says “dog: 0.01”. Both are wrong, but B is <b>ten times more sure</b> of its wrong answer. Training needs a <b>loss</b>: a single number that says how badly a prediction went, so the network can try to make it smaller.</p>
+<p>A good loss should be 0 when the model gives the right answer probability 1 (perfect), and get bigger the worse things are. The simplest idea is <b>loss = 1 − p</b>, where \(p\) is the probability given to the right answer.</p>
+<p>Try it: A's loss would be 1 − 0.1 = 0.9 and B's would be 1 − 0.01 = 0.99.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Is “1 − p” a good loss?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes: B gets the bigger loss, as it should</button>
+<button class="opt" data-k="b">Not really: 0.9 and 0.99 are almost the same, even though B was ten times more confidently wrong</button>
+<button class="opt" data-k="c">No, because it can be negative</button>
+</div>
+<div class="why" data-k="a">B's loss is bigger, but only just. The loss barely notices the difference between “quite wrong” and “absurdly, confidently wrong”, so training gets almost no extra push to fix B.</div>
+<div class="why" data-k="b">Exactly. 1 − p can never go above 1, so it hardly separates bad from terrible. We want a loss that keeps growing as p gets closer to 0. The tool for that is the logarithm.</div>
+<div class="why" data-k="c">p is between 0 and 1, so 1 − p is never negative. The real problem is that it hardly separates 0.1 from 0.01.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>ln: the undo button for e<sup>x</sup></h2>
+<p>Many operations in maths come with an “undo”. Subtracting 3 undoes adding 3. Taking the square root undoes squaring. The <span class="term">natural logarithm</span>, written <b>ln</b> (say “L-N” or “log”), undoes \(e^x\):</p>
+$$\ln(e^x) = x$$
+<p>Put another way, ln answers a question: <b>“e to the power of what gives this number?”</b> Since \(e^2 \approx 7.389\), \(\ln(7.389) \approx 2\). Since \(e^0 = 1\), \(\ln(1) = 0\). Since \(e^1 = e\), \(\ln(e) = 1\).</p>
+<div class="analogy"><b>Picture it:</b> \(e^x\) is a machine that turns an exponent into a number. ln is the same machine run backwards: feed it the number and it hands you back the exponent.</div>
+<p><b>On a calculator</b> it's the <kbd>ln</kbd> key. (Not the <kbd>log</kbd> key: that one is base 10, a different logarithm you won't need here.)</p>
+<div class="ask num">
+<p class="prompt">Using the e<sup>x</sup> table from Lesson 4 (or a calculator): what is \(\ln(20.086)\), and what is \(\ln(1)\)?</p>
+<div class="fields">
+<label class="field">ln(20.086) ≈ <input data-answer="3"></label>
+<label class="field">ln(1) = <input data-answer="0"></label>
+</div>
+<div class="hint">Ask “e to the power of what gives 20.086?” Look for 20.086 in the e<sup>x</sup> row. For ln(1): what power gives 1?</div>
+<div class="after">
+$$\begin{aligned} e^3 \approx 20.086 \;&\Rightarrow\; \ln(20.086) \approx 3 \\ e^0 = 1 \;&\Rightarrow\; \ln(1) = 0 \end{aligned}$$
+<p>The arrow ⇒ reads “so”. Each line uses a fact about \(e^x\) to answer the ln question.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>ln of a probability is negative</h2>
+<p>Probabilities are between 0 and 1. What does ln do to those?</p>
+<p>Remember from Lesson 4: \(e\) to a <b>negative</b> power gives a number between 0 and 1. (\(e^{-1} \approx 0.368\).) Run that backwards: to get a number between 0 and 1 out of \(e^x\), the exponent must be negative. So <b>ln of a number between 0 and 1 is negative</b>.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:440px">
+<tr><th>p</th><td>1</td><td>0.5</td><td>0.1</td><td>0.01</td><td>0</td></tr>
+<tr><th>ln(p)</th><td>0</td><td>−0.693</td><td>−2.303</td><td>−4.605</td><td>error</td></tr>
+</table></div>
+<p>Read the row from left to right. As p shrinks towards 0, ln(p) <b>plunges</b> downwards, and it never stops: each time p gets 10 times smaller, ln(p) drops by another 2.303. At p = 0 there's no answer at all (no power of e gives 0), so the calculator shows an error. ln of a negative number is an error too.</p>
+<div class="analogy"><b>Picture it:</b> a cliff edge at p = 0. Far from the edge (p near 1) the ground is nearly flat. The closer you walk to the edge, the steeper the drop, and you never reach the bottom.</div>
+<p>That never-ending plunge is exactly the behaviour the “1 − p” loss was missing.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Is \(\ln(0.5)\) positive, negative or zero?</p>
+<div class="opts">
+<button class="opt" data-k="a">Positive</button>
+<button class="opt" data-k="b">Negative</button>
+<button class="opt" data-k="c">Zero</button>
+</div>
+<div class="why" data-k="a">A positive power of e is bigger than 1. To get 0.5 you need a negative power.</div>
+<div class="why" data-k="b">Yes: about −0.693. Any number between 0 and 1 has a negative ln.</div>
+<div class="why" data-k="c">ln(1) is zero. 0.5 is less than 1, so its ln is below zero.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Cross-entropy: the loss classifiers use</h2>
+<p>Now put it together. The <span class="term">cross-entropy loss</span> is:</p>
+$$L = -\ln(p_{\text{correct}})$$
+<p>Read it: “the loss is minus ln of the probability the model gave to the correct answer”. The minus sign is there for one reason only: ln of a probability is negative, and the minus flips it into a positive loss.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>p given to the right answer</th><th>loss −ln(p)</th><th>verdict</th></tr>
+<tr><td>0.9</td><td>0.105</td><td>small: good</td></tr>
+<tr><td>0.5</td><td>0.693</td><td>unsure</td></tr>
+<tr><td>0.1</td><td>2.303</td><td>bad</td></tr>
+<tr><td>0.01</td><td>4.605</td><td>confidently wrong: huge</td></tr>
+</table></div>
+<p>Back to the dogs. Classifier A (0.1) gets a loss of 2.303. Classifier B (0.01) gets 4.605, twice as big, and it would keep growing without limit as p approaches 0. Being confidently wrong is now punished heavily, which is exactly what we wanted.</p>
+<div class="analogy"><b>Picture it:</b> a quiz where you bet on your answers. Hedging and being wrong costs a little. Betting everything on a wrong answer costs you a fortune. Cross-entropy is that kind of scoring.</div>
+<p>Notice that the loss only looks at the probability of the <b>correct</b> class. You don't need the other probabilities at all.</p>
+<div class="ask num">
+<p class="prompt">The correct class got probability 0.25. What is the cross-entropy loss? (3 decimal places.)</p>
+<div class="fields"><label class="field">L = <input data-answer="1.3863" data-tol="0.005"></label></div>
+<div class="hint">Press ln, then 0.25, then flip the sign.</div>
+<div class="after">
+$$\begin{aligned} \ln(0.25) &\approx -1.386 \\ L &= -\ln(0.25) \\ &\approx 1.386 \end{aligned}$$
+</div>
+</div>
+<div class="named"><span class="t">Cross-entropy loss</span>
+$$L = -\ln(p_{\text{correct}})$$
+\(p_{\text{correct}}\) is the probability the model gave to the right answer, often straight out of softmax (Lesson 4). Perfect (p = 1) gives L = 0. It's used to train classifiers in <a href="w08-6.html">Week 8, Lesson 6</a> and language models in <a href="w10.html">Week 10</a>.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>log₂: counting halvings</h2>
+<p>ln asks “e to what power?”. <b>log₂</b> (“log base 2”) asks the same question with 2 instead of e: “<b>2 to what power gives this number?</b>” Since \(2^3 = 8\), \(\log_2(8) = 3\).</p>
+<p>There's a friendlier way to think about it: \(\log_2\) counts <b>how many times you can halve</b> a number before you reach 1. 8 → 4 → 2 → 1 is three halvings, so \(\log_2(8) = 3\).</p>
+<div class="analogy"><b>Picture it:</b> “I'm thinking of a number from 1 to 8.” Each yes/no question (“is it more than 4?”) halves the possibilities, so you always need exactly 3 questions. log₂ counts yes/no questions. In computing, one yes/no answer is called a <b>bit</b>, so log₂ measures information in bits.</div>
+<p>The same patterns as ln: \(\log_2(1) = 0\), and numbers between 0 and 1 give negatives: \(\log_2(0.5) = -1\) because \(2^{-1} = \frac{1}{2}\), and \(\log_2(0.25) = -2\).</p>
+<p><b>If your calculator has no log₂ key</b>, divide by ln 2:</p>
+$$\log_2(x) = \frac{\ln(x)}{\ln(2)}$$
+<p>For example, \(\log_2(8) = \ln(8)/\ln(2) = 2.0794/0.6931 = 3\). This works for any number, not just neat powers of 2.</p>
+<div class="ask num">
+<p class="prompt">What are \(\log_2(32)\) and \(\log_2(0.25)\)?</p>
+<div class="fields">
+<label class="field">log₂(32) = <input data-answer="5"></label>
+<label class="field">log₂(0.25) = <input data-answer="-2"></label>
+</div>
+<div class="hint">How many times do you halve 32 to reach 1? For 0.25: 0.25 is 1/4, and 4 = 2².</div>
+<div class="after">
+$$\begin{aligned} 2^5 = 32 \;&\Rightarrow\; \log_2(32) = 5 \\ 2^{-2} = \tfrac{1}{4} = 0.25 \;&\Rightarrow\; \log_2(0.25) = -2 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Entropy: how mixed up a group is</h2>
+<p>Week 7's decision trees split data into groups, and they want each group to be as <b>pure</b> as possible (all one class). The default way to measure how mixed a group is uses Gini impurity (Lesson 9), and the alternative is <span class="term">entropy</span>, which uses log₂:</p>
+$$H = -\sum_i p_i \log_2(p_i)$$
+<p>Read it: “for each class, take its proportion p times log₂ of p, add those up, then flip the sign”. The minus sign is there for the same reason as in cross-entropy: log₂ of a proportion is negative.</p>
+<div class="analogy"><b>Picture it:</b> a bag of sweets. If every sweet is strawberry, you know exactly what you'll pull out: no surprise, entropy 0. If it's half strawberry, half lemon, you have no idea: maximum surprise for two flavours, entropy 1 bit.</div>
+<p>Three worked examples:</p>
+<ul>
+<li><b>Pure group</b> (all one class, p = 1): \(-1\times\log_2(1) = -1\times 0 = 0\). No mixing at all.</li>
+<li><b>50/50</b>: each class has p = 0.5 and \(\log_2(0.5) = -1\), so \(H = -(0.5\times(-1) + 0.5\times(-1)) = 1\).</li>
+<li><b>3 cats, 1 dog</b>: p = 0.75 and 0.25.</li>
+</ul>
+<div class="calc">
+$$\begin{aligned} H &= -\big(0.75\log_2 0.75 + 0.25\log_2 0.25\big) \\ &= -\big(0.75\times(-0.415) \\ &\qquad + 0.25\times(-2)\big) \\ &= -(-0.311 - 0.5) \\ &= 0.811 \end{aligned}$$
+</div>
+<p class="calc-cap">Between 0 (pure) and 1 (evenly split): mostly cats, but not entirely.</p>
+<div class="ask num">
+<p class="prompt">A group is half class A, a quarter B and a quarter C: p = (0.5, 0.25, 0.25). What is its entropy?</p>
+<div class="fields"><label class="field">H = <input data-answer="1.5"></label></div>
+<div class="hint">\(\log_2(0.5) = -1\) and \(\log_2(0.25) = -2\). Multiply each by its p, add the three, flip the sign.</div>
+<div class="after">
+$$\begin{aligned} H &= -\big(0.5(-1) + 0.25(-2) \\ &\qquad + 0.25(-2)\big) \\ &= -(-0.5 - 0.5 - 0.5) \\ &= 1.5 \end{aligned}$$
+<p>With three classes, entropy can go above 1: there's more to be uncertain about.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Which log?</span>Cross-entropy loss uses <b>ln</b>. Entropy for decision trees uses <b>log₂</b>. Using the wrong key gives a wrong number, so check the formula in the question. And never use the plain <kbd>log</kbd> key for either: on most calculators that's base 10.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Play with it, then watch</h2>
+<p>Type any number into the calculator below to see the functions from Lessons 3 to 7 at once. Use it to check your hand calculations. Try a few probabilities (0.9, 0.5, 0.01) and watch the cross-entropy row. Then try 0 and a negative number to see which functions break.</p>
+<div class="widget" id="fnwidget"><span class="wt">Function calculator</span><p class="small muted" style="margin:.2em 0">Type a number to see the functions this module uses.</p></div>
+<div class="video" data-yt="sULa9Lc4pck" data-title="Triangle of Power" data-by="3Blue1Brown" data-len="8 min">A short, clever way to see that powers, roots and logs are three views of one relationship.</div>
+<div class="video" data-yt="6ArSys5qHAU" data-title="Neural Networks Part 6: Cross Entropy" data-by="StatQuest with Josh Starmer" data-len="10 min">Cross-entropy worked through on a real network's softmax outputs, with the same −ln(p) you just used.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>ln undoes \(e^x\): it answers “e to what power?”. ln(1) = 0. ln of a number between 0 and 1 is negative; ln(0) doesn't exist.</li>
+<li>Cross-entropy loss = −ln(probability of the correct answer). Small when right and confident, huge when confidently wrong.</li>
+<li>log₂ answers “2 to what power?”, or “how many halvings?”. log₂(x) = ln(x) / ln(2).</li>
+<li>Entropy \(H = -\sum p\log_2 p\): 0 for a pure group, 1 for a 50/50 split of two classes.</li>
+<li>Cross-entropy uses ln; tree entropy uses log₂.</li>
+</ul>
+</section>
+
+</article>
+</div></main>
+<script>
+/* Function calculator (moved here from the original Maths toolkit chapter) */
+document.addEventListener("prep-ready",()=>{
+  const root=document.getElementById("fnwidget"); if(!root) return;
+  const xI=h("input",{type:"number",step:"any",value:0.5,style:"width:100px"});
+  const out=h("div");
+  root.append(h("div",{class:"row"},"x = ",xI),out);
+  const f=v=>{ if(!isFinite(v)) return "undefined"; const r=Math.round(v*10000)/10000; return String(r); };
+  function draw(){
+    const x=parseFloat(xI.value); if(isNaN(x)){ out.innerHTML=""; return; }
+    const sg=1/(1+Math.exp(-x));
+    const rows=[["e<sup>x</sup>",f(Math.exp(x))],["ln(x)",x>0?f(Math.log(x)):"undefined (x must be &gt; 0)"],["log₂(x)",x>0?f(Math.log2(x)):"undefined (x must be &gt; 0)"],
+      ["−ln(x) (cross-entropy if x is a probability)",x>0?f(-Math.log(x)):"undefined"],["σ(x) = 1/(1+e<sup>−x</sup>)",f(sg)],["slope of σ at x = σ(1−σ)",f(sg*(1-sg))],["ReLU(x)",f(Math.max(0,x))],["x²",f(x*x)]];
+    out.innerHTML=`<div class="tbl-wrap"><table class="mono">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table></div>`;
+  }
+  xI.addEventListener("input",draw); draw();
+});
+</script>
+</body></html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 8 When rewards go wrong · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 8 of 8 · about 12 minutes</div>
+<h1>When rewards go wrong, and where RL shows up</h1>
+</div>
+
+<article class="lesson" data-next="w11-practice.html" data-next-title="Practice &amp; exam questions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Imagine you build a cleaning robot and reward it +1 for every piece of rubbish it puts in the bin. You come back to find it tipping the bin over and putting the same rubbish back in, again and again, scoring hundreds of points. Is the robot broken?</p>
+<p>No. It's doing exactly what you told it to: maximising the reward you wrote. You <i>meant</i> “keep the room clean”, but you <i>wrote</i> “+1 per item binned”. The agent only ever sees what you wrote.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What does an RL agent actually maximise?</p>
+<div class="opts">
+<button class="opt" data-k="a">What the designer intended</button>
+<button class="opt" data-k="b">Whatever seems most sensible to a human</button>
+<button class="opt" data-k="c">Exactly the reward signal it is given, whatever the designer meant</button>
+</div>
+<div class="why" data-k="a">The agent has no access to intentions. It only sees numbers.</div>
+<div class="why" data-k="b">It has no idea what's sensible. It just finds what scores highest.</div>
+<div class="why" data-k="c">Right. If the reward and the intention differ, the agent will find the gap. That's called <b>reward hacking</b>.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The agent that refuses to finish</h2>
+<p>Here's a small, exact version. From S1 the agent has two options:</p>
+<ul>
+<li><b>Stay</b>: reward +1, and it stays in S1. It can do this forever.</li>
+<li><b>Go</b>: move Right twice to reach the Goal. The first step gives 0, arriving gives +10, and the episode ends.</li>
+</ul>
+<p>The designer obviously wants the Goal reached. Let's see what γ = 0.9 says. Going to the Goal gives the rewards 0, 10:</p>
+<div class="calc">
+$$\begin{aligned} G_{\text{go}} &= 0 + 0.9\times10 \\ &= 9 \end{aligned}$$
+</div>
+<p>Now staying. The rewards are 1, 1, 1, … forever, so the return is an endless sum:</p>
+$$G_{\text{stay}} = 1 + 0.9 + 0.9^2 + 0.9^3 + \dots$$
+<p>An endless sum sounds like it should be infinite, but each term is smaller than the last, so it settles on a fixed number. Next step shows how to find it.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Adding up “forever”</h2>
+<p>Here's a neat trick. Call the endless sum \(S\). Look at it written out:</p>
+$$S = 1 + \underbrace{0.9 + 0.9^2 + 0.9^3 + \dots}_{\text{this part is } 0.9 \times S}$$
+<p>Everything after the first 1 is just the whole sum again, multiplied by 0.9. So \(S = 1 + 0.9S\). Solve for \(S\):</p>
+<div class="calc">
+$$\begin{aligned} S &= 1 + 0.9S \\ S - 0.9S &= 1 \\ 0.1S &= 1 \\ S &= 10 \end{aligned}$$
+</div>
+<p>The same steps work for any γ, giving a general rule:</p>
+<div class="named"><span class="t">A reward of 1 forever</span>
+$$1 + \gamma + \gamma^2 + \dots = \frac{1}{1-\gamma}$$
+For a reward of \(c\) every step forever, multiply by \(c\): \(\frac{c}{1-\gamma}\).</div>
+<p>So staying is worth <b>10</b> and going is worth <b>9</b>. The “rational” policy is to loiter in S1 forever, collecting +1s. The designer wanted the goal reached; the reward said otherwise. This is <span class="term">reward hacking</span> (also called specification gaming).</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>γ changes the behaviour too</h2>
+<p>Same two options, but now the agent is more short-sighted: γ = 0.5.</p>
+<div class="ask num">
+<p class="prompt">With γ = 0.5, what is the return for staying forever, and for going to the Goal?</p>
+<div class="fields">
+<label class="field">stay = <input data-answer="2"></label>
+<label class="field">go = <input data-answer="5"></label>
+</div>
+<div class="hint">Stay: 1 / (1 − 0.5). Go: 0 + 0.5 × 10.</div>
+<div class="after">
+$$\begin{aligned} G_{\text{stay}} &= \frac{1}{1-0.5} = \frac{1}{0.5} = 2 \\[6pt] G_{\text{go}} &= 0 + 0.5\times10 = 5 \end{aligned}$$
+<p>Now going (5) beats staying (2), so the agent heads for the Goal. Same rewards, different discount factor, opposite behaviour. Both the rewards <b>and</b> γ shape what the agent learns.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Sparse and shaped rewards</h2>
+<p>Designers face a real trade-off when choosing rewards:</p>
+<ul>
+<li><b>Sparse rewards</b> come only at the very end, like +1 for winning a game. They're honest (they reward exactly what you want) but slow to learn from: in most early episodes the agent never wins, so it gets no signal at all.</li>
+<li><b>Shaped rewards</b> add small rewards for progress along the way, like points for moving closer to the goal. They speed learning up, but every extra reward is a new thing the agent can game.</li>
+</ul>
+<p>A well-known real example: a boat-racing agent learned to <b>circle forever</b>, hitting the same reward targets over and over, instead of finishing the race. The targets were meant as a helpful shaped reward for progress. The agent found that farming them beat winning.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A designer adds small rewards for “progress” to speed up learning. What's the main risk?</p>
+<div class="opts">
+<button class="opt" data-k="a">The agent will learn more slowly</button>
+<button class="opt" data-k="b">The agent may find a way to collect the progress rewards without achieving the real goal</button>
+<button class="opt" data-k="c">The Q-table gets bigger</button>
+</div>
+<div class="why" data-k="a">Shaped rewards usually speed learning up. That's why designers add them.</div>
+<div class="why" data-k="b">Right. Like the boat circling for targets. Every extra reward is a new gap between what you wrote and what you meant.</div>
+<div class="why" data-k="c">Table size is states × actions. Rewards don't change it.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Where RL shows up in the rest of the module</h2>
+<p>RL connects to almost every earlier week. These links make good exam answers:</p>
+<ul>
+<li><b>Week 1</b>: AlphaZero and AlphaStar learned by RL and self-play; Markov decision processes are listed under planning.</li>
+<li><b>Week 3</b>: TD-Gammon learned its backgammon evaluation function by RL.</li>
+<li><b>Week 4</b>: the learning agent maps neatly onto RL: the performance element (chooses actions), the critic (gives reward-like feedback), the learning element (updates), and the problem generator (suggests exploration). AlphaGo is the standard example.</li>
+<li><b>Week 10</b>: <b>RLHF</b> (reinforcement learning from human feedback) tunes chatbots, using human preference comparisons as the reward.</li>
+<li>With huge state spaces (images, Go boards), the Q-table is replaced by a <b>neural network</b> that estimates Q-values: <b>deep reinforcement learning</b> (e.g. DeepMind's Atari agents).</li>
+</ul>
+<div class="ask choice" data-answer="c">
+<p class="prompt">How is reinforcement learning used in modern chatbots?</p>
+<div class="opts">
+<button class="opt" data-k="a">To tokenise the text</button>
+<button class="opt" data-k="b">To store facts in a Q-table</button>
+<button class="opt" data-k="c">RLHF: human preference comparisons act as the reward to tune the model</button>
+<button class="opt" data-k="d">It isn't used</button>
+</div>
+<div class="why" data-k="a">Tokenisation is a fixed preprocessing step, not RL.</div>
+<div class="why" data-k="b">LLMs store what they learn in weights, not Q-tables.</div>
+<div class="why" data-k="c">Right. That's the preference-tuning stage from Week 10.</div>
+<div class="why" data-k="d">It's a key part of preference tuning.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch it, and what to remember</h2>
+<div class="video" data-yt="JgvyzIkgxF0" data-title="An introduction to Reinforcement Learning" data-by="Arxiv Insights" data-len="16 min">A wider tour of RL. Watch for the part on sparse rewards and reward shaping, and the examples of agents exploiting a badly designed reward.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The agent maximises the reward you <b>wrote</b>, not what you meant. The gap gets exploited: <b>reward hacking</b>.</li>
+<li>Stay (+1 forever) vs go (0 then +10): with γ = 0.9, stay = 1/(1 − 0.9) = 10 beats go = 9. With γ = 0.5, stay = 2 and go = 5.</li>
+<li>A constant reward of 1 forever is worth 1/(1 − γ).</li>
+<li><b>Sparse</b> rewards: honest but slow. <b>Shaped</b> rewards: faster but gameable (the circling boat).</li>
+<li>Links: AlphaZero/AlphaGo, TD-Gammon, the Week 4 learning agent, RLHF, deep RL.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

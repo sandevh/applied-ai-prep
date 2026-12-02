@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 2 Doing the right thing · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 2 of 6 · about 12 minutes</div>
+<h1>Doing the right thing</h1>
+</div>
+
+<article class="lesson" data-next="w04-3.html" data-next-title="PEAS: describing the job">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You stand at the kerb. You look left, look right: the road is clear. You cross. Halfway over, a car you couldn't possibly have seen comes round the bend and splashes you from head to toe.</p>
+<p>Did you do something wrong? This sounds like a philosophy question, but AI needs a precise answer. We want to build agents that “do the right thing”, so we have to decide exactly what “right” means. Is it judged by how things turned out, or by how good the decision was at the time?</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Was crossing the road the right decision?</p>
+<div class="opts">
+<button class="opt" data-k="a">No. You got splashed, so it was a mistake</button>
+<button class="opt" data-k="b">Yes. It was the best choice given what you could see</button>
+<button class="opt" data-k="c">You can't say without knowing about the car</button>
+</div>
+<div class="why" data-k="a">That judges the decision by its outcome, which you couldn't know in advance. By that standard, nobody could ever be sure of deciding well.</div>
+<div class="why" data-k="b">That's how AI sees it. You used all the information you had and made the best bet. Bad luck doesn't make a good decision bad.</div>
+<div class="why" data-k="c">You didn't know about the car when you decided. A fair judgement can only use what was knowable at the time.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>First, agree on a score</h2>
+<p>Before you can say an agent did well, you need a way of scoring it. That score is the <span class="term">performance measure</span>: a rule that says how good a run of the agent was. The designer chooses it, and the choice matters more than you'd think, because the agent will do whatever earns the most points.</p>
+<p>Let's try some scores for our vacuum and see what a points-hungry vacuum would do with each:</p>
+<ul>
+<li><b>“One point for every time you suck up dirt.”</b> The vacuum could dump the dirt back out and suck it up again, forever. Lots of points, no cleaner floor.</li>
+<li><b>“One point for every square you visit.”</b> It just drives back and forth and ignores the dirt.</li>
+<li><b>“One point for each clean square at each time step, minus a point for each move.”</b> Now a clean floor earns points and wasted movement costs points. The only way to score well is to clean efficiently.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> if a call centre pays staff per call answered, people rush customers off the phone. If it pays per problem solved, they help. People, like agents, do what the score rewards.</div>
+<p>The lesson: <b>score what happens in the world, not how busy the agent looks.</b></p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">This was a lecture poll. Which is the best performance measure for a vacuum-cleaning agent?</p>
+<div class="opts">
+<button class="opt" data-k="a">Maximise the number of squares visited</button>
+<button class="opt" data-k="b">Maximise the average amount of dirt on all the squares</button>
+<button class="opt" data-k="c">Maximise the number of clean squares while minimising the energy used and time taken</button>
+<button class="opt" data-k="d">Maximise the amount of dirt sucked up</button>
+</div>
+<div class="why" data-k="a">That rewards wandering, not cleaning.</div>
+<div class="why" data-k="b">That's backwards: it rewards a dirty floor.</div>
+<div class="why" data-k="c">Yes. It measures the state of the world (clean squares) and penalises waste (energy and time).</div>
+<div class="why" data-k="d">It can be gamed: dump dirt out and suck it up again.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>What's fair to judge an agent on?</h2>
+<p>Suppose you're judging a taxi driver's decision at some moment. What is it fair to take into account? Go through it like a fair-minded referee:</p>
+<ol class="steps">
+<li><b>What counts as a good job?</b> Arriving safely? Quickly? Cheaply? You have to agree on the score first: the <b>performance measure</b>.</li>
+<li><b>What did they know before the trip?</b> A driver new to the city doesn't know the shortcuts. That's the agent's <b>prior knowledge</b> (what was built in).</li>
+<li><b>What could they actually do?</b> You can't blame a car for not flying over traffic. These are the <b>actions available</b>.</li>
+<li><b>What had they seen so far?</b> If a road-closure sign was hidden behind a lorry, they couldn't react to it. That's the <b>percept sequence to date</b>.</li>
+</ol>
+<p>Those four things decide what the “right” action is at any moment. Notice what's <i>not</i> on the list: what will happen in the future. No referee can fairly demand that.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Which of these does <b>not</b> decide what is rational for an agent right now?</p>
+<div class="opts">
+<button class="opt" data-k="a">The performance measure</button>
+<button class="opt" data-k="b">The agent's prior knowledge of the environment</button>
+<button class="opt" data-k="c">The agent's percept sequence to date</button>
+<button class="opt" data-k="d">The future outcomes of its actions</button>
+</div>
+<div class="why" data-k="a">The performance measure is one of the four: without it there's no “better” or “worse”.</div>
+<div class="why" data-k="b">Prior knowledge is one of the four: you can only use what you know.</div>
+<div class="why" data-k="c">The percept sequence is one of the four: you can only react to what you've seen.</div>
+<div class="why" data-k="d">Right. The agent can't know the future, so it can't be part of what makes a choice rational. Demanding it would be like blaming you for the car round the bend.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The definition, piece by piece</h2>
+<p>Put the four factors into one sentence and you get the official definition. Learn it: it has been asked word for word.</p>
+<div class="named"><span class="t">A rational agent</span>For each possible percept sequence, a rational agent should select an action that is <b>expected</b> to maximise its <b>performance measure</b>, given the evidence provided by the <b>percept sequence</b> and whatever <b>built-in knowledge</b> the agent has.</div>
+<p>Map each phrase back to the referee's list:</p>
+<ul>
+<li>“maximise its performance measure”: the agreed score.</li>
+<li>“select an action”: from the actions available.</li>
+<li>“the evidence provided by the percept sequence”: what it has seen so far.</li>
+<li>“whatever built-in knowledge the agent has”: its prior knowledge.</li>
+<li>“<b>expected</b>”: the agent picks the action that should work out best <i>on average</i>, because it can't know for sure.</li>
+</ul>
+<p>In plain words: <b>a rational agent makes the best choice it can, based on what it has seen and what it knows.</b></p>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q1 was a true/false version of this definition: “A rational agent chooses whichever action maximizes the expected value of the performance measure given the percept sequence to date.” <b>True.</b> A lecture poll also asked what a rational agent does; the answer was “maximises expected performance based on its knowledge”. The wrong options were “always achieves the optimal outcome”, “has complete information about the environment” and “is incapable of making mistakes”.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>“Expected” means “best bet”</h2>
+<p>The word <b>expected</b> is the heart of the definition, so let's make it concrete with numbers. An <span class="term">expected value</span> is the average result you'd get if you made the same choice many times: each possible outcome, multiplied by how likely it is, added up.</p>
+<p>You need to get to the station. Your performance measure is “take as little time as possible”.</p>
+<ul>
+<li><b>Route A</b> (main road): always takes 30 minutes.</li>
+<li><b>Route B</b> (back streets): usually 20 minutes, but on 1 day in 5 a level crossing is down and it takes 60 minutes.</li>
+</ul>
+<p>“1 day in 5” is a probability of 0.2, so the normal case has probability 0.8.</p>
+<div class="ask num">
+<p class="prompt">What is the expected time of Route B, in minutes?</p>
+<div class="fields"><label class="field">expected time = <input data-answer="28"></label></div>
+<div class="hint">Multiply each time by its probability, then add: 0.8 × 20 + 0.2 × 60.</div>
+<div class="after">
+$$\begin{aligned} \text{expected time} &= 0.8\times 20 + 0.2\times 60 \\ &= 16 + 12 \\ &= 28 \text{ minutes} \end{aligned}$$
+<p>28 is less than Route A's 30, so the rational choice is <b>Route B</b>. And on the days the crossing is down, it takes 60 minutes and you arrive late. The decision was still rational. That's exactly the road-crossing story from step 1, now with numbers.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Rational is not perfect</h2>
+<p>Because the agent makes the best <i>bet</i>, three things don't follow from being rational. Each has a long word you should recognise:</p>
+<ul>
+<li>Rational is not <span class="term">omniscient</span> (“all-knowing”). The agent's sensors may miss things: you couldn't see round the bend.</li>
+<li>Rational is not <span class="term">clairvoyant</span> (“seeing the future”). Actions can turn out differently from what was expected: the level crossing came down.</li>
+<li>So rational is not always <b>successful</b>.</li>
+</ul>
+<p>Being rational does include some good habits, because they improve the agent's bets over time:</p>
+<ul>
+<li><b>Explore</b>: when unsure, gather more information (looking both ways before crossing is information-gathering).</li>
+<li><b>Learn</b>: get better from experience (after a few late arrivals you might learn which days the crossing is busy).</li>
+<li><b>Be autonomous</b>: rely on its own experience, not only on what its designer built in. An agent that blindly follows built-in assumptions breaks as soon as the world differs from what the designer imagined.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">True or false: “A rational agent knows the actual outcome of its actions.”</p>
+<div class="opts">
+<button class="opt" data-k="a">False</button>
+<button class="opt" data-k="b">True</button>
+</div>
+<div class="why" data-k="a">Correct. Knowing the outcome would make it clairvoyant. It only knows what to <i>expect</i>.</div>
+<div class="why" data-k="b">That would require seeing the future. Rational ≠ clairvoyant: outcomes can surprise it.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<p>If you'd like to hear the same ideas from a different lecturer, Berkeley's introductory AI course opens with them. It's a full university lecture, so it goes further than you need; treat it as optional.</p>
+<div class="video" data-yt="NG3MHjcvk2A" data-title="[CS188 SP24] LEC01 - Intro to AI, Rational Agents" data-by="CS 188 (Artificial Intelligence) at UC Berkeley" data-len="72 min">A full lecture. Listen for how they define a rational agent in terms of maximising expected utility: the same “best bet” idea as this lesson.</div>
+<div class="box trap"><span class="t">Trap: outcome words</span>Any option with “always”, “never makes mistakes”, “complete information” or “optimal outcome” in a rationality question is almost certainly wrong. Rationality is about the quality of the decision, not the luck of the outcome.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The <b>performance measure</b> is the score. Measure the state of the world, not how busy the agent is.</li>
+<li>What's rational depends on four things: the performance measure, prior knowledge, the actions available, and the percept sequence to date.</li>
+<li>A rational agent picks the action with the best <b>expected</b> performance, given what it has seen and knows.</li>
+<li>Rational ≠ omniscient, rational ≠ clairvoyant, so rational ≠ always successful.</li>
+<li>Rational agents should explore, learn and be autonomous.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

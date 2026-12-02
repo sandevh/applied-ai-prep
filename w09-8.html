@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 8 A whole CNN, and how it learns · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w09" data-lesson="w09-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 8 of 9 · about 15 minutes</div>
+<h1>A whole CNN, and how it learns</h1>
+</div>
+
+<article class="lesson" data-next="w09-9.html" data-next-title="Famous CNNs">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You now have all the building blocks: convolution finds patterns, ReLU adds non-linearity, pooling shrinks the maps. But a network has to end by saying something like “cat: 0.9, dog: 0.1”. A stack of feature maps isn't a list of class probabilities. How do you get from one to the other?</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">You know a Week 8 tool that turns a list of numbers into class probabilities. What would you put at the very end of a CNN?</p>
+<div class="opts">
+<button class="opt" data-k="a">Another pooling layer</button>
+<button class="opt" data-k="b">A very large convolution filter</button>
+<button class="opt" data-k="c">Flatten the final maps into a list, then a fully connected layer with softmax</button>
+</div>
+<div class="why" data-k="a">Pooling shrinks maps; it never produces class probabilities.</div>
+<div class="why" data-k="b">A filter gives match scores at positions, not probabilities over classes.</div>
+<div class="why" data-k="c">Yes. By the end, the maps are small, so the old fully connected network becomes affordable, and softmax (<a href="w08-5.html">W8 Lesson 5</a>) turns its scores into probabilities.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The shape of every CNN</h2>
+<p>A CNN repeats the pattern <b>[convolution → ReLU → pooling]</b> several times. Then it <b>flattens</b> the final feature maps into one list of numbers, passes that through one or more <b>fully connected</b> layers, and ends with a <b>softmax</b> that gives a probability per class.</p>
+<figure class="fig" aria-label="CNN pipeline diagram"><svg viewBox="0 0 560 190" style="max-width:660px;font-family:var(--font)" role="img"><defs><marker id="m9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="16" y="44" width="72" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="52" y="138" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8 × 8 × 1</text><text x="52" y="154" font-size="11.5" fill="var(--muted)" text-anchor="middle">input image</text><line x1="98" y1="80" x2="150" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="124" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="124" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="163" y="50" width="50" height="50" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="158" y="55" width="50" height="50" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="185.5" y="127" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4 × 4 × 2</text><text x="185.5" y="143" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 1</text><line x1="222" y1="80" x2="274" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="248" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="248" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="297" y="48" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="292" y="53" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="287" y="58" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="282" y="63" width="34" height="34" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="306.5" y="119" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2 × 2 × 4</text><text x="306.5" y="135" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 2</text><line x1="338" y1="80" x2="390" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="364" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="364" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="413" y="56" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="408" y="61" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="403" y="66" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)"/><rect x="398" y="71" width="18" height="18" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="414.5" y="111" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1 × 1 × 8</text><text x="414.5" y="127" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 3</text><line x1="436" y1="80" x2="488" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="462" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">flatten +</text><text x="462" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">fully conn.</text><rect x="500" y="50" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)"/><rect x="500" y="72" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)"/><rect x="500" y="94" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="508" y="138" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3 scores</text><text x="508" y="154" font-size="11.5" fill="var(--muted)" text-anchor="middle">→ softmax</text><text x="270" y="178" font-size="12.5" fill="var(--ink2)" text-anchor="middle">maps get smaller (pooling halves height and width) but deeper (more filters per stage)</text></svg><figcaption>A small CNN. Depth = number of filters in that stage; each filter spans all the maps before it.</figcaption></figure>
+<p>So the key components of a CNN are <b>convolutional layers, pooling layers and fully connected layers</b>. (ReLU is applied inside the convolutional stages; it's an activation, not usually counted as a separate kind of layer.)</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q12: “What are the key components of a CNN?” Answer: <b>convolutional layers, pooling layers and fully connected layers</b>. Distractors mixed in “linear”, “non-linear” and “sigmoid” layers.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which list gives the key components of a CNN?</p>
+<div class="opts">
+<button class="opt" data-k="a">Convolutional layers, pooling layers and fully connected layers</button>
+<button class="opt" data-k="b">Linear layers, non-linear layers and pooling layers</button>
+<button class="opt" data-k="c">Only fully connected layers</button>
+</div>
+<div class="why" data-k="a">Yes, word for word the Mock 2 answer.</div>
+<div class="why" data-k="b">It mentions pooling but misses the defining layer: convolution.</div>
+<div class="why" data-k="c">That's the Week 8 network, without the convolutions that make a CNN.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>A small CNN, layer by layer</h2>
+<p>The lecture's small CNN classifies an 8 × 8 greyscale image (say, of an “X”) into 3 classes:</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th>Stage</th><th>Operation</th><th>Output size</th></tr>
+<tr><td>Input</td><td>8 × 8 greyscale image</td><td>8 × 8 × 1</td></tr>
+<tr><td>Stage 1</td><td>conv with 2 filters (3 × 3 × 1, stride 1, padding 1) → ReLU → 2 × 2 max pool</td><td>4 × 4 × 2</td></tr>
+<tr><td>Stage 2</td><td>conv with 4 filters (3 × 3 × 2) → ReLU → pool</td><td>2 × 2 × 4</td></tr>
+<tr><td>Stage 3</td><td>conv with 8 filters (3 × 3 × 4) → ReLU → pool</td><td>1 × 1 × 8</td></tr>
+<tr><td>Classifier</td><td>flatten to 8 values → fully connected → 3 class scores → softmax</td><td>3</td></tr>
+</table></div>
+<p>Notice the pattern. Each pool <b>halves</b> the height and width. Each stage uses <b>more</b> filters. So the maps get smaller but deeper: less “where”, more “what”. And each filter spans <b>all</b> the maps from the stage before, which is why stage 2's filters are 3 × 3 × <b>2</b>.</p>
+<div class="ask num">
+<p class="prompt">Check stage 1. After the convolution (8 × 8 input, 3 × 3 filter, stride 1, padding 1), what is the width? And after the 2 × 2 max pool?</p>
+<div class="fields">
+<label class="field">after conv = <input data-answer="8" data-tol="0"></label>
+<label class="field">after pool = <input data-answer="4" data-tol="0"></label>
+</div>
+<div class="hint">Use (n + 2p − f)/s + 1 for the convolution (Lesson 6). Pooling 2 × 2 with stride 2 halves it.</div>
+<div class="after">
+$$\begin{aligned} \text{conv: } & \frac{8 + 2 - 3}{1} + 1 = 8 \\ \text{pool: } & \frac{8 - 2}{2} + 1 = 4 \end{aligned}$$
+<p>With 2 filters, stage 1 outputs 4 × 4 × 2, matching the table.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>How many parameters does it learn?</h2>
+<p>Use the rule from Lesson 5: (f × f × C<sub>in</sub> + 1) × K. Stage 1 has 2 filters of 3 × 3 × 1: (9 + 1) × 2 = <b>20</b> parameters. Pooling and ReLU add none.</p>
+<div class="ask num">
+<p class="prompt">How many parameters does stage 2's convolution have (4 filters, each 3 × 3 × 2)?</p>
+<div class="fields">
+<label class="field">parameters = <input data-answer="76" data-tol="0"></label>
+</div>
+<div class="hint">Weights per filter: 3 × 3 × 2. Add 1 bias. Multiply by 4.</div>
+<div class="after">
+$$\begin{aligned} 3 \times 3 \times 2 &= 18 \text{ weights} \\ 18 + 1 &= 19 \text{ per filter} \\ 19 \times 4 &= 76 \end{aligned}$$
+<p>Stage 3 is (3 × 3 × 4 + 1) × 8 = 296, and the final fully connected layer (8 inputs → 3 outputs) has 8 × 3 + 3 = 27. The whole network learns 20 + 76 + 296 + 27 = 419 numbers.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Training a CNN</h2>
+<p>Training works exactly as in Week 8 (<a href="w08-6.html">W8 Lesson 6</a>): a <b>forward pass</b> gives a prediction; a <b>loss</b> compares it with the true class; <b>backpropagation</b> computes the gradient of the loss for every parameter; <b>gradient descent</b> updates them all. “All” means every filter in every stage, the fully connected weights, and every bias. The filters aren't designed; they're learned, which is exactly what the traditional pipeline couldn't do.</p>
+<p>One twist comes from weight sharing. A filter is used at <b>every position</b> in the image, so each position contributes to how the filter should change. Backpropagation <b>sums</b> the gradients from all those positions to update that one filter.</p>
+<div class="analogy"><b>Picture it:</b> one stencil is used all over the poster. If it's slightly wrong in 30 places, you collect all 30 complaints, add them up, and make one correction to the stencil.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">True or false: because a convolutional filter is shared across all image positions, its gradient during backpropagation is summed over all the positions where it was applied.</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">True. One shared filter, many uses, so its gradient is the sum of the contributions from every position.</div>
+<div class="why" data-k="b">It is true. If each position updated its own copy, the weights would stop being shared.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Mini-batches and epochs</h2>
+<p>ImageNet has over a million images. Computing the gradient over all of them before every single update would be painfully slow. Instead:</p>
+<ul>
+<li>Take a small <b>random batch</b> of images (e.g. 32 or 100), compute the gradient on just that batch, update, then take the next batch. This is <span class="term">stochastic gradient descent</span> (SGD) with <b>mini-batches</b>. (“Stochastic” means “involving randomness”.) Each step is a slightly noisy estimate of the true downhill direction, but you get many updates instead of one.</li>
+<li>One <span class="term">epoch</span> is one pass through all the batches, so every training image has been seen once. Training runs for <b>many epochs</b>, reshuffling the batches each time so the network sees the data in different combinations.</li>
+</ul>
+<div class="ask num">
+<p class="prompt">A training set has 50,000 images and the batch size is 100. How many weight updates happen in one epoch, and in 10 epochs?</p>
+<div class="fields">
+<label class="field">per epoch = <input data-answer="500" data-tol="0"></label>
+<label class="field">10 epochs = <input data-answer="5000" data-tol="0"></label>
+</div>
+<div class="hint">One update per batch. How many batches of 100 make 50,000?</div>
+<div class="after">
+$$\begin{aligned} \text{batches per epoch} &= 50{,}000 \div 100 = 500 \\ \text{updates in 10 epochs} &= 500 \times 10 = 5{,}000 \end{aligned}$$
+<p>Full-dataset gradient descent would make just 10 updates in the same time.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Tricks that make deep networks train well</h2>
+<ul>
+<li><b>Weight initialisation.</b> Weights start random, but the <i>scale</i> matters. Too large and activations explode as they pass through many layers; too small and they fade to nothing. Good schemes choose the scale from the <b>number of connections into each unit</b> and the <b>activation function</b>.</li>
+<li><b>Data augmentation.</b> Make extra training images by transforming the ones you have: flip horizontally, crop, rotate slightly, change brightness or colour. A cat flipped left-to-right is still a cat, so the <b>label stays the same</b>. A dataset of 10,000 photos effectively becomes much larger, and the network learns that the object matters, not its exact position or lighting. This directly tackles the variation problems from Lesson 2 (viewpoint, scale, lighting) and reduces <b>overfitting</b>.</li>
+<li><b>Dropout.</b> Randomly switch off units during training (<a href="w08-7.html">W8 Lesson 7</a>), so the network can't depend on any single one of them. Also reduces overfitting.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> learning to recognise a friend only from passport photos. You'd struggle to spot them side-on, in sunglasses, in the rain. Data augmentation is like being shown the same friend from many angles and in many lights, without needing new friends.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">According to the lecture, which techniques reduce overfitting in CNNs?</p>
+<div class="opts">
+<button class="opt" data-k="a">Increasing the learning rate and removing pooling</button>
+<button class="opt" data-k="b">Dropout and data augmentation</button>
+<button class="opt" data-k="c">Using sigmoid everywhere</button>
+</div>
+<div class="why" data-k="a">Neither targets overfitting; a big learning rate just destabilises training.</div>
+<div class="why" data-k="b">Yes. Dropout stops reliance on single units; augmentation effectively enlarges the training set.</div>
+<div class="why" data-k="c">Sigmoid would make training worse (vanishing gradients, Lesson 7).</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>What a trained CNN has learned: the feature hierarchy</h2>
+<p>Look inside a trained CNN and a striking pattern appears. Each layer builds on the one before:</p>
+<figure class="fig" aria-label="feature hierarchy diagram"><svg viewBox="0 0 550 160" style="max-width:550px;font-family:var(--font)" role="img"><defs><marker id="m9d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="26" width="130" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)"/><line x1="30" y1="60" x2="54" y2="60" stroke="var(--ink2)" stroke-width="2.5"/><line x1="70" y1="54" x2="70" y2="78" stroke="var(--ink2)" stroke-width="2.5"/><line x1="100" y1="60" x2="118" y2="78" stroke="var(--ink2)" stroke-width="2.5"/><line x1="30" y1="94" x2="48" y2="80" stroke="var(--ink2)" stroke-width="2.5"/><line x1="70" y1="100" x2="94" y2="108" stroke="var(--ink2)" stroke-width="2.5"/><line x1="106" y1="94" x2="106" y2="116" stroke="var(--ink2)" stroke-width="2.5"/><rect x="180" y="26" width="120" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)"/><ellipse cx="218" cy="62" rx="20" ry="11" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="218" cy="62" r="5" fill="var(--ink2)"/><circle cx="268" cy="70" r="17" fill="none" stroke="var(--ink2)" stroke-width="2"/><line x1="268" y1="70" x2="285" y2="70" stroke="var(--ink2)"/><line x1="268" y1="70" x2="276.5" y2="84.7" stroke="var(--ink2)"/><line x1="268" y1="70" x2="259.5" y2="84.7" stroke="var(--ink2)"/><line x1="268" y1="70" x2="251" y2="70" stroke="var(--ink2)"/><line x1="268" y1="70" x2="259.5" y2="55.3" stroke="var(--ink2)"/><line x1="268" y1="70" x2="276.5" y2="55.3" stroke="var(--ink2)"/><path d="M205,104 L230,104 L230,84" fill="none" stroke="var(--ink2)" stroke-width="2"/><rect x="355" y="26" width="185" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)"/><circle cx="400" cy="72" r="30" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="389" cy="65" r="4" fill="var(--ink2)"/><circle cx="411" cy="65" r="4" fill="var(--ink2)"/><path d="M388,84 Q400,93 412,84" fill="none" stroke="var(--ink2)" stroke-width="2"/><rect x="452" y="64" width="70" height="22" rx="6" fill="none" stroke="var(--ink2)" stroke-width="2"/><path d="M466,64 L476,50 L500,50 L510,64" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="468" cy="90" r="8" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/><circle cx="506" cy="90" r="8" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/><line x1="142" y1="76" x2="176" y2="76" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9d)"/><line x1="302" y1="76" x2="351" y2="76" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9d)"/><text x="75" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">early layers</text><text x="240" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">middle layers</text><text x="447" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">deep layers</text><text x="75" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">edges, colour, contrast</text><text x="240" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">parts: eye, wheel, corner</text><text x="447" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">objects: face, car</text></svg><figcaption>pixels → edges → parts → objects. Nobody programs these features; they emerge from training.</figcaption></figure>
+<ol>
+<li><b>Early layers</b> learn simple features: <b>edges</b>, colour and contrast. (Just like the hand-designed edge filters of Lesson 4, except learned.)</li>
+<li><b>Middle layers</b> combine edges into <b>textures and object parts</b>: an eye, a wheel.</li>
+<li><b>Deep layers</b> combine parts into <b>whole objects</b> and high-level concepts: a face, a car.</li>
+</ol>
+<p>Nobody programmed this; it emerges from training. The learned features “bridge the representation gap” between raw pixels and meaning. (Exactly which features appear depends on the model and the training data.)</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In a trained CNN, what do the early (first) layers typically detect?</p>
+<div class="opts">
+<button class="opt" data-k="a">Whole objects like faces</button>
+<button class="opt" data-k="b">Object parts like eyes and wheels</button>
+<button class="opt" data-k="c">Edges, colour and contrast</button>
+</div>
+<div class="why" data-k="a">Whole objects appear in the deep layers, built from parts.</div>
+<div class="why" data-k="b">Parts appear in the middle layers.</div>
+<div class="why" data-k="c">Yes. Simple, local features first; each later layer builds on them.</div>
+</div>
+<div class="box idea"><span class="t">Looking ahead: reusing a trained network</span>Because early-layer features (edges, textures) are useful for almost any image task, a CNN trained on a huge dataset can be reused as a starting point for a new task, then trained a little further on the new data. That's <b>transfer learning</b>. It isn't part of this week's lecture; Week 10 covers it (<a href="w10.html">Week 10</a>).</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="HGwBXDKFk9I" data-title="Neural Networks Part 8: Image Classification with Convolutional Neural Networks (CNNs)" data-by="StatQuest with Josh Starmer" data-len="15 min">A whole tiny CNN, from filter to ReLU to max pooling to a fully connected layer and softmax: the exact pipeline of this lesson.</div>
+<div class="video" data-yt="3PyJA9AfwSk" data-title="C4W1L08 Simple Convolutional Network Example" data-by="DeepLearningAI" data-len="9 min">Tracks the output size layer by layer through a small CNN, using the same formula as Lesson 6.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>CNN = [conv → ReLU → pool] × N → flatten → fully connected → softmax. Key components: convolutional, pooling and fully connected layers.</li>
+<li>Maps get smaller (pooling) but deeper (more filters). Each filter spans all the maps before it.</li>
+<li>Training: forward pass, loss, backprop, gradient descent on all filters, weights and biases. A shared filter's gradient is summed over all positions.</li>
+<li>Mini-batch SGD: one update per batch; an epoch is one pass through all the data.</li>
+<li>Dropout and data augmentation (flip, crop, rotate, brightness; label unchanged) reduce overfitting.</li>
+<li>Feature hierarchy: edges → parts → objects, learned, not programmed.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

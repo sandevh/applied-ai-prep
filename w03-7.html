@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 7 Dice and hidden cards · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 7 of 7 · about 15 minutes</div>
+<h1>Dice and hidden cards</h1>
+</div>
+
+<article class="lesson" data-next="w03-practice.html" data-next-title="Week 3 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In backgammon you roll two dice before every move. Neither you nor your opponent chooses the roll. Minimax has MAX nodes and MIN nodes, but who “chooses” at a dice roll?</p>
+<p>Nobody does. So we add a third kind of node to the game tree: a <span class="term">chance node</span>. Its children are the possible outcomes (the possible dice rolls), and each outcome has a <b>probability</b>, a number from 0 to 1 saying how likely it is. The probabilities of all the outcomes add up to 1.</p>
+<p>Now the tree goes: MAX chooses a move, then a chance node rolls the dice, then MIN chooses, then another roll, and so on. MAX nodes still take the max and MIN nodes still take the min. The question is what to do at chance nodes.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">A chance node has two equally likely outcomes, worth 2 and 4 to MAX. What's a sensible value for the chance node?</p>
+<div class="opts">
+<button class="opt" data-k="a">4, the best outcome</button>
+<button class="opt" data-k="b">2, the worst outcome</button>
+<button class="opt" data-k="c">3, the average you'd expect</button>
+</div>
+<div class="why" data-k="a">That would assume the dice are on your side. They aren't on anyone's side.</div>
+<div class="why" data-k="b">That would assume the dice are your enemy, like MIN. They aren't trying to hurt you either.</div>
+<div class="why" data-k="c">Yes. Dice don't choose, so neither max nor min makes sense. On average you'd get 3.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Expected value</h2>
+<p>The “average you'd expect” has a precise name: the <span class="term">expected value</span>. Multiply each outcome's value by its probability, then add them all up. (There's a refresher on probability and expected value in the <a href="w00-9.html">Maths toolkit</a>.)</p>
+<div class="analogy"><b>Picture it:</b> a coin flip pays £10 on heads and £0 on tails. On average it's worth 0.5 × 10 + 0.5 × 0 = <b>£5</b>. You can never get exactly £5 on a single flip, but if you played many times, you'd average £5 a go. That's the fair value of the bet.</div>
+<div class="named"><span class="t">Value of a chance node</span>
+$$\begin{aligned} &\text{value}(\text{chance}) \\ &= \sum_{\text{outcomes}} P(\text{outcome}) \times \text{value}(\text{child}) \end{aligned}$$
+Σ (capital sigma) means “add up over all the outcomes”. P(outcome) is read “the probability of the outcome”.</div>
+<p>So <span class="term">expectiminimax</span> is minimax with one extra rule. MAX nodes take the max, MIN nodes take the min, and <b>chance nodes take the probability-weighted average</b>.</p>
+<div class="ask num">
+<p class="prompt">A chance node has outcomes worth 6 (probability 0.25) and 2 (probability 0.75). What is its value?</p>
+<div class="fields">
+<label class="field">value = <input data-answer="3"></label>
+</div>
+<div class="hint">0.25 × 6 + 0.75 × 2.</div>
+<div class="after">
+$$\begin{aligned} \text{value} &= 0.25\times 6 + 0.75\times 2 \\ &= 1.5 + 1.5 \\ &= 3 \end{aligned}$$
+<p>Not 4 (the plain average of 6 and 2): the 2 is three times as likely, so it pulls the value down.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Worked example: the lecture's dice tree</h2>
+<p>MAX chooses between two moves. Each move leads to a chance node with two outcomes, probability 0.5 each. Each outcome leads to a MIN node choosing between two leaves.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th></th><th>outcome 1 (p = 0.5)</th><th>outcome 2 (p = 0.5)</th></tr>
+<tr><th>Move 1</th><td>MIN(2, 4)</td><td>MIN(7, 4)</td></tr>
+<tr><th>Move 2</th><td>MIN(6, 0)</td><td>MIN(5, −2)</td></tr>
+</table></div>
+<p>Bottom-up as always. For Move 1: outcome 1 leads to MIN choosing between 2 and 4, so <b>2</b>. Outcome 2: MIN chooses between 7 and 4, so <b>4</b>. The chance node averages them:</p>
+$$\begin{aligned} \text{Move 1} &= 0.5\times 2 + 0.5\times 4 \\ &= 1 + 2 \\ &= 3 \end{aligned}$$
+<div class="ask num">
+<p class="prompt">Now Move 2. What is its chance node worth, and which move (1 or 2) does MAX choose?</p>
+<div class="fields">
+<label class="field">Move 2 = <input data-answer="-1"></label>
+<label class="field">MAX plays = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">MIN values first: min(6, 0) and min(5, −2). Then average them with 0.5 each.</div>
+<div class="after">
+$$\begin{aligned} \min(6, 0) &= 0 \\ \min(5, -2) &= -2 \\ \text{Move 2} &= 0.5\times 0 + 0.5\times(-2) \\ &= -1 \end{aligned}$$
+<p>MAX compares 3 and −1 and plays <b>Move 1</b> (value 3).</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Unequal probabilities</h2>
+<p>Dice outcomes aren't always equally likely (rolling a total of 7 with two dice is six times as likely as rolling 2). So always weight by the probabilities you're given. Don't just average.</p>
+<div class="ask num">
+<p class="prompt">A chance node leads, with probability 0.7, to MIN(6, 10), and with probability 0.3 to MIN(0, 20). What is its value?</p>
+<div class="fields">
+<label class="field">value = <input data-answer="4.2"></label>
+</div>
+<div class="hint">MIN values first: 6 and 0. Then 0.7 × 6 + 0.3 × 0.</div>
+<div class="after">
+$$\begin{aligned} \min(6, 10) &= 6 \\ \min(0, 20) &= 0 \\ \text{value} &= 0.7\times 6 + 0.3\times 0 \\ &= 4.2 \end{aligned}$$
+<p>The common wrong answer is a plain average, (6 + 0) / 2 = 3, which ignores that the first outcome is more likely.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>A subtle point: the size of the numbers now matters</h2>
+<p>In plain minimax, only the <b>order</b> of values matters. Max and min just compare. You could replace scores 1, 2, 3 by 10, 20, 300 and minimax would make exactly the same decisions, because the order hasn't changed.</p>
+<p>With chance nodes that's no longer true, because averages use the actual sizes. Example: MAX chooses between a <b>sure 4</b> and a <b>50/50 gamble between 1 and 6</b>.</p>
+$$\begin{aligned} \text{gamble} &= 0.5\times 1 + 0.5\times 6 = 3.5 \end{aligned}$$
+<p>4 beats 3.5, so MAX takes the sure thing. Now rescale the 6 to 100, keeping the order of all values the same (1 &lt; 4 &lt; 100):</p>
+$$\begin{aligned} \text{gamble} &= 0.5\times 1 + 0.5\times 100 = 50.5 \end{aligned}$$
+<p>Now the gamble wins. Same order, different decision.</p>
+<div class="box trap"><span class="t">A point the exam can test</span>In expectiminimax, rescaling the evaluation function can change the best move, even if it keeps the order of the values. So evaluation functions for games of chance must be chosen more carefully.</div>
+<p>In practice, <b>TD-Gammon</b> searched only to depth 2 but had a very good learned evaluation, and played backgammon at world-champion level. It even taught human experts new backgammon theory.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why does the scale of evaluation values matter in expectiminimax but not in plain minimax?</p>
+<div class="opts">
+<button class="opt" data-k="a">Chance nodes average values, so their sizes affect the decision, not just their order</button>
+<button class="opt" data-k="b">Because expectiminimax uses alpha-beta</button>
+<button class="opt" data-k="c">Because minimax uses whole numbers only</button>
+<button class="opt" data-k="d">It matters equally in both</button>
+</div>
+<div class="why" data-k="a">Yes. max and min only compare; averages add sizes up.</div>
+<div class="why" data-k="b">Pruning has nothing to do with it.</div>
+<div class="why" data-k="c">Minimax works with any numbers.</div>
+<div class="why" data-k="d">In plain minimax any order-preserving rescale gives the same decisions.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Hidden cards: average over the possible deals</h2>
+<p>In bridge or poker you can't see the other players' cards. That's imperfect information. But you <i>can</i> work out how likely each possible arrangement of the hidden cards (each “deal”) is, from what you've seen and what the others have bid.</p>
+<p>The trick: treat the hidden deal as if a big dice roll happened at the start of the game that you didn't see. Then:</p>
+<ol class="steps">
+<li>For each possible deal, imagine the cards are face up, and run minimax to find the value of each of your possible actions.</li>
+<li>For each action, take the <b>probability-weighted average</b> over the deals.</li>
+<li>Choose the action with the highest average.</li>
+</ol>
+<p>Example. From the bidding, three deals are possible, with probabilities 0.5, 0.3 and 0.2. For each deal you've worked out the tricks you'd win:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px"><tr><th></th><th>Deal 1 (p = 0.5)</th><th>Deal 2 (p = 0.3)</th><th>Deal 3 (p = 0.2)</th></tr>
+<tr><th>Play the ace</th><td>3</td><td>1</td><td>2</td></tr><tr><th>Play the king</th><td>2</td><td>2</td><td>2</td></tr></table></div>
+<div class="ask num">
+<p class="prompt">What is the expected number of tricks for each play?</p>
+<div class="fields">
+<label class="field">ace = <input data-answer="2.2"></label>
+<label class="field">king = <input data-answer="2"></label>
+</div>
+<div class="hint">For the ace: 0.5 × 3 + 0.3 × 1 + 0.2 × 2.</div>
+<div class="after">
+$$\begin{aligned} \text{ace} &= 0.5\times3 + 0.3\times1 + 0.2\times2 \\ &= 1.5 + 0.3 + 0.4 \\ &= 2.2 \\[6pt] \text{king} &= 0.5\times2 + 0.3\times2 + 0.2\times2 \\ &= 2.0 \end{aligned}$$
+<p>Play the <b>ace</b>. It's exactly expectiminimax, with the hidden deal playing the role of one big dice roll at the start.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>What averaging misses</h2>
+<p>Bridge programs approximate this: (1) generate about <b>100 random deals</b> consistent with what's known from the bidding; (2) pick the action that wins the most tricks on average.</p>
+<p>This averaging trick has a weakness. In a card game, the best decision depends on <b>what you know</b>, called your <span class="term">information state</span>, not on the real cards, which you can't see. Averaging over “what if I could see the cards” quietly pretends you'll soon see them. So it misses moves that only make sense <i>because</i> cards are hidden: bluffing, or playing a card just to find out what the opponent holds.</p>
+<div class="box exam"><span class="t">In the exam</span>The lecture's wording: “optimal decisions depend on the information state, not the real state”. Bridge programs generate about 100 deals consistent with the bidding and pick the action that wins the most tricks on average.</div>
+<p>Modern results: <b>QUACKLE</b> beat a former world champion at Scrabble; <b>Libratus</b> beat four top poker professionals at no-limit Texas hold'em over 20 days; <b>Pluribus</b> beat five players at once; DeepMind's <b>AlphaStar</b> (deep learning + reinforcement learning) beat expert StarCraft II players 10–1 in 2019.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">How do bridge programs approximate play under imperfect information?</p>
+<div class="opts">
+<button class="opt" data-k="a">They look at the opponents' cards</button>
+<button class="opt" data-k="b">They generate about 100 deals consistent with the bidding and pick the action that wins most tricks on average</button>
+<button class="opt" data-k="c">They run plain minimax on the real deal</button>
+<button class="opt" data-k="d">They choose randomly</button>
+</div>
+<div class="why" data-k="a">That would be cheating, and the program can't see them anyway.</div>
+<div class="why" data-k="b">Yes, that's the slide's method.</div>
+<div class="why" data-k="c">The real deal is hidden, so it can't be searched directly.</div>
+<div class="why" data-k="d">Averaging over sampled deals is far better than random play.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>The whole week in one page</h2>
+<div class="box exam"><span class="t">How to attack game-tree questions</span><ol style="margin:.3em 0">
+<li>Label every level MAX / MIN (and chance) before computing anything.</li>
+<li>Minimax: go bottom-up, one level at a time.</li>
+<li>Alpha-beta: go left to right, keep α (best for MAX so far) and β (best for MIN so far), and ask at each node, “can this still beat what the parent already has?” If not, prune the remaining children.</li>
+<li>The leftmost subtree is never pruned. A small value that comes <i>last</i> doesn't cause pruning.</li>
+<li>Expectiminimax: multiply by the probabilities, then add.</li>
+</ol></div>
+<details class="qa"><summary>Can alpha-beta ever give a different answer from minimax?</summary><div>No. It only skips branches that provably can't affect the decision.</div></details>
+<details class="qa"><summary>A MIN node receives α = 7 from above. Its first child returns 5. What happens and why?</summary><div>The MIN node is now worth ≤ 5, and 5 ≤ 7. MAX already has 7 elsewhere, so it will never choose this node. The remaining children are pruned.</div></details>
+<details class="qa"><summary>Why does perfectly ordered alpha-beta let you look twice as deep?</summary><div>It examines about b<sup>m/2</sup> nodes instead of b<sup>m</sup>. In the same time you can afford a tree twice as deep.</div></details>
+<details class="qa"><summary>Why can't plain minimax handle backgammon?</summary><div>Dice outcomes aren't chosen by either player, so we need chance nodes valued by expected value: expectiminimax.</div></details>
+<p>Three lessons from this week that apply far beyond games: perfect play is usually impossible, so we <b>approximate</b>; it pays to think about <b>which calculations are worth doing</b>; and the best decision depends on <b>what you know</b>, not on the hidden truth.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Dice: add <b>chance nodes</b>, valued at the <b>expected value</b> Σ P × value. That's expectiminimax.</li>
+<li>Lecture example: Move 1 = 0.5·2 + 0.5·4 = 3, Move 2 = −1, play Move 1. With 0.7/0.3: 0.7·6 + 0.3·0 = 4.2.</li>
+<li>With chance nodes the <b>size</b> of values matters, not just their order, so EVAL must be calibrated.</li>
+<li>Hidden cards: average each action's value over the possible deals (bridge: about 100 sampled deals).</li>
+<li>But optimal decisions depend on the <b>information state</b>, so averaging misses bluffing and information-gathering.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

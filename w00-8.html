@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 8 Vectors and the dot product · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 8 of 9 · about 15 minutes</div>
+<h1>Vectors, dot products and counting</h1>
+</div>
+
+<article class="lesson" data-next="w00-9.html" data-next-title="Probability, averages and proportions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Three jobs from three different weeks. A neuron decides whether an email is spam (Week 8). A filter finds the edges in a photo (Week 9). A language model works out which words in a sentence are related (Week 10). They sound like three different problems. Under the hood, all three do <b>the same single calculation</b>, over and over.</p>
+<p>If you master that one calculation, a big chunk of Weeks 8, 9 and 10 becomes arithmetic you already know. It needs one new word, <b>vector</b>, and one new operation, the <b>dot product</b>.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">You've already met this calculation in Week 8's neuron (and Lesson 2's Σ). Which one is it?</p>
+<div class="opts">
+<button class="opt" data-k="a">Add up all the inputs</button>
+<button class="opt" data-k="b">Multiply matching numbers in pairs, then add up</button>
+<button class="opt" data-k="c">Pick the biggest input</button>
+</div>
+<div class="why" data-k="a">Close, but a neuron doesn't treat every input equally: each one is multiplied by its own weight first.</div>
+<div class="why" data-k="b">Yes. “Each input times its weight, then add”: \(\sum w_i x_i\). That's the dot product, and it really is everywhere.</div>
+<div class="why" data-k="c">That's max (Lesson 3), used in pooling. The shared calculation is “multiply in pairs, then add”.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>A vector is a list of numbers</h2>
+<p>A <span class="term">vector</span> is an <b>ordered list of numbers</b>, written in brackets: \(x = (2, 1, 0)\). That's all. Some examples you'll meet:</p>
+<ul>
+<li>an email's clue counts, (3, 1, 3), in <a href="w08-1.html">Week 8, Lesson 1</a>;</li>
+<li>a flower's measurements (sepal length, sepal width, petal length, petal width) in <a href="w07.html">Week 7</a>;</li>
+<li>a neuron's weights, (−0.1, 0.2, 0.8);</li>
+<li>a word's <b>embedding</b> in <a href="w10.html">Week 10</a>: a list of numbers that captures its meaning.</li>
+</ul>
+<p>Each number in the list is an <b>entry</b>, and the subscripts from Lesson 2 say which: \(x_1 = 2\), \(x_2 = 1\), \(x_3 = 0\). The number of entries is the vector's <b>length</b> (also called its dimension).</p>
+<div class="analogy"><b>Picture it:</b> a character sheet in a game: strength 7, speed 3, magic 9. The order matters, because each position has a fixed meaning. (7, 3, 9) and (9, 3, 7) are very different characters.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Are \((2, 1, 0)\) and \((0, 1, 2)\) the same vector?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, they contain the same numbers</button>
+<button class="opt" data-k="b">No, the order is different</button>
+</div>
+<div class="why" data-k="a">Same numbers, but a vector is an <i>ordered</i> list. The first entry means something different from the third.</div>
+<div class="why" data-k="b">Right. For an email, (2, 1, 0) would be “2 exclamation marks, 1 link, no ‘free’”, while (0, 1, 2) is “none, 1 link, ‘free’ twice”. Different emails.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The dot product</h2>
+<p>The <span class="term">dot product</span> of two vectors of the same length: <b>multiply the matching entries, then add up the results</b>. The answer is a single number. It's written with a dot: \(w \cdot x\), read “w dot x”.</p>
+<p>Worked example: weights \(w = (0.5, -1, 2)\), inputs \(x = (2, 1, 0)\). Line them up, one pair per row:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px">
+<tr><th>w</th><th>x</th><th>w × x</th></tr>
+<tr><td>0.5</td><td>2</td><td>1</td></tr>
+<tr><td>−1</td><td>1</td><td>−1</td></tr>
+<tr><td>2</td><td>0</td><td>0</td></tr>
+<tr><td colspan="2"><b>add</b></td><td><b>0</b></td></tr>
+</table></div>
+<p>So \(w\cdot x = 0\). Add a bias of 0.3 and you have a neuron's total: \(z = w\cdot x + b = 0 + 0.3 = 0.3\). That is <i>exactly</i> the weighted sum from Week 8, just with a shorter name.</p>
+<p>Notice two things in the table. The third input contributed nothing, because it was 0, however big its weight. And the negative weight made the second input argue <i>against</i> firing.</p>
+<div class="analogy"><b>Picture it:</b> a shopping bill. One vector is the prices, the other is the quantities. Multiply price by quantity on each line, then add the lines: the total bill is the dot product of prices and quantities.</div>
+<div class="named"><span class="t">Dot product</span>
+$$\begin{aligned} w\cdot x &= w_1x_1 + w_2x_2 + \dots + w_nx_n \\ &= \sum_i w_ix_i \end{aligned}$$
+Both vectors must have the same length \(n\). The result is one number.</div>
+<div class="ask num">
+<p class="prompt">\((3, -2, 1)\cdot(4, 1, -5) = \,?\)</p>
+<div class="fields"><label class="field">answer = <input data-answer="5"></label></div>
+<div class="hint">Three products: 3 × 4, (−2) × 1, 1 × (−5). Then add them.</div>
+<div class="after">
+$$\begin{aligned} &3\times 4 + (-2)\times 1 + 1\times(-5) \\ &= 12 - 2 - 5 \\ &= 5 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>What a dot product measures</h2>
+<p>A dot product is <b>big when big numbers line up with big numbers</b>. If both vectors are large in the same positions, every product is large and the total is large. If one is large where the other is small (or zero), those products are small. If the signs disagree, products are negative and pull the total down.</p>
+<p>That makes the dot product a measure of <b>how well two vectors match</b>. Compare \((1, 2)\) with two others:</p>
+<ul>
+<li>\((1, 2)\cdot(2, 4) = 2 + 8 = 10\). The second points the same way, just longer: a strong match.</li>
+<li>\((1, 2)\cdot(2, -1) = 2 - 2 = 0\). These point in completely unrelated directions: no match.</li>
+</ul>
+<p>This is why <a href="w10.html">Week 10</a> uses dot products to measure how related two words are: words with similar meanings get embedding vectors that point in similar directions, and so have large dot products. Attention compares a word's “query” vector with every other word's “key” vector this way.</p>
+<div class="analogy"><b>Picture it:</b> a dating app scoring how well two people match. Each person rates hobbies from −2 (hate) to 2 (love). Multiply the two ratings hobby by hobby and add. Shared loves score high, love-versus-hate scores negative. The total is the dot product.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Made-up word vectors: cat = (2, 1, 0), dog = (2, 1, 1), car = (0, 0, 3). Using the dot product, which word is more related to cat?</p>
+<div class="opts">
+<button class="opt" data-k="a">dog: cat · dog = 5, cat · car = 0</button>
+<button class="opt" data-k="b">car: cat · car = 3, cat · dog = 2</button>
+<button class="opt" data-k="c">They're equally related</button>
+</div>
+<div class="why" data-k="a">Right. cat · dog = 2×2 + 1×1 + 0×1 = 5. cat · car = 2×0 + 1×0 + 0×3 = 0. Cat and dog are big in the same places.</div>
+<div class="why" data-k="b">Multiply matching entries: cat · car = 2×0 + 1×0 + 0×3 = 0. Car is only big where cat is 0.</div>
+<div class="why" data-k="c">Work them out: cat · dog = 5 and cat · car = 0. Very different.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Convolution: a dot product that slides</h2>
+<p>In <a href="w09.html">Week 9</a>, a <b>filter</b> is a small grid of numbers that slides across an image. At each position it does a dot product with the patch of image underneath: multiply each filter number by the pixel under it, then add. That one number becomes one cell of the output, called a <b>feature map</b>.</p>
+<p>A one-row example first. Filter (1, 0, −1) on a row of pixel brightnesses (5, 5, 2): 5 + 0 − 2 = <b>3</b>. On a flat row (3, 3, 3): 3 + 0 − 3 = <b>0</b>. The filter compares left with right, so it responds where the brightness changes (an edge) and gives 0 on a flat area. It's an <b>edge detector</b>.</p>
+<p>In two dimensions it's the same, with a 3×3 grid: line up the nine pairs, multiply each pair, and add all nine. Here's the top-left cell from a real mock question:</p>
+<div class="two">
+<div class="box"><span class="t">image patch</span><pre>1 1 1
+0 1 1
+0 0 1</pre></div>
+<div class="box"><span class="t">filter</span><pre>0 1 0
+1 1 1
+0 1 0</pre></div>
+</div>
+$$\begin{aligned} &(1{\cdot}0 + 1{\cdot}1 + 1{\cdot}0) \\ &+ (0{\cdot}1 + 1{\cdot}1 + 1{\cdot}1) \\ &+ (0{\cdot}0 + 0{\cdot}1 + 1{\cdot}0) \\ &= 1 + 2 + 0 = 3 \end{aligned}$$
+<p class="calc-cap">One row of the grid per line. Each row: multiply the pairs, add. Then add the rows.</p>
+<div class="ask num">
+<p class="prompt">Slide the same filter one step right. The patch underneath is now 1 1 0 / 1 1 1 / 0 1 1. What is the output?</p>
+<div class="fields"><label class="field">output = <input data-answer="5" data-tol="0"></label></div>
+<div class="hint">The filter only has 1s in a plus shape (top middle, the whole middle row, bottom middle). So just add the patch values in those five places.</div>
+<div class="after">
+$$\begin{aligned} &(1{\cdot}0 + 1{\cdot}1 + 0{\cdot}0) \\ &+ (1{\cdot}1 + 1{\cdot}1 + 1{\cdot}1) \\ &+ (0{\cdot}0 + 1{\cdot}1 + 1{\cdot}0) \\ &= 1 + 3 + 1 = 5 \end{aligned}$$
+<p>A shortcut worth knowing: where the filter has a 0, that pixel doesn't matter, and where it has a 1, you just add the pixel.</p>
+</div>
+</div>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q1 (6 marks) gave a 5×5 image and a 3×3 feature map starting 3, 5, 3, and asked which of five filters produced it. The answer was the plus-shaped filter above (option E). The fast method: compute just the top-left cell for each option, cross out the ones that don't give 3, then check one more cell. You've just done the two cells that decide it.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Grids of numbers: matrices</h2>
+<p>A <span class="term">matrix</span> is a grid of numbers with rows and columns. Its size is always said <b>rows first, then columns</b>: a 4 × 6 matrix has 4 rows and 6 columns, so 24 numbers.</p>
+<ul>
+<li>A <b>greyscale image</b> is a matrix of brightness values, one per pixel.</li>
+<li>A <b>colour image</b> is three matrices stacked (red, green and blue), written height × width × 3. The 3 is the number of <b>channels</b>.</li>
+<li>A <b>confusion matrix</b> (<a href="w07.html">Week 7</a>) is a grid of counts: how often each true class was predicted as each class.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> a spreadsheet, or a cinema seating plan: row C, seat 7. Every number has an address made of a row and a column.</div>
+<div class="box trap"><span class="t">Rows vs columns</span>Always check which way round a grid is. In a confusion matrix, are the <i>rows</i> the true classes or the predicted ones? Different sources draw it differently, and swapping them swaps precision and recall (Lesson 9). The question will say, so read it twice.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">An image is described as 28 × 28 × 3. What does that tell you?</p>
+<div class="opts">
+<button class="opt" data-k="a">28 rows, 28 columns, 3 colour channels: 2,352 numbers</button>
+<button class="opt" data-k="b">28 pixels in total, in 3 colours</button>
+<button class="opt" data-k="c">A 28 × 28 greyscale image with 3 filters</button>
+</div>
+<div class="why" data-k="a">Right. Height × width × channels, and 28 × 28 × 3 = 2,352 numbers in total.</div>
+<div class="why" data-k="b">28 × 28 is the grid size, so there are 784 pixels, each with 3 colour values.</div>
+<div class="why" data-k="c">The last number is the channels of the image (red, green, blue), not filters.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Counting with multiplication</h2>
+<p>Many exam questions are careful counting. The tool is multiplication: if every one of A things connects to every one of B things, there are A × B connections.</p>
+<ul>
+<li><b>A fully connected layer</b> from 4 inputs to 5 neurons: every input connects to every neuron, so 4 × 5 = 20 weights, plus one bias per neuron = 5 biases. Total <b>25 parameters</b> (<a href="w08-4.html">Week 8, Lesson 4</a>).</li>
+<li><b>A 3 × 3 filter on a 3-channel image</b> needs a 3 × 3 grid for <i>each</i> channel: 3 × 3 × 3 = 27 weights, plus 1 bias = <b>28</b>. Sixteen such filters: 16 × 28 = <b>448</b> (<a href="w09.html">Week 9</a>).</li>
+<li><b>Sliding a 3 × 3 filter</b> across a 5 × 5 image one step at a time, it fits in 5 − 3 + 1 = <b>3</b> positions across and 3 down, so the output is 3 × 3.</li>
+</ul>
+<p>Why “+ 1” in the last one? Picture the filter's left edge: it can start at column 1, 2 or 3 of the 5, and starting at 4 would make it hang off the edge. The general rule is (image size − filter size + 1).</p>
+<div class="analogy"><b>Picture it:</b> a 3-seat sofa in a 5-seat-wide room. Push it against the left wall, then shuffle it right one seat at a time. It fits in 3 positions before it hits the right wall.</div>
+<div class="ask num">
+<p class="prompt">A layer has 8 filters, each 3 × 3, on a 3-channel image. Each filter has one bias. How many parameters?</p>
+<div class="fields"><label class="field">parameters = <input data-answer="224" data-tol="0"></label></div>
+<div class="hint">One filter: 3 × 3 × 3 weights plus 1 bias. Then multiply by the number of filters.</div>
+<div class="after">
+$$\begin{aligned} \text{one filter} &= 3\times3\times3 + 1 \\ &= 27 + 1 = 28 \\ \text{8 filters} &= 8\times 28 = 224 \end{aligned}$$
+<p>The classic slip is forgetting the channels (3 × 3 + 1 = 10 per filter) or forgetting the biases.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it, then wrap up</h2>
+<div class="video" data-yt="fNk_zzaMoSs" data-title="Vectors | Chapter 1, Essence of linear algebra" data-by="3Blue1Brown" data-len="10 min">Vectors as lists of numbers and as arrows. The “list of numbers” view is the one this module uses most.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A vector is an ordered list of numbers. A matrix is a grid: rows first, then columns.</li>
+<li>Dot product: multiply matching entries, then add. The answer is one number.</li>
+<li>It's large when big numbers line up, so it measures how well two things match.</li>
+<li>Neurons (\(z = w\cdot x + b\)), convolution (filter · patch) and attention (query · key) are all dot products.</li>
+<li>Counting: dense layer = inputs × neurons + neurons; conv filter = height × width × channels + 1; positions = image − filter + 1.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

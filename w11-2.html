@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 2 Adding up the future · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 2 of 8 · about 14 minutes</div>
+<h1>Adding up the future: return and discounting</h1>
+</div>
+
+<article class="lesson" data-next="w11-3.html" data-next-title="How good is a state? Values and the Bellman idea">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Someone offers you £10 today or £10 in a year's time. Almost everyone takes it today. Same amount, so why does “now” feel worth more?</p>
+<p>Partly because the future is uncertain: in a year the offer might be withdrawn, or you might have moved away. Partly because something useful now can be used straight away. Whatever the reason, a reward far in the future feels like it's worth a bit less than the same reward now.</p>
+<p>Last lesson, the agent's goal was “maximise the total reward over time”. This lesson makes that precise, and that one change (future rewards count a bit less) is what every RL calculation in this week is built on.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">An agent can get +10 in 1 step, or +10 in 50 steps. Should it value them equally?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, 10 is 10</button>
+<button class="opt" data-k="b">No, the sooner one should be worth more</button>
+<button class="opt" data-k="c">No, the later one should be worth more</button>
+</div>
+<div class="why" data-k="a">If they were equal, the agent would have no reason to hurry. It might wander for 49 steps for no reason.</div>
+<div class="why" data-k="b">Right. Rewards sooner are more certain and encourage the agent to reach its goal quickly. We'll build a precise way to do this.</div>
+<div class="why" data-k="c">That would encourage the agent to delay forever.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>First try: just add them up</h2>
+<p>Say the agent collects these rewards over four steps:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px"><tr><th>step</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>reward</td><td>1</td><td>1</td><td>1</td><td>10</td></tr></table></div>
+<p>We write these as \(r_1, r_2, r_3, r_4\): \(r\) for “reward” and the small number for “which step”. So \(r_1 = 1\) and \(r_4 = 10\).</p>
+<p>The simplest total is the plain sum: 1 + 1 + 1 + 10 = 13. It works for this short task, but it has two problems:</p>
+<ul>
+<li><b>It doesn't care about timing.</b> The 10 at step 4 counts exactly as much as a 10 at step 1. Nothing pushes the agent to get there sooner.</li>
+<li><b>Endless tasks break it.</b> Some tasks never end (a robot that keeps cleaning, a thermostat). Add up +1 forever and the total is infinite, and you can't compare two infinities.</li>
+</ul>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Discounting: each step further away counts a bit less</h2>
+<p>The fix is to <b>discount</b> the future. We pick a number called the <span class="term">discount factor</span>, written γ (the Greek letter “gamma”), somewhere between 0 and 1. Then:</p>
+<ul>
+<li>a reward right now (step 1) counts in full;</li>
+<li>a reward 1 step later is multiplied by γ;</li>
+<li>a reward 2 steps later is multiplied by γ twice: \(\gamma \times \gamma = \gamma^2\) (“gamma squared”);</li>
+<li>a reward 3 steps later is multiplied by \(\gamma^3\), and so on.</li>
+</ul>
+<p>Each extra step of waiting multiplies by γ once more. (Powers refresher: \(\gamma^3\) just means γ × γ × γ. See <a href="w00-3.html">Maths toolkit: powers</a>.)</p>
+<div class="analogy"><b>Picture it:</b> an echo. Each time it bounces back, it's a bit quieter: 90% as loud, then 90% of that, then 90% of that. A reward is like a shout from the future: the further away it is, the more echoes it has passed through by the time it reaches you now.</div>
+<p>With γ = 0.9, the multipliers for steps 1 to 4 are:</p>
+<div class="calc">
+$$\begin{aligned} \text{step 1:}\ \ & 1 \\ \text{step 2:}\ \ & 0.9 \\ \text{step 3:}\ \ & 0.9^2 = 0.81 \\ \text{step 4:}\ \ & 0.9^3 = 0.729 \end{aligned}$$
+</div>
+<p class="calc-cap">The first reward isn't discounted at all. Step 4 is three steps after step 1, so it gets γ cubed.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Worked: the rewards 1, 1, 1, 10 with γ = 0.9</h2>
+<p>Multiply each reward by its multiplier, then add. The discounted total is called the <span class="term">return</span>, written \(G\).</p>
+<div class="calc">
+$$\begin{aligned} G &= 1 + 0.9\times1 + 0.81\times1 \\ &\quad + 0.729\times10 \\ &= 1 + 0.9 + 0.81 + 7.29 \\ &= 10.0 \end{aligned}$$
+</div>
+<p class="calc-cap">Line 1: each reward times its discount. Line 2: the four discounted rewards. Line 3: their sum.</p>
+<p>Read it as a sentence: “the big reward of 10 is three steps away, so today it's worth 7.29, and together with the three small rewards the whole future is worth 10.0 right now.” Compare with the plain sum of 13: discounting shaved 3 off, mostly from the far-away 10.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: a short-sighted agent</h2>
+<p>Same rewards, 1, 1, 1, 10, but now γ = 0.5. First the multipliers: 1, then 0.5, then 0.5² = 0.25, then 0.5³ = 0.125.</p>
+<div class="ask num">
+<p class="prompt">Compute the return G for rewards 1, 1, 1, 10 with γ = 0.5.</p>
+<div class="fields">
+<label class="field">G = <input data-answer="3"></label>
+</div>
+<div class="hint">G = 1 + 0.5 × 1 + 0.25 × 1 + 0.125 × 10.</div>
+<div class="after">
+$$\begin{aligned} G &= 1 + 0.5\times1 + 0.25\times1 \\ &\quad + 0.125\times10 \\ &= 1 + 0.5 + 0.25 + 1.25 \\ &= 3.0 \end{aligned}$$
+<p>With γ = 0.5 the big reward at step 4 is worth only 1.25 today. A short-sighted agent like this might prefer a path with small immediate rewards over a long walk to a big prize.</p>
+</div>
+</div>
+<figure class="fig" aria-label="discounting bar chart"><svg viewBox="0 0 540 210" style="max-width:540px;font-family:var(--font)" role="img"><text x="120" y="18" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">γ = 0.9 (far-sighted)</text><rect x="30" y="147.0" width="36" height="13.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="48" y="141.0" font-size="12" fill="var(--ink)" text-anchor="middle">1</text><text x="48" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r1=1</text><rect x="82" y="148.3" width="36" height="11.7" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="100" y="142.3" font-size="12" fill="var(--ink)" text-anchor="middle">0.9</text><text x="100" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r2=1</text><rect x="134" y="149.47" width="36" height="10.53" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="152" y="143.47" font-size="12" fill="var(--ink)" text-anchor="middle">0.81</text><text x="152" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r3=1</text><rect x="186" y="65.23" width="36" height="94.77" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="204" y="59.23" font-size="12" fill="var(--ink)" text-anchor="middle">7.29</text><text x="204" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r4=10</text><line x1="22" y1="160" x2="236" y2="160" stroke="var(--line2)"/><text x="130" y="198" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">G = 10.0</text><text x="400" y="18" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">γ = 0.5 (short-sighted)</text><rect x="310" y="147.0" width="36" height="13.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="328" y="141.0" font-size="12" fill="var(--ink)" text-anchor="middle">1</text><text x="328" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r1=1</text><rect x="362" y="153.5" width="36" height="6.5" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="380" y="147.5" font-size="12" fill="var(--ink)" text-anchor="middle">0.5</text><text x="380" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r2=1</text><rect x="414" y="156.75" width="36" height="3.25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="432" y="150.75" font-size="12" fill="var(--ink)" text-anchor="middle">0.25</text><text x="432" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r3=1</text><rect x="466" y="143.75" width="36" height="16.25" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="484" y="137.75" font-size="12" fill="var(--ink)" text-anchor="middle">1.25</text><text x="484" y="176" font-size="11" fill="var(--muted)" text-anchor="middle">r4=10</text><line x1="302" y1="160" x2="516" y2="160" stroke="var(--line2)"/><text x="410" y="198" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">G = 3.0</text></svg><figcaption>Each bar is a reward × γ<sup>step − 1</sup>. With γ = 0.5 the big final reward shrinks to 1.25.</figcaption></figure>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The formula, and what γ does</h2>
+<p>Now that you've done it twice, here's the general rule. Every symbol is something you've just used.</p>
+<div class="named"><span class="t">The discounted return</span>
+$$\begin{aligned} G &= r_1 + \gamma\, r_2 + \gamma^2 r_3 \\ &\quad + \gamma^3 r_4 + \dots \end{aligned}$$
+\(r_1, r_2, \dots\) are the rewards in order; γ is the discount factor, between 0 and 1. The reward at step \(k\) is multiplied by \(\gamma^{k-1}\): the first is not discounted, and each later one gets one more γ.</div>
+<p>Why discount at all? Three reasons from the textbooks: a reward now is <b>more certain</b> than one far in the future (things can go wrong); discounting stops endless tasks from having an <b>infinite total</b>; and it encourages <b>reaching goals sooner</b>.</p>
+<p>What γ says about the agent's personality:</p>
+<ul>
+<li><b>γ close to 0</b>: the agent is <b>short-sighted</b>. Anything beyond the next reward is multiplied almost to nothing.</li>
+<li><b>γ close to 1</b>: the agent is <b>far-sighted</b>, valuing future rewards almost as much as immediate ones.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">An agent's discount factor γ is close to 0. Such an agent is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Short-sighted: it cares almost only about the next reward</button>
+<button class="opt" data-k="b">Far-sighted: it values the future almost as much as now</button>
+<button class="opt" data-k="c">Random: it ignores rewards</button>
+</div>
+<div class="why" data-k="a">Right. With γ = 0.1, a reward 2 steps away is multiplied by 0.01. The future barely registers.</div>
+<div class="why" data-k="b">That's γ close to 1.</div>
+<div class="why" data-k="c">γ doesn't make it random. It changes how much the future counts.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Wait, or take it now?</h2>
+<p>Here's a decision that discounting answers. With γ = 0.9, which is worth more today: a reward of <b>7 right now</b>, or a reward of <b>10 that arrives in 3 steps' time</b> (after rewards of 0, 0, 0)?</p>
+<p>“In 3 steps' time, after 0, 0, 0” means the rewards are 0, 0, 0, 10: the 10 is the 4th reward, so it's multiplied by γ³.</p>
+<div class="ask num">
+<p class="prompt">With γ = 0.9, what is the return of the rewards 0, 0, 0, 10?</p>
+<div class="fields">
+<label class="field">G = <input data-answer="7.29"></label>
+</div>
+<div class="hint">Only the last reward is non-zero. It's the 4th reward, so it gets γ³ = 0.729.</div>
+<div class="after">
+$$\begin{aligned} G &= 0 + 0.9\times0 + 0.81\times0 \\ &\quad + 0.729\times10 \\ &= 7.29 \end{aligned}$$
+<p>7.29 is slightly more than 7, so the agent should <b>wait</b>. With γ = 0.8 it would be 0.8³ × 10 = 0.512 × 10 = 5.12, which is less than 7, and it should take the 7 now. Same rewards, different γ, different decision.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: counting the powers</span>The first reward gets γ<sup>0</sup> = 1 (no discount), so the 4th reward gets γ<sup>3</sup>, not γ<sup>4</sup>. Write the multipliers 1, γ, γ², γ³ under the rewards before you start, and you won't slip.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The <b>return</b> \(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \gamma^3 r_4 + \dots\): each step further away is multiplied by γ once more.</li>
+<li>γ (gamma), the discount factor, is between 0 and 1. Near 0: short-sighted. Near 1: far-sighted.</li>
+<li>Discounting: future rewards are less certain, endless totals stay finite, and the agent is pushed to reach goals sooner.</li>
+<li>1, 1, 1, 10: G = 10.0 with γ = 0.9, but only 3.0 with γ = 0.5.</li>
+<li>The first reward is not discounted. The 4th gets γ³.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

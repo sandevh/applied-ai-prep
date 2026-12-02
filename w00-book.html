@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths toolkit · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w00.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="w00" data-mode="book"><main><div class="wrap prose">
+<div class="kicker">Start here · Maths toolkit · approx. 2–3 hours</div>
+<h1>The maths you need, from zero</h1>
+<p class="lead">This module uses a small amount of maths again and again: adding things up, powers, a few special functions, the idea of a slope, lists of numbers, and basic probability. None of it is hard, but if nobody has ever explained the symbols, the formulas in later chapters look like a foreign language. This chapter is that explanation. You don't need anything beyond primary-school arithmetic to start, and everything here is used somewhere in the exam.</p>
+
+<div class="box idea"><span class="t">How to use this chapter</span>Read it once before Week 2. You don't need to master it all on the first pass. Every later chapter has a <b>“Maths you'll use here”</b> box that links back to the exact section you need, so you can come back when a formula looks unfamiliar. Bring a calculator (the one on your phone is fine) and actually press the buttons in the worked examples.</div>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Read the symbols used in the module: subscripts, Greek letters, Σ, ∂, ≤, |x|.</li>
+<li>Work with powers, and see why search trees blow up (b<sup>d</sup>) and why discounting shrinks (γ<sup>k</sup>).</li>
+<li>Use e<sup>x</sup> and ln on a calculator, and compute sigmoid, softmax and cross-entropy by hand.</li>
+<li>Explain what a slope (derivative) is, find simple ones, and use the chain rule the way backpropagation does.</li>
+<li>Compute a dot product and a weighted sum, the core operation of perceptrons, convolution and attention.</li>
+<li>Use probability, expected value, mean, standard deviation and proportions with confidence.</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 1 · Reading the symbols</div>
+<h2 id="notation" data-short="Notation">Variables, subscripts and Greek letters</h2>
+<p>A <span class="term">variable</span> is just a name for a number we don't want to write out yet. If a weight might be 0.5 today and 0.7 after training, we call it w and write rules about w.</p>
+<p>When there are several of the same kind of thing, we number them with a small <span class="term">subscript</span>: x₁, x₂, x₃ are “the first input, the second input, the third input”. A general one is written xᵢ (“x sub i”), where i stands for “whichever number we're talking about”. So “add up xᵢ for i from 1 to 3” means x₁ + x₂ + x₃.</p>
+<p>A small raised number is different: it's a <b>power</b> (Part 2). x₂ is the second x; x² is x times x. Look carefully at the height.</p>
+<p>Mathematicians run out of English letters, so they borrow Greek ones. You only need these:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>What it means in this module</th></tr>
+<tr><td>α</td><td>alpha</td><td>learning rate (Week 7, Week 11); also the “best for MAX so far” value in alpha-beta (Week 3)</td></tr>
+<tr><td>β</td><td>beta</td><td>regression coefficients β₀, β₁ (Week 7); “best for MIN so far” in alpha-beta (Week 3)</td></tr>
+<tr><td>γ</td><td>gamma</td><td>discount factor in reinforcement learning (Week 11)</td></tr>
+<tr><td>ε</td><td>epsilon</td><td>a small probability of exploring (ε-greedy, Week 11)</td></tr>
+<tr><td>η</td><td>eta</td><td>learning rate in neural networks (Week 8), same job as α</td></tr>
+<tr><td>μ</td><td>mu</td><td>the mean (average) of some data (Week 7)</td></tr>
+<tr><td>σ</td><td>sigma (small)</td><td><b>two</b> meanings: the standard deviation (Week 7) <i>and</i> the sigmoid function (Week 8). Context tells you which.</td></tr>
+<tr><td>Σ</td><td>sigma (capital)</td><td>“add these all up” (next section)</td></tr>
+<tr><td>π</td><td>pi</td><td>a policy in reinforcement learning (Week 11), <i>not</i> 3.14159 in this module</td></tr>
+<tr><td>∂</td><td>“partial” or “del”</td><td>a partial derivative: a slope with respect to one variable (Part 3)</td></tr>
+</table></div>
+<p>A few more symbols:</p>
+<ul>
+<li><b>≤, ≥</b> mean “less than or equal to”, “greater than or equal to”. The difference from &lt; and &gt; matters: a perceptron that fires when z ≥ 5 fires for z = 5; one that fires when z &gt; 5 doesn't.</li>
+<li><b>|x|</b> is the <span class="term">absolute value</span>: the size of x ignoring its sign. |−3| = 3, |3| = 3. Used in MAE (Week 7).</li>
+<li><b>←</b> means “replace with”. w ← w + 0.1 means “the new w is the old w plus 0.1”. It's an instruction, not an equation.</li>
+<li><b>≈</b> means “approximately equal”.</li>
+<li><b>ŷ</b> (“y-hat”) is a <i>prediction</i> of y. The hat always means “estimated”. y is the true answer; ŷ is what the model said.</li>
+<li><b>x′</b> (“x-prime”) is just another, related x, usually “the next one” or “the new one”: s′ is the next state, a′ the next action.</li>
+</ul>
+
+<h2 id="arithmetic" data-short="Negatives & order">Negative numbers and order of operations</h2>
+<p>Most hand-calculation mistakes in this exam are not about AI at all. They're about signs and order. Two rules cover almost all of them.</p>
+<p><b>Rule 1, signs.</b> Subtracting a negative is adding: 5 − (−3) = 8. Multiplying two negatives gives a positive: (−2) × (−3) = 6. A negative times a positive is negative: (−2) × 3 = −6.</p>
+<p><b>Rule 2, order.</b> Brackets first, then powers, then × and ÷, then + and −. So 2 + 3 × 4 = 14 (not 20), and (2 + 3) × 4 = 20.</p>
+<details class="qa worked" open><summary>Worked: a perceptron update with negatives (Week 8)</summary><div>The rule is w ← w + η × (t − ŷ) × x. Say w = 0.2, η = 0.25, the target t = 0, the prediction ŷ = 1, and the input x = 1.
+<ol class="steps"><li>Bracket first: t − ŷ = 0 − 1 = <b>−1</b>.</li>
+<li>Multiply: 0.25 × (−1) × 1 = <b>−0.25</b>.</li>
+<li>Add to w: 0.2 + (−0.25) = 0.2 − 0.25 = <b>−0.05</b>.</li></ol>
+The weight went down, which makes sense: the perceptron said 1 when it should have said 0, so the input's influence is reduced.</div></details>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Compute (−0.5) × 4 + 3 × (−1) − (−2).</p>
+<details><summary></summary><div>(−0.5) × 4 = −2. 3 × (−1) = −3. So −2 + (−3) − (−2) = −2 − 3 + 2 = <b>−3</b>.</div></details></div></div>
+
+<h2 id="sigma" data-short="Σ (sum)">Σ: “add them all up”</h2>
+<p>Capital sigma, Σ, is shorthand for a long addition. It reads: “for every item, work out the thing written after Σ, then add all the results”.</p>
+<div class="formula">Σ xᵢ = x₁ + x₂ + … + xₙ<span class="cap">n is the number of items; when the range isn't written, it means “over all of them”</span></div>
+<p>The thing after Σ can be any recipe. Σ xᵢ² means “square each one, then add”. Σ (yᵢ − ŷᵢ)² means “for each example, take the error, square it, then add up all the squared errors”: that's the heart of mean squared error.</p>
+<details class="qa worked" open><summary>Worked: three Σ expressions on the same data</summary><div>Let x = 1, 2, 3 and y = 2, 4, 5.
+<ul><li>Σ xᵢ = 1 + 2 + 3 = <b>6</b>.</li>
+<li>Σ xᵢ² = 1 + 4 + 9 = <b>14</b>. Note this is <i>not</i> (Σ xᵢ)² = 36. Square-then-add is different from add-then-square.</li>
+<li>Σ xᵢ·yᵢ = 1·2 + 2·4 + 3·5 = 2 + 8 + 15 = <b>25</b>. Multiply matching pairs, then add.</li></ul></div></details>
+<p>A <b>mean</b> (average) is a Σ divided by how many there are: (1/n) Σ xᵢ. With x = 1, 2, 3 that's 6/3 = 2. Whenever you see (1/n) Σ, read “the average of”.</p>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>True values y = 3, 5, 4; predictions ŷ = 2, 5, 6. Compute (1/n) Σ |yᵢ − ŷᵢ| and (1/n) Σ (yᵢ − ŷᵢ)².</p>
+<details><summary></summary><div>Errors y − ŷ: 1, 0, −2. Absolute: 1, 0, 2 → sum 3 → mean <b>1</b> (this is MAE). Squared: 1, 0, 4 → sum 5 → mean <b>5/3 ≈ 1.667</b> (this is MSE). Squaring makes the big error count much more.</div></details></div></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Powers and special functions</div>
+<h2 id="powers" data-short="Powers & growth">Powers: explosive growth and steady shrinking</h2>
+<p>A <span class="term">power</span> means repeated multiplication. 2³ = 2 × 2 × 2 = 8. The small number (the <b>exponent</b>) says how many copies to multiply. Two facts to remember: anything to the power 0 is 1 (5⁰ = 1), and a power of a number between 0 and 1 gets <i>smaller</i> as the exponent grows (0.5² = 0.25).</p>
+<h3>Growth: why search trees explode (Week 2)</h3>
+<p>If every state has b possible next states (the <b>branching factor</b>), then after 1 step there are b states, after 2 steps b × b = b², and after d steps <b>b<sup>d</sup></b>. With b = 10: depth 3 gives 1,000 nodes, depth 6 gives 1,000,000, depth 9 gives 1,000,000,000. Adding just 3 to the depth multiplies the work by 1,000. That's why the time complexity O(b<sup>d</sup>) is so feared.</p>
+<p><b>O(…)</b> (“big O”) is shorthand for “grows roughly like…”. O(b<sup>d</sup>) means “the work grows like b to the power d”; O(bd) means “grows like b times d”, which is tiny by comparison (10 × 9 = 90 instead of a billion). It ignores small details and only describes the growth.</p>
+<p>The same thing happens with truth tables (Week 5): n true/false symbols have <b>2ⁿ</b> rows. 3 symbols → 8 rows; 20 symbols → over a million.</p>
+<h3>Shrinking: why future rewards are discounted (Week 11)</h3>
+<p>With a discount factor γ = 0.9, a reward k steps in the future is multiplied by γ<sup>k</sup>: 0.9, 0.81, 0.729, 0.6561, … Each step away, it's worth 10% less again. A reward of 10 three steps away is worth 10 × 0.9³ = 10 × 0.729 = 7.29 today.</p>
+<div class="box trap"><span class="t">Common slip</span>γ³ is 0.9 × 0.9 × 0.9 = 0.729, <b>not</b> 0.9 × 3 = 2.7. Powers multiply; they don't add.</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>(a) A tree has branching factor 3. How many nodes are at depth 4? (b) With γ = 0.5, what is a reward of 16 that arrives 3 steps from now worth today?</p>
+<details><summary></summary><div>(a) 3⁴ = 3 × 3 × 3 × 3 = <b>81</b>. (b) 0.5³ = 0.125, and 16 × 0.125 = <b>2</b>.</div></details></div></div>
+
+<h2 id="functions" data-short="Functions & lines">Functions, straight lines, max and argmax</h2>
+<p>A <span class="term">function</span> is a machine: a number goes in, a number comes out. f(x) = 2x + 1 means “double it and add 1”, so f(3) = 7. In AI, a model <i>is</i> a function: features go in, a prediction comes out.</p>
+<h3>The straight line (Week 7)</h3>
+<div class="formula">y = β₀ + β₁·x<span class="cap">β₀ is the intercept (the value of y when x = 0) · β₁ is the slope (how much y goes up when x goes up by 1)</span></div>
+<p>If β₀ = 1 and β₁ = 2, then at x = 0, y = 1; at x = 1, y = 3; at x = 2, y = 5. Each step of 1 in x adds 2 to y. That “2” is the <b>slope</b>, the most important idea in Part 3. School books often write this as y = mx + c; it's the same thing with different letters.</p>
+<h3>Functions used in neural networks (Week 8)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Name</th><th>Rule</th><th>Examples</th></tr>
+<tr><td>Step</td><td>1 if z ≥ threshold, otherwise 0</td><td>threshold 0: step(0.3) = 1, step(−2) = 0</td></tr>
+<tr><td>ReLU</td><td>max(0, z): negative becomes 0, positive passes unchanged</td><td>ReLU(3) = 3, ReLU(−3) = 0</td></tr>
+<tr><td>Sigmoid σ</td><td>1 / (1 + e<sup>−z</sup>), squashes any number into (0, 1)</td><td>σ(0) = 0.5, σ(2) ≈ 0.881, σ(−2) ≈ 0.119</td></tr>
+</table></div>
+<figure class="fig" aria-label="activation function graphs"><svg viewBox="0 0 570 180" style="max-width:570px;font-family:var(--font)" role="img"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="20" width="170" height="130" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="95.0" y="14" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">step</text><line x1="18" y1="120.2" x2="172" y2="120.2" stroke="var(--line2)"/><line x1="95.0" y1="26" x2="95.0" y2="144" stroke="var(--line2)"/><polyline points="20.0,120.2 20.9,120.2 21.9,120.2 22.8,120.2 23.8,120.2 24.7,120.2 25.6,120.2 26.6,120.2 27.5,120.2 28.4,120.2 29.4,120.2 30.3,120.2 31.2,120.2 32.2,120.2 33.1,120.2 34.1,120.2 35.0,120.2 35.9,120.2 36.9,120.2 37.8,120.2 38.8,120.2 39.7,120.2 40.6,120.2 41.6,120.2 42.5,120.2 43.4,120.2 44.4,120.2 45.3,120.2 46.2,120.2 47.2,120.2 48.1,120.2 49.1,120.2 50.0,120.2 50.9,120.2 51.9,120.2 52.8,120.2 53.8,120.2 54.7,120.2 55.6,120.2 56.6,120.2 57.5,120.2 58.4,120.2 59.4,120.2 60.3,120.2 61.2,120.2 62.2,120.2 63.1,120.2 64.1,120.2 65.0,120.2 65.9,120.2 66.9,120.2 67.8,120.2 68.8,120.2 69.7,120.2 70.6,120.2 71.6,120.2 72.5,120.2 73.4,120.2 74.4,120.2 75.3,120.2 76.2,120.2 77.2,120.2 78.1,120.2 79.1,120.2 80.0,120.2 80.9,120.2 81.9,120.2 82.8,120.2 83.8,120.2 84.7,120.2 85.6,120.2 86.6,120.2 87.5,120.2 88.4,120.2 89.4,120.2 90.3,120.2 91.2,120.2 92.2,120.2 93.1,120.2 94.1,120.2 95.0,47.8 95.9,47.8 96.9,47.8 97.8,47.8 98.8,47.8 99.7,47.8 100.6,47.8 101.6,47.8 102.5,47.8 103.4,47.8 104.4,47.8 105.3,47.8 106.2,47.8 107.2,47.8 108.1,47.8 109.1,47.8 110.0,47.8 110.9,47.8 111.9,47.8 112.8,47.8 113.8,47.8 114.7,47.8 115.6,47.8 116.6,47.8 117.5,47.8 118.4,47.8 119.4,47.8 120.3,47.8 121.2,47.8 122.2,47.8 123.1,47.8 124.1,47.8 125.0,47.8 125.9,47.8 126.9,47.8 127.8,47.8 128.8,47.8 129.7,47.8 130.6,47.8 131.6,47.8 132.5,47.8 133.4,47.8 134.4,47.8 135.3,47.8 136.2,47.8 137.2,47.8 138.1,47.8 139.1,47.8 140.0,47.8 140.9,47.8 141.9,47.8 142.8,47.8 143.8,47.8 144.7,47.8 145.6,47.8 146.6,47.8 147.5,47.8 148.4,47.8 149.4,47.8 150.3,47.8 151.2,47.8 152.2,47.8 153.1,47.8 154.1,47.8 155.0,47.8 155.9,47.8 156.9,47.8 157.8,47.8 158.8,47.8 159.7,47.8 160.6,47.8 161.6,47.8 162.5,47.8 163.4,47.8 164.4,47.8 165.3,47.8 166.2,47.8 167.2,47.8 168.1,47.8 169.1,47.8 170.0,47.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><text x="95.0" y="170" font-size="11.5" fill="var(--muted)" text-anchor="middle">jumps from 0 to 1 at 0</text><rect x="200" y="20" width="170" height="130" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="285.0" y="14" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">ReLU</text><line x1="208" y1="127.5" x2="362" y2="127.5" stroke="var(--line2)"/><line x1="285.0" y1="26" x2="285.0" y2="144" stroke="var(--line2)"/><polyline points="210.0,127.5 210.9,127.5 211.9,127.5 212.8,127.5 213.8,127.5 214.7,127.5 215.6,127.5 216.6,127.5 217.5,127.5 218.4,127.5 219.4,127.5 220.3,127.5 221.2,127.5 222.2,127.5 223.1,127.5 224.1,127.5 225.0,127.5 225.9,127.5 226.9,127.5 227.8,127.5 228.8,127.5 229.7,127.5 230.6,127.5 231.6,127.5 232.5,127.5 233.4,127.5 234.4,127.5 235.3,127.5 236.2,127.5 237.2,127.5 238.1,127.5 239.1,127.5 240.0,127.5 240.9,127.5 241.9,127.5 242.8,127.5 243.8,127.5 244.7,127.5 245.6,127.5 246.6,127.5 247.5,127.5 248.4,127.5 249.4,127.5 250.3,127.5 251.2,127.5 252.2,127.5 253.1,127.5 254.1,127.5 255.0,127.5 255.9,127.5 256.9,127.5 257.8,127.5 258.8,127.5 259.7,127.5 260.6,127.5 261.6,127.5 262.5,127.5 263.4,127.5 264.4,127.5 265.3,127.5 266.2,127.5 267.2,127.5 268.1,127.5 269.1,127.5 270.0,127.5 270.9,127.5 271.9,127.5 272.8,127.5 273.8,127.5 274.7,127.5 275.6,127.5 276.6,127.5 277.5,127.5 278.4,127.5 279.4,127.5 280.3,127.5 281.2,127.5 282.2,127.5 283.1,127.5 284.1,127.5 285.0,127.5 285.9,126.3 286.9,125.1 287.8,123.9 288.8,122.7 289.7,121.5 290.6,120.3 291.6,119.0 292.5,117.8 293.4,116.6 294.4,115.4 295.3,114.2 296.2,113.0 297.2,111.8 298.1,110.6 299.1,109.4 300.0,108.2 300.9,107.0 301.9,105.8 302.8,104.5 303.8,103.3 304.7,102.1 305.6,100.9 306.6,99.7 307.5,98.5 308.4,97.3 309.4,96.1 310.3,94.9 311.2,93.7 312.2,92.5 313.1,91.3 314.1,90.0 315.0,88.8 315.9,87.6 316.9,86.4 317.8,85.2 318.8,84.0 319.7,82.8 320.6,81.6 321.6,80.4 322.5,79.2 323.4,78.0 324.4,76.8 325.3,75.5 326.2,74.3 327.2,73.1 328.1,71.9 329.1,70.7 330.0,69.5 330.9,68.3 331.9,67.1 332.8,65.9 333.8,64.7 334.7,63.5 335.6,62.2 336.6,61.0 337.5,59.8 338.4,58.6 339.4,57.4 340.3,56.2 341.2,55.0 342.2,53.8 343.1,52.6 344.1,51.4 345.0,50.2 345.9,49.0 346.9,47.8 347.8,46.5 348.8,45.3 349.7,44.1 350.6,42.9 351.6,41.7 352.5,40.5 353.4,39.3 354.4,38.1 355.3,36.9 356.2,35.7 357.2,34.5 358.1,33.3 359.1,32.0 360.0,30.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><text x="285.0" y="170" font-size="11.5" fill="var(--muted)" text-anchor="middle">0 for negatives, else z</text><rect x="390" y="20" width="170" height="130" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="475.0" y="14" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">sigmoid σ</text><line x1="398" y1="128.6" x2="552" y2="128.6" stroke="var(--line2)"/><line x1="475.0" y1="26" x2="475.0" y2="144" stroke="var(--line2)"/><polyline points="400.0,127.0 400.9,126.9 401.9,126.8 402.8,126.8 403.8,126.7 404.7,126.6 405.6,126.5 406.6,126.4 407.5,126.2 408.4,126.1 409.4,126.0 410.3,125.9 411.2,125.7 412.2,125.6 413.1,125.4 414.1,125.3 415.0,125.1 415.9,124.9 416.9,124.8 417.8,124.6 418.8,124.4 419.7,124.2 420.6,124.0 421.6,123.7 422.5,123.5 423.4,123.3 424.4,123.0 425.3,122.7 426.2,122.4 427.2,122.2 428.1,121.8 429.1,121.5 430.0,121.2 430.9,120.8 431.9,120.5 432.8,120.1 433.8,119.7 434.7,119.3 435.6,118.9 436.6,118.4 437.5,118.0 438.4,117.5 439.4,117.0 440.3,116.5 441.2,116.0 442.2,115.4 443.1,114.8 444.1,114.2 445.0,113.6 445.9,113.0 446.9,112.3 447.8,111.7 448.8,111.0 449.7,110.2 450.6,109.5 451.6,108.7 452.5,108.0 453.4,107.2 454.4,106.3 455.3,105.5 456.2,104.6 457.2,103.7 458.1,102.8 459.1,101.9 460.0,101.0 460.9,100.0 461.9,99.0 462.8,98.0 463.8,97.0 464.7,96.0 465.6,94.9 466.6,93.9 467.5,92.8 468.4,91.7 469.4,90.6 470.3,89.5 471.2,88.4 472.2,87.3 473.1,86.2 474.1,85.1 475.0,84.0 475.9,82.9 476.9,81.8 477.8,80.7 478.8,79.6 479.7,78.5 480.6,77.4 481.6,76.3 482.5,75.2 483.4,74.1 484.4,73.1 485.3,72.0 486.2,71.0 487.2,70.0 488.1,69.0 489.1,68.0 490.0,67.0 490.9,66.1 491.9,65.2 492.8,64.3 493.8,63.4 494.7,62.5 495.6,61.7 496.6,60.8 497.5,60.0 498.4,59.3 499.4,58.5 500.3,57.8 501.2,57.0 502.2,56.3 503.1,55.7 504.1,55.0 505.0,54.4 505.9,53.8 506.9,53.2 507.8,52.6 508.8,52.0 509.7,51.5 510.6,51.0 511.6,50.5 512.5,50.0 513.4,49.6 514.4,49.1 515.3,48.7 516.2,48.3 517.2,47.9 518.1,47.5 519.1,47.2 520.0,46.8 520.9,46.5 521.9,46.2 522.8,45.8 523.8,45.6 524.7,45.3 525.6,45.0 526.6,44.7 527.5,44.5 528.4,44.3 529.4,44.0 530.3,43.8 531.2,43.6 532.2,43.4 533.1,43.2 534.1,43.1 535.0,42.9 535.9,42.7 536.9,42.6 537.8,42.4 538.8,42.3 539.7,42.1 540.6,42.0 541.6,41.9 542.5,41.8 543.4,41.6 544.4,41.5 545.3,41.4 546.2,41.3 547.2,41.2 548.1,41.2 549.1,41.1 550.0,41.0" fill="none" stroke="var(--accent)" stroke-width="2.4"/><text x="475.0" y="170" font-size="11.5" fill="var(--muted)" text-anchor="middle">smooth squash into (0, 1)</text></svg><figcaption>z runs from −4 to 4 in each panel. All three are “activation functions” in Week 8.</figcaption></figure>
+
+<p><b>max</b> gives the biggest value in a list: max(3, 7, 5) = 7. <b>argmax</b> gives <i>which one</i> was biggest: of the options (A: 3, B: 7, C: 5), argmax is B. Minimax, max pooling, Q-learning (max Q) and “pick the class with the highest probability” are all max or argmax.</p>
+
+<h2 id="exp-log" data-short="e and ln">The number e, e<sup>x</sup> and ln</h2>
+<p><b>e</b> is a special number, about <b>2.718</b>, like π is about 3.14. You never need to know why it's special for this module; you just need to press the right buttons. On a calculator, e<sup>x</sup> is usually a second function on the <kbd>ln</kbd> key. On a phone calculator, turn it sideways to see it.</p>
+<div class="tbl-wrap"><table class="mono center">
+<tr><th>x</th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><th>e<sup>x</sup></th><td>0.135</td><td>0.368</td><td>1</td><td>2.718</td><td>7.389</td><td>20.086</td></tr>
+</table></div>
+<p>Notice: e<sup>x</sup> is always positive, e⁰ = 1, and it grows very fast. That “always positive” is exactly why softmax uses it.</p>
+<p><b>ln</b> (the natural logarithm) is the <b>undo button</b> for e<sup>x</sup>: ln(e<sup>x</sup>) = x. It answers “e to the power of what gives this number?” Key facts:</p>
+<ul>
+<li>ln(1) = 0 (because e⁰ = 1).</li>
+<li>ln of a number between 0 and 1 is <b>negative</b>, and it plunges towards −∞ as the number gets close to 0: ln(0.5) ≈ −0.693, ln(0.1) ≈ −2.303, ln(0.01) ≈ −4.605.</li>
+<li>ln of 0 or a negative number doesn't exist (calculator error).</li>
+</ul>
+<p><b>log₂</b> (log base 2) is the same idea with 2 instead of e: log₂(8) = 3 because 2³ = 8. It counts “how many halvings” or “how many bits”. If your calculator lacks it, use log₂(x) = ln(x) / ln(2).</p>
+
+<h3>Using them: sigmoid, softmax and cross-entropy (Week 8)</h3>
+<details class="qa worked" open><summary>Worked: sigmoid of z = 1</summary><div>σ(z) = 1 / (1 + e<sup>−z</sup>).
+<ol class="steps"><li>e<sup>−1</sup> ≈ 0.368.</li><li>1 + 0.368 = 1.368.</li><li>1 / 1.368 ≈ <b>0.731</b>.</li></ol>
+So a neuron with z = 1 outputs about 0.73: “73% confident it's a yes”.</div></details>
+<details class="qa worked" open><summary>Worked: softmax of the scores (1, 2, 3)</summary><div>Softmax turns any list of scores into probabilities that add up to 1: exponentiate each score, then divide each by the total.
+<ol class="steps"><li>Exponentiate: e¹ = 2.718, e² = 7.389, e³ = 20.086.</li>
+<li>Total: 2.718 + 7.389 + 20.086 = 30.193.</li>
+<li>Divide: 2.718/30.193 = <b>0.090</b>, 7.389/30.193 = <b>0.245</b>, 20.086/30.193 = <b>0.665</b>. They add to 1.</li></ol>
+The biggest score gets the biggest probability, but the others aren't zero. A difference of 1 in score means a factor of e ≈ 2.7 in probability.</div></details>
+<details class="qa worked" open><summary>Worked: cross-entropy loss</summary><div>Cross-entropy loss = −ln(probability the model gave to the correct answer).
+<ul><li>Model says the correct class has probability 0.9: loss = −ln(0.9) ≈ <b>0.105</b>. Small: good.</li>
+<li>Probability 0.5: loss = −ln(0.5) ≈ <b>0.693</b>.</li>
+<li>Probability 0.01: loss = −ln(0.01) ≈ <b>4.605</b>. Huge: confidently wrong is punished heavily.</li></ul>
+The minus sign is there only because ln of a probability is negative; it turns the loss into a positive number.</div></details>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>(a) σ(−1)? (b) Softmax of (0, 0)? (c) Cross-entropy loss when the correct class got probability 0.25?</p>
+<details><summary></summary><div>(a) e<sup>1</sup> = 2.718, so 1/(1 + 2.718) = 1/3.718 ≈ <b>0.269</b>. (Notice 0.731 + 0.269 = 1: σ(−z) = 1 − σ(z).) (b) e⁰ = 1 for both, total 2, so <b>(0.5, 0.5)</b>: equal scores, equal probabilities. (c) −ln(0.25) ≈ <b>1.386</b>.</div></details></div></div>
+<div class="widget" id="fnwidget"><span class="wt">Function calculator</span><p class="small muted" style="margin:.2em 0">Type a number to see the functions this module uses. Use it to check your hand calculations.</p></div>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Slopes: the idea behind all of learning</div>
+<h2 id="slope" data-short="Slope / derivative">What a slope (derivative) is</h2>
+<p>Every learning algorithm in Weeks 7–9 works the same way: measure how wrong the model is (the <b>loss</b>), then nudge each number in the model in whichever direction makes the loss smaller. To know which direction, you need the <span class="term">slope</span>: “if I increase this number a tiny bit, does the loss go up or down, and how fast?”</p>
+<div class="analogy">You're standing on a hillside in fog. You can't see the valley, but you can feel the ground under your feet. If it tilts down to your left, step left. The steeper the tilt, the further you are from flat ground. The tilt under your feet is the slope; the valley floor is where the loss is smallest.</div>
+<p>For a straight line the slope is the same everywhere (that's β₁). For a curve it changes from point to point, so we talk about the slope <i>at</i> a point, and call that the <span class="term">derivative</span>. You can always estimate it: nudge the input a little, see how much the output changes, divide.</p>
+<div class="formula">slope at x ≈ [ f(x + small step) − f(x) ] / small step<span class="cap">“change in output ÷ change in input”</span></div>
+<details class="qa worked" open><summary>Worked: the slope of f(x) = x² at x = 3</summary><div>f(3) = 9. Nudge to 3.01: f(3.01) = 9.0601. Change in output 0.0601, change in input 0.01. Slope ≈ 0.0601 / 0.01 = <b>6.01</b>, which is basically <b>6</b>.
+<br>At x = −3 the same method gives about −6: the curve goes <i>down</i> as you move right. At x = 0 it gives 0: the bottom of the bowl, where the ground is flat.</div></details>
+<figure class="fig" aria-label="gradient descent on a parabola"><svg viewBox="0 0 500 250" style="max-width:500px;font-family:var(--font)" role="img"><defs><marker id="m0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="40" y1="218.9" x2="460" y2="218.9" stroke="var(--line2)"/><polyline points="40.0,11.4 44.7,20.6 49.3,29.5 54.0,38.2 58.7,46.7 63.3,55.0 68.0,63.1 72.7,71.0 77.3,78.6 82.0,86.1 86.7,93.4 91.3,100.5 96.0,107.3 100.7,114.0 105.3,120.4 110.0,126.7 114.7,132.7 119.3,138.6 124.0,144.2 128.7,149.6 133.3,154.9 138.0,159.9 142.7,164.7 147.3,169.3 152.0,173.7 156.7,177.9 161.3,181.9 166.0,185.7 170.7,189.3 175.3,192.7 180.0,195.8 184.7,198.8 189.3,201.6 194.0,204.1 198.7,206.5 203.3,208.6 208.0,210.6 212.7,212.3 217.3,213.9 222.0,215.2 226.7,216.3 231.3,217.2 236.0,218.0 240.7,218.5 245.3,218.8 250.0,218.9 254.7,218.8 259.3,218.5 264.0,218.0 268.7,217.2 273.3,216.3 278.0,215.2 282.7,213.9 287.3,212.3 292.0,210.6 296.7,208.6 301.3,206.5 306.0,204.1 310.7,201.6 315.3,198.8 320.0,195.8 324.7,192.7 329.3,189.3 334.0,185.7 338.7,181.9 343.3,177.9 348.0,173.7 352.7,169.3 357.3,164.7 362.0,159.9 366.7,154.9 371.3,149.6 376.0,144.2 380.7,138.6 385.3,132.7 390.0,126.7 394.7,120.4 399.3,114.0 404.0,107.3 408.7,100.5 413.3,93.4 418.0,86.1 422.7,78.6 427.3,71.0 432.0,63.1 436.7,55.0 441.3,46.7 446.0,38.2 450.7,29.5 455.3,20.6 460.0,11.4" fill="none" stroke="var(--accent)" stroke-width="2.4"/><line x1="399.3" y1="120.5" x2="460.0" y2="14.0" stroke="var(--warn)" stroke-width="2"/><text x="455.33333333333337" y="19.121951219512194" font-size="12" fill="var(--warn)" text-anchor="end" font-weight="600">slope 8 at x = 4</text><circle cx="436.7" cy="55.0" r="5" fill="var(--ok)"/><text x="446.66666666666663" y="58.97560975609756" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 4</text><path d="M431.7,49.0 Q376.0,90.4 345.3,169.9" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="343.3" cy="177.9" r="5" fill="var(--ok)"/><text x="353.3333333333333" y="181.90243902439025" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 2</text><path d="M338.3,171.9 Q306.0,167.3 298.7,200.6" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="296.7" cy="208.6" r="5" fill="var(--ok)"/><path d="M291.7,202.6 Q271.0,186.5 275.3,208.3" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b)"/><circle cx="273.3" cy="216.3" r="5" fill="var(--ok)"/><text x="138.0" y="65.21951219512195" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">f(x) = x²</text><text x="250.0" y="236.8780487804878" font-size="11.5" fill="var(--muted)" text-anchor="middle">minimum (slope 0)</text><text x="128.66666666666669" y="157.41463414634148" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">steps: x = 4 → 2 → 1 → 0.5</text></svg><figcaption>Gradient descent on x² with learning rate 0.25: x ← x − 0.25 × 2x. 4 → 2 → 1 → 0.5. Steps shrink automatically as the slope flattens.</figcaption></figure>
+
+<p>Three things to read off any slope:</p>
+<ul>
+<li><b>Positive slope</b>: increasing x increases the loss, so <b>decrease</b> x.</li>
+<li><b>Negative slope</b>: increasing x decreases the loss, so <b>increase</b> x.</li>
+<li><b>Zero slope</b>: flat, you're at the bottom (or a flat spot). Stop.</li>
+</ul>
+<p>That's precisely why gradient descent has a <b>minus</b> sign: <b>new x = x − (learning rate × slope)</b>. Move against the slope.</p>
+
+<h3>The few rules you need</h3>
+<p>You'll never be asked to derive a hard derivative in this module, but these rules explain where the course formulas come from:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Function</th><th>Slope (derivative)</th><th>Why it matters</th></tr>
+<tr><td>a constant, e.g. 5</td><td>0</td><td>constants don't change</td></tr>
+<tr><td>a·x</td><td>a</td><td>a straight line's slope is its multiplier</td></tr>
+<tr><td>x²</td><td>2x</td><td>squared error; matches the worked example (2 × 3 = 6)</td></tr>
+<tr><td>(something)²</td><td>2 × (something) × (slope of the something)</td><td>this is the chain rule (below) applied to squared error</td></tr>
+<tr><td>ReLU(z)</td><td>0 if z &lt; 0, 1 if z &gt; 0</td><td>backprop through ReLU: either blocks or passes the signal</td></tr>
+<tr><td>σ(z)</td><td>σ(z) × (1 − σ(z))</td><td>backprop through sigmoid; at most 0.25 (at z = 0)</td></tr>
+</table></div>
+
+<h2 id="partial" data-short="Partial derivatives">Partial derivatives and the gradient</h2>
+<p>A real loss depends on many numbers at once (β₀ and β₁; or thousands of weights). A <span class="term">partial derivative</span>, written <b>∂J/∂w</b>, is the slope with respect to <b>one</b> of them while all the others are frozen. Read ∂J/∂w aloud as “how much the loss J changes when I nudge w”.</p>
+<div class="analogy">Your exam mark depends on hours of sleep and hours of study. The partial derivative with respect to study is “if I study one more hour but sleep exactly the same, how much does my mark change?”</div>
+<p>The list of all the partial derivatives is called the <span class="term">gradient</span>. Gradient descent updates every number at once, each using its own partial derivative.</p>
+<details class="qa worked" open><summary>Where the Week 7 gradient formula comes from</summary><div>The loss for a straight line is MSE: J = (1/n) Σ (ŷᵢ − yᵢ)², with ŷᵢ = β₀ + β₁xᵢ.
+<ol class="steps"><li>Each term is (something)², so its slope is 2 × (something) × (slope of the something).</li>
+<li>The “something” is ŷᵢ − yᵢ = β₀ + β₁xᵢ − yᵢ. Its slope with respect to β₁ (freezing β₀) is xᵢ, because β₁ is multiplied by xᵢ. Its slope with respect to β₀ is 1.</li>
+<li>So ∂J/∂β₁ = (1/n) Σ 2(ŷᵢ − yᵢ)·xᵢ = <b>(2/n) Σ (ŷᵢ − yᵢ)·xᵢ</b>, and ∂J/∂β₀ = <b>(2/n) Σ (ŷᵢ − yᵢ)</b>.</li></ol>
+These are exactly the formulas in the Week 7 chapter. You won't be asked to derive them, but now they're not magic.</div></details>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Data: one point x = 2, y = 5. Current line β₀ = 0, β₁ = 1, learning rate 0.1. Compute ŷ, the two partial derivatives (n = 1), and the new β₀ and β₁.</p>
+<details><summary></summary><div>ŷ = 0 + 1 × 2 = 2. Error ŷ − y = −3. ∂J/∂β₀ = 2 × (−3) = −6. ∂J/∂β₁ = 2 × (−3) × 2 = −12. New β₀ = 0 − 0.1 × (−6) = <b>0.6</b>. New β₁ = 1 − 0.1 × (−12) = <b>2.2</b>. Both went up, because the line was predicting too low. New prediction: 0.6 + 2.2 × 2 = 5.0, which is spot on.</div></details></div></div>
+
+<h2 id="chain" data-short="Chain rule">The chain rule: how backpropagation works</h2>
+<p>In a neural network, a weight doesn't affect the loss directly. It affects a neuron's sum z, which affects its output a, which affects the next layer, which affects the loss. A chain of effects. The <span class="term">chain rule</span> says: <b>to get the overall rate of change, multiply the rates along the chain</b>.</p>
+<div class="analogy">Gears: if turning gear A once turns gear B 3 times, and turning B once turns C 2 times, then turning A once turns C 3 × 2 = 6 times. Rates along a chain multiply.</div>
+<div class="formula">∂L/∂w = ∂L/∂a × ∂a/∂z × ∂z/∂w<span class="cap">how the loss changes with the output × how the output changes with the sum × how the sum changes with the weight</span></div>
+<figure class="fig" aria-label="chain rule diagram"><svg viewBox="0 0 560 182" style="max-width:560px;font-family:var(--font)" role="img"><defs><marker id="m0c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="40" width="120" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="70" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">w = 0.5</text><text x="70" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">weight</text><rect x="150" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">z = w·x + b</text><text x="210" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.5</text><rect x="290" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="350" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">a = σ(z)</text><text x="350" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.6225</text><rect x="430" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="490" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">L = (a − t)²</text><text x="490" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.143</text><line x1="132" y1="64" x2="148" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="140" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂z/∂w = x = 1</text><line x1="272" y1="64" x2="288" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="280" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂a/∂z = 0.235</text><line x1="412" y1="64" x2="428" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="420" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂L/∂a = −0.755</text><path d="M490,92 C490,130 70,130 70,94" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#m0c)"/><text x="280" y="146" font-size="12" fill="var(--warn)" text-anchor="middle">backprop: multiply the rates on the way back</text><text x="280" y="170" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600">∂L/∂w = −0.755 × 0.235 × 1 ≈ −0.177</text></svg><figcaption>The chain for the worked example below: forward along the arrows, then multiply the local slopes backwards.</figcaption></figure>
+
+<details class="qa worked" open><summary>Worked: one neuron, sigmoid, squared error</summary><div>A neuron with input x = 1, weight w = 0.5, bias b = 0. Target t = 1. Loss L = (a − t)².
+<ol class="steps"><li><b>Forward.</b> z = w·x + b = 0.5. a = σ(0.5) ≈ 0.622. L = (0.622 − 1)² ≈ 0.143.</li>
+<li><b>∂L/∂a</b> = 2(a − t) = 2 × (0.6225 − 1) = 2 × (−0.3775) = −0.755.</li>
+<li><b>∂a/∂z</b> = σ(z)(1 − σ(z)) = 0.6225 × 0.3775 ≈ 0.235.</li>
+<li><b>∂z/∂w</b> = x = 1 (z = w·x + b, and w is multiplied by x).</li>
+<li><b>Multiply:</b> ∂L/∂w = −0.755 × 0.235 × 1 ≈ <b>−0.177</b>.</li>
+<li><b>Update</b> with η = 0.5: w ← 0.5 − 0.5 × (−0.177) = <b>0.589</b>. The weight went up, pushing the output towards the target 1.</li></ol>
+Backpropagation is just this, done for every weight, reusing the shared parts of the chain so it's fast.</div></details>
+<div class="box idea"><span class="t">Why “vanishing gradients” happen</span>The sigmoid's slope is at most 0.25. In a deep network the chain multiplies one such factor per layer: 0.25 × 0.25 × 0.25 × … shrinks towards zero, so early layers barely learn. ReLU's slope is exactly 1 for positive inputs, so the product doesn't shrink. That's the main reason ReLU replaced sigmoid in hidden layers (Weeks 8 and 9).</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Lists and grids of numbers</div>
+<h2 id="vectors" data-short="Vectors & dot product">Vectors and the dot product</h2>
+<p>A <span class="term">vector</span> is just an ordered list of numbers, written in brackets: x = (2, 1, 0). A flower's features (sepal length, sepal width, …), a neuron's weights, and a word's embedding are all vectors.</p>
+<p>The <span class="term">dot product</span> of two vectors of the same length: <b>multiply matching entries, then add</b>.</p>
+<div class="formula">w · x = w₁x₁ + w₂x₂ + … + wₙxₙ = Σ wᵢxᵢ<span class="cap">the result is a single number</span></div>
+<details class="qa worked" open><summary>Worked: the weighted sum of a perceptron</summary><div>Weights w = (0.5, −1, 2), inputs x = (2, 1, 0), bias b = 0.3.<br>
+w · x = 0.5×2 + (−1)×1 + 2×0 = 1 − 1 + 0 = 0. Then z = w · x + b = 0 + 0.3 = <b>0.3</b>.<br>
+The third input contributed nothing because it was 0, however big its weight. A big negative weight makes an input argue <i>against</i> firing.</div></details>
+<p>The dot product appears all over the module:</p>
+<ul>
+<li><b>Perceptron and neurons</b> (Week 8): z = w · x + b.</li>
+<li><b>Convolution</b> (Week 9): at each position, multiply the filter by the patch of image under it, entry by entry, and add. That's a dot product of two small grids.</li>
+<li><b>Similarity and attention</b> (Week 10): vectors pointing in a similar direction have a large dot product, so it measures how related two words are.</li>
+</ul>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Filter (1, 0, −1) on a row of pixels (5, 5, 2). Then filter (1, 0, −1) on (3, 3, 3). What do the two results tell you?</p>
+<details><summary></summary><div>5 − 2 = <b>3</b>; 3 − 3 = <b>0</b>. The filter compares left and right. It responds where brightness changes (an edge) and gives 0 on a flat area. That's an edge detector.</div></details></div></div>
+
+<h2 id="grids" data-short="Grids & counting">Grids (matrices) and counting things</h2>
+<p>A <span class="term">matrix</span> is a grid of numbers with rows and columns. A greyscale image is a matrix of brightness values; a colour image is three of them stacked (red, green, blue), written height × width × 3. A confusion matrix (Week 7) is a grid of counts.</p>
+<p>Many exam questions are just careful counting with multiplication:</p>
+<ul>
+<li>A fully connected layer from 4 inputs to 5 neurons has 4 × 5 = 20 weights, plus 5 biases (one per neuron) = <b>25 parameters</b>.</li>
+<li>A 3 × 3 filter on a 3-channel image has 3 × 3 × 3 = 27 weights plus 1 bias = <b>28</b>. Sixteen such filters: 16 × 28 = <b>448</b>.</li>
+<li>Sliding a 3 × 3 filter across a 5 × 5 image one step at a time, it fits in 5 − 3 + 1 = <b>3</b> positions across and 3 down, so the output is 3 × 3.</li>
+</ul>
+<div class="box trap"><span class="t">Rows vs columns</span>When reading a grid, always check which way round it is. In a confusion matrix, are the <i>rows</i> the actual classes or the predicted ones? Swapping them swaps precision and recall. The question will say; read it twice.</div>
+
+<!-- ============================================================ -->
+<div class="part">Part 5 · Chance and data</div>
+<h2 id="probability" data-short="Probability">Probability and expected value</h2>
+<p>A <span class="term">probability</span> is a number from 0 (impossible) to 1 (certain). A fair coin lands heads with probability 0.5. Percentages are the same thing times 100: 0.2 = 20%.</p>
+<ul>
+<li><b>Not</b>: P(not A) = 1 − P(A). If it rains with probability 0.3, it stays dry with probability 0.7.</li>
+<li><b>Or</b> (for things that can't both happen): add. A die shows 1 or 2 with probability 1/6 + 1/6 = 1/3.</li>
+<li><b>And</b> (for independent things): multiply. Two coins both heads: 0.5 × 0.5 = 0.25.</li>
+<li>The probabilities of all possible outcomes add up to 1. Softmax outputs obey this.</li>
+</ul>
+<p>The <span class="term">expected value</span> is the long-run average result of something random: multiply each outcome by its probability and add.</p>
+<div class="formula">Expected value = Σ (probability × value)</div>
+<details class="qa worked" open><summary>Worked: a chance node in a dice game (Week 3)</summary><div>With probability 0.7 you end up in a position worth 6; with probability 0.3, one worth 0.<br>
+Expected value = 0.7 × 6 + 0.3 × 0 = <b>4.2</b>. If the other move is a guaranteed 4, the gamble (4.2) is slightly better on average. That's exactly how expectiminimax evaluates chance nodes.</div></details>
+<details class="qa worked" open><summary>Worked: ε-greedy (Week 11)</summary><div>With probability 0.9 the agent takes its best action; with probability 0.1 it picks one of 4 actions at random (the best one included).<br>
+P(best action) = 0.9 + 0.1 × ¼ = 0.9 + 0.025 = <b>0.925</b>. Two separate ways to end up at the same action, so add them.</div></details>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>A move leads to a win (+10) with probability 0.2, a draw (0) with probability 0.5, and a loss (−4) otherwise. What's its expected value?</p>
+<details><summary></summary><div>P(loss) = 1 − 0.2 − 0.5 = 0.3. Expected value = 0.2 × 10 + 0.5 × 0 + 0.3 × (−4) = 2 + 0 − 1.2 = <b>0.8</b>.</div></details></div></div>
+
+<h2 id="stats" data-short="Mean, spread, proportions">Mean, spread and proportions</h2>
+<p>The <b>mean</b> μ is the average: add up and divide by how many. The <b>median</b> is the middle value once sorted (half above, half below). The median ignores how extreme the extremes are; the mean doesn't. For 1, 2, 3, 4, 100 the mean is 22 but the median is 3.</p>
+<p>The <span class="term">standard deviation</span> σ measures how spread out the values are: roughly “the typical distance from the mean”. To compute it: find each value's distance from the mean, square those, average them (that average is the <b>variance</b>), and take the square root.</p>
+<details class="qa worked" open><summary>Worked: standard deviation of 2, 4, 4, 4, 5, 5, 7, 9</summary><div>Mean = 40/8 = 5. Distances from 5: −3, −1, −1, −1, 0, 0, 2, 4. Squared: 9, 1, 1, 1, 0, 0, 4, 16 → sum 32 → average 4 (the variance). Square root: σ = <b>2</b>.<br>
+Then the standardised value (Week 7) of 9 is z = (9 − 5) / 2 = <b>2</b>: “two standard deviations above average”.</div></details>
+<p><b>Percentiles and quartiles</b>: the 25th percentile (Q1) is the value a quarter of the data lies below; the 75th (Q3), three quarters. The gap Q3 − Q1 is the interquartile range (IQR), used to spot outliers in Week 7. In the exam you're usually given Q1 and Q3.</p>
+<p><b>Proportions</b> are “how many out of how many”. Most classifier metrics (Week 7) are just proportions; the skill is choosing the right “out of”:</p>
+<ul>
+<li>Accuracy = correct / <i>all</i>.</li>
+<li>Precision = true positives / everything the model <i>called</i> positive.</li>
+<li>Recall = true positives / everything that <i>really was</i> positive.</li>
+</ul>
+<p>Gini impurity (Week 7) is 1 − Σ p², where p is each class's proportion. A node with 3 cats and 1 dog has p = 0.75 and 0.25, so Gini = 1 − (0.5625 + 0.0625) = <b>0.375</b>. A pure node (all one class) has Gini = 1 − 1² = 0.</p>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>A spam filter flags 10 emails. 8 of them really are spam. Overall there were 16 spam emails. Precision and recall?</p>
+<details><summary></summary><div>True positives = 8. Precision = 8 / 10 (out of what it <i>flagged</i>) = <b>0.8</b>. Recall = 8 / 16 (out of what <i>really was</i> spam) = <b>0.5</b>. It's careful but misses half the spam.</div></details></div></div>
+
+<h2 id="logic-sets" data-short="True/false & sets">True/false values and sets</h2>
+<p>Week 5 builds a whole logic from three basic operations on true (T) and false (F). Here they are in plain English, so the symbols won't scare you later:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Symbol</th><th>Name</th><th>True when…</th></tr>
+<tr><td>¬A</td><td>NOT</td><td>A is false</td></tr>
+<tr><td>A ∧ B</td><td>AND</td><td>both are true</td></tr>
+<tr><td>A ∨ B</td><td>OR</td><td>at least one is true (including both)</td></tr>
+</table></div>
+<p>A <span class="term">set</span> is a collection of distinct things, written in curly brackets: {red, green, blue}. x ∈ S means “x is in S”. You'll meet sets of states, sets of actions, and the set of tokens in a vocabulary.</p>
+
+<h2 id="exam-skills" data-short="Calculator habits">Calculator habits for the exam</h2>
+<ul>
+<li><b>Keep 3–4 decimal places in the middle</b>, and round only at the end. Rounding 0.6225 to 0.6 too early can change the final answer's second decimal.</li>
+<li><b>Estimate first.</b> If a probability comes out above 1, or a Gini impurity is negative, something's wrong.</li>
+<li><b>Write each step on paper.</b> Most lost marks are sign slips (Rule 1) and order slips (Rule 2), not misunderstanding.</li>
+<li><b>Answer the question asked.</b> “What is y?” after an activation function is not the same as “what is z?” before it.</li>
+</ul>
+
+<h2 id="summary" data-short="Summary">Summary</h2>
+<ul>
+<li>Subscripts number things (x₂); superscripts are powers (x²). ŷ is a prediction; ← means “replace with”.</li>
+<li>Σ means “do this to each item, then add”. (1/n) Σ means “the average of”.</li>
+<li>b<sup>d</sup> explodes (search); γ<sup>k</sup> shrinks (discounting).</li>
+<li>e ≈ 2.718; e<sup>x</sup> is always positive; ln undoes it, ln(1) = 0, ln of a probability is negative.</li>
+<li>Slope (derivative) = how fast the output changes as you nudge the input. Gradient descent steps against the slope: x ← x − η × slope.</li>
+<li>∂J/∂w = the slope with respect to one variable, others frozen. Chain rule: multiply the rates along the chain.</li>
+<li>Dot product: multiply matching entries and add. It's the core of neurons, convolution and attention.</li>
+<li>Expected value = Σ probability × value. Precision, recall and Gini are proportions.</li>
+</ul>
+
+<h2 id="quiz" class="nodone" data-short="Practice questions">Practice questions: maths toolkit</h2>
+<p class="small muted">Work each one on paper with a calculator, then press <b>Show answer</b>. If you get several wrong in one area, reread that section before starting Week 2.</p>
+<div class="quiz" data-week="0" data-mode="open"></div>
+</div></main>
+<script>
+document.addEventListener("prep-ready",()=>{
+  const root=document.getElementById("fnwidget");
+  const xI=h("input",{type:"number",step:"any",value:1,style:"width:100px"});
+  const out=h("div");
+  root.append(h("div",{class:"row"},"x = ",xI),out);
+  const f=v=>{ if(!isFinite(v)) return "undefined"; const r=Math.round(v*10000)/10000; return String(r); };
+  function draw(){
+    const x=parseFloat(xI.value); if(isNaN(x)){ out.innerHTML=""; return; }
+    const sg=1/(1+Math.exp(-x));
+    const rows=[["e<sup>x</sup>",f(Math.exp(x))],["ln(x)",x>0?f(Math.log(x)):"undefined (x must be &gt; 0)"],["log₂(x)",x>0?f(Math.log2(x)):"undefined (x must be &gt; 0)"],
+      ["−ln(x) (cross-entropy if x is a probability)",x>0?f(-Math.log(x)):"undefined"],["σ(x) = 1/(1+e<sup>−x</sup>)",f(sg)],["slope of σ at x = σ(1−σ)",f(sg*(1-sg))],["ReLU(x)",f(Math.max(0,x))],["x²",f(x*x)]];
+    out.innerHTML=`<div class="tbl-wrap"><table class="mono">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table></div>`;
+  }
+  xI.addEventListener("input",draw); draw();
+});
+</script>
+</body></html>

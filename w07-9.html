@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 9 Finding groups with k-means · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-9"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 9 of 11 · about 15 minutes</div>
+<h1>Finding groups with k-means</h1>
+</div>
+
+<article class="lesson" data-next="w07-10.html" data-next-title="Reading a confusion matrix">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Someone deletes the species column from the Iris data. All that's left is 150 rows of measurements. Nobody tells the computer there are three species, or which flower is which. Can it still discover that the flowers fall into natural groups?</p>
+<p>This is <b>unsupervised learning</b> (Lesson 1): no labels, so the algorithm has to find structure on its own. It comes in three main kinds:</p>
+<ul>
+<li><b>Clustering</b>: put similar items into groups. Example: grouping shoppers by what they buy. Methods: k-means (this lesson), hierarchical clustering, DBSCAN.</li>
+<li><b>Dimension reduction</b>: squeeze many columns into a few while keeping most of the information, often so the data can be plotted. Methods: PCA, t-SNE.</li>
+<li><b>Anomaly detection</b>: spot the odd one out, like a fraudulent payment or a faulty sensor reading.</li>
+</ul>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">You want to split the flowers into 3 groups. Imagine you have to describe each group by a single “typical flower”. What would make a good typical flower for a group?</p>
+<div class="opts">
+<button class="opt" data-k="a">The average of all the flowers in that group</button>
+<button class="opt" data-k="b">The biggest flower in the group</button>
+<button class="opt" data-k="c">The first flower in the list</button>
+</div>
+<div class="why" data-k="a">Yes. The average position sits right in the middle of the group. That's exactly what k-means uses, and it's called a <b>centroid</b>.</div>
+<div class="why" data-k="b">The biggest flower sits at the edge of the group, not the middle.</div>
+<div class="why" data-k="c">List order is arbitrary. It says nothing about the group.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The k-means algorithm</h2>
+<p>A <span class="term">centroid</span> is the centre of a cluster: the average position of its points. k-means looks for K clusters, each represented by its centroid. It works by alternating two simple moves:</p>
+<ol>
+<li><b>Choose K</b>, the number of clusters you want (e.g. 3).</li>
+<li><b>Initialise</b>: place K centroids somewhere, often on K randomly chosen data points.</li>
+<li><b>Assign</b>: every point joins the cluster of its <b>nearest</b> centroid, measured by Euclidean distance (Lesson 8).</li>
+<li><b>Update</b>: move each centroid to the <b>mean</b> of the points now assigned to it.</li>
+</ol>
+<p>Repeat steps 3 and 4 until the assignments stop changing. Then the algorithm has <span class="term">converged</span>.</p>
+<p>Why does this work? Each move can only make things tighter. Assigning each point to its nearest centroid shortens distances. Moving each centroid to the middle of its points shortens them again. So the clusters keep tightening until nothing more can change.</p>
+<div class="analogy"><b>Picture it:</b> three ice-cream vans arrive at a beach at random spots. Each sunbather walks to the nearest van (assign). Each van then drives to the middle of its crowd (update). Some sunbathers now find a different van is nearer and switch. Repeat, and the vans settle in the middle of three natural crowds.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which is the correct order of the k-means loop, after choosing K and placing the first centroids?</p>
+<div class="opts">
+<button class="opt" data-k="a">Move each centroid to the mean, then pick a new K</button>
+<button class="opt" data-k="b">Assign each point to its nearest centroid, then move each centroid to the mean of its points; repeat until nothing changes</button>
+<button class="opt" data-k="c">Split on the feature with the lowest Gini</button>
+</div>
+<div class="why" data-k="a">K stays fixed throughout. And you can't compute a mean before you know which points belong to the cluster.</div>
+<div class="why" data-k="b">Yes: assign, update, repeat, until the assignments stop changing.</div>
+<div class="why" data-k="c">That's how a decision tree chooses questions (Lesson 6).</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>k-means by hand, on a number line</h2>
+<p>Six points on a line: 1, 2, 3, 8, 9, 10. K = 2. Start the centroids at 1 and 2.</p>
+<p><b>Round 1, assign.</b> For each point, which centroid is nearer? Point 1 is nearest centroid 1. Point 2 sits exactly on centroid 2. Points 3, 8, 9 and 10 are all nearer 2 than 1. Clusters: {1} and {2, 3, 8, 9, 10}.</p>
+<p><b>Round 1, update.</b> Move each centroid to the mean of its cluster:</p>
+$$\begin{aligned} c_1 &= 1 \\ c_2 &= \frac{2+3+8+9+10}{5} = \frac{32}{5} = 6.4 \end{aligned}$$
+<p><b>Round 2, assign.</b> Now the centroids are 1 and 6.4. Is 3 nearer 1 (distance 2) or 6.4 (distance 3.4)? Nearer 1. So 1, 2, 3 go to centroid 1, and 8, 9, 10 to centroid 2.</p>
+<p><b>Round 2, update.</b></p>
+$$\begin{aligned} c_1 &= \frac{1+2+3}{3} = 2 \\ c_2 &= \frac{8+9+10}{3} = 9 \end{aligned}$$
+<p><b>Round 3, assign.</b> With centroids 2 and 9, 1, 2, 3 stay with 2 and 8, 9, 10 stay with 9. <b>Nothing changed</b>, so it has converged. Final centroids: <b>2 and 9</b>.</p>
+<p>Notice the bad start (two centroids next to each other) didn't matter here. The algorithm walked its way to the two obvious groups.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: run it to the end</h2>
+<div class="ask num">
+<p class="prompt">Points 2, 4, 10, 12, 14. K = 2, starting centroids 2 and 4. Run k-means until it converges. Where do the two centroids end up?</p>
+<div class="fields">
+<label class="field">c₁ = <input data-answer="3"></label>
+<label class="field">c₂ = <input data-answer="12"></label>
+</div>
+<div class="hint">Round 1: only the point 2 is nearer centroid 2; everything else goes to 4. Update to the means, then reassign. Watch the point 4 in round 2.</div>
+<div class="after">
+<p><b>Round 1.</b> Assign: {2} and {4, 10, 12, 14}. Update:</p>
+$$\begin{aligned} c_1 &= 2 \\ c_2 &= \frac{4+10+12+14}{4} = 10 \end{aligned}$$
+<p><b>Round 2.</b> Point 4 is 2 from c₁ but 6 from c₂, so it switches. Assign: {2, 4} and {10, 12, 14}. Update:</p>
+$$\begin{aligned} c_1 &= \frac{2+4}{2} = 3 \\ c_2 &= \frac{10+12+14}{3} = 12 \end{aligned}$$
+<p><b>Round 3.</b> Nothing moves (10 is 7 from 3 but only 2 from 12). Converged at <b>3 and 12</b>.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>One round in two dimensions</h2>
+<p>With two features, the only change is that distances use both coordinates and means are taken of each coordinate separately. Four points: P1 (1, 1), P2 (2, 1), P3 (4, 3), P4 (5, 4). K = 2 with centroids starting on P1 and P4: C1 = (1, 1), C2 = (5, 4).</p>
+<p><b>Assign.</b> P1 and P4 sit on their own centroids. For the other two:</p>
+$$\begin{aligned} \text{P2 to C1} &= \sqrt{1^2 + 0^2} = 1 \\ \text{P2 to C2} &= \sqrt{3^2 + 3^2} \approx 4.24 \\ \text{P3 to C1} &= \sqrt{3^2 + 2^2} \approx 3.61 \\ \text{P3 to C2} &= \sqrt{1^2 + 1^2} \approx 1.41 \end{aligned}$$
+<p>So P2 joins C1 and P3 joins C2. Clusters: {P1, P2} and {P3, P4}.</p>
+<div class="ask num">
+<p class="prompt">Now do the update: move each centroid to the mean of its two points. What are the new C1 and C2?</p>
+<div class="fields">
+<label class="field">C1 x = <input data-answer="1.5"></label>
+<label class="field">C1 y = <input data-answer="1"></label>
+<label class="field">C2 x = <input data-answer="4.5"></label>
+<label class="field">C2 y = <input data-answer="3.5"></label>
+</div>
+<div class="hint">Average the x-coordinates of the cluster's points, then separately average the y-coordinates.</div>
+<div class="after">
+$$\begin{aligned} C_1 &= \left(\tfrac{1+2}{2},\ \tfrac{1+1}{2}\right) = (1.5,\ 1) \\[6pt] C_2 &= \left(\tfrac{4+5}{2},\ \tfrac{3+4}{2}\right) = (4.5,\ 3.5) \end{aligned}$$
+<p>Each centroid moved to the middle of its own pair.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What k-means is minimising: WCSS</h2>
+<p>How do you score a clustering? Tight clusters are good: points close to their own centroid. So add up, for every point, the <b>squared</b> distance to its centroid. That total is the <span class="term">WCSS</span>, the within-cluster sum of squares (scikit-learn calls it <b>inertia</b>). Smaller WCSS = tighter clusters. Every assign and every update makes it smaller or leaves it the same.</p>
+<p>Squared distance is just the distance before the square root: add the squared coordinate differences.</p>
+<div class="ask num">
+<p class="prompt">Using the clusters and new centroids from step 5, C1 = (1.5, 1) and C2 = (4.5, 3.5), find the WCSS.</p>
+<div class="fields">
+<label class="field">WCSS = <input data-answer="1.5"></label>
+</div>
+<div class="hint">P1 to C1: (1 − 1.5)² + (1 − 1)². Do the same for P2 with C1, and for P3 and P4 with C2. Then add all four.</div>
+<div class="after">
+$$\begin{aligned} \text{P1: } & (-0.5)^2 + 0^2 = 0.25 \\ \text{P2: } & (0.5)^2 + 0^2 = 0.25 \\ \text{P3: } & (-0.5)^2 + (-0.5)^2 = 0.5 \\ \text{P4: } & (0.5)^2 + (0.5)^2 = 0.5 \\ \text{WCSS} &= 0.25 + 0.25 + 0.5 + 0.5 \\ &= 1.5 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How many clusters? The elbow method</h2>
+<p>We had to choose K before starting. Usually we don't know the right number. Could we just try several K and pick the one with the lowest WCSS?</p>
+<p>No. WCSS <b>always</b> goes down as K grows. More centroids means every point has one closer by. Push it to the extreme, one cluster per point, and WCSS is 0, which is useless. On Iris:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>K</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><th>WCSS</th><td>681.4</td><td>152.3</td><td>78.9</td><td>57.2</td></tr>
+<tr><th>drop</th><td>–</td><td>529.1</td><td>73.4</td><td>21.7</td></tr>
+</table></div>
+<p>Instead, plot WCSS against K and look for the <b>elbow</b>: the point where the curve bends and adding another cluster stops buying a big improvement. Going from 1 to 2 clusters saves 529; 2 to 3 saves 73; 3 to 4 only 22. The bend is at <b>K = 3</b>, which happens to match the 3 species.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why can't you choose K just by picking the value with the lowest WCSS?</p>
+<div class="opts">
+<button class="opt" data-k="a">WCSS always decreases as K increases (it's 0 with one cluster per point), so you look for the elbow instead</button>
+<button class="opt" data-k="b">WCSS increases with K</button>
+<button class="opt" data-k="c">Because k-means is supervised</button>
+</div>
+<div class="why" data-k="a">Yes. The lowest WCSS is always “as many clusters as points”. The elbow finds where extra clusters stop being worth it.</div>
+<div class="why" data-k="b">It's the other way round: more centroids, smaller distances.</div>
+<div class="why" data-k="c">k-means is unsupervised: it never sees labels.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Did k-means rediscover the species?</h2>
+<p>Run k-means with K = 3 on the Iris measurements, then (only afterwards) compare its clusters with the real species. <b>134 of the 150 flowers</b> landed in the cluster matching their species. The agreement score used for this, the adjusted Rand index, was <b>0.73</b> (1 would be perfect agreement).</p>
+<p>Setosa came out perfectly, as you'd expect from the plot in Lesson 2. Versicolor and Virginica overlap, so 16 flowers were grouped “wrongly”. And remember: k-means never saw a species name. It found most of the structure from distances alone.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q10: “K-means clustering is a type of unsupervised learning algorithm used to group data points into K different clusters based on their similarity.” <b>True.</b></div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>Diamonds are centroids. Press “Next step” to alternate between assigning and updating, and watch the WCSS fall.</p>
+<div class="widget" data-widget="kmeans"><span class="wt">k-means step by step</span></div>
+<div class="video" data-yt="4b5d3muPQmA" data-title="StatQuest: K-means clustering" data-by="StatQuest with Josh Starmer" data-len="9 min">Watch the assign-then-update loop, and how the elbow plot is used to pick K.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Unsupervised learning: clustering, dimension reduction, anomaly detection. No labels.</li>
+<li>k-means: choose K, place centroids, then repeat <b>assign</b> (nearest centroid) and <b>update</b> (centroid = mean of its points) until nothing changes.</li>
+<li>WCSS (inertia) = sum of squared distances from each point to its centroid. k-means makes it smaller.</li>
+<li>WCSS always falls as K grows, so choose K at the elbow. Iris: K = 3.</li>
+<li>On Iris, k-means put 134 of 150 flowers with their own species, without ever seeing a label.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

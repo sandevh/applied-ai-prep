@@ -9,7 +9,15 @@
 <body data-page="home"><main><div class="wrap prose">
 <div class="kicker">6COSC020W · Applied AI · In-Class Test preparation</div>
 <h1>Applied AI, taught from zero</h1>
-<p class="lead">A complete course for the Applied AI In-Class Test, written so that someone who has never studied AI, or the maths behind it, can learn everything from scratch. It starts with a maths toolkit. Every week is then a teaching chapter: plain-language explanations, analogies, step-by-step worked examples, interactive tools, and theory questions with full answers. After that come exam-style questions (including a set that is harder than the mocks) and both mocks with worked solutions.</p>
+<p class="lead">A complete course for the Applied AI In-Class Test, written so that someone who has never studied AI, or the maths behind it, can learn everything from scratch. It starts with a maths toolkit, then teaches every week, then drills you on exam-style questions and both mocks with worked solutions.</p>
+
+<h2 id="choose" class="nodone">How do you want to learn?</h2>
+<p class="choose-note">Both versions cover the same material and share the same practice questions. You can switch at any time from the sidebar.</p>
+<div class="modepick" id="choice">
+<button type="button" data-mode="lessons"><div class="ic">🧩</div><h3>Interactive lessons</h3><p>Short lessons of 10–15 minutes. Each one explains an idea step by step, then asks you to guess or calculate before moving on.</p><ul><li>One idea at a time, no long scrolling</li><li>Questions that check you understood</li><li>Short videos and practice with fresh numbers</li></ul><span class="pick">Study with lessons →</span></button>
+<button type="button" data-mode="book"><div class="ic">📖</div><h3>Textbook chapters</h3><p>One full chapter per week to read top to bottom, with worked examples, interactive tools and theory questions at the end.</p><ul><li>Everything for a week on one page</li><li>Good for revision and looking things up</li><li>Read at your own pace</li></ul><span class="pick">Study with chapters →</span></button>
+</div>
+<div class="after-choice">
 
 <div class="box exam"><span class="t">The exam</span>In-Class Test on Blackboard, in person · <b>30 questions in 90 minutes</b> · multiple choice, true/false and numeric entry · all topics up to Week 11 · 50% of the module. The heavy marks (4–7 each) go to calculations: alpha-beta, minimax, A*, CNF, resolution, perceptron, convolution, pooling, metrics.</div>
 
@@ -38,17 +46,32 @@
 <li><b>Reread the Big ideas lesson after Week 11.</b> The connections it shows are what “why” questions test.</li>
 <li><b>Finish with the “harder than the mocks” set</b> in the question bank (source filter). The real test can be harder than the mocks, so if you can do these, you are ready.</li>
 </ol>
-<p class="small muted">Your progress is saved in this browser only (nothing is sent anywhere). Use the Theme button in the sidebar for dark mode.</p>
+<p class="small muted">Your progress and your choice of lessons or chapters are saved in this browser only (nothing is sent anywhere). Use the Theme button in the sidebar for dark mode.</p>
 
 <div class="box trap"><span class="t">About Week 11</span>No Week 11 slides were available when this guide was made, so that chapter is built from the Week 7 RL material and the standard textbook (Russell &amp; Norvig; Sutton &amp; Barto). It covers more than the slides are likely to, so you won't be caught short, but check it against the real Week 11 slides when they appear and focus on what they emphasise.</div>
+</div>
 </div></main>
 <script>
+(function(){
+  const paint=()=>{ const m=getMode(); document.body.classList.toggle("choosing",!m);
+    document.querySelectorAll("#choice button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+    document.querySelector(".choose-note").textContent = m
+      ? (m==="book"?"You're studying with textbook chapters.":"You're studying with interactive lessons.")+" Both versions cover the same material, and you can switch any time here or from the sidebar."
+      : "Pick one to start. Both versions cover the same material and share the same practice questions, and you can switch at any time from the sidebar."; };
+  document.addEventListener("DOMContentLoaded",()=>{
+    paint();
+    document.querySelectorAll("#choice button").forEach(b=>b.addEventListener("click",()=>{
+      const first=!getMode(); setMode(b.dataset.mode);
+      if(first){ paint(); location.hash="chapters"; location.reload(); } else location.reload();
+    }));
+  });
+})();
 document.addEventListener("prep-ready",()=>{
   const info=[["w00","00","Maths toolkit","Notation, Σ, powers, e and ln, slopes, chain rule, dot product, probability",0],["w01","01","Intro & History of AI","Definitions, history, booms and winters, sub-fields, ethics",1],["w02","02","Search","BFS, DFS, IDS, UCS, greedy, A*, heuristics",2],["w03","03","Adversarial Games","Minimax, alpha-beta, evaluation, expectiminimax",3],["w04","04","Agents & Environments","Rationality, PEAS, environment types, agent designs",4],["w05","05","Logic","Truth tables, CNF, resolution, chaining, FOL, Prolog",5],["w07","07","Machine Learning","Pipeline, regression, gradient descent, trees, k-means, metrics",7],["w08","08","Neural Networks","Perceptron, learning rule, XOR, backpropagation",8],["w09","09","Deep Learning & Vision","Convolution, pooling, CNNs, architectures",9],["w10","10","Generative AI & LLMs","Tokens, embeddings, attention, transformers, risks",10],["w11","11","Reinforcement Learning","Rewards, returns, Q-learning, exploration",11]];
   const c=document.getElementById("cards");
   info.forEach(([id,n,t,d,wk])=>{ const st=weekStats(wk); const pct=st.total?Math.round(100*st.correct/st.total):0;
     const bar=h("div",{class:"bar"},h("i",{style:`width:${pct}%`}));
-    c.append(h("a",{class:"card",href:id+".html"},h("div",{class:"n"},wk===0?"Start here":"Week "+n),h("h3",{},t),h("p",{},d),bar,h("p",{class:"small"},st.total?`${st.correct} of ${st.total} ${wk===0?"practice":"theory"} questions marked “got it”`:""))); });
+    c.append(h("a",{class:"card",href:modeHref(id+".html")},h("div",{class:"n"},wk===0?"Start here":"Week "+n),h("h3",{},t),h("p",{},d),bar,h("p",{class:"small"},st.total?`${st.correct} of ${st.total} ${wk===0?"practice":"theory"} questions marked “got it”`:""))); });
 });
 </script>
 </body></html>

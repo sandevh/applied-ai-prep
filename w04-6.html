@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 6 Writing a problem down · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 6 of 6 · about 15 minutes</div>
+<h1>Writing a problem down</h1>
+</div>
+
+<article class="lesson" data-next="w04-practice.html" data-next-title="Week 4 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You're on holiday in Arad. Your flight leaves from Bucharest tomorrow. You know what you want, but a computer can't do anything with “get me to my flight”. It needs the problem written down so precisely that a search program (Week 2) could solve it without any common sense at all.</p>
+<p>So what's the smallest amount of information that completely describes a problem like this? Not the weather, not the radio station, not what you had for breakfast. Just what a search program needs to find a route.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Which of these is <b>not</b> needed to describe the Arad-to-Bucharest problem?</p>
+<div class="opts">
+<button class="opt" data-k="a">Where you start</button>
+<button class="opt" data-k="b">Which roads lead from each city, and where to</button>
+<button class="opt" data-k="c">The colour of your hire car</button>
+<button class="opt" data-k="d">How to tell when you've arrived</button>
+</div>
+<div class="why" data-k="a">Needed: without a starting point there's nothing to search from.</div>
+<div class="why" data-k="b">Needed: these are the moves you can make.</div>
+<div class="why" data-k="c">Right, it changes nothing about the route. Leaving out details like this is a skill in itself (step 3).</div>
+<div class="why" data-k="d">Needed: otherwise the search would never know when to stop.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Four pieces define a problem</h2>
+<p>You met these in Week 2. Here they are again with the holiday example, read slowly:</p>
+<ol class="steps">
+<li><b>Initial state</b>: where you start. “In Arad.”</li>
+<li><b>Successor function</b>: for any situation, which actions are possible and where each one leads. From Arad you can drive to Zerind, Sibiu or Timisoara. It's written S(Arad) = {(Arad → Zerind, Zerind), (Arad → Sibiu, Sibiu), (Arad → Timisoara, Timisoara)}. Read each pair as “(the action, the place you end up)”.</li>
+<li><b>Goal test</b>: how to tell when you're done. It can be a specific place (“in Bucharest”) or a condition that many situations satisfy (“no dirt anywhere”).</li>
+<li><b>Path cost</b>: how much a route costs, found by adding up the cost of each step: total kilometres, or number of moves. A step cost is never negative.</li>
+</ol>
+<p>A <span class="term">solution</span> is a list of actions that takes you from the initial state to a state that passes the goal test. The <b>best</b> solution is the one with the lowest path cost.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">This was a lecture poll. What does the successor function describe?</p>
+<div class="opts">
+<button class="opt" data-k="a">The possible goal states</button>
+<button class="opt" data-k="b">The actions the agent can take, and the states they lead to</button>
+<button class="opt" data-k="c">How path cost is calculated</button>
+<button class="opt" data-k="d">The initial state of the problem</button>
+</div>
+<div class="why" data-k="a">That's the goal test.</div>
+<div class="why" data-k="b">Yes: S(x) is a set of (action, resulting state) pairs.</div>
+<div class="why" data-k="c">That's the path cost.</div>
+<div class="why" data-k="d">That's a separate piece: where you start.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Abstraction: leaving out what doesn't matter</h2>
+<p>The real world is full of detail: the weather, the traffic lights, the colour of every car. A computer can't think about all of it, and it doesn't need to. So we <b>simplify</b>: keep only what matters for the problem and throw the rest away. This is called <span class="term">abstraction</span>.</p>
+<p>The set of simplified situations we keep is the <span class="term">state space</span>: every state the environment could be in, abstracted from the real world.</p>
+<ul>
+<li>“In Arad” stands for millions of real situations: parked at a café, at a petrol station, at a traffic light. For route planning they're all the same.</li>
+<li>“Drive from Arad to Zerind” stands for many real journeys, with different lanes and stops.</li>
+<li>The simplification must stay <b>honest</b>: from any real “in Arad” situation, you must really be able to get to Zerind. Otherwise the plan would fail when you tried it.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> a Tube map. It throws away real distances, streets and curves, and keeps only stations and connections. That's exactly what makes it useful for planning a journey, and it's still honest: every line on it is a real train you can catch.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Mock 1 Q10: what is the term for a set of states that the environment could be in, abstracted from the real world?</p>
+<div class="opts">
+<button class="opt" data-k="a">State space</button>
+<button class="opt" data-k="b">Contingency problem</button>
+<button class="opt" data-k="c">Episodic state</button>
+<button class="opt" data-k="d">Perfect information state</button>
+</div>
+<div class="why" data-k="a">Yes.</div>
+<div class="why" data-k="b">That's a kind of problem (step 6), not a set of states.</div>
+<div class="why" data-k="c">Not a standard term. “Episodic” describes environments (Lesson 4).</div>
+<div class="why" data-k="d">Not a standard term for this.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Counting the states of the vacuum world</h2>
+<p>For the two-square vacuum world, what does one state need to record? Just three facts: where the robot is, whether A is dirty, and whether B is dirty. Everything else (the colour of the floor, the time of day) is abstracted away.</p>
+<p>To count the states, count the choices for each fact and multiply, because every choice can combine with every other:</p>
+$$\begin{aligned} \text{states} &= 2 \times 2 \times 2 \\ &= 8 \end{aligned}$$
+<p class="calc-cap">The first 2 is “robot in A or B”, the second is “A clean or dirty”, the third is “B clean or dirty”.</p>
+<p>With more squares the pattern continues. With \(n\) squares, the robot can be in any of \(n\) places, and each of the \(n\) squares is independently clean or dirty, which gives \(2 \times 2 \times \dots \times 2 = 2^n\) dirt patterns. (\(2^n\) is read “2 to the power n”: n twos multiplied together. See the <a href="w00-3.html">Maths toolkit</a> if that's rusty.)</p>
+<div class="named"><span class="t">Vacuum world with n squares</span>$$\text{states} = n \times 2^n$$ The \(n\) is “where is the robot?”; the \(2^n\) is “which squares are dirty?”.</div>
+<div class="ask num">
+<p class="prompt">How many states does a vacuum world with <b>3</b> squares have?</p>
+<div class="fields"><label class="field">states = <input data-answer="24" data-tol="0"></label></div>
+<div class="hint">Robot positions: 3. Dirt patterns: 2 × 2 × 2.</div>
+<div class="after">
+$$\begin{aligned} \text{states} &= 3 \times 2^3 \\ &= 3 \times 8 \\ &= 24 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Three formulations side by side</h2>
+<p>The same four pieces describe very different problems. Read each row as “a state records…, you can…, you're done when…, and each step costs…”:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Example</th><th>A state records</th><th>Actions</th><th>Goal test</th><th>Path cost</th></tr>
+<tr><td>Vacuum world</td><td>where the robot is + whether each square is dirty (8 states)</td><td>Left, Right, Suck, NoOp</td><td>no dirt anywhere</td><td>1 per action (0 for NoOp)</td></tr>
+<tr><td>8-puzzle (sliding tiles)</td><td>where each tile is (ignore tiles half-way through sliding)</td><td>move the <b>blank</b> left, right, up or down</td><td>tiles match the target layout</td><td>1 per move</td></tr>
+<tr><td>Robot assembling a product</td><td>the angles of the robot's joints + the parts of the object</td><td>smooth joint movements</td><td>the object is fully built</td><td>time taken</td></tr>
+</table></div>
+<p>The 8-puzzle row has a clever trick. You could describe the actions as “move tile 1 up, move tile 1 left, move tile 2 up…”, which is dozens of actions. But every move slides some tile into the empty space, so it's simpler to pretend the <b>blank</b> moves. Then there are only 4 actions. Good abstraction makes problems smaller.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In the 8-puzzle formulation, what are the actions?</p>
+<div class="opts">
+<button class="opt" data-k="a">Move any tile to any empty position</button>
+<button class="opt" data-k="b">Move the blank left, right, up or down</button>
+<button class="opt" data-k="c">Swap two tiles</button>
+<button class="opt" data-k="d">Rotate the board</button>
+</div>
+<div class="why" data-k="a">There's only one empty position, and only tiles next to it can move. This wording hides that.</div>
+<div class="why" data-k="b">Yes: four actions, by thinking of the blank as the thing that moves.</div>
+<div class="why" data-k="c">Swapping isn't a legal move in a sliding puzzle.</div>
+<div class="why" data-k="d">Not a legal move.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Four kinds of problem</h2>
+<p>How hard a problem is depends on two things you met in Lesson 4: <b>can the agent see where it is?</b> and <b>do actions always do what it expects?</b> The answers give four kinds of problem:</p>
+<ul>
+<li><b>Single-state problem.</b> Fully observable and deterministic. The agent always knows exactly where it is, and actions always work. The solution is simply a fixed list of actions. Like following a route on a map you trust. This is what Week 2's search algorithms solve.</li>
+<li><b>Sensorless (conformant) problem.</b> The agent has no sensors at all, so it may not know where it is. It needs a list of actions that works <b>whatever</b> the starting point. A vacuum with no sensors can still clean both squares with “Right, Suck, Left, Suck”: wherever it started, it ends up having sucked both squares.</li>
+<li><b>Contingency problem.</b> The world is nondeterministic and/or partially observable, so the agent learns new things as it goes. The solution is a plan with “if… then…” branches (“if you see X, do Y”). Planning and acting are often interleaved.</li>
+<li><b>Exploration problem.</b> The agent doesn't even know what states exist. It has to act to discover them, like exploring a new building with no map.</li>
+</ul>
+<p>Check the sensorless plan yourself. Start in A: Right (now in B), Suck (B clean), Left (now in A), Suck (A clean). Start in B: Right (bumps the wall, stays in B), Suck, Left, Suck. Both squares end up clean either way.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">The environment is nondeterministic and partially observable, so percepts give new information while the agent acts. This is a…</p>
+<div class="opts">
+<button class="opt" data-k="a">Single-state problem</button>
+<button class="opt" data-k="b">Sensorless problem</button>
+<button class="opt" data-k="c">Contingency problem</button>
+<button class="opt" data-k="d">Exploration problem</button>
+</div>
+<div class="why" data-k="a">Single-state needs a deterministic, fully observable world.</div>
+<div class="why" data-k="b">Sensorless means no percepts at all. Here percepts do arrive.</div>
+<div class="why" data-k="c">Yes. New information arrives during execution, so the plan needs “if… then…” branches.</div>
+<div class="why" data-k="d">Exploration means the state space itself is unknown. Nothing here says that.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Many agents together, and the risks</h2>
+<p>So far we've mostly had one agent. Often there are many, each with its own goals. This is a <span class="term">multi-agent system</span>. The lecture's examples:</p>
+<ul>
+<li>Self-driving cars sharing information so traffic flows smoothly.</li>
+<li>A smart power grid where homes, batteries and power stations each balance supply and demand.</li>
+<li>Robots working together in a factory.</li>
+<li>Games with many computer-controlled characters.</li>
+</ul>
+<p>Why is this hard? The agents must <b>communicate and coordinate</b>, even when their goals clash (two cars both want the same gap). They must decide quickly in a world that keeps changing. And they can learn from one another, which helps but also makes things less predictable. Researchers are still working on making agents <b>scale</b> (thousands of agents), be <b>robust</b> (keep working when something unexpected happens) and have <b>common sense</b>. Future uses include space exploration, nanotechnology and devices that extend human abilities.</p>
+<p>Agents that act on their own also raise real concerns:</p>
+<ul>
+<li><b>Bias and fairness</b>: an agent can treat some groups of people unfairly.</li>
+<li><b>Transparency</b>: can anyone explain why it made a decision?</li>
+<li><b>Privacy and security</b>: what data does it collect, and can attackers misuse it?</li>
+<li><b>Accountability</b>: who is responsible when it causes harm, and what do the laws say?</li>
+<li><b>Jobs</b>: some agents replace work that people used to do.</li>
+</ul>
+<div class="ask choice" data-answer="a">
+<p class="prompt">This was a lecture poll. Which is a key <b>challenge</b> of multi-agent systems?</p>
+<div class="opts">
+<button class="opt" data-k="a">Communication and coordination among agents with potentially conflicting goals</button>
+<button class="opt" data-k="b">Agents cannot learn</button>
+<button class="opt" data-k="c">There is only ever one agent</button>
+<button class="opt" data-k="d">Environments are always static</button>
+</div>
+<div class="why" data-k="a">Yes, straight from the lecture.</div>
+<div class="why" data-k="b">They can learn, including from each other.</div>
+<div class="why" data-k="c">That contradicts “multi-agent”.</div>
+<div class="why" data-k="d">Multi-agent environments are usually dynamic: the other agents keep acting.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Week 4 in one picture</h2>
+<p>You can now describe any AI system completely: what it senses and does (Lesson 1), how to judge it (Lesson 2), its job in PEAS form (Lesson 3), how hard its world is (Lesson 4), what kind of brain it needs (Lesson 5), and how to write its problem down (this lesson). Next week gives agents a way to store and reason with <b>facts</b>: logic.</p>
+<div class="box trap"><span class="t">Trap: the heuristic</span>“Which four items define a problem?” The answer is initial state, successor function, goal test and path cost. A <b>heuristic</b> is <i>extra</i> knowledge used by informed search (Week 2); it's not part of the problem definition.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A problem = initial state + successor function + goal test + path cost. A solution is an action sequence from start to goal.</li>
+<li>Abstraction keeps only what matters; the abstracted set of states is the <b>state space</b> (Mock 1 Q10).</li>
+<li>Vacuum world with n squares: \(n \times 2^n\) states (8 for two squares).</li>
+<li>Four problem types: single-state, sensorless (conformant), contingency, exploration.</li>
+<li>Multi-agent systems must communicate and coordinate despite conflicting goals.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

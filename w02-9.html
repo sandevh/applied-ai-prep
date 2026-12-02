@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 9 Admissible heuristics: why A* is optimal · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-9"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 9 of 9 · about 15 minutes</div>
+<h1>Admissible heuristics: why A* is optimal</h1>
+</div>
+
+<article class="lesson" data-next="w02-practice.html" data-next-title="Week 2 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A* found the 418 km route. But it relied on a heuristic, which is only a guess. Would A* still find the best route with <i>any</i> guess? Let's sabotage the heuristic and see.</p>
+<p>Suppose someone types the straight-line table wrongly, and h(Pitesti) comes out as <b>200</b> instead of 98. The true road distance from Pitesti to Bucharest is only 101, so this h is far too pessimistic: it says Pitesti is further away than it really is.</p>
+<p>Replay A* from Arad. Everything is the same until Rimnicu Vilcea is expanded and Pitesti is generated with g = 317. Its f is now 317 + 200 = 517. Meanwhile Fagaras (417) gets expanded and puts Bucharest-via-Fagaras on the fringe at f = 450.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">The fringe now holds Bucharest via Fagaras at 450 and Pitesti at 517. What does A* return?</p>
+<div class="opts">
+<button class="opt" data-k="a">The 418 route, as before</button>
+<button class="opt" data-k="b">The 450 route via Fagaras</button>
+<button class="opt" data-k="c">No route at all</button>
+</div>
+<div class="why" data-k="a">To find 418, A* would need to expand Pitesti first. But Pitesti now looks like 517, so the 450 goal is taken off before Pitesti ever gets a turn.</div>
+<div class="why" data-k="b">Yes. 450 &lt; 517, so Bucharest (450) is taken off first and A* stops. The bad estimate hid the best route.</div>
+<div class="why" data-k="c">A route exists and A* finds one. Just not the best one.</div>
+</div>
+<p>So a heuristic that <b>overestimates</b> can make A* return a worse route. That's the danger we need to rule out.</p>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Admissible: never overestimate</h2>
+<p>The rule that keeps A* safe has a name. Write <b>h*(n)</b> (“h star of n”) for the <b>true</b> cheapest cost from n to the goal: what an all-knowing heuristic would say.</p>
+<div class="named"><span class="t">Admissible heuristic</span>
+$$h(n) \le h^*(n) \quad \text{for every node } n$$
+In words: the estimate <b>never overestimates</b> the true cost. It may say “you're closer than you are”, but never “you're further than you are”. (Heuristics are also never negative, so h(goal) = 0.)</div>
+<p>An admissible heuristic is <b>optimistic</b>. That's a helpful word to remember it by: optimists underestimate how hard things will be.</p>
+<p>Is the straight-line distance admissible? Yes. A straight line is the shortest possible distance between two points, so no road can ever be shorter. Every road route is at least as long as the crow's flight. (You saw this at Sibiu: h = 253, true cost 278.)</p>
+<p>Checking admissibility is a comparison, node by node: is h(n) ≤ the true cost? <b>One</b> overestimate anywhere is enough to make the heuristic inadmissible.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">The true cheapest road cost from Rimnicu Vilcea to Bucharest is 97 + 101 = 198. Which value of h(Rimnicu Vilcea) would make the heuristic <b>inadmissible</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">0</button>
+<button class="opt" data-k="b">193</button>
+<button class="opt" data-k="c">198</button>
+<button class="opt" data-k="d">210</button>
+</div>
+<div class="why" data-k="a">0 ≤ 198, so it's admissible. Useless as a hint, but it never overestimates.</div>
+<div class="why" data-k="b">193 ≤ 198: admissible. That's the straight-line value from the table.</div>
+<div class="why" data-k="c">198 ≤ 198: admissible, and exact. A perfect heuristic at that node.</div>
+<div class="why" data-k="d">Yes. 210 &gt; 198, so it overestimates at Rimnicu Vilcea, and the heuristic is not admissible.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Why optimism guarantees the best route</h2>
+<p>Here's the intuition, using our numbers. The cheapest route costs 418. Call that C* (“C star”, the optimal cost). Some worse route to the goal costs 450.</p>
+<ul>
+<li>Take any node on the cheap route, say Pitesti. Its g is the true cost so far (317), and its h is optimistic (98, at most the true 101 still to go). So g + h is <b>at most</b> the true total, 418. Every node on the cheap route has <b>f ≤ 418</b>.</li>
+<li>The worse goal node has f = 450 + 0 = 450. At a goal h = 0, so f is just the true cost of that route.</li>
+<li>A* always takes off the smallest f. While any node of the 418 route is still waiting (with f ≤ 418), it beats the 450 goal. So the cheap route always gets finished first.</li>
+</ul>
+<p>And the sabotage in step 1 broke exactly the first bullet: with h(Pitesti) = 200, Pitesti's f (517) was <i>more</i> than 418, so it could lose to the 450 goal.</p>
+<div class="ask num">
+<p class="prompt">Check the first bullet on the real run. Using the table's h, what are f(Sibiu) and f(Pitesti) along the optimal route? Both should be at most 418.</p>
+<div class="fields">
+<label class="field">f(Sibiu) = <input data-answer="393" data-tol="0"></label>
+<label class="field">f(Pitesti) = <input data-answer="415" data-tol="0"></label>
+</div>
+<div class="hint">g(Sibiu) = 140, h = 253. g(Pitesti) = 317, h = 98.</div>
+<div class="after">
+$$\begin{aligned} f(\text{Sibiu}) &= 140 + 253 = 393 \le 418 \\ f(\text{Pitesti}) &= 317 + 98 = 415 \le 418 \end{aligned}$$
+<p>Along the optimal route the f-values creep up, 366, 393, 413, 415, and reach exactly 418 at the goal (where h = 0). They never jump above C*.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Contours: what A* does and doesn't expand</h2>
+<p>Here's another way to picture A*. BFS spreads out in layers by number of steps. UCS spreads out in layers of g. A* spreads out in layers of <b>f</b>, like the contour lines on a hiking map, stretched towards the goal. The slides call these layers <span class="term">f-contours</span>.</p>
+<p>With an admissible heuristic, this gives a neat rule about which nodes get expanded:</p>
+<ul>
+<li>A* expands <b>every</b> node with f &lt; C*.</li>
+<li>It may expand <b>some</b> nodes with f = C*.</li>
+<li>It expands <b>no</b> node with f &gt; C*.</li>
+</ul>
+<p>Check it on the Arad run (C* = 418). Expanded: Arad 366, Sibiu 393, Rimnicu 413, Pitesti 415, Fagaras 417, all below 418. Never expanded: Timisoara 447, Zerind 449, Bucharest-via-Fagaras 450 and everything bigger. It never wastes time on nodes that are clearly worse than the best route.</p>
+<div class="box exam"><span class="t">In the exam</span>A select-all question may list: “A* expands all nodes with f(n) &lt; C*”, “expands no nodes with f(n) &gt; C*”, “is optimal”, “uses linear memory”. The first three are true (with an admissible h); the last is false: A* keeps <b>all</b> generated nodes in memory.</div>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Complete</th><th>Optimal</th><th>Time</th><th>Space</th></tr>
+<tr><td>Greedy best-first</td><td>No</td><td>No</td><td>O(b<sup>m</sup>)</td><td>O(b<sup>m</sup>)</td></tr>
+<tr><td>A*</td><td>Yes</td><td>Yes (admissible h). Also <b>optimally efficient</b>: no other method using the same h is guaranteed to expand fewer nodes</td><td>exponential (depends on how good h is)</td><td>keeps all nodes in memory: its main weakness</td></tr>
+</table></div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">With an admissible heuristic and C* = 418, a node on the fringe has f = 430. What happens to it?</p>
+<div class="opts">
+<button class="opt" data-k="a">It is expanded before the goal</button>
+<button class="opt" data-k="b">It might be expanded, depending on ties</button>
+<button class="opt" data-k="c">It is never expanded</button>
+</div>
+<div class="why" data-k="a">The goal (f = 418) will be taken off before anything with f = 430.</div>
+<div class="why" data-k="b">Only nodes with f exactly equal to C* depend on tie-breaking.</div>
+<div class="why" data-k="c">Right. A* expands no nodes with f &gt; C*.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>A*, UCS and greedy are one family</h2>
+<p>All three algorithms sort the fringe by some number f. Changing what goes into f turns one into another:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>sort by</th><th>algorithm</th></tr>
+<tr><td>f = g</td><td>uniform-cost search</td></tr>
+<tr><td>f = h</td><td>greedy best-first</td></tr>
+<tr><td>f = g + h</td><td>A*</td></tr>
+</table></div>
+<p>So if you run A* with h(n) = 0 for every node, f = g + 0 = g, and you get exactly UCS. (h = 0 is admissible, since it never overestimates. It's just a useless hint.) And if you ignore g, f = h: greedy.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">You run A* but forget to add g, so it sorts by h alone. Which algorithm are you really running?</p>
+<div class="opts">
+<button class="opt" data-k="a">Uniform-cost search</button>
+<button class="opt" data-k="b">Greedy best-first search</button>
+<button class="opt" data-k="c">Breadth-first search</button>
+</div>
+<div class="why" data-k="a">UCS is f = g, the opposite case (h left out).</div>
+<div class="why" data-k="b">Yes: f = h is greedy, and it loses A*'s guarantee. From Arad it would return 450.</div>
+<div class="why" data-k="c">BFS sorts by depth. Nothing here involves depth.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>A stronger property: consistency</h2>
+<p>The textbook (Russell and Norvig, which the lecture is based on) also defines a stronger condition. A heuristic is <span class="term">consistent</span> if, for every node n and every road from n to a neighbour n′ costing c(n, n′):</p>
+$$h(n) \le c(n, n') + h(n')$$
+<p>Read it as: “my estimate from here should be no more than <i>one road</i> plus the estimate from where that road leads”. If you could drive one road and suddenly be much closer than your estimate said, the estimate was too high.</p>
+<div class="analogy"><b>Picture it:</b> a sat-nav says 250 km to go. You drive 80 km, and it now says 193 km to go. That's fine: 250 ≤ 80 + 193 = 273. But if it said 100 km to go after only 80 km, the earlier 250 was a wild overestimate (250 &gt; 80 + 100). A consistent heuristic never “jumps” like that.</div>
+<p>Two facts to know. Every consistent heuristic is also admissible. And consistency matters for A* with <b>graph search</b>: with a closed set, A* might close a city after reaching it by a dearer route and then skip the cheaper route later. Consistency guarantees the first route to close a city is the cheapest. Straight-line distance is consistent (a straight line is never longer than a road plus another straight line).</p>
+<div class="ask num">
+<p class="prompt">Sibiu → Rimnicu Vilcea is 80 km, and h(Rimnicu Vilcea) = 193. What is the <b>largest</b> value h(Sibiu) could have while the check on this road still passes? Is the table's h(Sibiu) = 253 consistent here (1 = yes, 0 = no)?</p>
+<div class="fields">
+<label class="field">largest h(Sibiu) = <input data-answer="273" data-tol="0"></label>
+<label class="field">consistent? = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">h(Sibiu) ≤ c(Sibiu, Rimnicu) + h(Rimnicu).</div>
+<div class="after">
+$$\begin{aligned} h(\text{Sibiu}) &\le 80 + 193 \\ &= 273 \end{aligned}$$
+<p>253 ≤ 273, so this road passes: <b>1</b>. To call the whole heuristic consistent you'd check every road the same way.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Inventing a heuristic: the 8-puzzle</h2>
+<p>Romania came with a ready-made heuristic. For other problems you have to invent one. Take the 8-puzzle: eight numbered tiles in a 3 × 3 frame with one blank. You slide a tile into the blank, one square at a time, until the tiles are in order.</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Current state</p><pre style="margin:4px 0;max-width:140px;text-align:center">7 2 4
+5 _ 6
+8 3 1</pre></div>
+<div><p class="small muted" style="margin:0">Goal state</p><pre style="margin:4px 0;max-width:140px;text-align:center">_ 1 2
+3 4 5
+6 7 8</pre></div></div>
+<p>Two natural heuristics:</p>
+<ul>
+<li><b>h₁ = the number of misplaced tiles.</b> Compare each tile's square with the goal. Here every one of the 8 tiles is in the wrong place, so <b>h₁ = 8</b>. Admissible: each misplaced tile needs at least one move.</li>
+<li><b>h₂ = the total Manhattan distance.</b> For each tile, count how many rows plus how many columns it is from its goal square, then add them up. (It's called Manhattan distance because it's how you walk in a city grid: along streets, no diagonals.) Admissible: a tile moves one square per move, so it needs at least its Manhattan distance in moves.</li>
+</ul>
+<p>Two tiles worked out: tile 1 is bottom-right and belongs top-middle: 2 rows up + 1 column left = <b>3</b>. Tile 2 is top-middle and belongs top-right: 0 rows + 1 column = <b>1</b>.</p>
+<div class="ask num">
+<p class="prompt">Finish the job: what is h₂ for this state? (Add up all 8 tiles' distances.)</p>
+<div class="fields">
+<label class="field">h₂ = <input data-answer="18" data-tol="0"></label>
+</div>
+<div class="hint">Tile 3 is bottom-middle and belongs middle-left. Tile 7 is top-left and belongs bottom-middle. Do each tile: rows apart + columns apart.</div>
+<div class="after">
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>tile</th><th>now</th><th>goal</th><th>rows + cols</th></tr>
+<tr><td>1</td><td>bottom-right</td><td>top-middle</td><td>2 + 1 = 3</td></tr>
+<tr><td>2</td><td>top-middle</td><td>top-right</td><td>0 + 1 = 1</td></tr>
+<tr><td>3</td><td>bottom-middle</td><td>middle-left</td><td>1 + 1 = 2</td></tr>
+<tr><td>4</td><td>top-right</td><td>centre</td><td>1 + 1 = 2</td></tr>
+<tr><td>5</td><td>middle-left</td><td>middle-right</td><td>0 + 2 = 2</td></tr>
+<tr><td>6</td><td>middle-right</td><td>bottom-left</td><td>1 + 2 = 3</td></tr>
+<tr><td>7</td><td>top-left</td><td>bottom-middle</td><td>2 + 1 = 3</td></tr>
+<tr><td>8</td><td>bottom-left</td><td>bottom-right</td><td>0 + 2 = 2</td></tr>
+</table></div>
+$$\begin{aligned} h_2 &= 3 + 1 + 2 + 2 \\ &\quad + 2 + 3 + 3 + 2 \\ &= 18 \end{aligned}$$
+<p>The real solution takes 26 moves. Both heuristics are optimistic (8 and 18, both below 26), but h₂ is much closer.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Better heuristics, and where they come from</h2>
+<p>For every 8-puzzle state, h₂ ≥ h₁: a misplaced tile is always at least 1 square away, and often more. We say h₂ <span class="term">dominates</span> h₁. A dominating heuristic that's still admissible is closer to the truth, so A* with h₂ expands far fewer nodes. The best heuristic is the largest one that never overestimates.</p>
+<p>A handy trick for inventing admissible heuristics: solve an <b>easier, relaxed version</b> of the problem. If tiles could jump anywhere in one move, the cost would be exactly h₁. If tiles could slide through each other, it would be exactly h₂. A relaxed problem has fewer rules, so its cheapest solution can never cost more than the real one. That makes it automatically admissible.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Two admissible heuristics: for every state, hA ≥ hB. Which one should A* use?</p>
+<div class="opts">
+<button class="opt" data-k="a">hB, because smaller estimates are safer</button>
+<button class="opt" data-k="b">hA, because it's closer to the true cost, so A* expands fewer nodes</button>
+<button class="opt" data-k="c">It makes no difference</button>
+</div>
+<div class="why" data-k="a">Both are already safe (admissible). Smaller just means less informative.</div>
+<div class="why" data-k="b">Yes. hA dominates hB. Both guarantee the optimal route, but hA gets there with less work.</div>
+<div class="why" data-k="c">It makes a big difference to the number of nodes expanded, though not to the answer.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>The whole week in one page</h2>
+<div class="video" data-yt="gGQ-vAmdAOI" data-title="5. Search: Optimal, Branch and Bound, A*" data-by="MIT OpenCourseWare" data-len="49 min">Patrick Winston's MIT lecture builds up to A* from uniform-cost search, and shows what goes wrong with a bad heuristic. Long, but worth it if you want a second explanation.</div>
+<div class="box exam"><span class="t">How questions on this topic look, and how to attack them</span>
+<ul style="margin:.3em 0">
+<li><b>“Compute f for node X”</b>: find g by adding road lengths from the <i>given</i> start, look up h in the table, and add them.</li>
+<li><b>“Which node is expanded next?”</b>: list the fringe with each node's key (depth order, g, h or f, depending on the algorithm) and pick the smallest. Compare the whole fringe.</li>
+<li><b>“Time/space complexity of X”</b>: picture how X moves. Whole levels means exponential space; one path means linear space.</li>
+<li><b>“Is X complete/optimal?”</b>: think of the failure case. Infinite branches break DFS; unequal costs break BFS; overestimating h breaks A*.</li>
+</ul></div>
+<details class="qa"><summary>What does A* become if h(n) = 0 for every node?</summary><div>f = g, which is uniform-cost search.</div></details>
+<details class="qa"><summary>A heuristic says h(Sibiu) = 300, but the true cheapest cost from Sibiu is 278. Is it admissible?</summary><div>No: 300 &gt; 278, so it overestimates at Sibiu. One overestimate is enough, and A* could then miss the optimal route.</div></details>
+<details class="qa"><summary>Which uninformed algorithm would you pick for a huge problem with unknown solution depth and limited memory?</summary><div>Iterative deepening: complete, optimal for equal step costs, and only O(bd) memory.</div></details>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>Admissible</b>: h(n) ≤ true cost h*(n) for every n. Never overestimates; optimistic. Straight-line distance is admissible.</li>
+<li>With an admissible h, A* is <b>optimal</b>: every node on the best route has f ≤ C*, so it beats any worse goal. An overestimate can hide the best route.</li>
+<li>A* expands all nodes with f &lt; C*, none with f &gt; C*. Its main weakness is memory: it keeps every node.</li>
+<li><b>Consistent</b>: h(n) ≤ c(n, n′) + h(n′) on every road. Consistent implies admissible; it matters for A* with graph search.</li>
+<li>8-puzzle: h₁ = misplaced tiles, h₂ = Manhattan distance; h₂ dominates h₁. Relaxed problems give admissible heuristics.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

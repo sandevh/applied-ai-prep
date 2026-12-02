@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 3 Powers and functions · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 3 of 9 · about 15 minutes</div>
+<h1>Powers, functions, max and argmax</h1>
+</div>
+
+<article class="lesson" data-next="w00-4.html" data-next-title="e, sigmoid and softmax">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A game-playing program looks ahead before it moves. In every position there are 10 possible moves, and the program can check a million positions every second. How long does it take to look 9 moves ahead?</p>
+<p>It sounds like it should be quick. A million positions a second is a lot, and 9 moves isn't very far. Week 2 (search) and Week 3 (games) are built around the answer to this question, because it explains why computers can't simply try everything.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Make a guess. How long does looking 9 moves ahead take?</p>
+<div class="opts">
+<button class="opt" data-k="a">Well under a second</button>
+<button class="opt" data-k="b">About a minute</button>
+<button class="opt" data-k="c">Over a quarter of an hour</button>
+</div>
+<div class="why" data-k="a">It feels that way, but the number of positions grows far faster than you'd expect. Let's see why.</div>
+<div class="why" data-k="b">Closer than most guesses, but still too short. The count of positions explodes. Let's see why.</div>
+<div class="why" data-k="c">Yes. There are a billion positions 9 moves ahead, which takes 1,000 seconds, nearly 17 minutes. And 12 moves ahead would take nearly 12 days. This lesson shows where those numbers come from.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Powers are repeated multiplication</h2>
+<p>A <span class="term">power</span> is a short way to write “multiply a number by itself several times”:</p>
+$$2^3 = 2\times 2\times 2 = 8$$
+<p>Read \(2^3\) aloud as “2 to the power 3”. The big number at the bottom (2) is what gets multiplied. The small raised number (3) is called the <span class="term">exponent</span>, and it says <b>how many copies</b> to multiply together. Two powers have their own names: \(x^2\) is “x squared” and \(x^3\) is “x cubed”.</p>
+<div class="analogy"><b>Picture it:</b> folding a sheet of paper in half, again and again. Each fold doubles the thickness. After 3 folds it's 2 × 2 × 2 = 8 layers. The exponent counts the folds.</div>
+<p>Two facts that surprise people at first:</p>
+<ul>
+<li><b>Anything to the power 0 is 1.</b> \(5^0 = 1\). Think of it as “multiply by 5 zero times”: you start at 1 and do nothing. (\(x^1\) is just \(x\).)</li>
+<li><b>Powers are not multiplication by the exponent.</b> \(2^3\) is 2 × 2 × 2 = 8, not 2 × 3 = 6. This is the single most common slip with powers.</li>
+</ul>
+<p>On a calculator, look for a key marked <kbd>x<sup>y</sup></kbd>, <kbd>y<sup>x</sup></kbd> or <kbd>^</kbd>. To get \(3^4\), type 3, that key, then 4.</p>
+<div class="ask num">
+<p class="prompt">What is \(3^4\)?</p>
+<div class="fields"><label class="field">3⁴ = <input data-answer="81" data-tol="0"></label></div>
+<div class="hint">Four copies of 3, multiplied together. Not 3 × 4.</div>
+<div class="after">
+$$\begin{aligned} 3^4 &= 3\times 3\times 3\times 3 \\ &= 9\times 3\times 3 \\ &= 27\times 3 = 81 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Growth: why search trees explode</h2>
+<p>Back to the game. From the starting position there are 10 moves. From <i>each</i> of those, 10 more, so after 2 moves there are 10 × 10 = 100 positions. After 3 moves, 10 × 10 × 10 = 1,000. Each extra move multiplies the count by 10 again.</p>
+<p>In general, if every position has \(b\) possible next positions, then \(d\) moves ahead there are \(b^d\) of them. \(b\) is called the <span class="term">branching factor</span> (how many branches grow from each point) and \(d\) is the <span class="term">depth</span> (how far ahead you look).</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>depth d</th><th>positions 10<sup>d</sup></th><th>time at 1 million/s</th></tr>
+<tr><td>3</td><td>1,000</td><td>0.001 s</td></tr>
+<tr><td>6</td><td>1,000,000</td><td>1 s</td></tr>
+<tr><td>9</td><td>1,000,000,000</td><td>1,000 s ≈ 17 min</td></tr>
+</table></div>
+<p>Adding just 3 to the depth multiplies the work by 1,000. That kind of growth is called <b>exponential</b>, because the thing that's growing (the depth) sits in the exponent.</p>
+<div class="analogy"><b>Picture it:</b> a chain message. You send it to 10 people, each of them sends it to 10 more, and so on. After 9 rounds, a billion people have received it. Each round looks small; together they're enormous.</div>
+<p>You'll see this written in “big O” notation. \(O(b^d)\), read “order b to the d”, means “the work grows roughly like \(b^d\)”. It ignores small details and just describes the growth. Compare \(O(bd)\), which means “grows like b times d”: with b = 10 and d = 9 that's only 90. That's the difference between search methods that are practical and ones that aren't (<a href="w02.html">Week 2</a>).</p>
+<p>The same explosion happens with truth tables in <a href="w05.html">Week 5</a>. Each true/false symbol has 2 possibilities, so \(n\) symbols give \(2^n\) rows: 3 symbols give 8 rows, 20 symbols give over a million.</p>
+<div class="ask num">
+<p class="prompt">A search tree has branching factor 3. How many positions are there at depth 5?</p>
+<div class="fields"><label class="field">positions = <input data-answer="243" data-tol="0"></label></div>
+<div class="hint">\(b^d\) with b = 3 and d = 5. Multiply five 3s together.</div>
+<div class="after">
+$$\begin{aligned} 3^5 &= 3\times3\times3\times3\times3 \\ &= 81\times 3 \\ &= 243 \end{aligned}$$
+<p>You already know \(3^4 = 81\) from the last step, so one more 3 gives 243.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Shrinking: why future rewards are discounted</h2>
+<p>Powers of a number <b>between 0 and 1</b> do the opposite: they shrink. Multiplying by 0.9 takes off 10% each time:</p>
+$$\begin{aligned} 0.9^1 &= 0.9 & 0.9^2 &= 0.81 \\ 0.9^3 &= 0.729 & 0.9^4 &= 0.6561 \end{aligned}$$
+<p>Week 11 (reinforcement learning) uses this to say that <b>a reward now is worth more than the same reward later</b>. It picks a <span class="term">discount factor</span> \(\gamma\) (the Greek letter “gamma”), usually a number like 0.9. A reward that arrives \(k\) steps in the future is multiplied by \(\gamma^k\) to get what it's worth today.</p>
+<div class="analogy"><b>Picture it:</b> someone offers you £10 today or £10 in three years. Most people take it today: the future is uncertain and you can't use the money yet. Discounting puts a number on that feeling. Each step of waiting knocks off another 10%.</div>
+<p>Example: a reward of 10 arriving 3 steps from now, with \(\gamma = 0.9\):</p>
+$$\begin{aligned} 10\times\gamma^3 &= 10\times 0.9^3 \\ &= 10\times 0.729 \\ &= 7.29 \end{aligned}$$
+<div class="box trap"><span class="t">Common slip</span>\(\gamma^3\) is 0.9 × 0.9 × 0.9 = 0.729, <b>not</b> 0.9 × 3 = 2.7. A discount can never make a reward bigger. If your “discounted” reward has grown, you multiplied by the exponent instead of raising to it.</div>
+<div class="ask num">
+<p class="prompt">\(\gamma = 0.8\). A reward of 20 arrives 2 steps from now. What is it worth today?</p>
+<div class="fields"><label class="field">worth today = <input data-answer="12.8"></label></div>
+<div class="hint">Work out \(0.8^2 = 0.8\times0.8\) first (the power, as BIDMAS says), then multiply by 20.</div>
+<div class="after">
+$$\begin{aligned} 20\times\gamma^2 &= 20\times 0.8^2 \\ &= 20\times 0.64 \\ &= 12.8 \end{aligned}$$
+<p>Smaller than 20, as a discount should be. You'll use this in <a href="w11.html">Week 11</a> to add up a whole sequence of discounted rewards.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>A function is a machine</h2>
+<p>A <span class="term">function</span> is a rule that takes a number in and gives a number out. Think of a machine with an input slot and an output tray. \(f(x) = 2x + 1\) is read “f of x equals two x plus one”, and it means “double the input, then add 1”. So \(f(3) = 2\times3 + 1 = 7\). (Writing \(2x\) with no × sign is normal shorthand for \(2\times x\).)</p>
+<div class="analogy"><b>Picture it:</b> a vending machine. Press B4 (the input) and you always get the same crisps (the output). A function always gives the same output for the same input.</div>
+<p>Why care? Because in AI <b>a model is a function</b>. Features go in, a prediction comes out. Training means adjusting the function's numbers until its outputs are good.</p>
+<p>The simplest useful function is a <b>straight line</b>, which Week 7 uses for linear regression:</p>
+$$y = \beta_0 + \beta_1 x$$
+<ul>
+<li>\(\beta_0\) (“beta nought”) is the <b>intercept</b>: the value of \(y\) when \(x = 0\). It's where the line crosses the vertical axis.</li>
+<li>\(\beta_1\) (“beta one”) is the <b>slope</b>: how much \(y\) goes up when \(x\) goes up by 1.</li>
+</ul>
+<p>With \(\beta_0 = 1\) and \(\beta_1 = 2\): at \(x = 0\), \(y = 1\). At \(x = 1\), \(y = 3\). At \(x = 2\), \(y = 5\). Each step of 1 in \(x\) adds 2 to \(y\). That 2, the slope, is the most important idea in Lesson 6. (School books write this as \(y = mx + c\). Same thing, different letters.)</p>
+<div class="ask num">
+<p class="prompt">A line has \(\beta_0 = 3\) and \(\beta_1 = 0.5\). What does it predict at \(x = 4\)?</p>
+<div class="fields"><label class="field">y = <input data-answer="5"></label></div>
+<div class="hint">Multiply first: β₁ × x = 0.5 × 4. Then add β₀.</div>
+<div class="after">
+$$\begin{aligned} y &= \beta_0 + \beta_1 x \\ &= 3 + 0.5\times 4 \\ &= 3 + 2 = 5 \end{aligned}$$
+<p>This is exactly the kind of prediction you'll make in <a href="w07.html">Week 7</a>.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Two functions neural networks use</h2>
+<p>Each neuron in Week 8 adds up its inputs to get a number \(z\), then passes \(z\) through a small function called an <span class="term">activation function</span>. Two of them need nothing but comparisons:</p>
+<figure class="fig"><svg viewBox="0 0 400 170" style="max-width:400px;font-family:var(--font)" role="img" aria-label="Two graphs. Step: flat at 0 for negative z, jumps to 1 at 0. ReLU: flat at 0 for negative z, then rises in a straight line.">
+<g font-size="13" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="20" width="180" height="120" rx="8" fill="var(--panel)" stroke="var(--line2)"/>
+<text x="100" y="14" font-weight="600">step</text>
+<line x1="18" y1="115" x2="182" y2="115" stroke="var(--line2)"/><line x1="100" y1="26" x2="100" y2="134" stroke="var(--line2)"/>
+<polyline points="20,115 100,115" fill="none" stroke="var(--accent)" stroke-width="2.4"/><polyline points="100,45 180,45" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<text x="100" y="160" font-size="11.5" fill="var(--muted)">0, then jumps to 1</text>
+<rect x="210" y="20" width="180" height="120" rx="8" fill="var(--panel)" stroke="var(--line2)"/>
+<text x="300" y="14" font-weight="600">ReLU</text>
+<line x1="218" y1="115" x2="382" y2="115" stroke="var(--line2)"/><line x1="300" y1="26" x2="300" y2="134" stroke="var(--line2)"/>
+<polyline points="220,115 300,115 380,35" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<text x="300" y="160" font-size="11.5" fill="var(--muted)">0 for negatives, else z</text>
+</g></svg><figcaption>The horizontal axis is z, the neuron's total. The vertical axis is what comes out.</figcaption></figure>
+<ul>
+<li><b>Step</b>: output 1 if \(z\) passes a threshold, otherwise 0. With threshold 0: step(0.3) = 1, step(−2) = 0. It's a yes/no switch. (Always check whether the question says \(&gt;\) or \(\ge\).)</li>
+<li><b>ReLU</b> (“rectified linear unit”, usually just said “rel-you”): \(\text{ReLU}(z) = \max(0, z)\). Negative numbers become 0; positive numbers pass through unchanged. ReLU(3) = 3, ReLU(−3) = 0.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> ReLU is a one-way valve. Water flowing forwards passes through at full strength. Water trying to flow backwards is blocked completely.</div>
+<p>There's a third, smoother one called <b>sigmoid</b>, but it needs the special number \(e\), so it waits for the next lesson. You'll see all three in action in <a href="w08-5.html">Week 8, Lesson 5</a>.</p>
+<div class="ask num">
+<p class="prompt">Work out ReLU(−1.2) + ReLU(3).</p>
+<div class="fields"><label class="field">answer = <input data-answer="3"></label></div>
+<div class="hint">ReLU turns a negative into 0 and leaves a positive alone. Do each ReLU first, then add.</div>
+<div class="after">
+$$\begin{aligned} \text{ReLU}(-1.2) + \text{ReLU}(3) &= 0 + 3 \\ &= 3 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>max, min and argmax</h2>
+<p><b>max</b> gives the biggest value in a list: \(\max(3, 7, 5) = 7\). <b>min</b> gives the smallest: \(\min(3, 7, 5) = 3\). ReLU is just \(\max(0, z)\): “whichever is bigger, 0 or z”.</p>
+<p><b>argmax</b> answers a different question: <b>which one</b> was biggest? If option A scores 3, B scores 7 and C scores 5, then max = 7 (a value) but argmax = B (a choice). Read argmax as “the argument that gives the max”, where “argument” just means “the input”.</p>
+<div class="analogy"><b>Picture it:</b> after an exam, “max” is the top mark, 94%. “argmax” is the name of the student who got it. Very different answers to “who won?”.</div>
+<p>These two appear everywhere:</p>
+<ul>
+<li><b>Minimax</b> (<a href="w03.html">Week 3</a>): your levels of a game tree take the max of their children, the opponent's levels take the min.</li>
+<li><b>Max pooling</b> (<a href="w09.html">Week 9</a>): shrink an image by keeping the biggest number in each small block.</li>
+<li><b>Q-learning</b> (<a href="w11.html">Week 11</a>): the update uses the max Q-value of the next state (a value). To actually <i>choose</i> an action the agent uses argmax (a choice).</li>
+<li><b>Classifiers</b> (<a href="w08-5.html">Week 8</a>): the predicted class is the argmax of the probabilities.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q11 was a minimax tree: max at the bottom level gave 20, 2, 100, 12; min above that gave min(20, 2) = 2 and min(100, 12) = 12; the root took max(2, 12) = <b>12</b>. Mock 2 Q9 was 2×2 max pooling: the top-right block {99, 66, 70, 38} became <b>99</b>, and the whole answer was 34, 99 / 12, 45. Both are nothing more than max and min done carefully.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">An agent's Q-values: left = 2.5, right = −1, up = 3.1, down = 0.4. What are max and argmax?</p>
+<div class="opts">
+<button class="opt" data-k="a">max = 3.1, argmax = up</button>
+<button class="opt" data-k="b">max = up, argmax = 3.1</button>
+<button class="opt" data-k="c">max = 3.1, argmax = 3.1</button>
+</div>
+<div class="why" data-k="a">Right. max is the biggest value (3.1). argmax is which action gives it (up), so that's the action the agent picks.</div>
+<div class="why" data-k="b">Swapped. max is a <i>number</i>, the biggest value. argmax is the <i>choice</i> that produces it.</div>
+<div class="why" data-k="c">argmax isn't a number here. It's the action that gives the biggest value: up.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Wrap up</h2>
+<p>Powers and these simple functions are small ideas, but they explain big things: why search has to be clever (\(b^d\) explodes), why the far future counts for less (\(\gamma^k\) shrinks), and how a neuron switches on (step, ReLU). Next lesson adds the special number \(e\), which gives the smooth functions neural networks use to talk about confidence.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>\(b^d\) means d copies of b multiplied together. Anything to the power 0 is 1. A power is not “times the exponent”.</li>
+<li>Numbers above 1 explode under powers (\(b^d\), \(2^n\) rows); numbers between 0 and 1 shrink (\(\gamma^k\)).</li>
+<li>A function takes an input and gives an output. A straight line is \(y = \beta_0 + \beta_1 x\): intercept plus slope × x.</li>
+<li>Step outputs 0 or 1; ReLU(z) = max(0, z).</li>
+<li>max is the biggest value; argmax is which option gives it.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

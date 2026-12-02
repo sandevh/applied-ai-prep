@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 5 From convolution to a CNN layer · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w09" data-lesson="w09-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 5 of 9 · about 15 minutes</div>
+<h1>From convolution to a CNN layer</h1>
+</div>
+
+<article class="lesson" data-next="w09-6.html" data-next-title="Stride, padding and output size">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You already know a network that learns: Week 8's fully connected network, where every neuron is connected to every input. Why not just take an image, unroll its pixels into one long list, and feed that in?</p>
+<p>Let's count what that would cost. A modest 100 × 100 colour photo is 100 × 100 × 3 = <b>30,000</b> numbers. Connect them to a first layer of 1,000 neurons. In a fully connected layer, every neuron has one weight for every input:</p>
+$$\begin{aligned} \text{weights} &= 30{,}000 \times 1{,}000 \\ &= 30{,}000{,}000 \end{aligned}$$
+<p>Thirty million weights, in the first layer alone, for a small photo. Each needs memory, computing time and enough training data to set it well.</p>
+<div class="ask num">
+<p class="prompt">A 64 × 64 greyscale image is flattened and fed to a fully connected layer of 500 neurons. How many weights does that layer have (ignore biases)?</p>
+<div class="fields">
+<label class="field">weights = <input data-answer="2048000" data-tol="0"></label>
+</div>
+<div class="hint">First count the inputs: 64 × 64 × 1. Each of the 500 neurons has one weight per input.</div>
+<div class="after">
+$$\begin{aligned} \text{inputs} &= 64 \times 64 = 4{,}096 \\ \text{weights} &= 4{,}096 \times 500 \\ &= 2{,}048{,}000 \end{aligned}$$
+<p>Over two million weights for a tiny greyscale image. And this grows with every pixel you add.</p>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The second problem: flattening scrambles the picture</h2>
+<p>There's a deeper problem than size. When you unroll a 100 × 100 image into a list of 10,000 pixels (row 1, then row 2, and so on), pixels that sit right next to each other <b>vertically</b> end up 100 places apart in the list.</p>
+<p>A fully connected network treats input 1 and input 2 no differently from input 1 and input 5,000. It has no idea which pixels are neighbours. But in images, neighbours are everything: the pixels that form an edge, or an eye, are next to each other. The network would have to rediscover the whole 2-D layout from scratch.</p>
+<div class="analogy"><b>Picture it:</b> cut a photo into thin horizontal strips and tape them end to end into one long ribbon. Every pixel is still there. But a face is now scattered along metres of ribbon, and spotting it is far harder.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">What are two key limitations of fully connected networks for images?</p>
+<div class="opts">
+<button class="opt" data-k="a">Flattening destroys the 2-D spatial structure, and large images need millions of parameters</button>
+<button class="opt" data-k="b">They can't use ReLU, and they can't be trained with backpropagation</button>
+<button class="opt" data-k="c">They only work on greyscale images, and they need labels</button>
+</div>
+<div class="why" data-k="a">Yes: lost layout and too many parameters. A CNN fixes both.</div>
+<div class="why" data-k="b">Fully connected networks use ReLU and backpropagation all the time (Week 8).</div>
+<div class="why" data-k="c">They can take colour inputs; and CNNs need labels for training too.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Idea 1: each neuron looks at a small patch</h2>
+<p>A <span class="term">convolutional neural network</span> (CNN) builds convolution into the network itself. Its first key idea is the <span class="term">local receptive field</span>.</p>
+<p>In a convolutional layer, each neuron connects only to a <b>small patch</b> of the image, for example 3 × 3, not to every pixel. The patch a neuron “sees” is its <b>receptive field</b>. Neighbouring neurons look at neighbouring patches, so the output is still a grid laid out like the image: the feature map. The 2-D layout is kept.</p>
+<p>This is just Lesson 3 seen differently. Each cell of the feature map is computed from one patch: one neuron per position, each doing a weighted sum over its 3 × 3 patch.</p>
+<div class="analogy"><b>Picture it:</b> a wall of security guards, each watching only their own small window of a car park. Together they cover everything, and the guard watching bay 7 sits next to the guard watching bay 8. Nobody has to watch the whole car park at once.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Idea 2: every neuron uses the same weights</h2>
+<p>The second key idea is <span class="term">weight sharing</span>. Every neuron in the same feature map uses <b>the same filter weights</b> (and the same bias). That's exactly what convolution does: one filter, slid across the whole image.</p>
+<p>Why is that sensible? Because a useful pattern detector is useful everywhere. A vertical-edge detector that helps in the top-left corner is just as useful in the bottom-right. So we learn it <b>once</b> and reuse it at every position. Two big payoffs:</p>
+<ul>
+<li><b>Far fewer parameters.</b> A 3 × 3 filter has 9 weights whether the image is 10 × 10 or 1,000 × 1,000.</li>
+<li><b>A pattern is found wherever it appears.</b> The distorted X's in Lesson 2 had their strokes in different places. The same filter, slid everywhere, finds them all.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> you have one stencil of the shape you're looking for, and you move it across the whole poster, instead of cutting a different stencil for every position.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In a CNN, what does “weight sharing” mean?</p>
+<div class="opts">
+<button class="opt" data-k="a">Different layers use the same learning rate</button>
+<button class="opt" data-k="b">All the filters in a layer have identical weights</button>
+<button class="opt" data-k="c">The same filter weights and bias are reused at every position of the image to produce a feature map</button>
+</div>
+<div class="why" data-k="a">The learning rate is a training setting, not a weight.</div>
+<div class="why" data-k="b">Different filters have different weights (they find different patterns). Sharing is within one filter, across positions.</div>
+<div class="why" data-k="c">Yes. One filter, used everywhere.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Many filters, and filters that go through all the channels</h2>
+<p>A convolutional layer has <b>K different filters</b>, each with its own learned weights and bias, each looking for a different pattern. Each produces its own feature map, so the layer outputs <b>K feature maps</b>, stacked together like the channels of a colour image. The number of maps is the output's <b>depth</b>.</p>
+<p>One more detail matters for every calculation that follows: <b>a filter always spans all the channels of its input</b>. On a colour image (depth 3), a “5 × 5 filter” is really a 5 × 5 × 3 block of weights: a 5 × 5 slice for red, one for green and one for blue. At each position it multiplies all 75 numbers by the 75 under it and adds them into <b>one</b> response.</p>
+<div class="analogy"><b>Picture it:</b> back to the three stacked tracing-paper sheets of a colour image. The filter is a small three-layer stamp. You press it through all three sheets at once, and it gives one number for that spot.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A convolutional layer with 16 filters is applied to a 32 × 32 × 3 image. What is the depth of its output?</p>
+<div class="opts">
+<button class="opt" data-k="a">3, the same as the input</button>
+<button class="opt" data-k="b">16, one feature map per filter</button>
+<button class="opt" data-k="c">48, which is 16 × 3</button>
+</div>
+<div class="why" data-k="a">The input's 3 channels are combined inside each filter. The output depth is set by the number of filters.</div>
+<div class="why" data-k="b">Yes. Output depth = number of filters.</div>
+<div class="why" data-k="c">Each filter merges all 3 input channels into one map, so it's 16 maps, not 48.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Counting a layer's parameters</h2>
+<p>A convolutional layer's learned numbers (its <b>parameters</b>) are the filter weights and the biases. Count them for one filter, then multiply by the number of filters:</p>
+<ol>
+<li><b>Weights in one filter</b> = filter height × filter width × <b>input channels</b>.</li>
+<li><b>Add 1 bias</b> for that filter.</li>
+<li><b>Multiply</b> by the number of filters K.</li>
+</ol>
+<p>The lecture's example: a 32 × 32 × 3 input and two 5 × 5 filters (so each is really 5 × 5 × 3).</p>
+<div class="calc">
+$$\begin{aligned} \text{weights per filter} &= 5 \times 5 \times 3 = 75 \\ \text{plus bias} &= 75 + 1 = 76 \\ \text{two filters} &= 2 \times 76 = 152 \end{aligned}$$
+</div>
+<p>152 parameters, compared with millions for a fully connected layer. And notice: the image size (32 × 32) appears <b>nowhere</b> in the count. That's weight sharing at work.</p>
+<div class="named"><span class="t">Parameters in a convolutional layer</span>
+$$\text{params} = (f \times f \times C_{\text{in}} + 1) \times K$$
+f = filter width, C<sub>in</sub> = input channels (depth), K = number of filters. The +1 is each filter's bias.</div>
+<div class="ask num">
+<p class="prompt">A colour image (3 channels) goes into a layer with 16 filters, each 3 × 3. How many trainable parameters does the layer have?</p>
+<div class="fields">
+<label class="field">parameters = <input data-answer="448" data-tol="0"></label>
+</div>
+<div class="hint">Each filter is 3 × 3 × 3. Add 1 bias. Multiply by 16.</div>
+<div class="after">
+$$\begin{aligned} 3 \times 3 \times 3 &= 27 \text{ weights} \\ 27 + 1 &= 28 \text{ per filter} \\ 28 \times 16 &= 448 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Deeper in the network</h2>
+<p>Later layers take the previous layer's feature maps as their input, so C<sub>in</sub> can be large. This is where students most often slip: they forget that the filter goes through <b>all</b> those channels.</p>
+<div class="ask num">
+<p class="prompt">A layer receives 64 feature maps and applies 32 filters of size 3 × 3. How many weights are in each filter, and how many parameters does the layer have in total?</p>
+<div class="fields">
+<label class="field">weights per filter = <input data-answer="576" data-tol="0"></label>
+<label class="field">total parameters = <input data-answer="18464" data-tol="0"></label>
+</div>
+<div class="hint">Each filter is 3 × 3 × 64. Then add a bias to each filter and multiply by 32.</div>
+<div class="after">
+$$\begin{aligned} 3 \times 3 \times 64 &= 576 \text{ weights} \\ 576 + 1 &= 577 \text{ per filter} \\ 577 \times 32 &= 18{,}464 \end{aligned}$$
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: the two things people forget</span>(1) The filter's depth: a “3 × 3 filter” on 64 channels has 576 weights, not 9. (2) The bias: one per filter, not one per weight and not one per layer. Also, the input's height and width never appear in the count.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="py5byOOHZM8" data-title="CNN: Convolutional Neural Networks Explained - Computerphile" data-by="Computerphile" data-len="14 min">Mike Pound explains how a convolutional layer slides learned filters over an image. Watch for the point that the network learns the filter values itself.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Fully connected networks on images: flattening loses the 2-D layout, and parameters explode (30,000 inputs × 1,000 units = 30 million weights).</li>
+<li>Local receptive fields: each neuron sees only a small patch, so the layout is kept.</li>
+<li>Weight sharing: one filter (same weights and bias) is used at every position. Few parameters, and patterns are found anywhere.</li>
+<li>K filters → K feature maps (output depth K). Each filter spans all input channels.</li>
+<li>Parameters = (f × f × C<sub>in</sub> + 1) × K. Two 5 × 5 filters on a colour image: 152.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

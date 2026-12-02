@@ -229,3 +229,21 @@ figure.fig figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
 .q .find{margin:.5em 0 .2em;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
 .q .find b{color:var(--accent)}
 @media (max-width:700px){ .filters{position:static} .q .qfig{padding:8px 4px} }
+
+/* ---------- study mode: lessons or textbook ---------- */
+#sidebar .modesw{display:grid;gap:6px;margin:18px 10px 6px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;padding:7px 8px;font-size:.82rem}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.modepick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1.4em 0}
+.modepick button{display:block;text-align:left;padding:22px 22px 20px;border:1.5px solid var(--line2);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.modepick button:hover{border-color:var(--accent);transform:translateY(-2px)}
+.modepick button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.modepick .ic{font-size:1.9rem;line-height:1}
+.modepick h3{margin:.5em 0 .3em;font-size:1.2rem}
+.modepick p{margin:0 0 .6em;color:var(--ink2);font-size:.95rem;line-height:1.55}
+.modepick ul{margin:.2em 0 0;padding-left:1.1em;color:var(--muted);font-size:.88rem;line-height:1.6}
+.modepick .pick{display:inline-block;margin-top:.9em;font-weight:600;color:var(--accent);font-size:.9rem}
+body.choosing .after-choice{display:none}
+@media (max-width:700px){ .modepick{grid-template-columns:1fr} }

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 8 Distance and nearest neighbours · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-8"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 8 of 11 · about 12 minutes</div>
+<h1>Distance and nearest neighbours</h1>
+</div>
+
+<article class="lesson" data-next="w07-9.html" data-next-title="Finding groups with k-means">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A new flower arrives with petal length 4.8 cm and petal width 1.6 cm. It's right in the zone where Versicolor and Virginica overlap. You have no line, no tree, no rules. You do have the measurements of every training flower. How could you decide?</p>
+<p>Think about how you'd guess a stranger's accent: you'd compare it with the voices it sounds most like. Flowers can be treated the same way.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">What's the simplest sensible way to name the new flower from the training flowers alone?</p>
+<div class="opts">
+<button class="opt" data-k="a">Pick the species that's most common overall</button>
+<button class="opt" data-k="b">Find the training flowers most similar to it, and go with their species</button>
+<button class="opt" data-k="c">Pick a species at random</button>
+</div>
+<div class="why" data-k="a">Iris has 50 of each, so that doesn't even give an answer, and it ignores the measurements completely.</div>
+<div class="why" data-k="b">Yes. That's the whole idea of k-nearest neighbours: “you are who you're close to”. We just need a precise meaning for “most similar”.</div>
+<div class="why" data-k="c">That throws away everything we know about the flower.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Measuring “similar”: straight-line distance</h2>
+<p>Plot each flower as a point, with petal length across and petal width up. Then “similar” just means “close together on the plot”, and closeness is measured with a ruler: the straight-line distance, called the <span class="term">Euclidean distance</span>.</p>
+<p>You can work it out with Pythagoras' theorem. Going from point (1, 2) to point (4, 6), you move 3 across and 4 up. Those two moves are the short sides of a right-angled triangle, and the distance is its long side:</p>
+<div class="calc">
+$$\begin{aligned} d &= \sqrt{(4-1)^2 + (6-2)^2} \\ &= \sqrt{3^2 + 4^2} \\ &= \sqrt{9 + 16} \\ &= \sqrt{25} = 5 \end{aligned}$$
+</div>
+<p>Three moves: subtract each coordinate, square each difference, add, square-root. (Squaring also means you don't care which point you subtract from which: \((-3)^2 = 3^2\).)</p>
+<p>With more features you just add more squared differences under the root. For four Iris measurements it's four terms. The idea doesn't change.</p>
+<div class="named"><span class="t">Euclidean distance</span>
+$$d = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2 + \dots}$$
+One squared difference per feature.</div>
+<div class="ask num">
+<p class="prompt">How far is the new flower (4.8, 1.6) from a training flower at (4.5, 1.5)? Give 2 decimal places.</p>
+<div class="fields">
+<label class="field">d = <input data-answer="0.316" data-tol="0.006"></label>
+</div>
+<div class="hint">Differences: 4.8 − 4.5 and 1.6 − 1.5. Square each, add, square-root.</div>
+<div class="after">
+$$\begin{aligned} d &= \sqrt{(4.8-4.5)^2 + (1.6-1.5)^2} \\ &= \sqrt{0.3^2 + 0.1^2} \\ &= \sqrt{0.09 + 0.01} \\ &= \sqrt{0.10} \approx 0.32 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The k-nearest neighbours algorithm</h2>
+<p><span class="term">k-nearest neighbours</span> (k-NN or KNN) may be the simplest classifier there is. It doesn't build a model at all. It just <b>remembers every training flower</b>. To classify a new one:</p>
+<ol>
+<li>Measure the distance from the new flower to <b>every</b> training flower.</li>
+<li>Take the <b>k closest</b> ones: its “nearest neighbours”. k is a number you choose, like 3 or 5.</li>
+<li><b>Vote</b>: predict whichever species is most common among those k.</li>
+</ol>
+<div class="analogy"><b>Picture it:</b> you move to a new street and want to know which football team people support. You knock on the doors of your 5 nearest neighbours and go with the majority. You never learned a rule about the town; you just asked the people closest to you.</div>
+<p>Because it does all its work at prediction time, k-NN is called a <b>lazy</b> learner: “training” is just storing the data. The cost is that every prediction means measuring the distance to every training example, which gets slow with millions of them.</p>
+<p>k-NN is a <b>supervised</b> method: the neighbours' labels are what it votes with. Don't confuse it with k-means (next lesson), which is unsupervised. Both have a “k” and both use distance, but they do completely different jobs.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>k-NN by hand, with k = 3</h2>
+<p>The new flower is (4.8, 1.6). Here are five training flowers and their distances to it, worked out as in step 2:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px">
+<tr><th>training flower</th><th>species</th><th>distance to (4.8, 1.6)</th></tr>
+<tr><td>(4.7, 1.4)</td><td>Versicolor</td><td>√(0.01 + 0.04) = 0.22</td></tr>
+<tr><td>(5.0, 1.7)</td><td>Virginica</td><td>√(0.04 + 0.01) = 0.22</td></tr>
+<tr><td>(4.5, 1.5)</td><td>Versicolor</td><td>√(0.09 + 0.01) = 0.32</td></tr>
+<tr><td>(5.6, 2.1)</td><td>Virginica</td><td>√(0.64 + 0.25) = 0.94</td></tr>
+<tr><td>(1.4, 0.2)</td><td>Setosa</td><td>√(11.56 + 1.96) = 3.68</td></tr>
+</table></div>
+<p>Read the first row: “this Versicolor is 0.1 cm shorter and 0.2 cm narrower, so the squared differences are 0.01 and 0.04, and the distance is √0.05 ≈ 0.22.”</p>
+<p>Now sort by distance and keep the 3 smallest: Versicolor (0.22), Virginica (0.22), Versicolor (0.32). The vote is <b>2 Versicolor to 1 Virginica</b>, so the prediction is <b>Versicolor</b>.</p>
+<p>Notice the Setosa, 3.68 away, never had a say. Only the local neighbourhood matters.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: distances and a vote</h2>
+<p>A new point at (2, 3). Five labelled training points:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px">
+<tr><th>point</th><th>position</th><th>class</th></tr>
+<tr><td>A</td><td>(1, 1)</td><td>red</td></tr>
+<tr><td>B</td><td>(2, 2)</td><td>red</td></tr>
+<tr><td>C</td><td>(4, 3)</td><td>blue</td></tr>
+<tr><td>D</td><td>(3, 4)</td><td>blue</td></tr>
+<tr><td>E</td><td>(2, 6)</td><td>blue</td></tr>
+</table></div>
+<div class="ask num">
+<p class="prompt">Find the distance from (2, 3) to A and to D. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">d(A) = <input data-answer="2.236" data-tol="0.002"></label>
+<label class="field">d(D) = <input data-answer="1.414" data-tol="0.002"></label>
+</div>
+<div class="hint">A: differences 2 − 1 and 3 − 1. D: differences 2 − 3 and 3 − 4.</div>
+<div class="after">
+$$\begin{aligned} d(A) &= \sqrt{1^2 + 2^2} = \sqrt{5} \approx 2.236 \\ d(D) &= \sqrt{(-1)^2 + (-1)^2} = \sqrt{2} \approx 1.414 \end{aligned}$$
+<p>The others: d(B) = √(0 + 1) = 1, d(C) = √(4 + 0) = 2, d(E) = √(0 + 9) = 3. Sorted: B (1), D (1.414), C (2), A (2.236), E (3).</p>
+</div>
+</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">With k = 3, what does k-NN predict for (2, 3)?</p>
+<div class="opts">
+<button class="opt" data-k="a">red</button>
+<button class="opt" data-k="b">blue</button>
+</div>
+<div class="why" data-k="a">The single nearest point, B, is red. But k = 3 takes B, D and C: one red, two blue.</div>
+<div class="why" data-k="b">Yes. The 3 nearest are B (red), D (blue) and C (blue). Blue wins 2 to 1.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Choosing k</h2>
+<p>Look what happens to the point (2, 3) as k changes:</p>
+<ul>
+<li><b>k = 1</b>: only B counts. Prediction: <b>red</b>.</li>
+<li><b>k = 3</b>: B, D, C. Prediction: <b>blue</b>.</li>
+<li><b>k = 5</b>: everyone votes, 2 red and 3 blue. Prediction: <b>blue</b>.</li>
+</ul>
+<p>So k is a <b>hyperparameter</b>, and you choose it on the validation set like any other.</p>
+<ul>
+<li><b>Very small k</b> (like 1) trusts a single neighbour. One mislabelled or odd training point can flip the answer. That's jumpy, and it overfits.</li>
+<li><b>Very large k</b> averages over so many points that it blurs real local patterns. With k equal to the whole dataset, it just predicts the most common class every time.</li>
+</ul>
+<p>With two classes, use an <b>odd</b> k so the vote can't tie. (With three classes ties can still happen; then a common fix is to let closer neighbours count more.) The chapter's KNN classifier on Iris used <b>k = 5</b>.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">For a two-class problem, why prefer k = 5 over k = 4?</p>
+<div class="opts">
+<button class="opt" data-k="a">With an odd number of voters, a two-class vote can't end in a tie</button>
+<button class="opt" data-k="b">Odd numbers make the distances smaller</button>
+<button class="opt" data-k="c">k must always be a prime number</button>
+</div>
+<div class="why" data-k="a">Right. Four voters can split 2–2; five can't split evenly.</div>
+<div class="why" data-k="b">k doesn't change any distance. It only changes how many neighbours vote.</div>
+<div class="why" data-k="c">There's no such rule. 9 or 15 are fine.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Why k-NN needs scaling</h2>
+<p>Lesson 3 said distance-based methods need features on the same scale. Here's the proof. Three houses, described by floor area (m²) and bedrooms:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:360px">
+<tr><th>house</th><th>area</th><th>bedrooms</th></tr>
+<tr><td>P</td><td>100</td><td>2</td></tr>
+<tr><td>Q</td><td>110</td><td>2</td></tr>
+<tr><td>R</td><td>100</td><td>5</td></tr>
+</table></div>
+$$\begin{aligned} d(P,Q) &= \sqrt{10^2 + 0^2} = 10 \\ d(P,R) &= \sqrt{0^2 + 3^2} = 3 \end{aligned}$$
+<p>By the numbers, R is “closer” to P than Q is. But R has three extra bedrooms, a completely different house, while Q is basically the same house with a slightly bigger kitchen. The area feature dominates only because its numbers are bigger.</p>
+<p>Standardise both features first (Lesson 3) and each is measured in “standard deviations”, so a big difference in bedrooms counts as much as a big difference in area. That's why a k-NN pipeline should always include a scaler, such as scikit-learn's StandardScaler.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">You add a third feature, price in pounds (around 300,000), without scaling. What happens to the k-NN distances?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing: all features count equally</button>
+<button class="opt" data-k="b">Bedrooms start to dominate</button>
+<button class="opt" data-k="c">Price dominates almost completely; area and bedrooms barely matter</button>
+</div>
+<div class="why" data-k="a">Distance just adds squared differences. Big numbers make big squares.</div>
+<div class="why" data-k="b">Bedrooms have the smallest numbers, so they matter least.</div>
+<div class="why" data-k="c">Yes. A £20,000 price difference squares to 400 million, dwarfing everything else.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="HVXime0nQeI" data-title="StatQuest: K-nearest neighbors, Clearly Explained" data-by="StatQuest with Josh Starmer" data-len="6 min">Short and clear. Watch for how changing k changes which category wins.</div>
+<p>In Lesson 10 you'll test this k = 5 KNN on 30 unseen Iris flowers, and see exactly where it goes wrong.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Euclidean distance: subtract coordinates, square, add, square-root. Pythagoras.</li>
+<li>k-NN (supervised): find the k closest training examples and take a majority vote. It's lazy: no model, just stored data.</li>
+<li>k is a hyperparameter. Small k is jumpy (overfits); huge k blurs everything. Odd k avoids ties with two classes.</li>
+<li>k-NN is pure distance, so it needs feature scaling.</li>
+<li>Don't confuse k-NN (supervised, classifies) with k-means (unsupervised, clusters).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

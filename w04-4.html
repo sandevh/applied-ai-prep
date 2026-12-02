@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 4 How hard is the agent's world? · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 4 of 6 · about 15 minutes</div>
+<h1>How hard is the agent's world?</h1>
+</div>
+
+<article class="lesson" data-next="w04-5.html" data-next-title="Five kinds of agent">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Computers solved Sudoku puzzles decades ago, instantly and perfectly. Self-driving cars have had billions spent on them and still struggle in a busy city centre. Both are “just” agents choosing actions. So why is one trivial and the other so hard?</p>
+<p>The answer isn't how clever the agent is. It's the <b>world</b> the agent lives in. Some worlds are kind: they show you everything, sit still while you think, and never surprise you. Others hide things, keep moving and throw in luck.</p>
+<p>AI describes any world with <b>six yes/no questions</b>. In each one, the “yes” answer makes life easier for the agent. This lesson takes them one at a time, then puts them together on the exam's favourite example.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">What's the biggest difference between a Sudoku and a city street, from the agent's point of view?</p>
+<div class="opts">
+<button class="opt" data-k="a">Sudoku has more possible moves</button>
+<button class="opt" data-k="b">Street driving uses more electricity</button>
+<button class="opt" data-k="c">The street hides things, changes by itself, and is full of other people and chance</button>
+</div>
+<div class="why" data-k="a">A street has far more possibilities (every steering angle, every speed). That's part of it, but not the whole story.</div>
+<div class="why" data-k="b">Energy use isn't what makes a problem hard to solve.</div>
+<div class="why" data-k="c">Yes. Hidden information, a world that won't wait, other agents and luck: each of these is one of the six questions.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>1 · Can the agent see everything that matters?</h2>
+<p>If the agent's sensors show it everything relevant to its decision, the world is <span class="term">fully observable</span>. If something important is hidden, it's <span class="term">partially observable</span>.</p>
+<ul>
+<li>Chess: the whole board is in front of you. <b>Fully observable.</b></li>
+<li>Poker: the other players' cards are face down. <b>Partially observable.</b></li>
+<li>Driving: you can't see round corners or into other drivers' heads. <b>Partially observable.</b></li>
+</ul>
+<p>Why does it matter? In a fully observable world the agent never needs to remember or guess: what it sees right now is enough. In a partially observable world it has to keep track of what it can't currently see. (Lesson 5 shows an agent that fails exactly because of this.)</p>
+<div class="analogy"><b>Picture it:</b> playing a board game in a lit room versus in the dark with a torch that lights one square at a time. Same game, much harder.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Our two-square vacuum can only sense the square it's standing in. Is its world fully or partially observable?</p>
+<div class="opts">
+<button class="opt" data-k="a">Fully observable</button>
+<button class="opt" data-k="b">Partially observable</button>
+</div>
+<div class="why" data-k="a">It can't see whether the <i>other</i> square is dirty, and that matters for what it should do next.</div>
+<div class="why" data-k="b">Right. The state of the other square is hidden from it.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>2 · Does an action always have a certain result?</h2>
+<p>If the next situation is completely decided by the current situation and the agent's action, the world is <span class="term">deterministic</span>. If luck or randomness is involved, it's <span class="term">stochastic</span> (a word that just means “involving chance”).</p>
+<ul>
+<li>Chess: moving your bishop puts it exactly where you chose. <b>Deterministic.</b></li>
+<li>Backgammon or Monopoly: dice decide what you can do. <b>Stochastic.</b></li>
+<li>Driving: you brake, but the road is icy and you slide. <b>Stochastic.</b></li>
+<li>The stock market: you buy, and the price does whatever it does. <b>Stochastic.</b></li>
+</ul>
+<p>Be careful: this question is about the <b>result of actions</b>, not about what you can see. Backgammon shows you the whole board (fully observable) but still has dice (stochastic). The two questions are independent.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">An environment where the next state is completely determined by the current state and the agent's action is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Static</button>
+<button class="opt" data-k="b">Fully observable</button>
+<button class="opt" data-k="c">Episodic</button>
+<button class="opt" data-k="d">Deterministic</button>
+</div>
+<div class="why" data-k="a">Static is about whether the world changes while you think (question 4).</div>
+<div class="why" data-k="b">Fully observable is about what you can see, not about whether results are certain.</div>
+<div class="why" data-k="c">Episodic is about whether decisions affect later ones (question 3).</div>
+<div class="why" data-k="d">Yes, that's the definition word for word.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>3 · Is each decision separate from the others?</h2>
+<p>In an <span class="term">episodic</span> world, the agent's experience splits into separate episodes. Each decision is a fresh start, and it doesn't affect the next one. In a <span class="term">sequential</span> world, what you do now changes what happens later.</p>
+<ul>
+<li>A robot checking items on a production line: each part is judged on its own. Rejecting this bolt doesn't change the next bolt. <b>Episodic.</b></li>
+<li>Chess: every move changes the rest of the game. <b>Sequential.</b></li>
+</ul>
+<p>Episodic worlds are much easier, because the agent never needs to think ahead. It just makes the best decision for the item in front of it.</p>
+<div class="box trap"><span class="t">Trap: things that look separate but aren't</span>Tennis points, rounds of a game, and questions in an exam can <i>look</i> episodic. Ask: does this decision change anything later? In tennis you get tired, the score matters, and a long rally sets up the next shot. So tennis is <b>sequential</b>.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A robot inspecting parts on a conveyor belt judges each part independently of the previous ones. This aspect of its environment is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Sequential</button>
+<button class="opt" data-k="b">Static</button>
+<button class="opt" data-k="c">Episodic</button>
+<button class="opt" data-k="d">Discrete</button>
+</div>
+<div class="why" data-k="a">Sequential would mean one judgement affects the next. Here they're independent.</div>
+<div class="why" data-k="b">Static is about the world waiting while you think. A moving belt doesn't wait.</div>
+<div class="why" data-k="c">Yes. Independent decisions, one per part: episodic.</div>
+<div class="why" data-k="d">Discrete is about whether things can be counted, not about independence.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>4 and 5 · Does the world wait? Can you count it?</h2>
+<p><b>Does the world wait while the agent thinks?</b> If nothing changes while the agent is deciding, the world is <span class="term">static</span>. If it keeps changing, it's <span class="term">dynamic</span>.</p>
+<ul>
+<li>A crossword waits for you. <b>Static.</b> So does chess without a clock.</li>
+<li>Traffic keeps moving while a driver decides. <b>Dynamic.</b> Thinking too long is itself a decision.</li>
+</ul>
+<p><b>Can you count the possible situations and actions?</b> If they come in separate, countable steps, the world is <span class="term">discrete</span>. If values can be anything in a range, it's <span class="term">continuous</span>.</p>
+<ul>
+<li>Noughts and crosses has 9 squares and a handful of moves. <b>Discrete.</b></li>
+<li>A steering angle can be 12°, 12.1°, 12.13°… <b>Continuous.</b> So are speed, position and time in the real world.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> discrete is a staircase (you're on step 3 or step 4, nothing in between). Continuous is a ramp (you can stand anywhere).</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">A self-driving car's environment keeps changing even while its software is deciding what to do. The environment is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Dynamic</button>
+<button class="opt" data-k="b">Static</button>
+<button class="opt" data-k="c">Episodic</button>
+<button class="opt" data-k="d">Deterministic</button>
+</div>
+<div class="why" data-k="a">Yes: the world changes while you think.</div>
+<div class="why" data-k="b">Static is the opposite: the world waits.</div>
+<div class="why" data-k="c">Episodic is about independence of decisions, and driving is sequential anyway.</div>
+<div class="why" data-k="d">Deterministic is about certain results. Driving is stochastic, and that's a different question.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>6 · Is the agent on its own?</h2>
+<p>If no other agent's actions matter, the world is <span class="term">single-agent</span>. If other agents act too (opponents, partners, other drivers), it's <span class="term">multi-agent</span>.</p>
+<ul>
+<li>Solving a Sudoku: just you and the puzzle. <b>Single-agent.</b> This is the lecture's own example.</li>
+<li>Chess, poker, traffic, online trading: other agents are trying to achieve their own goals. <b>Multi-agent.</b></li>
+</ul>
+<p>Other agents make things harder because they can be unpredictable, or actively work against you.</p>
+<p>Now put all six together. The <b>real world</b> gives the hard answer to every question:</p>
+<div class="named"><span class="t">The real world is the hardest case</span>Partially observable, stochastic, sequential, dynamic, continuous and multi-agent. That's why a robot in a real street is so much harder to build than a chess program.</div>
+<div class="tbl-wrap"><table style="max-width:560px">
+<tr><th>Question</th><th>Easy answer</th><th>Hard answer</th></tr>
+<tr><td>Can it see everything?</td><td>fully observable</td><td>partially observable</td></tr>
+<tr><td>Are results certain?</td><td>deterministic</td><td>stochastic</td></tr>
+<tr><td>Are decisions separate?</td><td>episodic</td><td>sequential</td></tr>
+<tr><td>Does the world wait?</td><td>static</td><td>dynamic</td></tr>
+<tr><td>Can you count it?</td><td>discrete</td><td>continuous</td></tr>
+<tr><td>Is it alone?</td><td>single-agent</td><td>multi-agent</td></tr>
+</table></div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">True or false: according to the lecture, the real world is partially observable, stochastic, sequential, dynamic, continuous and multi-agent.</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">Correct: the hard answer on every question.</div>
+<div class="why" data-k="b">It is true. Every one of the six is the hard case in the real world.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Worked example: tennis</h2>
+<p>This is the exam's favourite. Go through the six questions one at a time, and say each answer out loud with its reason:</p>
+<ol class="steps">
+<li><b>Can you see everything?</b> No. You can't see what your opponent plans, or exactly how the ball is spinning. So <b>partially observable</b>.</li>
+<li><b>Is every result certain?</b> No. Wind, the net and tiny differences in your swing change where the ball lands. So <b>stochastic</b>.</li>
+<li><b>Is each point separate?</b> It's tempting to say yes. But you get tired, the score matters, and confidence carries over. So <b>sequential</b>.</li>
+<li><b>Does the world wait?</b> No. The ball and the opponent keep moving while you decide. So <b>dynamic</b>.</li>
+<li><b>Can you count the situations?</b> No. Positions and speeds can be any value. So <b>continuous</b>.</li>
+<li><b>Are you alone?</b> No, there's an opponent. So <b>multi-agent</b>.</li>
+</ol>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Mock 1 Q4: which description best characterises playing a game of tennis?</p>
+<div class="opts">
+<button class="opt" data-k="a">Fully observable, stochastic, episodic (every point is separate), dynamic, continuous, multi-agent</button>
+<button class="opt" data-k="b">Partially observable, stochastic, sequential, dynamic, continuous, multi-agent</button>
+<button class="opt" data-k="c">Partially observable, stochastic, sequential, dynamic, continuous, single agent</button>
+<button class="opt" data-k="d">Partially observable, deterministic, sequential, static, discrete, single agent</button>
+</div>
+<div class="why" data-k="a">Two traps in one: you can't see everything, and points aren't really separate.</div>
+<div class="why" data-k="b">Yes. The hard answer on all six, just like the real world.</div>
+<div class="why" data-k="c">Everything right except the last word: there's an opponent, so it's multi-agent.</div>
+<div class="why" data-k="d">The ball doesn't wait for you (dynamic), and speeds aren't countable (continuous).</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Practise on more worlds</h2>
+<p>Here are more examples, already worked out. Cover the table, try each row yourself, then check. The reason for each tricky cell is underneath.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Task</th><th>See all?</th><th>Luck?</th><th>Separate?</th><th>Waits?</th><th>Countable?</th><th>Alone?</th></tr>
+<tr><td>Crossword</td><td>Fully</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Single</td></tr>
+<tr><td>Chess (no clock)</td><td>Fully</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Poker</td><td>Partially</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Backgammon</td><td>Fully</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi</td></tr>
+<tr><td>Taxi driving</td><td>Partially</td><td>Stochastic</td><td>Sequential</td><td>Dynamic</td><td>Continuous</td><td>Multi</td></tr>
+<tr><td>Part-sorting robot</td><td>Partially</td><td>Stochastic</td><td>Episodic</td><td>Dynamic</td><td>Continuous</td><td>Single</td></tr>
+</table></div>
+<ul>
+<li><b>Crossword is sequential</b>: each word you fill in limits the words that cross it.</li>
+<li><b>Poker is static</b>: the cards don't change while a player thinks. It's still stochastic because of the shuffle.</li>
+<li><b>Backgammon is fully observable but stochastic</b>: you see the whole board, but the dice add luck.</li>
+<li><b>The part-sorting robot is episodic</b>: each part is a separate decision. Its camera can be fooled by lighting or a part facing the wrong way, so it's partially observable.</li>
+</ul>
+<details class="qa"><summary>Try it: classify a Sudoku-solving program on all six</summary><div>Fully observable (you see the whole grid). Deterministic (writing a number does exactly that). Sequential (earlier numbers limit later ones). Static (the puzzle waits for you). Discrete (81 cells, 9 digits). Single-agent (nobody plays against you).</div></details>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q4 was the tennis question. The trap is “episodic”: points feel separate, but they're not. The lecture's own example of a single-agent environment is Sudoku. The Practice page has a drill that gives you a new world to classify each time.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Six questions: fully/partially observable, deterministic/stochastic, episodic/sequential, static/dynamic, discrete/continuous, single/multi-agent.</li>
+<li>For each, the first answer is the easy case for the agent.</li>
+<li>Observability is about what you <i>see</i>; deterministic is about whether results are <i>certain</i>. They're separate questions.</li>
+<li>The real world (and tennis) is the hard case on all six.</li>
+<li>Watch the episodic trap: if a decision changes anything later, it's sequential.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

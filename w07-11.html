@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 11 Precision, recall and F1 · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-11"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 11 of 11 · about 15 minutes</div>
+<h1>Precision, recall and F1</h1>
+</div>
+
+<article class="lesson" data-next="w07-practice.html" data-next-title="Week 7 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Two kinds of mistake, two very different costs. A cancer screening test that <b>misses</b> a real cancer sends an ill patient home. A spam filter that raises a <b>false alarm</b> hides a real email, maybe a job offer, in the junk folder.</p>
+<p>Accuracy lumps every mistake together. To judge a model properly, we need scores that look at each kind of mistake separately.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">For the cancer screening test, which mistake is worse?</p>
+<div class="opts">
+<button class="opt" data-k="a">A miss (false negative): an ill patient is told they're fine</button>
+<button class="opt" data-k="b">A false alarm (false positive): a healthy patient is sent for more tests</button>
+<button class="opt" data-k="c">They're equally bad</button>
+</div>
+<div class="why" data-k="a">Yes. A false alarm costs a worrying week and an extra scan. A miss can cost a life. So we'd judge this test mainly on how few cases it misses.</div>
+<div class="why" data-k="b">A false alarm is unpleasant, but a follow-up test sorts it out. A missed cancer may never be caught in time.</div>
+<div class="why" data-k="c">The costs are very different here. That's exactly why we need separate scores for each kind of mistake.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Precision: can you trust a “yes”?</h2>
+<p><span class="term">Precision</span> answers: <b>when the model says “positive”, how often is it right?</b> Look only at the things it flagged as positive. Some are true positives (right) and some are false positives (false alarms):</p>
+$$\text{precision} = \frac{TP}{TP + FP}$$
+<p>In the matrix, TP + FP is the whole <b>predicted-positive column</b>. Precision reads down that column.</p>
+<p>Iris KNN, Versicolor as positive: the model said “Versicolor” 12 times (Lesson 10), and 10 of those were right.</p>
+$$\begin{aligned} \text{precision} &= \frac{10}{10 + 2} \\[4pt] &= \frac{10}{12} \approx 0.833 \end{aligned}$$
+<p>Read it as: “when this model says Versicolor, it's right 83% of the time.” Precision is low when there are lots of false alarms. A spam filter needs high precision: every false alarm is a real email lost.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Recall: did you find them all?</h2>
+<p><span class="term">Recall</span> answers: <b>of all the real positives, how many did the model find?</b> Look only at the things that really are positive. Some were found (TP) and some were missed (FN):</p>
+$$\text{recall} = \frac{TP}{TP + FN}$$
+<p>TP + FN is the whole <b>actual-positive row</b>. Recall reads along that row. (Recall is also called <b>sensitivity</b> or the true positive rate.)</p>
+<p>Versicolor: there were 10 real Versicolor and the model found all 10.</p>
+$$\text{recall} = \frac{10}{10 + 0} = 1.0$$
+<p>“It found every Versicolor.” Recall is low when there are lots of misses. The do-nothing spam filter had TP = 0, so its recall was 0/(0 + 1) = <b>0</b>: the 99% accuracy hid a recall of zero.</p>
+<figure class="fig" aria-label="precision reads down the predicted-positive column, recall reads along the actual-positive row"><svg viewBox="0 0 600 232" style="max-width:600px;font-family:var(--font)" role="img"><text x="250" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600">predicted</text><text x="190" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">positive</text><text x="310" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">negative</text><text x="40" y="110" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600" transform="rotate(-90 40 110)">actual</text><text x="118" y="82" font-size="12.5" fill="var(--ink)" text-anchor="end">positive</text><text x="118" y="152" font-size="12.5" fill="var(--ink)" text-anchor="end">negative</text><rect x="130" y="50" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="190" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TP</text><rect x="250" y="50" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="310" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FN</text><rect x="130" y="114" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FP</text><rect x="250" y="114" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="310" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TN</text><rect x="126" y="46" width="128" height="136" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><rect x="124" y="44" width="252" height="74" rx="4" fill="none" stroke="var(--purple)" stroke-width="2.5"/><text x="392" y="70" font-size="13" fill="var(--purple)" font-weight="600">recall = TP / (TP + FN)</text><text x="392" y="88" font-size="11.5" fill="var(--muted)">of all real positives,</text><text x="392" y="103" font-size="11.5" fill="var(--muted)">how many did it find?</text><text x="190" y="206" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">precision = TP / (TP + FP)</text><text x="190" y="222" font-size="11.5" fill="var(--muted)" text-anchor="middle">of everything it flagged, how much was right?</text></svg><figcaption>Precision reads down the predicted-positive column (dashed). Recall reads along the actual-positive row (solid).</figcaption></figure>
+<div class="box trap"><span class="t">Trap: mixing up the two denominators</span>Both have TP on top. <b>Precision</b> divides by everything <b>predicted</b> positive (TP + <b>FP</b>). <b>Recall</b> divides by everything <b>actually</b> positive (TP + <b>FN</b>). Say it to yourself: “precision: of what I <i>said</i>; recall: of what <i>was</i>”.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: precision and recall</h2>
+<p>The disease test from Lesson 10: TP = 8, FN = 2, FP = 5, TN = 85. It was 93% accurate.</p>
+<div class="ask num">
+<p class="prompt">Find its precision and recall. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">precision = <input data-answer="0.615" data-tol="0.002"></label>
+<label class="field">recall = <input data-answer="0.8" data-tol="0.002"></label>
+</div>
+<div class="hint">Precision: TP over (TP + FP). Recall: TP over (TP + FN).</div>
+<div class="after">
+$$\begin{aligned} \text{precision} &= \frac{8}{8 + 5} = \frac{8}{13} \approx 0.615 \\[6pt] \text{recall} &= \frac{8}{8 + 2} = \frac{8}{10} = 0.8 \end{aligned}$$
+<p>It catches 80% of ill patients (it misses 2 in 10), and only 62% of its positive results are real. The 93% accuracy hid both of those facts.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>One number for both: F1</h2>
+<p>Sometimes you want a single score that's only high when <b>both</b> precision and recall are high. Why not just average them?</p>
+<p>Try a silly model that flags everything as positive. Its recall is 1 (it can't miss anything), but if positives are rare its precision is near 0. Say P = 0 and R = 1. The ordinary average is (0 + 1)/2 = 0.5, which makes a useless model look half-decent.</p>
+<p>The <span class="term">F1-score</span> uses a different kind of average, the <b>harmonic mean</b>, which gets dragged down by whichever of the two is smaller. If either is 0, F1 is 0.</p>
+<div class="named"><span class="t">F1-score</span>
+$$F_1 = \frac{2 \times P \times R}{P + R}$$
+P = precision, R = recall. A handy equivalent straight from the counts: \(F_1 = \dfrac{2TP}{2TP + FP + FN}\).</div>
+<p>Versicolor: P = 0.833, R = 1.</p>
+<div class="calc">
+$$\begin{aligned} F_1 &= \frac{2 \times 0.833 \times 1}{0.833 + 1} \\[6pt] &= \frac{1.667}{1.833} \\[6pt] &\approx 0.909 \end{aligned}$$
+</div>
+<p>Check with the counts: \(2 \times 10 / (20 + 2 + 0) = 20/22 \approx 0.909\). ✓</p>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: F1</h2>
+<div class="ask num">
+<p class="prompt">For the disease test (precision 8/13 ≈ 0.615, recall 0.8), what is F1? Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">F1 = <input data-answer="0.696" data-tol="0.002"></label>
+</div>
+<div class="hint">Either 2PR/(P + R), or the count shortcut 2TP / (2TP + FP + FN) with TP = 8, FP = 5, FN = 2.</div>
+<div class="after">
+$$\begin{aligned} F_1 &= \frac{2 \times 0.615 \times 0.8}{0.615 + 0.8} \\[6pt] &= \frac{0.985}{1.415} \approx 0.696 \\[8pt] \text{check: } F_1 &= \frac{2 \times 8}{16 + 5 + 2} = \frac{16}{23} \approx 0.696 \end{aligned}$$
+<p>F1 (0.70) sits between precision (0.62) and recall (0.80), closer to the lower one, as a harmonic mean always does.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>All classes at once: the classification report</h2>
+<p>Repeat the procedure with each class as positive in turn, and you get one row per class. scikit-learn's <code>classification_report</code> prints exactly this for the Iris KNN:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>class</th><th>precision</th><th>recall</th><th>F1</th><th>support</th></tr>
+<tr><td>Setosa</td><td>1.000</td><td>1.000</td><td>1.000</td><td>10</td></tr>
+<tr><td>Versicolor</td><td>0.833</td><td>1.000</td><td>0.909</td><td>10</td></tr>
+<tr><td>Virginica</td><td>1.000</td><td>0.800</td><td>0.889</td><td>10</td></tr>
+<tr><td>macro average</td><td>0.944</td><td>0.933</td><td>0.933</td><td>30</td></tr>
+<tr><td>accuracy</td><td colspan="3">0.933</td><td>30</td></tr>
+</table></div>
+<ul>
+<li><b>Virginica's row</b> (from Lesson 10: TP = 8, FN = 2, FP = 0): precision = 8/8 = 1.0 (whenever it said Virginica, it was right); recall = 8/10 = 0.8 (it found only 8 of the 10); F1 = 2 × 1 × 0.8 / 1.8 = 0.889.</li>
+<li><b>Support</b> is just how many true examples of that class there are: the row total, 10 each.</li>
+<li><b>Macro average</b> is the plain average of the per-class values, treating every class as equally important.</li>
+</ul>
+<p>Notice the two mistakes appear twice: as lower <b>precision for Versicolor</b> (it received two wrong predictions) and lower <b>recall for Virginica</b> (it lost two).</p>
+<div class="ask num">
+<p class="prompt">Work out the macro-average precision and the macro-average recall from the table. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">macro precision = <input data-answer="0.944" data-tol="0.002"></label>
+<label class="field">macro recall = <input data-answer="0.933" data-tol="0.002"></label>
+</div>
+<div class="hint">Add the three class values in each column and divide by 3. Use 0.8333 for Versicolor's precision to avoid rounding drift.</div>
+<div class="after">
+$$\begin{aligned} \text{macro } P &= \frac{1 + 0.8333 + 1}{3} \\[4pt] &= \frac{2.8333}{3} \approx 0.944 \\[6pt] \text{macro } R &= \frac{1 + 1 + 0.8}{3} \\[4pt] &= \frac{2.8}{3} \approx 0.933 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Which metric should you trust?</h2>
+<p>It depends on which mistake hurts more in your situation:</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Use…</th><th>When</th><th>Example</th></tr>
+<tr><td>Accuracy</td><td>classes are balanced and every mistake costs the same</td><td>Iris</td></tr>
+<tr><td><b>Precision</b></td><td><b>false positives</b> are costly</td><td>spam filter: hiding a real email is bad</td></tr>
+<tr><td><b>Recall</b></td><td><b>false negatives</b> are costly</td><td>cancer screening: missing a real case is bad</td></tr>
+<tr><td>F1</td><td>classes are imbalanced and you need both</td><td>fraud detection</td></tr>
+</table></div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In cancer screening, missing a real cancer is far worse than a false alarm. Which metric should you prioritise?</p>
+<div class="opts">
+<button class="opt" data-k="a">Precision</button>
+<button class="opt" data-k="b">Recall</button>
+<button class="opt" data-k="c">Accuracy</button>
+</div>
+<div class="why" data-k="a">Precision punishes false alarms. Here false alarms are the cheaper mistake.</div>
+<div class="why" data-k="b">Yes. Recall = TP/(TP + FN) drops with every missed case, so maximising it means missing as few cancers as possible.</div>
+<div class="why" data-k="c">Cancer is rare among people screened, so accuracy could be high while missing many cases.</div>
+</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">A spam filter keeps putting important work emails in the junk folder. Which number is too low?</p>
+<div class="opts">
+<button class="opt" data-k="a">Precision</button>
+<button class="opt" data-k="b">Recall</button>
+</div>
+<div class="why" data-k="a">Right. Work emails flagged as spam are false positives, and false positives lower precision.</div>
+<div class="why" data-k="b">Recall is about spam that gets <i>through</i> (misses). Junking real emails is the other mistake.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Play with it</h2>
+<p>Type any confusion-matrix numbers and see all four metrics with the working. Try the do-nothing spam filter (TP 0, FN 1, FP 0, TN 99), then a model that flags everything.</p>
+<div class="widget" data-widget="metrics"><span class="wt">Metrics calculator</span></div>
+<p>Week 8 comes back to these numbers when it tests neural networks honestly: <a href="w08-7.html">W8 Lesson 7</a>.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Precision = TP / (TP + FP): of everything flagged, how much was right. Hurt by false alarms.</li>
+<li>Recall = TP / (TP + FN): of all real positives, how many were found. Hurt by misses.</li>
+<li>F1 = 2PR / (P + R) = 2TP / (2TP + FP + FN): high only when both are high.</li>
+<li>Classification report: one row per class; support = true count; macro average = plain average over classes.</li>
+<li>False positives costly → precision (spam). False negatives costly → recall (cancer). Imbalanced and need both → F1.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 6 How an LLM learns · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 6 of 8 · about 12 minutes</div>
+<h1>How an LLM learns</h1>
+</div>
+
+<article class="lesson" data-next="w10-7.html" data-next-title="Using LLMs critically">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In Week 7, supervised learning needed <b>labels</b>: someone had to mark each email “spam” or “not spam” by hand. An LLM learns from a huge share of all the text on the internet, trillions of words. Nobody could ever label that. So where do its labels come from?</p>
+<p>This is the question that explains why LLMs became possible at all. If every training example needed a human to label it, you'd run out of people long before you ran out of text.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Where does an LLM get the “right answer” for each training example?</p>
+<div class="opts">
+<button class="opt" data-k="a">Thousands of people label every sentence</button>
+<button class="opt" data-k="b">The right answer is just the next token in the text, which is already there</button>
+<button class="opt" data-k="c">It doesn't need right answers; it isn't trained</button>
+</div>
+<div class="why" data-k="a">Far too slow and expensive for trillions of words. Humans do help in later stages, but only on small amounts of data.</div>
+<div class="why" data-k="b">Yes. Hide the next token, ask the model to predict it, then reveal it. The text labels itself.</div>
+<div class="why" data-k="c">It's trained with the same loop as Week 8. The trick is where the right answers come from.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Every sentence is a free set of practice questions</h2>
+<p>Take one sentence: “Neural networks are a type of machine learning model.” Cover up everything after a certain point and ask “what comes next?”. The answer is right there in the sentence.</p>
+<ul>
+<li>“Neural” → the next token is “networks”.</li>
+<li>“Neural networks” → “are”.</li>
+<li>“Neural networks are a type of” → “machine”.</li>
+<li>…and so on, all the way to the full stop.</li>
+</ul>
+<p>Every position in every sentence is a practice question with a known answer. <b>No hand-labelling is needed</b>: the label is simply the token that actually came next. That's what lets LLMs learn from such vast amounts of text.</p>
+<div class="analogy"><b>Picture it:</b> learning a language by reading a novel with your hand over the page. You slide your hand along one word at a time, guess the next word, and then look. Every word is a mini-test, and the book marks itself.</div>
+<div class="ask num">
+<p class="prompt">“The cat sat on the mat” is 6 tokens. If every token except the first is used as a “predict this from what came before” question, how many practice questions does this one sentence give?</p>
+<div class="fields">
+<label class="field">questions = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">The first token has nothing before it to predict from. Every other token is one question.</div>
+<div class="after">
+$$\begin{aligned} \text{questions} &= 6 - 1 \\ &= 5 \end{aligned}$$
+<p>“The”→cat, “The cat”→sat, “The cat sat”→on, “The cat sat on”→the, “The cat sat on the”→mat. Five free labelled examples from one short sentence. Now multiply by trillions of words.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The Week 8 training loop, at enormous scale</h2>
+<p>With labels for free, training is the loop you already know from Week 8:</p>
+<ol class="steps">
+<li><b>Predict</b>: show the model some text; it outputs a probability for every possible next token.</li>
+<li><b>Compare</b>: check against the token that actually came next. The <b>loss</b> (cross-entropy) measures how wrong it was: small if it gave the real next token a high probability, big if it gave it a low one.</li>
+<li><b>Adjust</b>: backpropagation computes how each weight contributed, and gradient descent nudges <b>all</b> the weights, including the embedding table from Lesson 4.</li>
+<li><b>Repeat</b> over a huge amount of text.</li>
+</ol>
+<p>Nothing in that list is new. What changes from Week 8 is the <b>scale</b> (billions of weights), the <b>data</b> (huge text collections) and the <b>architecture</b> (the transformer). Everything the model “knows” ends up stored in those weights, not in a database of answers.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">During training, the model gives the real next token a probability of only 0.02. What happens?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing; the model only learns from correct predictions</button>
+<button class="opt" data-k="b">That sentence is deleted from the training data</button>
+<button class="opt" data-k="c">The loss is large, so gradient descent changes the weights to make that token more likely in that context</button>
+</div>
+<div class="why" data-k="a">The opposite. A bad prediction gives a big loss, and a big loss drives a big correction.</div>
+<div class="why" data-k="b">The data stays. The weights change.</div>
+<div class="why" data-k="c">Right. Same as Week 8: a big error means a big nudge to the weights.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Stage 1: pretraining</h2>
+<p>The loop above, run over huge text collections, is called <span class="term">pretraining</span>. Its only training signal is next-token prediction. What it gives the model is a broad knowledge of <b>language and the world, as it appears in text</b>: grammar, facts, styles, how arguments are structured, how code is written.</p>
+<p>But a pretrained model on its own is a <b>document continuer</b>, not an assistant. It has learned to carry on whatever text it's given in the most plausible way. Type a question and it might answer it, or it might continue with more questions, as if it were in the middle of a quiz sheet. It has never been taught that its job is to help you.</p>
+<div class="analogy"><b>Picture it:</b> someone who has read every book in the library but has never had a conversation. They know an enormous amount, but if you ask them something, they might just recite the next paragraph of whatever it reminds them of.</div>
+<p>Turning that reader into a helpful assistant takes two more stages.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Stages 2 and 3: fine-tuning into an assistant</h2>
+<p><span class="term">Fine-tuning</span> means continuing to train an already-trained model on new, much smaller, carefully chosen data. LLMs go through two fine-tuning stages after pretraining:</p>
+<p><b>Stage 2: instruction tuning.</b> The data is pairs of (instruction, good response), written or checked by people. The training signal is <b>the same next-token loss</b>, just on this new data. The model learns the <b>format</b> of following instructions: you ask, it answers, like an assistant.</p>
+<p><b>Stage 3: preference tuning.</b> People are shown two responses to the same prompt and pick the one they prefer. The model is adjusted <b>towards responses people rate higher</b>. One well-known method is <span class="term">RLHF</span>, reinforcement learning from human feedback: the human preferences act as a reward signal (you'll meet reinforcement learning properly in Week 11). This teaches the model <b>what people prefer to read</b>.</p>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th>Stage</th><th>Data</th><th>Training signal</th><th>What it adds</th></tr>
+<tr><td><b>Pretraining</b></td><td>huge text collections</td><td>next-token prediction</td><td>language and world knowledge, as it appears in text</td></tr>
+<tr><td><b>Instruction tuning</b> (fine-tuning)</td><td>(instruction, good response) pairs</td><td>the same loss, on new data</td><td>following instructions, behaving like an assistant</td></tr>
+<tr><td><b>Preference tuning</b> (fine-tuning)</td><td>comparisons between responses</td><td>adjust towards responses people rate higher (e.g. RLHF)</td><td>what people prefer to read</td></tr>
+</table></div>
+<p>Details vary between models and are often not fully published.</p>
+<div class="box trap"><span class="t">Trap: which stage is “pretraining”?</span>Only stage 1 is pretraining. Stages 2 and 3 are both <b>fine-tuning</b> of the same model, on much smaller, curated data. And it's <b>preference</b> tuning, not instruction tuning, that uses human comparisons (RLHF).</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which stage teaches the model what people <b>prefer</b> to read, for example with RLHF?</p>
+<div class="opts">
+<button class="opt" data-k="a">Pretraining</button>
+<button class="opt" data-k="b">Instruction tuning</button>
+<button class="opt" data-k="c">Preference tuning</button>
+<button class="opt" data-k="d">Tokenisation</button>
+</div>
+<div class="why" data-k="a">Pretraining only predicts the next token in ordinary text. No human preferences are involved.</div>
+<div class="why" data-k="b">Instruction tuning uses good example answers with the same next-token loss. It teaches the format, not preferences between answers.</div>
+<div class="why" data-k="c">Right. People compare responses, and the model is pushed towards the preferred ones.</div>
+<div class="why" data-k="d">Tokenisation is the text-to-IDs step, not a training stage.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Transfer learning: don't start from scratch</h2>
+<p>Pretraining a large model costs a fortune in computers and electricity. So nobody wants to do it for every new task. Instead we use <span class="term">transfer learning</span>: take a <b>base model</b> already trained on large data (e.g. GPT), and <b>continue training</b> it on smaller, task-specific data to produce a new model (e.g. ChatGPT).</p>
+<div class="analogy"><b>Picture it:</b> a hospital needs a new doctor. It doesn't raise a child from birth and put them through medical school. It hires a qualified doctor and trains them in its own procedures for a few weeks. The expensive general education is reused; only the specific part is new.</div>
+<p>The lecture lists uses of this approach: <b>image captioning</b>, <b>question answering</b>, <b>sentiment analysis</b> (is this review positive or negative?) and <b>information extraction</b> (pull names, dates and amounts out of documents).</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Continuing to train a large base model (e.g. GPT) on smaller task-specific data to create a new model (e.g. ChatGPT) is called…</p>
+<div class="opts">
+<button class="opt" data-k="a">Transfer learning</button>
+<button class="opt" data-k="b">Tokenisation</button>
+<button class="opt" data-k="c">Unsupervised clustering</button>
+<button class="opt" data-k="d">Pretraining from scratch</button>
+</div>
+<div class="why" data-k="a">Right. The knowledge from the big training run is transferred to the new task.</div>
+<div class="why" data-k="b">Tokenisation cuts text into pieces. It isn't training.</div>
+<div class="why" data-k="c">That's Week 7's k-means and friends. No base model involved.</div>
+<div class="why" data-k="d">The whole point is to avoid starting from scratch.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>What chatting does (and doesn't) do to the model</h2>
+<p>Once training finishes, the weights are <b>frozen</b>. When you chat, nothing you type is written into the weights. Your conversation lives only in the <b>context</b>: the text the model reads before predicting each token.</p>
+<p>That explains two things the lecture's “myth or reality?” quiz asked about. Earlier text in the chat changes later answers (it's in the context the model reads). But it doesn't teach the model anything permanent: start a new chat and it's gone. (Whether a company later uses your chats to train a <i>future</i> model is a separate privacy question, Lesson 8.)</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“Text I type into a chat is immediately added to the model's weights.” Myth or reality?</p>
+<div class="opts">
+<button class="opt" data-k="a">Myth</button>
+<button class="opt" data-k="b">Reality</button>
+</div>
+<div class="why" data-k="a">Myth. Weights are fixed after training. Your text only affects the current context.</div>
+<div class="why" data-k="b">Changing weights needs a training run. During a chat, the weights don't move; only the context grows.</div>
+</div>
+<div class="video" data-yt="zjkBMFhNj_g" data-title="[1hr Talk] Intro to Large Language Models" data-by="Andrej Karpathy" data-len="60 min">Long, but the first half is the clearest account there is of pretraining (“compressing the internet”) followed by fine-tuning into an assistant. Watch for how he describes the base model as a document generator.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Pretraining needs <b>no hand-labelling</b>: the label is simply the next token in the text.</li>
+<li>Training is the Week 8 loop (predict, compare with cross-entropy, adjust by gradient descent, repeat) at enormous scale.</li>
+<li>Three stages: <b>pretraining</b> (knowledge), <b>instruction tuning</b> (acts like an assistant), <b>preference tuning</b> e.g. RLHF (answers people prefer).</li>
+<li><b>Transfer learning</b>: continue training a base model (GPT) on smaller task data to get a new model (ChatGPT).</li>
+<li>What it learned lives in billions of <b>weights</b>. They're frozen after training; your chat only changes the context.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

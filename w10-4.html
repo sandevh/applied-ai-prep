@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 4 Embeddings: giving tokens meaning · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 4 of 8 · about 14 minutes</div>
+<h1>Embeddings: giving tokens meaning</h1>
+</div>
+
+<article class="lesson" data-next="w10-5.html" data-next-title="Attention and the transformer">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">After tokenisation, “machine” is token 4572 and “model” is token 2746. Suppose token 4573 is “banana”. To the computer, 4572 and 4573 are next-door neighbours, and 4572 and 2746 are far apart. But in meaning it's the other way round: “machine” and “model” belong together, and “banana” has nothing to do with either.</p>
+<p>That's a real problem. A neural network does arithmetic on its inputs. If we fed it raw IDs, it would treat “machine” as almost the same as “banana” (the numbers are 1 apart), which is nonsense. The ID is a label, not a description.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Tokens 4572 and 4573 have IDs that differ by 1. What does that tell you about their meanings?</p>
+<div class="opts">
+<button class="opt" data-k="a">They're very similar, because the numbers are close</button>
+<button class="opt" data-k="b">Nothing at all. IDs are just positions in a list</button>
+<button class="opt" data-k="c">They're opposites</button>
+</div>
+<div class="why" data-k="a">That's exactly the trap. Like phone numbers: yours being one digit off a stranger's says nothing about either of you.</div>
+<div class="why" data-k="b">Right. We need a different way to describe each token, one where similar meanings really do get similar numbers.</div>
+<div class="why" data-k="c">The IDs carry no meaning in either direction.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Describe each token with a list of numbers</h2>
+<p>Here's the fix. Instead of one meaningless ID, give each token a <b>list of numbers</b> that describes it. A list of numbers like this is called a <span class="term">vector</span>. Each position in the list is called a <b>dimension</b>. (Refresher: <a href="w00-8.html">Maths toolkit: vectors</a>.)</p>
+<div class="analogy"><b>Picture it:</b> describe foods by three scores: sweetness, saltiness and crunchiness. An apple might be (0.8, 0.0, 0.7). A pear might be (0.8, 0.0, 0.5). Crisps might be (0.0, 0.9, 0.9). Apples and pears get similar lists because they <i>are</i> similar. Crisps get a very different list. Now “similar” is something you can measure.</div>
+<p>The model stores these vectors in a big table called the <span class="term">embedding table</span>, with one row per token. To <b>embed</b> a token, look up its ID and read off its row. Here's a small illustrative piece of one, with just 3 dimensions:</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:420px"><tr><th>token</th><th>id</th><th>dim 1</th><th>dim 2</th><th>dim 3</th></tr>
+<tr><td>Neural</td><td>47291</td><td>0.2</td><td>−0.7</td><td>0.1</td></tr><tr><td>networks</td><td>7686</td><td>0.5</td><td>0.3</td><td>−0.4</td></tr><tr><td>machine</td><td>4572</td><td>−0.6</td><td>0.2</td><td>0.8</td></tr><tr><td>model</td><td>2746</td><td>0.4</td><td>0.4</td><td>−0.3</td></tr></table></div>
+<p>Read a row as a sentence: “token 4572, ‘machine’, is represented by the vector (−0.6, 0.2, 0.8)”. Real tables have one row for every token in the vocabulary and <b>hundreds to thousands</b> of columns, not 3.</p>
+<p>Unlike the food example, nobody decides what each dimension means. That's the next step.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>The numbers are learned</h2>
+<p>Where do the numbers in the embedding table come from? Nobody types them in. The rows are <b>parameters</b>, exactly like the weights in Week 8: they <b>start random</b> and are adjusted by <b>gradient descent</b> during training, along with every other weight in the model.</p>
+<p>Training pushes the model to predict the next token well. Think about what that demands. “cat” and “kitten” turn up in very similar sentences: “the ___ sat on the mat”, “I fed the ___”. If the model is to make similar predictions after them, it helps to give them similar vectors. So, gradually, training pulls them together.</p>
+<p>After training, something remarkable appears: <b>tokens used in similar contexts end up with nearby vectors</b>. “cat”, “dog” and “kitten” cluster together. “car”, “truck” and “bicycle” cluster somewhere else. “network”, “model” and “algorithm” somewhere else again. Nobody told the model these groupings. They emerged from predicting text.</p>
+<p>The lecture's phrase for this is worth remembering: <b>meaning becomes geometry</b>. Similar meaning = nearby points.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which statement about embeddings is correct?</p>
+<div class="opts">
+<button class="opt" data-k="a">An embedding is the token's ID number</button>
+<button class="opt" data-k="b">Embeddings are fixed dictionary definitions written by experts</button>
+<button class="opt" data-k="c">An embedding is a learned vector; tokens used in similar contexts end up with nearby vectors</button>
+</div>
+<div class="why" data-k="a">The ID is only used to find the right row. The embedding is the vector in that row.</div>
+<div class="why" data-k="b">Nobody writes them. They start random and are learned by gradient descent.</div>
+<div class="why" data-k="c">Right. The rows are parameters, trained like any other weight, and similar meanings end up close together.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Measuring similarity: the dot product</h2>
+<p>“Nearby” is vague. To compare two vectors we need a number. The standard one is the <span class="term">dot product</span>: <b>multiply matching entries, then add them up</b>. It's written with a dot, so “network · model” is read aloud as “network dot model”.</p>
+<p>You've already done this. The perceptron's weighted sum in Week 8 was a dot product of the inputs with the weights.</p>
+<p>Here are some 2-D vectors (2 dimensions keeps the arithmetic small): network = (0.9, 0.8), model = (0.8, 0.9), car = (0.1, −0.9), truck = (0.2, −0.8).</p>
+<div class="calc">
+$$\begin{aligned} \text{network} \cdot \text{model} &= 0.9\times0.8 + 0.8\times0.9 \\ &= 0.72 + 0.72 \\ &= 1.44 \end{aligned}$$
+</div>
+<p class="calc-cap">Line 1: first entries multiplied, plus second entries multiplied. Line 2: the two products. Line 3: their sum.</p>
+<p>Why does this measure similarity? Look at each product. When both vectors have a <b>big number with the same sign</b> in the same position, the product is big and positive: they agree. When the signs differ, the product is negative: they disagree. Adding up all the products tallies the agreement.</p>
+<ul>
+<li><b>Large and positive</b>: the vectors point the same way. Similar meaning.</li>
+<li><b>Near zero</b>: unrelated.</li>
+<li><b>Negative</b>: they point roughly opposite ways.</li>
+</ul>
+<div class="ask num">
+<p class="prompt">Now compute network · car, with network = (0.9, 0.8) and car = (0.1, −0.9).</p>
+<div class="fields">
+<label class="field">network · car = <input data-answer="-0.63"></label>
+</div>
+<div class="hint">0.9 × 0.1, plus 0.8 × (−0.9). A positive times a negative is negative.</div>
+<div class="after">
+$$\begin{aligned} \text{network} \cdot \text{car} &= 0.9\times0.1 + 0.8\times(-0.9) \\ &= 0.09 - 0.72 \\ &= -0.63 \end{aligned}$$
+<p>Negative: these two point in different directions. “network” and “car” are unrelated, as you'd hope.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: which pair is closest?</h2>
+<p>Three embeddings: cat = (0.9, 0.1), kitten = (0.8, 0.2), truck = (0.1, 0.9). Before calculating, look at them. cat and kitten both have a big first number and a small second one. truck is the other way round. So you'd expect cat · kitten to be the biggest.</p>
+<div class="ask num">
+<p class="prompt">Work out cat · kitten and cat · truck.</p>
+<div class="fields">
+<label class="field">cat · kitten = <input data-answer="0.74"></label>
+<label class="field">cat · truck = <input data-answer="0.18"></label>
+</div>
+<div class="hint">Multiply first by first, second by second, then add. For cat · kitten: 0.9 × 0.8 + 0.1 × 0.2.</div>
+<div class="after">
+$$\begin{aligned} \text{cat} \cdot \text{kitten} &= 0.9\times0.8 + 0.1\times0.2 \\ &= 0.72 + 0.02 = 0.74 \\[6pt] \text{cat} \cdot \text{truck} &= 0.9\times0.1 + 0.1\times0.9 \\ &= 0.09 + 0.09 = 0.18 \end{aligned}$$
+<p>For completeness, kitten · truck = 0.08 + 0.18 = 0.26. The biggest is <b>cat · kitten</b>, so that's the most similar pair.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: comparing the wrong things</span>“Most similar” means the <b>largest dot product</b>, not the largest single number in a vector, and not the smallest difference between IDs. Work out every pair the question asks about, then pick the biggest.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>A problem: word order</h2>
+<p>Read these two sentences: “<b>dog bites man</b>” and “<b>man bites dog</b>”. Same three tokens, completely different news story.</p>
+<p>Now think about what the model has so far. Each token is looked up in the embedding table. But “dog” has <b>one row</b>. Whether it's the first word or the last, it gets exactly the same vector. And the attention mechanism you'll meet next lesson compares vectors with each other; nothing in it says which came first.</p>
+<div class="analogy"><b>Picture it:</b> tipping the words of a sentence into a bag and shaking it. You can see which words are there, but not their order. That's what the model would get from embeddings alone: a <b>bag of tokens</b>.</div>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">With embeddings alone (no extra information), would “dog bites man” and “man bites dog” look different to the model?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, because the words are in a different order</button>
+<button class="opt" data-k="b">No, they'd be the same three vectors, just shuffled</button>
+</div>
+<div class="why" data-k="a">The order is obvious to you, but each token's vector is the same wherever it appears. Nothing records the position.</div>
+<div class="why" data-k="b">Right. Same tokens, same vectors. Something has to be added to record where each token sits.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The fix: add a position vector</h2>
+<p>The fix is simple. Each position in the sentence (1st, 2nd, 3rd, …) has its own <span class="term">position vector</span>, and we <b>add</b> it to the token's embedding before anything else happens. Adding vectors is done entry by entry: first plus first, second plus second, and so on.</p>
+<p>The lecture's example, with illustrative numbers. The embedding of “dog” is (0.8, 0.9, 0.1). The position-1 vector is (0.0, 0.1, 0.0):</p>
+<div class="calc">
+$$\begin{aligned} \text{dog, position 1} &= (0.8,\ 0.9,\ 0.1) \\ &\quad + (0.0,\ 0.1,\ 0.0) \\ &= (0.8,\ 1.0,\ 0.1) \end{aligned}$$
+</div>
+<p>Now “dog” at position 1 and “dog” at position 3 become slightly <b>different inputs</b>, so the model can tell the two sentences apart.</p>
+<div class="ask num">
+<p class="prompt">The position-3 vector is (0.1, 0.3, 0.0). What is the input for “dog” at position 3?</p>
+<div class="fields">
+<label class="field">1st = <input data-answer="0.9"></label>
+<label class="field">2nd = <input data-answer="1.2"></label>
+<label class="field">3rd = <input data-answer="0.1"></label>
+</div>
+<div class="hint">Add entry by entry: 0.8 + 0.1, then 0.9 + 0.3, then 0.1 + 0.0.</div>
+<div class="after">
+$$\begin{aligned} \text{dog, position 3} &= (0.8,\ 0.9,\ 0.1) \\ &\quad + (0.1,\ 0.3,\ 0.0) \\ &= (0.9,\ 1.2,\ 0.1) \end{aligned}$$
+<p>Same token, different position, different input to the transformer.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: add, don't multiply</span>The position vector is <b>added</b> entry by entry. Multiplying (0.8 × 0.1 = 0.08 …) gives a wrong answer that exam options like to include.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it, and what to remember</h2>
+<div class="video" data-yt="wjZofJX0v4M" data-title="Transformers, the tech behind LLMs | Deep Learning Chapter 5" data-by="3Blue1Brown" data-len="27 min">The middle part on word embeddings is the best picture of “meaning becomes geometry” you'll find, including the dot product as a similarity measure. You can stop once it moves on to the attention details; Lesson 5 covers those.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A token ID is only a label. Each ID is looked up in the <b>embedding table</b> to get a <b>vector</b>.</li>
+<li>The table's rows are <b>parameters</b>: random at first, learned by gradient descent.</li>
+<li>After training, tokens used in similar contexts get nearby vectors: <b>meaning becomes geometry</b>.</li>
+<li><b>Dot product</b>: multiply matching entries and add. Large and positive = similar; negative = roughly opposite.</li>
+<li>An embedding is the same wherever the token appears, so a <b>position vector</b> is <b>added</b> to record word order.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

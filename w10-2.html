@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 2 Same question, different answers · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/w10-lesson.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 2 of 8 · about 10 minutes</div>
+<h1>Same question, different answers</h1>
+</div>
+
+<article class="lesson" data-next="w10-3.html" data-next-title="Cutting text into tokens">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You and a friend type exactly the same question into ChatGPT at the same moment. You get different answers. Not wildly different, but different words, a different order, maybe a different example. Is something broken?</p>
+<p>A normal computer program given the same input always gives the same output. A calculator that sometimes said 2 + 2 = 5 would be thrown away. So it's a fair question why a chatbot is allowed to vary, and whether that's a bug or a design choice.</p>
+<p>You already have the clue from Lesson 1: at each step the model produces a <b>table of probabilities</b>, not a single word. Something still has to choose a word from that table.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Why can the same prompt give different answers?</p>
+<div class="opts">
+<button class="opt" data-k="a">The model is retrained after every message, so it's a slightly different model each time</button>
+<button class="opt" data-k="b">The model picks each word at random, in proportion to its probability, instead of always taking the top word</button>
+<button class="opt" data-k="c">The internet changes between the two questions</button>
+</div>
+<div class="why" data-k="a">Retraining takes weeks and huge computers. The weights don't change between your messages (Lesson 6).</div>
+<div class="why" data-k="b">Yes. This is called <b>sampling</b>, and it's done on purpose. The rest of this lesson explains why.</div>
+<div class="why" data-k="c">The base model doesn't read the internet while answering. Even offline it varies.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Always picking the favourite is boring</h2>
+<p>The obvious way to choose is to take the most probable word every time. That's called <span class="term">greedy</span> decoding: at every step, grab the top word in the table.</p>
+<p>Follow it through with the tables from Lesson 1. After “Neural networks are a type of”, the top word is “machine” (50%). Then “learning” (99%). Then “model” (60%). Then a full stop. Greedy produces:</p>
+<p style="text-align:center"><b>“Neural networks are a type of machine learning model.”</b></p>
+<p>That's a good sentence. The problem is that greedy produces <b>that exact sentence every single time</b>, for everyone. Over a long answer, always taking the safest word makes writing flat and repetitive, and it tends to fall into loops of the same phrases.</p>
+<div class="analogy"><b>Picture it:</b> a friend who, every time you ask how their day was, says “fine, thanks”. It's the most likely answer, and it's never wrong, but you learn nothing and it's dull. People vary their words. A model that never varies sounds like a machine.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">You run a greedy model on the same prompt 100 times. How many different answers do you get?</p>
+<div class="opts">
+<button class="opt" data-k="a">1: the same answer every time</button>
+<button class="opt" data-k="b">About 50</button>
+<button class="opt" data-k="c">100: all different</button>
+</div>
+<div class="why" data-k="a">Right. Greedy has no randomness: same text in, same top word out, every time.</div>
+<div class="why" data-k="b">Greedy never rolls a dice, so there's nothing to make two runs differ.</div>
+<div class="why" data-k="c">That would need randomness, and greedy has none.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Sampling: spinning a weighted spinner</h2>
+<p>So LLMs <span class="term">sample</span> instead. Sampling means picking at random, but <b>not</b> evenly: each word's chance of being picked equals its probability in the table.</p>
+<div class="analogy"><b>Picture it:</b> a spinner divided into slices. “machine” gets half the circle (50%), “model” a quarter (25%), “artificial” just under a quarter (24%), and “other” a thin sliver (1%). Spin it. Most of the time it lands on “machine”, quite often on “model” or “artificial”, and very occasionally on something unusual.</div>
+<p>Each spin is unpredictable, but over many spins the counts settle down to match the probabilities. That's the whole trick: the model stays sensible (unlikely words stay rare) but varied (it doesn't say exactly the same thing every time).</p>
+<p>Now the counting question. If you spin 200 times, how often should you expect “model”? A probability of 0.25 means “a quarter of the time”, so you expect about a quarter of the 200 spins.</p>
+<div class="ask num">
+<p class="prompt">An LLM samples the first word after “Neural networks are a type of” 200 times (P(model) = 25%). About how many times does it choose “model”?</p>
+<div class="fields">
+<label class="field">expected count = <input data-answer="50" data-tol="0"></label>
+</div>
+<div class="hint">25% is 0.25. Multiply it by the number of tries.</div>
+<div class="after">
+$$\begin{aligned} \text{expected count} &= P(\text{model}) \times N \\ &= 0.25 \times 200 \\ &= 50 \end{aligned}$$
+<p>“About”, because real runs wobble. You might get 46 or 53. 50 is the long-run average.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The same move for any word</h2>
+<p>What you just did works for every row of the table. The expected count is always <b>probability × number of tries</b>. Read it as a sentence: “a word with probability p turns up in about a fraction p of the runs”.</p>
+<div class="named"><span class="t">Expected count</span>
+$$\text{expected count} = P(\text{word}) \times N$$
+\(N\) is the number of times you generate. \(P(\text{word})\) must be written as a decimal (24% is 0.24).</div>
+<div class="ask num">
+<p class="prompt">Same table (machine 50%, model 25%, artificial 24%, other 1%). This time you generate 400 times. About how many times do you expect “artificial”, and how many times “other”?</p>
+<div class="fields">
+<label class="field">artificial ≈ <input data-answer="96" data-tol="0"></label>
+<label class="field">other ≈ <input data-answer="4" data-tol="0"></label>
+</div>
+<div class="hint">Turn each percentage into a decimal, then multiply by 400.</div>
+<div class="after">
+$$\begin{aligned} \text{artificial} &= 0.24 \times 400 = 96 \\ \text{other} &= 0.01 \times 400 = 4 \end{aligned}$$
+<p>Even a 1% word turns up a few times in 400 runs. That's sampling working as designed: rare, not never.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: percentages</span>Multiply by the decimal, not the percentage. 24 × 400 = 9600 is obviously impossible when there are only 400 runs. If your count is bigger than N, you forgot to divide by 100.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>What sampling means for you</h2>
+<p>Sampling is a design choice, and it has a cost you should understand. Because every word is a random pick, <b>the model's answer is one draw from many possible answers</b>. Ask again and you might get a different one, and the two might even disagree on a fact.</p>
+<p>That's why “it said so confidently” is not evidence. A fluent sentence is just a sequence of likely-sounding picks. Lesson 7 comes back to this when we look at why models make things up.</p>
+<div class="box deep"><span class="t">Beyond the lecture: temperature</span>Many chat tools have a setting called <b>temperature</b> that controls how adventurous sampling is. Low temperature sharpens the table, so the top word gets even more likely and output becomes close to greedy. High temperature flattens the table, so unlikely words get picked more often and output becomes more creative (and more error-prone). It isn't in the Week 10 lecture, so treat it as background, not exam material.</div>
+<p>The lecture ran a quick “myth or reality?” quiz. Here's one of its statements.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“The same prompt can give different answers.” Myth or reality?</p>
+<div class="opts">
+<button class="opt" data-k="a">Myth</button>
+<button class="opt" data-k="b">Reality</button>
+</div>
+<div class="why" data-k="a">It really happens, and you now know why: each token is sampled.</div>
+<div class="why" data-k="b">Reality. Each token is sampled from a probability table, so two runs usually take different paths.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Try it yourself</h2>
+<p>The widget below uses the probability tables from Lesson 1. Things to try:</p>
+<ul>
+<li>Press <b>Generate</b> five times. How many different sentences do you get?</li>
+<li>Tick <b>greedy</b> and press Generate again. Does it ever change?</li>
+<li>Untick greedy and press <b>Generate 200</b>. Compare the counts with what you predicted: about 100, 50, 48 and 2.</li>
+</ul>
+<div class="widget" data-widget="sampler"><span class="wt">Sampling the next words</span></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>Greedy</b> always takes the most probable token, so it gives the same answer every time and writes flat text.</li>
+<li>LLMs <b>sample</b>: each token is picked at random with a chance equal to its probability.</li>
+<li>That's why the same prompt gives different answers. It's a design choice, not a bug.</li>
+<li>Expected count = probability × number of tries (25% of 200 = 50).</li>
+<li>A sampled answer is one draw among many possible answers, so fluent is not the same as true.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

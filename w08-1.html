@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 1 One neuron · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/nn.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 1 of 7 · about 15 minutes</div>
+<h1>One neuron makes a decision</h1>
+</div>
+
+<article class="lesson" data-next="w08-2.html" data-next-title="Learning from a mistake">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You've been asked to build a spam filter. No one will write the rules for it. It has to look at an email and decide on its own: <b>spam</b> or <b>not spam</b>.</p>
+<p>Why not just write the rules? You could try: “if the email says FREE, it's spam”. But then a friend writes “I'm free on Friday” and the filter bins it. You add an exception, then another, and spammers change their wording every week. Hand-written rules break faster than you can fix them.</p>
+<p>So we try something different. Instead of telling the computer the rules, we'll give it a simple way of <b>weighing up evidence</b>, and later (Lesson 2) a way to <b>learn</b> how much each piece of evidence should count. That “simple way of weighing up evidence” is an artificial neuron, and this whole lesson builds one.</p>
+<p>Here are two emails. Which one is spam?</p>
+<div class="two">
+<div class="box"><span class="t">Email A</span><b>Subject: You have WON!!!</b><br>Dear winner, claim your FREE holiday today. FREE flights, FREE hotel. Click here: bit.ly/win-now</div>
+<div class="box"><span class="t">Email B</span><b>Subject: Assignment 2 feedback</b><br>Hi Sam, your feedback is ready: moodle.example.ac.uk/feedback. See you Thursday. Dr Lee</div>
+</div>
+<p>Easy: A is spam. But slow down and think about <i>how</i> you knew. You didn't analyse the grammar. You noticed <b>clues</b>: lots of exclamation marks, the word FREE over and over, a suspicious short link.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">A computer can't understand English the way you do. What's the most realistic thing it could do with these emails?</p>
+<div class="opts">
+<button class="opt" data-k="a">Understand what each sentence means</button>
+<button class="opt" data-k="b">Count the clues: how many “!”, how many links, how many times “free” appears</button>
+<button class="opt" data-k="c">Ask the user about every email</button>
+</div>
+<div class="why" data-k="a">That's what you do, but it's very hard for a machine. There's a much simpler trick.</div>
+<div class="why" data-k="b">Yes. Counting is trivially easy for a computer, and the counts carry most of the signal you used yourself.</div>
+<div class="why" data-k="c">Then it isn't a filter. We want it to decide by itself.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Turn each email into numbers</h2>
+<p>Computers are excellent at one thing: doing arithmetic on numbers. So the first job in almost every AI system is to <b>turn the thing you care about into numbers</b>.</p>
+<div class="analogy"><b>Picture it:</b> a doctor can't “see” whether you're ill. They measure things: temperature 38.5, heart rate 95, blood pressure 130. Those few numbers describe you well enough to make a decision. We'll do the same for emails.</div>
+<p>We'll count three clues in each email. Each count is called a <span class="term">feature</span>. A feature is just “one measurable fact about the input”.</p>
+<p>We need short names for the features, so we call them \(x_1, x_2, x_3\). Don't let the notation scare you: \(x\) is simply the letter we use for “an input number”, and the small number underneath says which one. So \(x_1\) is “input number 1”, \(x_2\) is “input number 2”, and so on.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px">
+<tr><th>Email</th><th>x₁ = “!” count</th><th>x₂ = links</th><th>x₃ = “free” count</th><th>really spam?</th></tr>
+<tr><td>A</td><td>3</td><td>1</td><td>3</td><td>yes (1)</td></tr>
+<tr><td>B</td><td>0</td><td>1</td><td>0</td><td>no (0)</td></tr>
+</table></div>
+<p>Read the first row out loud: “Email A has 3 exclamation marks, 1 link, and says free 3 times.” Now the computer doesn't see an email at all. It sees a list of three numbers: A is (3, 1, 3) and B is (0, 1, 0).</p>
+<p>Notice we also wrote the right answer as a number: <b>1 means spam, 0 means not spam</b>. Using 1 and 0 for yes and no is a habit you'll see all through this module.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Should all three clues count equally when deciding “spam”?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, add the three counts up and treat them all the same</button>
+<button class="opt" data-k="b">No, the link count should matter most</button>
+<button class="opt" data-k="c">No, “free” is a much stronger sign of spam than a link is</button>
+</div>
+<div class="why" data-k="a">Then an honest email with three links would look as spammy as one that says “free” three times. Some clues matter more than others.</div>
+<div class="why" data-k="b">Lots of normal emails contain a link. Email B, from a lecturer, has one. A link on its own is a weak clue.</div>
+<div class="why" data-k="c">Right. Different clues deserve different amounts of importance. That's the next idea.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Give each clue an importance</h2>
+<p>We give every clue an <b>importance number</b>. To use it, we <b>multiply</b> the clue's count by its importance. Multiplying is the natural way to “scale” something:</p>
+<ul>
+<li>a big importance (like 0.8) makes that clue count for a lot;</li>
+<li>a small importance (like 0.2) makes it count for a little;</li>
+<li>an importance of 0 means “ignore this clue completely”, because anything times 0 is 0;</li>
+<li>a <b>negative</b> importance flips the clue around, so it becomes evidence <i>against</i> spam.</li>
+</ul>
+<p>Then we <b>add up</b> all the scaled clues to get one overall <b>suspicion score</b>. Bigger score = more suspicious.</p>
+<div class="analogy"><b>Picture it:</b> a teacher's final grade is “exam × 0.6 + coursework × 0.3 + attendance × 0.1”. The 0.6, 0.3 and 0.1 say how much each part matters. That's exactly the same calculation: multiply each thing by its importance, then add up.</div>
+<p>Suppose our filter currently uses these importances:</p>
+<ul>
+<li>“!” count: <b>−0.1</b> (slightly negative, so exclamation marks count a tiny bit <i>against</i> spam)</li>
+<li>links: <b>0.2</b> (a weak sign of spam)</li>
+<li>“free” count: <b>0.8</b> (the strongest sign of spam)</li>
+</ul>
+<p>Some of these look odd. Surely exclamation marks should point <i>towards</i> spam? They should. The truth is that, at the very start, a filter's importances are <b>random guesses</b>, so some will be wrong like this one. The filter <i>learns</i> better ones, and that's the whole of Lesson 2. For now, just use them as they are.</p>
+<p>Here's Email A, worked out one clue at a time:</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:460px">
+<tr><th>clue</th><th>count</th><th>importance</th><th>count × importance</th></tr>
+<tr><td>“!”</td><td>3</td><td>−0.1</td><td>−0.3</td></tr>
+<tr><td>links</td><td>1</td><td>0.2</td><td>0.2</td></tr>
+<tr><td>“free”</td><td>3</td><td>0.8</td><td>2.4</td></tr>
+<tr><td colspan="3"><b>add them up</b></td><td><b>2.3</b></td></tr>
+</table></div>
+<p>Read each row as a sentence. “Three exclamation marks, each worth −0.1, add up to −0.3.” “One link worth 0.2 gives 0.2.” “Three frees, each worth 0.8, give 2.4.” Then the total: −0.3 + 0.2 + 2.4 = <b>2.3</b>. The “free” clue does almost all the work, which is exactly what its big importance is for.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Where do we draw the line?</h2>
+<p>A score on its own doesn't decide anything. Is 2.3 a lot? We need a rule like “spam if the score is above some cut-off”. Say we pick a cut-off of 1.5:</p>
+$$\text{spam if } \text{score} > 1.5$$
+<p>Here's a neat trick that every neural network uses. Subtract 1.5 from both sides. The rule means exactly the same thing:</p>
+$$\text{spam if } \text{score} - 1.5 > 0$$
+<p>So instead of keeping a separate cut-off, we can <b>add one extra number to the score</b> (here −1.5) and then always compare with <b>0</b>. That extra number is called the <span class="term">bias</span>, written \(b\). We call the final total \(z\):</p>
+$$z = (\text{weighted clues}) + b \qquad\qquad \text{spam if } z > 0$$
+<p>Why bother? Because now the cut-off is just another number the filter can learn, exactly like the importances. One rule (“compare with 0”) works for every neuron.</p>
+<p>How to read a bias:</p>
+<ul>
+<li><b>Negative bias</b> (like −1.5): the email has to earn a lot of suspicion before it's flagged. A cautious filter.</li>
+<li><b>Positive bias</b>: the email starts off already leaning towards spam. A trigger-happy filter.</li>
+</ul>
+<p>Our filter's bias is <b>b = 0.6</b>, so it's a bit trigger-happy (another random starting guess).</p>
+<div class="ask num">
+<p class="prompt">Email A's weighted clues add up to 2.3. What is z, and is the decision spam (1) or not spam (0)?</p>
+<div class="fields">
+<label class="field">z = <input data-answer="2.9"></label>
+<label class="field">decision = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">Add the bias, 0.6, to the 2.3. Then ask: is z bigger than 0?</div>
+<div class="after">
+$$\begin{aligned} z &= 2.3 + 0.6 \\ &= 2.9 \end{aligned}$$
+<p>2.9 &gt; 0, so the decision is <b>1: spam</b>. That's correct, because A really is spam.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Now you try Email B</h2>
+<p>Do the same three moves on your own: multiply each count by its importance, add everything up including the bias, then compare with 0.</p>
+<p>Email B is (0, 1, 0): no “!”, one link, no “free”. Same importances: −0.1, 0.2, 0.8. Same bias: 0.6.</p>
+<div class="ask num">
+<p class="prompt">Work out z for Email B, then the decision.</p>
+<div class="fields">
+<label class="field">z = <input data-answer="0.8"></label>
+<label class="field">decision = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">Multiply each count by its importance: 0 × (−0.1), 1 × 0.2, 0 × 0.8. Add those up, then add the bias.</div>
+<div class="after">
+$$\begin{aligned} z &= 0\times(-0.1) + 1\times 0.2 + 0\times 0.8 + 0.6 \\ &= 0 + 0.2 + 0 + 0.6 \\ &= 0.8 \end{aligned}$$
+<p>0.8 &gt; 0, so the filter says <b>spam</b>.</p>
+<p><b>But Email B is from a lecturer. It isn't spam.</b> Look at why: the only clue it had was one link, worth just 0.2. The thing that pushed it over the line was the <b>bias</b> of 0.6, the filter's trigger-happy starting lean. Our filter just made a mistake. Hold on to that: fixing this mistake is exactly what the next lesson is about.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What you just built has a name</h2>
+<p>You've just run a <span class="term">perceptron</span>, the simplest artificial neuron. It was invented by Frank Rosenblatt in 1958, loosely inspired by brain cells. A real neuron receives signals from other neurons. Some connections are strong and some are weak. If the combined signal is strong enough, it “fires”. Inputs, strengths, a total, a firing rule: it's the same picture.</p>
+<p>Every neural network, up to ChatGPT, is built from units that work like this. Here are the official names for what you did:</p>
+<figure class="fig"><svg viewBox="0 0 620 200" style="max-width:620px;font-family:var(--font)" role="img" aria-label="Perceptron: three inputs, each multiplied by a weight, summed with a bias, passed through an activation function to give the output">
+ <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+ <g font-size="13" fill="var(--ink)">
+ <circle cx="60" cy="40" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="45" text-anchor="middle">x₁</text>
+ <circle cx="60" cy="100" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="105" text-anchor="middle">x₂</text>
+ <circle cx="60" cy="160" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="165" text-anchor="middle">x₃</text>
+ <line x1="80" y1="44" x2="262" y2="92" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="58" fill="var(--muted)">w₁</text>
+ <line x1="80" y1="100" x2="260" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="94" fill="var(--muted)">w₂</text>
+ <line x1="80" y1="156" x2="262" y2="108" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="150" y="150" fill="var(--muted)">w₃</text>
+ <circle cx="300" cy="100" r="36" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="96" text-anchor="middle" font-weight="600">Σ + b</text><text x="300" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">gives z</text>
+ <rect x="370" y="76" width="90" height="48" rx="8" fill="var(--hl)" stroke="var(--warn)"/><text x="415" y="98" text-anchor="middle" font-weight="600">activation</text><text x="415" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">step(z)</text>
+ <line x1="336" y1="100" x2="368" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/>
+ <line x1="460" y1="100" x2="540" y2="100" stroke="var(--ink2)" marker-end="url(#a8)"/><text x="565" y="105" text-anchor="middle" font-weight="600">ŷ</text>
+ </g></svg><figcaption>Inputs × weights, add them up with the bias, then the activation function decides.</figcaption></figure>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>What you did</th><th>Official name</th><th>Symbol</th></tr>
+<tr><td>the clue counts</td><td>inputs / features</td><td>\(x_1, x_2, x_3\)</td></tr>
+<tr><td>how much each clue matters</td><td>weights</td><td>\(w_1, w_2, w_3\)</td></tr>
+<tr><td>the extra lean towards yes or no</td><td>bias</td><td>\(b\)</td></tr>
+<tr><td>the total score</td><td>weighted sum</td><td>\(z\)</td></tr>
+<tr><td>“spam if z &gt; 0”</td><td>step activation function</td><td>\(\hat{y} = \text{step}(z)\)</td></tr>
+<tr><td>the decision</td><td>output / prediction</td><td>\(\hat{y}\) (“y-hat”)</td></tr>
+<tr><td>the right answer</td><td>target / label</td><td>\(t\)</td></tr>
+</table></div>
+<p>Two symbols might be new:</p>
+<ul>
+<li><b>Σ</b> (the Greek capital letter “sigma”) just means <b>“add them all up”</b>. \(\sum_i w_ix_i\) is shorthand for \(w_1x_1 + w_2x_2 + w_3x_3 + \dots\). The little \(i\) underneath says “do this for every input number i”.</li>
+<li>The little hat on <b>ŷ</b> means “predicted”. \(y\) is the usual letter for an output, so \(\hat{y}\) reads as “the output the neuron <i>guessed</i>”, as opposed to \(t\), the true answer.</li>
+</ul>
+<div class="named"><span class="t">The perceptron</span>
+$$\begin{aligned} z &= w_1x_1 + w_2x_2 + \dots + w_nx_n + b \\ &= \sum_i w_ix_i + b \end{aligned}$$
+$$\hat{y} = \begin{cases} 1 & \text{if } z > 0 \\ 0 & \text{otherwise} \end{cases}$$
+In words: multiply each input by its weight, add them up, add the bias, and output 1 if the total is above 0. Pushing inputs through like this to get an output is called <b>forward propagation</b>.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The two ways exam questions trip you up</h2>
+<p>The perceptron calculation is easy, which is exactly why it's so easy to lose marks on it. Exam questions often change one small detail of the rule, and people answer on autopilot. Watch for these two things:</p>
+<div class="box trap"><span class="t">Trap 1: the threshold isn't always 0</span>A question might say “y = 1 if z ≥ 5”. Then you compare z with <b>5</b>, not 0. (This is the cut-off from step 4, written the other way.) Also check <b>&gt;</b> versus <b>≥</b>. “&gt;” means strictly bigger. “≥” means bigger <i>or equal</i>. If z lands exactly on the threshold, these two rules give different answers.</div>
+<div class="box trap"><span class="t">Trap 2: z or y?</span>“What is the weighted sum?” or “what is the net input?” wants <b>z</b>, the total. “What is the output?” wants <b>y</b>, the final 0 or 1. Underline which one is being asked for before you start.</div>
+<div class="ask num">
+<p class="prompt">A perceptron has inputs (4, 1), weights (1.5, −1) and bias 0. Its rule is “y = 1 if z ≥ 5, otherwise 0”. Find z and y.</p>
+<div class="fields">
+<label class="field">z = <input data-answer="5"></label>
+<label class="field">y = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">z = 4 × 1.5 + 1 × (−1) + 0. Then compare z with 5. Is the rule “&gt;” or “≥”?</div>
+<div class="after">
+$$\begin{aligned} z &= 4\times1.5 + 1\times(-1) + 0 \\ &= 6 - 1 \\ &= 5 \end{aligned}$$
+<p>The rule is <b>z ≥ 5</b>, and 5 ≥ 5 is true, so <b>y = 1</b>. If the rule had said “z &gt; 5”, the answer would have been y = 0. One symbol changes the answer.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Play with it, then watch it explained another way</h2>
+<p>The calculator below starts with Email A. Change any number and watch z and y update. Small experiments build intuition fast:</p>
+<ul>
+<li>Set the “free” weight to 0. What happens to Email A's score? (The biggest clue is now ignored.)</li>
+<li>Make the bias very negative, like −5. Can anything still be flagged as spam?</li>
+<li>Challenge: make Email B (0, 1, 0) come out as “not spam” by changing <b>only the bias</b>. What's the largest bias that works?</li>
+</ul>
+<div class="widget" data-widget="perceptron"><span class="wt">Perceptron calculator</span></div>
+<details class="qa"><summary>Answer: the largest bias that works</summary><div>Without the bias, Email B's weighted clues add up to 0.2. We need z = 0.2 + b to be <b>0 or less</b>, because the rule is “spam if z &gt; 0”. So b ≤ −0.2, and the largest bias that works is <b>−0.2</b>. At b = −0.2, z is exactly 0, which is not &gt; 0, so the filter says “not spam”.</div></details>
+<div class="video" data-yt="aircAruvnKk" data-title="But what is a neural network?" data-by="3Blue1Brown" data-len="19 min">The best-known visual introduction. Watch for how each neuron is “weighted sum + bias, then squash”, the same thing you just did by hand.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>First turn the input into numbers (features).</li>
+<li>A perceptron multiplies each input by a weight (its importance), adds them up, and adds a bias: \(z = \sum w_ix_i + b\).</li>
+<li>The bias is the cut-off moved inside the sum, so the rule can always be “compare with 0”.</li>
+<li>The step activation turns z into a decision: 1 if z &gt; 0 (or whatever threshold the question gives).</li>
+<li>Our filter wrongly calls Email B spam. Next lesson: how it fixes its own weights.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 · 4 Rewriting sentences · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w05" data-lesson="w05-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 5 · Lesson 4 of 8 · about 12 minutes</div>
+<h1>Rewriting sentences</h1>
+</div>
+
+<article class="lesson" data-next="w05-5.html" data-next-title="Converting to CNF step by step">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In algebra you rewrite 2(x + 3) as 2x + 6 without a second thought. You're allowed to, because both sides give the same number for every x. The powerful proof method coming in Lesson 6 needs every sentence rewritten into one fixed shape first. So logic needs its own list of “allowed rewrites”: moves that never change the meaning.</p>
+<p>Two sentences are <span class="term">logically equivalent</span>, written α ≡ β (read “alpha is equivalent to beta”), if they are true in <b>exactly the same models</b>. Same truth table column, different wording. Then you can always swap one for the other.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Is “it's <b>not</b> the case that it's raining <b>and</b> cold” the same as “it's not raining <b>and</b> not cold”?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, the “not” just applies to both</button>
+<button class="opt" data-k="b">No</button>
+</div>
+<div class="why" data-k="a">Try a dry, cold day. “Not (raining and cold)” is true: it isn't both. But “not raining and not cold” is false: it is cold. They differ, so they're not equivalent.</div>
+<div class="why" data-k="b">Right. “Not both” is much weaker than “neither”. The correct rewrite (step 3) flips the “and” to an “or”.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Implication elimination</h2>
+<p>You met this one in Lesson 2. It's the most used rewrite of all:</p>
+<div class="named"><span class="t">Implication elimination</span>$$\alpha \Rightarrow \beta \;\equiv\; \lnot\alpha \lor \beta$$ “If α then β” means “either α is false, or β is true”.</div>
+<p>Prove it with a truth table: put the two columns side by side and check they match in every row.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th>α</th><th>β</th><th>α ⇒ β</th><th>¬α</th><th>¬α ∨ β</th></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td></tr>
+</table></div>
+<p>The third and fifth columns are identical, row by row. That's what “equivalent” means, and it's how you can check <i>any</i> equivalence for yourself.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">“If it's raining, I take an umbrella” (Rain ⇒ Umbrella) is equivalent to…</p>
+<div class="opts">
+<button class="opt" data-k="a">Rain ∨ ¬Umbrella</button>
+<button class="opt" data-k="b">¬Rain ∧ Umbrella</button>
+<button class="opt" data-k="c">¬Rain ∨ Umbrella</button>
+</div>
+<div class="why" data-k="a">The ¬ is on the wrong side. That's Umbrella ⇒ Rain, the converse.</div>
+<div class="why" data-k="b">An ∧ is far too strong: it says it's dry and you have an umbrella.</div>
+<div class="why" data-k="c">Yes: “either it's not raining, or I take an umbrella”.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>De Morgan's laws: pushing a “not” inside</h2>
+<p>When a ¬ sits in front of a bracket, you can move it inside, but the connective <b>flips</b>: ∧ becomes ∨ and ∨ becomes ∧.</p>
+<div class="named"><span class="t">De Morgan's laws</span>$$\begin{aligned} \lnot(\alpha \land \beta) &\equiv \lnot\alpha \lor \lnot\beta \\ \lnot(\alpha \lor \beta) &\equiv \lnot\alpha \land \lnot\beta \end{aligned}$$</div>
+<p>Say them in English and they become obvious:</p>
+<ul>
+<li>“Not both” = “at least one of them isn't”. If it's not true that you're tired <i>and</i> hungry, then you're not tired, or you're not hungry (or neither).</li>
+<li>“Neither” = “not this and not that”. If it's not true that you have a cat <i>or</i> a dog, then you have no cat and no dog.</li>
+</ul>
+<p>Check the second law with a truth table: ¬(A ∨ B) is true only when A ∨ B is false, which is only the row A = F, B = F. And ¬A ∧ ¬B is true only when both are false: the same single row.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">¬(A ∨ B) is equivalent to…</p>
+<div class="opts">
+<button class="opt" data-k="a">¬A ∨ ¬B</button>
+<button class="opt" data-k="b">¬A ∧ ¬B</button>
+<button class="opt" data-k="c">A ∧ B</button>
+</div>
+<div class="why" data-k="a">The connective didn't flip. ¬A ∨ ¬B is the equivalent of ¬(A ∧ B) instead.</div>
+<div class="why" data-k="b">Yes: “neither A nor B”.</div>
+<div class="why" data-k="c">The negations have disappeared. That's a completely different sentence.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The rest of the toolkit</h2>
+<p>Here's the full list from the lecture. You've met the bold ones; the others are common sense once you read them aloud.</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>Equivalence</th><th style="font-family:var(--font)">Name</th><th style="font-family:var(--font)">In words</th></tr>
+<tr><td>(α ∧ β) ≡ (β ∧ α), (α ∨ β) ≡ (β ∨ α)</td><td style="font-family:var(--font)">commutativity</td><td style="font-family:var(--font)">order doesn't matter</td></tr>
+<tr><td>((α ∧ β) ∧ γ) ≡ (α ∧ (β ∧ γ)), same for ∨</td><td style="font-family:var(--font)">associativity</td><td style="font-family:var(--font)">grouping doesn't matter</td></tr>
+<tr><td>¬(¬α) ≡ α</td><td style="font-family:var(--font)">double negation</td><td style="font-family:var(--font)">“not not raining” = raining</td></tr>
+<tr><td>(α ⇒ β) ≡ (¬β ⇒ ¬α)</td><td style="font-family:var(--font)">contraposition</td><td style="font-family:var(--font)">“if rain then wet” = “if not wet then not rain”</td></tr>
+<tr><td>(α ⇒ β) ≡ (¬α ∨ β)</td><td style="font-family:var(--font)"><b>implication elimination</b></td><td style="font-family:var(--font)">either the “if” is false, or the “then” is true</td></tr>
+<tr><td>(α ⇔ β) ≡ ((α ⇒ β) ∧ (β ⇒ α))</td><td style="font-family:var(--font)"><b>biconditional elimination</b></td><td style="font-family:var(--font)">“iff” = implication both ways</td></tr>
+<tr><td>¬(α ∧ β) ≡ (¬α ∨ ¬β)</td><td style="font-family:var(--font)"><b>De Morgan</b></td><td style="font-family:var(--font)">“not both” = “at least one isn't”</td></tr>
+<tr><td>¬(α ∨ β) ≡ (¬α ∧ ¬β)</td><td style="font-family:var(--font)"><b>De Morgan</b></td><td style="font-family:var(--font)">“neither” = “not this and not that”</td></tr>
+<tr><td>(α ∨ (β ∧ γ)) ≡ ((α ∨ β) ∧ (α ∨ γ))</td><td style="font-family:var(--font)"><b>distributivity of ∨ over ∧</b></td><td style="font-family:var(--font)">step 5</td></tr>
+<tr><td>(α ∧ (β ∨ γ)) ≡ ((α ∧ β) ∨ (α ∧ γ))</td><td style="font-family:var(--font)">distributivity of ∧ over ∨</td><td style="font-family:var(--font)">like a × (b + c) = ab + ac</td></tr>
+</table></div>
+<p>(γ is “gamma”, a third sentence.) The bold rows are the ones the CNF recipe in the next lesson uses, in this order: biconditional elimination, implication elimination, De Morgan with double negation, distributivity.</p>
+<div class="box trap"><span class="t">Trap: converse vs contrapositive</span>(α ⇒ β) is <b>not</b> equivalent to (β ⇒ α). “If it's a dog, it's an animal” is true; “if it's an animal, it's a dog” is not. Only the contrapositive, with both sides negated and swapped, is equivalent.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which equivalence is <b>implication elimination</b>?</p>
+<div class="opts">
+<button class="opt" data-k="a">(α ⇒ β) ≡ (¬β ⇒ ¬α)</button>
+<button class="opt" data-k="b">¬(α ∧ β) ≡ (¬α ∨ ¬β)</button>
+<button class="opt" data-k="c">(α ⇒ β) ≡ (¬α ∨ β)</button>
+<button class="opt" data-k="d">(α ⇒ β) ≡ (β ⇒ α)</button>
+</div>
+<div class="why" data-k="a">That's contraposition. Equivalent, but it doesn't eliminate the ⇒.</div>
+<div class="why" data-k="b">That's De Morgan.</div>
+<div class="why" data-k="c">Yes: the ⇒ is gone, replaced by ¬ and ∨.</div>
+<div class="why" data-k="d">That's the converse, and it isn't even an equivalence.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Distributivity: the one that looks odd</h2>
+<p>In ordinary arithmetic, × spreads over +: a × (b + c) = ab + ac. But + doesn't spread over ×: 2 + (3 × 4) is 14, while (2 + 3) × (2 + 4) is 30. Logic is different. <b>Both</b> connectives spread over each other, and the one we need most is ∨ over ∧:</p>
+<div class="named"><span class="t">Distributivity of ∨ over ∧</span>$$\alpha \lor (\beta \land \gamma) \;\equiv\; (\alpha \lor \beta) \land (\alpha \lor \gamma)$$</div>
+<p>An everyday example. A café says: “You get a free drink, <b>or</b> you get toast <b>and</b> jam.” Split it into two promises: “drink or toast” and “drink or jam”. Both promises hold exactly when the original does.</p>
+<p>Why it works, by cases. If α is true, both sides are true (every bracket contains α). If α is false, the left side becomes just β ∧ γ, and the right side becomes β ∧ γ too. Same in every case.</p>
+<p>It works with the ∧ on the left as well, since order inside ∨ doesn't matter: (β ∧ γ) ∨ α ≡ (β ∨ α) ∧ (γ ∨ α). A useful way to picture it: <b>the lone sentence gets “or”-ed onto each part of the ∧</b>.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Distribute: (P ∧ Q) ∨ R ≡ ?</p>
+<div class="opts">
+<button class="opt" data-k="a">(P ∨ R) ∧ (Q ∨ R)</button>
+<button class="opt" data-k="b">(P ∧ R) ∨ (Q ∧ R)</button>
+<button class="opt" data-k="c">P ∧ (Q ∨ R)</button>
+</div>
+<div class="why" data-k="a">Yes. R is “or”-ed onto each part of P ∧ Q.</div>
+<div class="why" data-k="b">That distributes the wrong way. Try P = T, Q = T, R = F: the original is (T ∧ T) ∨ F = T, but this gives (T ∧ F) ∨ (T ∧ F) = F.</div>
+<div class="why" data-k="c">Try P = F, R = T: the original is true (R is true), but this is false (P is false).</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Chaining rewrites together</h2>
+<p>Real questions need several rewrites in a row. Write one per line and name the rule each time, so you (and the marker) can check every step. Here's a classic:</p>
+<p><b>Show that A ⇒ (B ⇒ C) is equivalent to (A ∧ B) ⇒ C.</b> In words: “if A, then if B then C” means “if A and B, then C”.</p>
+<div class="calc">
+$$\begin{aligned} A \Rightarrow (B \Rightarrow C) &\equiv \lnot A \lor (B \Rightarrow C) \\ &\equiv \lnot A \lor (\lnot B \lor C) \\ &\equiv (\lnot A \lor \lnot B) \lor C \\ &\equiv \lnot(A \land B) \lor C \\ &\equiv (A \land B) \Rightarrow C \end{aligned}$$
+</div>
+<p class="calc-cap">Lines 1–2: implication elimination, twice. Line 3: associativity (regroup the ∨s). Line 4: De Morgan, backwards. Line 5: implication elimination, backwards.</p>
+<p>Notice you can use a rule in either direction. Line 4 turned ¬A ∨ ¬B back into ¬(A ∧ B).</p>
+<div class="box trap"><span class="t">Trap: brackets matter</span>(A ⇒ B) ⇒ C is <b>not</b> the same as A ⇒ (B ⇒ C). Check A = F, B = F, C = F: the first is T ⇒ F = F, the second is F ⇒ (anything) = T.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which sentence is equivalent to A ⇒ (B ⇒ C)?</p>
+<div class="opts">
+<button class="opt" data-k="a">(A ⇒ B) ⇒ C</button>
+<button class="opt" data-k="b">(A ∧ B) ⇒ C</button>
+<button class="opt" data-k="c">(A ∨ B) ⇒ C</button>
+</div>
+<div class="why" data-k="a">That's the bracket trap: it differs when A, B and C are all false.</div>
+<div class="why" data-k="b">Yes, as derived above.</div>
+<div class="why" data-k="c">With A = T, B = F, C = F, the original is T ⇒ (F ⇒ F) = T ⇒ T = T, but this is T ⇒ F = F.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Summary</h2>
+<div class="video" data-yt="reuj-HIDx0o" data-title="Logical Equivalences (+ De Morgan's Laws)" data-by="Easy Theory" data-len="13 min">Goes through the standard equivalences, including De Morgan, and how to check them. Good revision for this lesson's table.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>α ≡ β means true in exactly the same models. Check any equivalence by comparing truth table columns.</li>
+<li>Implication elimination: α ⇒ β ≡ ¬α ∨ β. Biconditional elimination: α ⇔ β ≡ (α ⇒ β) ∧ (β ⇒ α).</li>
+<li>De Morgan: pushing ¬ inside flips ∧ ↔ ∨. Double negation: ¬¬α ≡ α.</li>
+<li>Distributivity: α ∨ (β ∧ γ) ≡ (α ∨ β) ∧ (α ∨ γ).</li>
+<li>The converse is not equivalent; the contrapositive is. Brackets around ⇒ matter.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

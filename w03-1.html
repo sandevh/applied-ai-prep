@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 1 Games are a different kind of search · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 1 of 7 · about 12 minutes</div>
+<h1>Games are a different kind of search</h1>
+</div>
+
+<article class="lesson" data-next="w03-2.html" data-next-title="Minimax: assume the opponent plays perfectly">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You're playing noughts and crosses (tic-tac-toe) as X. Last week's tools look perfect: the empty board is the initial state, a winning board is the goal, and search can find a sequence of moves that gets you there. So why doesn't that work?</p>
+<p>Try it. Search might find this plan: “I take the centre, then the top-left corner, then the bottom-right corner: three in a row”. On the Romania map, a plan like that was all you needed. The roads didn't fight back.</p>
+<p>But in a game you only choose <b>half</b> of the moves. After each of yours, your opponent picks a move too, and they'll pick whichever move is <b>worst for you</b>. The moment you take the top-left corner, they put an O in the bottom-right, and your plan is dead.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">So what should a game-playing program produce, instead of a fixed sequence of moves?</p>
+<div class="opts">
+<button class="opt" data-k="a">The same kind of path as in Week 2, but searched faster</button>
+<button class="opt" data-k="b">A guess at what the opponent will do, then a path that assumes it</button>
+<button class="opt" data-k="c">A rule that says what to do for every possible reply the opponent might make</button>
+</div>
+<div class="why" data-k="a">Speed doesn't help: any fixed path breaks as soon as the opponent does something you didn't plan for.</div>
+<div class="why" data-k="b">If the guess is wrong, the path breaks. And a clever opponent will do whatever you didn't expect.</div>
+<div class="why" data-k="c">Yes. “If they take a corner, I do this; if they take an edge, I do that.” That's called a strategy.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Strategies, not paths</h2>
+<p>A <span class="term">strategy</span> is a complete plan of the form “in this situation, I play this”, covering <b>every possible reply</b> the opponent could make. It's a recipe for the whole game, not a single route through it.</p>
+<div class="analogy"><b>Picture it:</b> a footballer taking a penalty doesn't just plan “I'll shoot left”. A good one thinks “if the keeper leans left, I shoot right; if the keeper stays still, I shoot high”. The plan has a branch for each thing the opponent might do.</div>
+<p>The lecture sums up two big differences from Week 2:</p>
+<ol class="steps">
+<li><b>An unpredictable opponent.</b> The solution is a strategy that specifies a move for every possible opponent reply, not a single path.</li>
+<li><b>Time limits.</b> Real games like chess are far too big to search to the end, so we have to <b>approximate</b>. (That's Lesson 6.)</li>
+</ol>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why is the solution to a game a strategy rather than a fixed sequence of moves?</p>
+<div class="opts">
+<button class="opt" data-k="a">Because game trees are always small</button>
+<button class="opt" data-k="b">Because the opponent is unpredictable, so we need a move for every possible reply</button>
+<button class="opt" data-k="c">Because games have no end states</button>
+<button class="opt" data-k="d">Because heuristics aren't allowed in games</button>
+</div>
+<div class="why" data-k="a">Game trees are usually enormous. Size isn't the reason.</div>
+<div class="why" data-k="b">Right. We don't control the opponent's moves, so we must be ready for all of them.</div>
+<div class="why" data-k="c">Games do end: win, lose or draw.</div>
+<div class="why" data-k="d">Games use estimates all the time (Lesson 6). That isn't the reason.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>What kinds of games are there?</h2>
+<p>Games differ in ways that change how a computer should play them. Two questions sort most games:</p>
+<ul>
+<li><b>Is there luck?</b> A game is <span class="term">deterministic</span> if the same move always has the same result (chess). It involves <span class="term">chance</span> if dice, shuffled cards or spinners decide part of what happens (backgammon, Monopoly).</li>
+<li><b>Can you see everything?</b> A game has <span class="term">perfect information</span> if both players can see the whole situation (the chess board). It has <span class="term">imperfect information</span> if something is hidden (your opponent's cards in poker, their ships in Battleships).</li>
+</ul>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Deterministic (no luck)</th><th>Chance (luck involved)</th></tr>
+<tr><th>Perfect information (see everything)</th><td>Chess, checkers, Go, Othello</td><td>Backgammon, Monopoly</td></tr>
+<tr><th>Imperfect information (something hidden)</th><td>Battleships, blind tic-tac-toe</td><td>Bridge, poker, Scrabble, nuclear war</td></tr>
+</table></div>
+<p>The two questions are <b>separate</b>. Luck is about what happens <i>after</i> you move (does a dice roll change things?). Information is about what you can <i>see</i> right now. Backgammon has luck but nothing hidden: both players see the whole board. Battleships has nothing random but plenty hidden.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Scrabble: you draw random tiles from a bag, and you can't see your opponent's tiles. How is it classified?</p>
+<div class="opts">
+<button class="opt" data-k="a">Deterministic, perfect information</button>
+<button class="opt" data-k="b">Deterministic, imperfect information</button>
+<button class="opt" data-k="c">Chance, perfect information</button>
+<button class="opt" data-k="d">Chance, imperfect information</button>
+</div>
+<div class="why" data-k="a">Random tiles mean luck, and hidden tiles mean you can't see everything.</div>
+<div class="why" data-k="b">Drawing from a bag is random, so it isn't deterministic.</div>
+<div class="why" data-k="c">The opponent's tiles are hidden, so it isn't perfect information.</div>
+<div class="why" data-k="d">Yes. Random draws give chance; hidden racks give imperfect information. That's why the table puts it next to bridge and poker.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Zero-sum, and the two players</h2>
+<p>One more term. A <span class="term">zero-sum</span> game is one where <b>my gain is exactly your loss</b>. If I win (+1), you lose (−1). If we draw, we both get 0. The two scores always add up to the same total, so there's no outcome that's good for both of us.</p>
+<p>Chess and tic-tac-toe are zero-sum. A cooperative game, where both players can do well together, is not.</p>
+<p>Zero-sum has a very handy consequence: <b>one number per outcome is enough</b>. If the outcome is worth +1 to me, it's worth −1 to you, so we don't need to write your score separately. We just agree that I want the number high and you want it low.</p>
+<p>So we give the players names that say exactly that. <b>MAX</b> is us: we want the score as <b>high</b> as possible. <b>MIN</b> is the opponent: they want it as <b>low</b> as possible. Every score in a game tree is written <b>from MAX's point of view</b>.</p>
+<p>Most of this week is about the simplest case, which AI studied first: <b>two players, taking turns, zero-sum, deterministic, perfect information</b>. Chess and tic-tac-toe fit exactly. Lesson 7 adds dice and hidden cards.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“In a zero-sum game, what is good for one player is equally bad for the other.” True or false?</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">True. The payoffs always add up to the same constant, so one player's gain is the other's loss.</div>
+<div class="why" data-k="b">It's true. That's the definition: +1 for one means −1 for the other.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Describing a game precisely</h2>
+<p>In Week 2 a search problem needed four ingredients. A game needs six. Here they are, with tic-tac-toe as the example:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Piece</th><th>What it means</th><th>Tic-tac-toe</th></tr>
+<tr><td><b>S₀</b></td><td>the initial state (how the game starts)</td><td>an empty 3×3 board</td></tr>
+<tr><td><b>PLAYER(s)</b></td><td>whose turn it is in state s</td><td>X if there are equal numbers of X and O, otherwise O</td></tr>
+<tr><td><b>ACTIONS(s)</b></td><td>the legal moves in s</td><td>put your mark in any empty square</td></tr>
+<tr><td><b>RESULT(s, a)</b></td><td>the state after making move a (the “transition model”)</td><td>the board with that square filled</td></tr>
+<tr><td><b>TERMINAL-TEST(s)</b></td><td>is the game over?</td><td>someone has three in a row, or the board is full</td></tr>
+<tr><td><b>UTILITY(s, p)</b></td><td>the final score of a finished game for player p (also called the payoff or objective function)</td><td>+1 if X wins, 0 for a draw, −1 if O wins</td></tr>
+</table></div>
+<p>Compare with Week 2. S₀ is the initial state, ACTIONS and RESULT together are the successor function, and TERMINAL-TEST replaces the goal test (a game can end in a win, a loss or a draw, not just “goal reached”). UTILITY replaces path cost: what matters is the final score, not the route. PLAYER is new, because now there are two of us taking turns.</p>
+<p>Notation: “PLAYER(s)” is read “player of s”: give it a state s, and it tells you whose turn it is.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">The board shows three X's and three O's. Which function tells you it's X's turn?</p>
+<div class="opts">
+<button class="opt" data-k="a">ACTIONS(s)</button>
+<button class="opt" data-k="b">UTILITY(s, p)</button>
+<button class="opt" data-k="c">PLAYER(s)</button>
+<button class="opt" data-k="d">TERMINAL-TEST(s)</button>
+</div>
+<div class="why" data-k="a">ACTIONS lists the legal moves (the empty squares), not whose move it is.</div>
+<div class="why" data-k="b">UTILITY gives the final score of a finished game.</div>
+<div class="why" data-k="c">Yes. Equal numbers of X and O means it's X's turn.</div>
+<div class="why" data-k="d">TERMINAL-TEST only says whether the game is over.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Game trees and plies</h2>
+<p>From those six pieces we can draw a <span class="term">game tree</span>, just like a Week 2 search tree. The current position goes at the top. Under it, one branch for every move MAX could make. Under each of those, one branch for every reply MIN could make, and so on, alternating, down to finished games. The finished games are the <b>leaves</b>, and each is labelled with its utility from MAX's point of view.</p>
+<p>One move by one player is called a <span class="term">ply</span>. A “2-ply” tree is one MAX move followed by one MIN reply. (Chess players say “a move” for a white move <i>and</i> a black reply; a ply is half of that, which is why AI uses the special word.)</p>
+<p>Game trees get big fast. In tic-tac-toe, X has 9 squares to choose from on the first ply. Then O has 8 empty squares left on the second ply.</p>
+<div class="ask num">
+<p class="prompt">How many different positions are there after 2 plies of tic-tac-toe (counting each order of moves separately)? And after 3 plies?</p>
+<div class="fields">
+<label class="field">after 2 plies = <input data-answer="72" data-tol="0"></label>
+<label class="field">after 3 plies = <input data-answer="504" data-tol="0"></label>
+</div>
+<div class="hint">Each choice multiplies: 9 first moves, each followed by 8 replies, each followed by 7 more.</div>
+<div class="after">
+$$\begin{aligned} \text{2 plies} &= 9\times 8 = 72 \\ \text{3 plies} &= 9\times 8\times 7 = 504 \end{aligned}$$
+<p>The same exponential growth as Week 2's search trees. Tic-tac-toe is small enough to search completely (at most 9 plies). Chess, as you'll see, is not.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Where we go from here</h2>
+<p>You can now describe any two-player game precisely and draw its game tree. What you can't do yet is decide which move to make when the opponent replies with their best move every time. That is exactly what the next lesson, minimax, does, working up the tree from the leaves.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>In a game the opponent replies, so the solution is a <b>strategy</b> (a move for every possible reply), not a path. Real games also force us to <b>approximate</b> under time limits.</li>
+<li>Classify games by two separate questions: luck (<b>deterministic</b> vs <b>chance</b>) and visibility (<b>perfect</b> vs <b>imperfect information</b>).</li>
+<li><b>Zero-sum</b>: my gain is your loss. One number per outcome, from <b>MAX</b>'s view: MAX wants it high, MIN wants it low.</li>
+<li>A game is defined by S₀, PLAYER, ACTIONS, RESULT, TERMINAL-TEST and UTILITY.</li>
+<li>A <b>ply</b> is one move by one player.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

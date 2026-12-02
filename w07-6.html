@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 6 Decision trees and Gini · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 6 of 11 · about 15 minutes</div>
+<h1>Decision trees and Gini</h1>
+</div>
+
+<article class="lesson" data-next="w07-7.html" data-next-title="Entropy, and when to stop">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Think of the game “20 questions”. Someone thinks of an animal, and you ask yes/no questions. A good player's first question isn't “is it a hedgehog?”. It's “is it a mammal?”, because whatever the answer, it rules out a huge chunk of possibilities.</p>
+<p>A <span class="term">decision tree</span> classifies flowers the same way: a flowchart of yes/no questions about the features, ending in a prediction. Back to classification: we're predicting the species again, not a number.</p>
+<p>The interesting part isn't following the flowchart. It's <b>how the computer decides which question to ask first.</b></p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Recall from Lesson 2: all 50 Setosa have petals under 2 cm, while Versicolor and Virginica overlap. Which first question would be most useful?</p>
+<div class="opts">
+<button class="opt" data-k="a">“Is the sepal width above 3 cm?”</button>
+<button class="opt" data-k="b">“Is the petal length 2.45 cm or less?”</button>
+<button class="opt" data-k="c">“Is it the 17th flower in the list?”</button>
+</div>
+<div class="why" data-k="a">Sepal width is very mixed across species. Both answers would leave a jumble.</div>
+<div class="why" data-k="b">Yes. “Yes” gives a group of only Setosa, perfectly sorted. That's what a good question does: it creates <b>pure</b> groups.</div>
+<div class="why" data-k="c">That's memorising, not a rule. It tells you nothing about a new flower.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The parts of a tree</h2>
+<figure class="fig"><svg viewBox="0 0 600 230" style="max-width:600px;font-family:var(--font)" font-size="12" role="img" aria-label="Decision tree: petal length at most 2.45 leads to Setosa; otherwise petal width at most 1.75 leads to Versicolor, else Virginica">
+<g stroke="var(--line2)" stroke-width="1.5"><line x1="300" y1="45" x2="140" y2="105"/><line x1="300" y1="45" x2="420" y2="105"/><line x1="420" y1="125" x2="330" y2="185"/><line x1="420" y1="125" x2="510" y2="185"/></g>
+<rect x="215" y="20" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="42" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal length ≤ 2.45?</text>
+<rect x="85" y="105" width="110" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="140" y="127" text-anchor="middle" fill="var(--ink)">Setosa</text>
+<rect x="335" y="105" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="420" y="127" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal width ≤ 1.75?</text>
+<rect x="270" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="330" y="207" text-anchor="middle" fill="var(--ink)">Versicolor</text>
+<rect x="450" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="510" y="207" text-anchor="middle" fill="var(--ink)">Virginica</text>
+<g fill="var(--muted)"><text x="200" y="75">yes</text><text x="370" y="75">no</text><text x="355" y="160">yes</text><text x="470" y="160">no</text></g>
+</svg><figcaption>A simplified version of the tree learned from Iris. Blue boxes ask questions; green boxes give predictions.</figcaption></figure>
+<ul>
+<li>The <b>root node</b> is the very first question, at the top. (Trees in computing grow upside down.)</li>
+<li><b>Internal nodes</b> are the further questions.</li>
+<li><b>Branches</b> are the answers, yes or no, leading down.</li>
+<li><b>Leaves</b> are the end points. Each one predicts the <b>majority class</b> of the training flowers that ended up there.</li>
+</ul>
+<p>To classify a new flower, start at the root and follow the answers down. A flower with petal length 4.5 and petal width 1.5: “≤ 2.45?” no, go right. “Width ≤ 1.75?” yes, go left. Leaf: <b>Versicolor</b>.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which part of a tree gives the final prediction?</p>
+<div class="opts">
+<button class="opt" data-k="a">The root node</button>
+<button class="opt" data-k="b">A branch</button>
+<button class="opt" data-k="c">A leaf</button>
+</div>
+<div class="why" data-k="a">The root asks the first question. It doesn't predict anything.</div>
+<div class="why" data-k="b">A branch is an answer (yes/no) connecting two nodes.</div>
+<div class="why" data-k="c">Right. A leaf predicts the majority class of the training examples that reached it.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Measuring how mixed a group is</h2>
+<p>A good question splits the flowers into groups that are each as <b>pure</b> as possible: ideally one species per group. To compare questions, we need a number for “how mixed up is this group?”. The one the lecture uses is <span class="term">Gini impurity</span>.</p>
+<p>Here's the intuition. Reach into a group, pull out one item, and label it at random, in proportion to the group's mix. How likely are you to get it wrong? In a pure group you can't get it wrong: Gini = 0. In a 50/50 group you'll be wrong half the time: Gini = 0.5.</p>
+<p>The calculation needs each class's <b>proportion</b> \(p\) (its share of the group). Take a group of 8 emails: 6 spam and 2 not spam.</p>
+<p><b>1. Proportions.</b> \(p_{\text{spam}} = 6/8 = 0.75\) and \(p_{\text{not}} = 2/8 = 0.25\). (They always add to 1.)</p>
+<p><b>2. Square each one and add.</b> This sum is the chance that two random picks are the same class:</p>
+$$0.75^2 + 0.25^2 = 0.5625 + 0.0625 = 0.625$$
+<p><b>3. Subtract from 1.</b> That gives the chance they're different, i.e. how mixed the group is:</p>
+<div class="calc">
+$$\begin{aligned} \text{Gini} &= 1 - (0.75^2 + 0.25^2) \\ &= 1 - 0.625 \\ &= 0.375 \end{aligned}$$
+</div>
+<div class="named"><span class="t">Gini impurity</span>
+$$\text{Gini} = 1 - \sum_k p_k^2$$
+\(p_k\) is the fraction of the group in class k. Square every class's fraction, add them up, take the total away from 1.</div>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Group (Setosa / Versicolor / Virginica)</th><th>Calculation</th><th>Gini</th></tr>
+<tr><td>50 / 0 / 0 (one species)</td><td>1 − (1² + 0² + 0²)</td><td>0 (pure)</td></tr>
+<tr><td>0 / 50 / 50 (half and half)</td><td>1 − (0.5² + 0.5²)</td><td>0.5</td></tr>
+<tr><td>50 / 50 / 50 (all 150 flowers)</td><td>1 − 3 × (1/3)²</td><td>0.667 (the most mixed 3 classes can be)</td></tr>
+</table></div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Your turn: Gini of one group</h2>
+<div class="ask num">
+<p class="prompt">A node holds 10 emails: 8 spam and 2 not spam. What is its Gini impurity?</p>
+<div class="fields">
+<label class="field">Gini = <input data-answer="0.32"></label>
+</div>
+<div class="hint">Proportions: 8/10 and 2/10. Square each, add, subtract from 1.</div>
+<div class="after">
+$$\begin{aligned} p_{\text{spam}} &= 8/10 = 0.8, \quad p_{\text{not}} = 0.2 \\ \text{Gini} &= 1 - (0.8^2 + 0.2^2) \\ &= 1 - (0.64 + 0.04) \\ &= 1 - 0.68 = 0.32 \end{aligned}$$
+<p>0.32 is lower than the 6/2 group's 0.375, because 8/2 is purer.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: square the proportions, not the counts</span>1 − (8² + 2²) = 1 − 68 is nonsense. Turn counts into fractions first. A Gini can never be negative or above 1.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Scoring a question: weighted Gini</h2>
+<p>A question splits a group (the <b>parent</b>) into two <b>children</b>: the “yes” group and the “no” group. Each child has its own Gini. How do we combine them into one score for the question?</p>
+<p>Not a plain average, because the children are usually different sizes. A tiny pure group shouldn't count as much as a huge messy one. So we take a <b>weighted average</b>: each child's Gini counts in proportion to how many items it holds.</p>
+<p>Example: 10 emails, 6 spam and 4 not. Question: “does it contain the word free?”</p>
+<ul>
+<li>Yes (left): 6 emails, 5 spam and 1 not.</li>
+<li>No (right): 4 emails, 1 spam and 3 not.</li>
+</ul>
+<p><b>1. Gini of each child.</b></p>
+$$\begin{aligned} G_L &= 1 - \left(\tfrac{5}{6}\right)^2 - \left(\tfrac{1}{6}\right)^2 \\[4pt] &= 1 - 0.694 - 0.028 = 0.278 \\[6pt] G_R &= 1 - \left(\tfrac{1}{4}\right)^2 - \left(\tfrac{3}{4}\right)^2 \\[4pt] &= 1 - 0.0625 - 0.5625 = 0.375 \end{aligned}$$
+<p><b>2. Weight each by its share of the parent</b> (6 of 10 and 4 of 10) and add:</p>
+<div class="calc">
+$$\begin{aligned} \text{weighted} &= \tfrac{6}{10}(0.278) + \tfrac{4}{10}(0.375) \\[4pt] &= 0.167 + 0.150 \\ &= 0.317 \end{aligned}$$
+</div>
+<p><b>3. Compare with the parent.</b> The parent (6 spam, 4 not) had Gini = 1 − 0.6² − 0.4² = 0.48. The question lowered the impurity from 0.48 to 0.317. That drop is the <span class="term">Gini gain</span>: 0.48 − 0.317 = 0.163.</p>
+<div class="named"><span class="t">Scoring a split</span>
+$$\begin{aligned} \text{weighted Gini} &= \tfrac{n_L}{n} G_L + \tfrac{n_R}{n} G_R \\[4pt] \text{gain} &= G_{\text{parent}} - \text{weighted Gini} \end{aligned}$$
+\(n\) is the parent's size; \(n_L\) and \(n_R\) the children's. The tree tries <b>every feature and every possible threshold</b>, and picks the split with the <b>lowest weighted Gini</b>, which is the same as the <b>highest gain</b>.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: which question wins?</h2>
+<p>A parent node has 16 items: 8 of class A and 8 of class B. Two candidate questions:</p>
+<ul>
+<li><b>Question 1</b> splits it into (6 A, 2 B) and (2 A, 6 B).</li>
+<li><b>Question 2</b> splits it into (8 A, 4 B) and (0 A, 4 B).</li>
+</ul>
+<div class="ask num">
+<p class="prompt">Find the weighted Gini of each question. Give 3 decimal places.</p>
+<div class="fields">
+<label class="field">Question 1 = <input data-answer="0.375" data-tol="0.002"></label>
+<label class="field">Question 2 = <input data-answer="0.333" data-tol="0.002"></label>
+</div>
+<div class="hint">Question 1: both children are 6-and-2 groups of 8 (you found that Gini in step 3). Question 2: the right child is pure; the left is 8/12 and 4/12.</div>
+<div class="after">
+$$\begin{aligned} &\textbf{Question 1} \\ G_L &= G_R = 1 - 0.75^2 - 0.25^2 = 0.375 \\ \text{weighted} &= \tfrac{8}{16}(0.375) + \tfrac{8}{16}(0.375) \\ &= 0.375 \\[8pt] &\textbf{Question 2} \\ G_L &= 1 - \left(\tfrac{8}{12}\right)^2 - \left(\tfrac{4}{12}\right)^2 \\ &= 1 - 0.444 - 0.111 = 0.444 \\ G_R &= 0 \text{ (pure)} \\ \text{weighted} &= \tfrac{12}{16}(0.444) + \tfrac{4}{16}(0) \\ &= 0.333 \end{aligned}$$
+<p>The parent's Gini is 0.5. Question 2 has the <b>lower</b> weighted Gini (0.333, gain 0.167), so the tree picks it, even though one of its children is still quite mixed. Creating one perfectly pure group was worth more.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The real Iris tree: choosing the first question</h2>
+<p>All 150 flowers, 50 of each species. Parent Gini = 0.667. Two of the many candidate questions:</p>
+<p><b>Split A: “petal length ≤ 2.45?”</b> Left: 50 / 0 / 0 (Gini 0). Right: 0 / 50 / 50 (Gini 0.5).</p>
+$$\begin{aligned} \text{weighted} &= \tfrac{50}{150}(0) + \tfrac{100}{150}(0.5) \\ &= 0.333 \\ \text{gain} &= 0.667 - 0.333 = 0.333 \end{aligned}$$
+<p><b>Split B: “sepal length ≤ 5.45?”</b> Left: 45 / 6 / 1 (52 flowers). Right: 5 / 44 / 49 (98 flowers).</p>
+$$\begin{aligned} G_L &= 1 - \left(\tfrac{45}{52}\right)^2 - \left(\tfrac{6}{52}\right)^2 - \left(\tfrac{1}{52}\right)^2 \\ &= 0.237 \\ G_R &= 1 - \left(\tfrac{5}{98}\right)^2 - \left(\tfrac{44}{98}\right)^2 - \left(\tfrac{49}{98}\right)^2 \\ &= 0.546 \\ \text{weighted} &= \tfrac{52}{150}(0.237) + \tfrac{98}{150}(0.546) \\ &= 0.439 \\ \text{gain} &= 0.667 - 0.439 = 0.228 \end{aligned}$$
+<p>Split A wins, so the tree asks “petal length ≤ 2.45?” first, and it separates every Setosa perfectly. (“Petal width ≤ 0.80” ties with it at 0.333, so either could be chosen.) Then the tree repeats the same search inside each child, and so on down.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which split does the tree choose, and why?</p>
+<div class="opts">
+<button class="opt" data-k="a">B, because its children are closer in size</button>
+<button class="opt" data-k="b">A, because its weighted Gini (0.333) is lower than B's (0.439)</button>
+<button class="opt" data-k="c">B, because its gain is higher</button>
+</div>
+<div class="why" data-k="a">Balanced children aren't the goal. Pure children are.</div>
+<div class="why" data-k="b">Yes. Lowest weighted Gini = highest gain = best split.</div>
+<div class="why" data-k="c">Check the numbers: A's gain is 0.333, B's is 0.228. A's is higher.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>Type class counts for the two children and the calculator shows every line of the working. Try the examples from this lesson, then make up your own and predict the answer before you look.</p>
+<div class="widget" data-widget="gini"><span class="wt">Gini split calculator</span><p class="small muted" style="margin:.2em 0">Enter class counts for the two children; it shows all the working.</p></div>
+<div class="video" data-yt="_L39rN6gz7Y" data-title="Decision and Classification Trees, Clearly Explained!!!" data-by="StatQuest with Josh Starmer" data-len="18 min">Builds a tree from scratch using Gini impurity. Watch for the weighted average of the leaves, exactly the calculation you just did.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A decision tree is a flowchart: root (first question), internal nodes, branches (yes/no), leaves (predict the majority class).</li>
+<li>Gini = 1 − Σ p². Pure group = 0; 50/50 = 0.5; three equal classes = 0.667.</li>
+<li>Weighted Gini = (n<sub>L</sub>/n)·G<sub>L</sub> + (n<sub>R</sub>/n)·G<sub>R</sub>. Gain = parent Gini − weighted Gini.</li>
+<li>The tree tries every feature and threshold and picks the <b>lowest weighted Gini</b> (highest gain). For Iris: petal length ≤ 2.45, weighted Gini 0.333.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

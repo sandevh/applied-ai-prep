@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 3 Cutting text into tokens · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 3 of 8 · about 10 minutes</div>
+<h1>Cutting text into tokens</h1>
+</div>
+
+<article class="lesson" data-next="w10-4.html" data-next-title="Embeddings: giving tokens meaning">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">An LLM can write a decent essay on the causes of the First World War. Ask it “how many r's are in <i>strawberry</i>?” and, at least in older models, it often got it wrong. How can something that writes essays fail at a question a seven-year-old can answer?</p>
+<p>It isn't that the model is “bad at English”. It's that the model never sees the word <i>strawberry</i> the way you do. Before any thinking happens, the text has been chopped into pieces and turned into numbers, and the individual letters are lost in that process.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">What's the most likely reason it struggles to count the letters?</p>
+<div class="opts">
+<button class="opt" data-k="a">It has never seen the word “strawberry”</button>
+<button class="opt" data-k="b">It doesn't see letters at all. It sees numbered chunks of text</button>
+<button class="opt" data-k="c">Its knowledge stops at a cut-off date</button>
+</div>
+<div class="why" data-k="a">It has seen “strawberry” millions of times. Familiarity isn't the issue.</div>
+<div class="why" data-k="b">Yes. The word arrives as one or two chunk numbers. The letters inside aren't directly visible. This lesson shows how the chunks are made.</div>
+<div class="why" data-k="c">Spelling hasn't changed since the cut-off. That limitation is about recent events.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Networks only understand numbers</h2>
+<p>You saw this in Week 8: before the spam filter could do anything, each email had to become a list of numbers. Neural networks do arithmetic, and you can't multiply a word by a weight.</p>
+<p>For text, the first step is to cut it into pieces called <span class="term">tokens</span> and give each piece an <b>ID number</b>. This is called <span class="term">tokenisation</span>. The model keeps a fixed list of every token it knows, called its <span class="term">vocabulary</span>, and a token's ID is simply its position in that list.</p>
+<div class="analogy"><b>Picture it:</b> a cloakroom. You hand over your coat and get ticket number 247. From then on the staff deal only with “247”. The number tells them which coat, but nothing about the coat itself: 248 isn't a similar coat, just the next one handed in.</div>
+<p>The big design question is: <b>how big should the pieces be?</b> Single letters? Whole words? Something in between? Each choice has a cost, and the next step weighs them up.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>How big should the pieces be?</h2>
+<p>Think about each option in turn, with the sentence “the cat sat”.</p>
+<p><b>Characters</b> (single letters and symbols). The vocabulary is tiny, about 100 symbols: a to z, capitals, digits, punctuation. But “the cat sat” becomes 11 tokens (spaces count), and a 1,000-word essay becomes thousands. Worse, a single letter like “c” carries almost no meaning by itself, so the model has to work very hard to assemble meaning from scraps.</p>
+<p><b>Whole words</b>. Now “the cat sat” is just 3 tokens, and each one means something. But the vocabulary becomes enormous: every word, every plural, every tense, every name. And anything not in the list has <b>no entry at all</b>: a new word, an unusual name, a typo like “teh”. The model would be stuck.</p>
+<p><b>Pieces of words</b> (what LLMs actually use). Common words stay whole (“the”, “cat”). Rarer words are split into familiar pieces: an unusual word like “unbelievably” might become “un” + “believ” + “ably”. A typo or a new name can always be spelled out from smaller pieces, so nothing is ever missing.</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Unit</th><th>Vocabulary size</th><th>Sequence length</th><th>Problem</th></tr>
+<tr><td>Characters</td><td>tiny (~100)</td><td>very long</td><td>each symbol carries little meaning</td></tr>
+<tr><td>Whole words</td><td>huge</td><td>short</td><td>a new word, name or typo has no entry</td></tr>
+<tr><td><b>Pieces of words</b></td><td>moderate</td><td>moderate</td><td>the splitting rule has to be learned</td></tr>
+</table></div>
+<p>Pieces of words are the compromise: a moderate vocabulary and moderate sequence length. Their only cost is that the splitting rule has to be learned from data.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Why do LLMs use pieces of words rather than whole words?</p>
+<div class="opts">
+<button class="opt" data-k="a">Pieces are easier for humans to read</button>
+<button class="opt" data-k="b">Pieces make the sequences as short as possible</button>
+<button class="opt" data-k="c">A whole-word vocabulary would be huge and still have no entry for new words, names or typos</button>
+</div>
+<div class="why" data-k="a">Humans never read the tokens. This is about what works for the model.</div>
+<div class="why" data-k="b">Whole words would give shorter sequences. Pieces are a compromise, not the shortest.</div>
+<div class="why" data-k="c">Right. Pieces keep the vocabulary manageable, and any new word can still be built from smaller pieces.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Tokenising a real sentence</h2>
+<p>Here's the sentence from Lesson 1, cut into tokens. The ID numbers are illustrative (every model has its own vocabulary), but the shape is realistic.</p>
+<div class="tbl-wrap"><table class="mono"><tr><th>token</th><td>Neural</td><td>␣networks</td><td>␣are</td><td>␣a</td><td>␣type</td><td>␣of</td><td>␣machine</td><td>␣learning</td><td>␣model</td><td>.</td></tr>
+<tr><th>ID</th><td>47291</td><td>7686</td><td>389</td><td>257</td><td>2099</td><td>286</td><td>4572</td><td>4673</td><td>2746</td><td>13</td></tr></table></div>
+<p>Three things to notice:</p>
+<ul>
+<li>The ␣ marks a <b>leading space</b>. The space is part of the token, so “␣are” and “are” at the start of a sentence are different tokens.</li>
+<li>The full stop is a token of its own. So this sentence is <b>10 tokens</b>, not 9 words.</li>
+<li>The IDs are just positions in the vocabulary list. 4572 (“machine”) is not “bigger” than 2746 (“model”) in any useful sense.</li>
+</ul>
+<p>Common words like these are one token each. A rarer word is split into pieces. For example, in a different vocabulary “learning” might become “learn” + “ing” (IDs 181 and 220).</p>
+<div class="ask num">
+<p class="prompt">Suppose this model's vocabulary splits “learning” into “learn” + “ing”, and every other token stays as shown. How many tokens is the sentence now?</p>
+<div class="fields">
+<label class="field">tokens = <input data-answer="11" data-tol="0"></label>
+</div>
+<div class="hint">Start from 10. One token has become two.</div>
+<div class="after">
+$$\begin{aligned} \text{tokens} &= 10 - 1 + 2 \\ &= 11 \end{aligned}$$
+<p>Remove the one “learning” token and add its two pieces. The same sentence can be a different number of tokens for different models, which is why limits are counted in tokens (next step).</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Three consequences you can now explain</h2>
+<p>Tokenisation sounds like a boring preprocessing step, but it explains three well-known quirks of LLMs.</p>
+<p><b>1. The model sees IDs, not letters.</b> “strawberry” arrives as one or two token IDs. The letters inside aren't directly visible to the model, so spelling and letter-counting can be surprisingly hard.</p>
+<p><b>2. Numbers get chopped into chunks.</b> A number like 12345 might become “123” + “45”. The chunks don't line up with units, tens and hundreds, which makes arithmetic harder than you'd expect.</p>
+<p><b>3. Limits are in tokens, not words.</b> The <span class="term">context window</span> is the amount of text the model can consider at once (your prompt, the conversation so far and its own answer). It's measured in tokens. Usage limits and pricing count tokens too. Because one word can be one or several tokens, a token count is usually higher than the word count.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">True or false: context-window and usage limits for LLMs are measured in tokens, not words.</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">True. The model only ever handles tokens, so that's what everything is counted in.</div>
+<div class="why" data-k="b">The model never sees “words”, only tokens. Limits are counted in what the model actually processes.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What to remember</h2>
+<div class="box trap"><span class="t">Trap: “the ID means something”</span>A token ID is a label, like a cloakroom ticket. Close IDs don't mean close meanings. Giving tokens meaning is the job of the next lesson: embeddings.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Tokenisation cuts text into <b>tokens</b> and gives each an <b>ID</b>: its position in the vocabulary.</li>
+<li>Characters: tiny vocabulary, very long sequences, little meaning each. Whole words: huge vocabulary, no entry for new words or typos.</li>
+<li>LLMs use <b>pieces of words</b>: common words whole, rare words split. Moderate vocabulary and length; the splitting rule is learned.</li>
+<li>The model sees IDs, not letters (strawberry), numbers get chopped (arithmetic), and limits are counted in <b>tokens</b>.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

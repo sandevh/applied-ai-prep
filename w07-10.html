@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 10 Reading a confusion matrix · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-10"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 10 of 11 · about 12 minutes</div>
+<h1>Reading a confusion matrix</h1>
+</div>
+
+<article class="lesson" data-next="w07-11.html" data-next-title="Precision, recall and F1">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Out of every 100 emails you receive, 99 are genuine and 1 is spam. I build a “spam filter” that does nothing at all: it labels <b>every</b> email “not spam”. It is right about 99 emails out of 100.</p>
+<p>The obvious score for a classifier is <b>accuracy</b>: the fraction of predictions that are correct. By that score, my do-nothing filter is 99% accurate.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Is the do-nothing filter a good spam filter?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes: 99% is an excellent accuracy</button>
+<button class="opt" data-k="b">It's acceptable, but could be a bit better</button>
+<button class="opt" data-k="c">No: it never catches a single spam email, the one job it has</button>
+</div>
+<div class="why" data-k="a">The number is high, but look at what it does: it catches zero spam. Accuracy is hiding that.</div>
+<div class="why" data-k="b">It isn't “a bit” off. It completely fails at its purpose.</div>
+<div class="why" data-k="c">Exactly. When one class is rare, accuracy can look superb for a useless model. We need a fuller picture of <i>which</i> mistakes a model makes.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The confusion matrix</h2>
+<p>A <span class="term">confusion matrix</span> is a table that shows every combination of “what it really was” and “what the model said”. It shows exactly where the model gets confused.</p>
+<p>Here's the k = 5 KNN classifier from Lesson 8, tested on 30 unseen Iris flowers (10 of each species):</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px">
+<tr><th>KNN, 30 test flowers</th><th>predicted Setosa</th><th>predicted Versicolor</th><th>predicted Virginica</th></tr>
+<tr><th>actually Setosa</th><td><b>10</b></td><td>0</td><td>0</td></tr>
+<tr><th>actually Versicolor</th><td>0</td><td><b>10</b></td><td>0</td></tr>
+<tr><th>actually Virginica</th><td>0</td><td>2</td><td><b>8</b></td></tr>
+</table></div>
+<p>The layout this course uses: <b>rows are the true class, columns are the predicted class</b>. So each cell answers “how many flowers that were really [row] did the model call [column]?”.</p>
+<p>Read the bottom row as a sentence: “Of the 10 real Virginica, the model called 0 of them Setosa, 2 of them Versicolor, and 8 of them Virginica.”</p>
+<p>The cells where row and column match, running from top-left to bottom-right, are the <b>diagonal</b>. Those are the correct predictions. Everything off the diagonal is a mistake.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In a confusion matrix with rows = actual and columns = predicted, where are the correct predictions?</p>
+<div class="opts">
+<button class="opt" data-k="a">The first row</button>
+<button class="opt" data-k="b">The first column</button>
+<button class="opt" data-k="c">The diagonal</button>
+</div>
+<div class="why" data-k="a">The first row is every real Setosa, right or wrong.</div>
+<div class="why" data-k="b">The first column is everything <i>predicted</i> Setosa, right or wrong.</div>
+<div class="why" data-k="c">Yes. On the diagonal, actual and predicted agree.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Reading it carefully</h2>
+<p>From the matrix you can read off a lot without any formula:</p>
+<ul>
+<li>Correct: the diagonal, 10 + 10 + 8 = <b>28</b> of 30.</li>
+<li>The only mistakes: <b>2 Virginica predicted as Versicolor</b>. Exactly where Lesson 2's plot said the species overlap.</li>
+<li>A <b>row</b> total is how many really belong to that class (10 each here).</li>
+<li>A <b>column</b> total is how many the model <i>said</i> were that class.</li>
+</ul>
+<div class="ask num">
+<p class="prompt">How many test flowers did the model <b>predict</b> as Versicolor, and how many of those really were Versicolor?</p>
+<div class="fields">
+<label class="field">predicted Versicolor = <input data-answer="12" data-tol="0"></label>
+<label class="field">really Versicolor = <input data-answer="10" data-tol="0"></label>
+</div>
+<div class="hint">“Predicted Versicolor” is a column: add it down. The ones that really were Versicolor are the diagonal cell in that column.</div>
+<div class="after">
+<p>Down the “predicted Versicolor” column: 0 + 10 + 2 = <b>12</b>. Of those, the diagonal cell says <b>10</b> really were Versicolor. The other 2 were Virginica. Keep these two numbers in mind: they're exactly what precision uses in the next lesson.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>One class at a time: TP, FP, FN, TN</h2>
+<p>To get detailed scores, pick one class to be the “<b>positive</b>” class, and lump all the others together as “<b>negative</b>”. Any 3-class matrix then shrinks to a 2 × 2 one with four named cells. Take <b>Versicolor</b> as positive:</p>
+<ul>
+<li><b>True positives (TP) = 10</b>: Versicolor correctly called Versicolor.</li>
+<li><b>False negatives (FN) = 0</b>: real Versicolor the model missed (called something else).</li>
+<li><b>False positives (FP) = 2</b>: other species wrongly called Versicolor (the two Virginica).</li>
+<li><b>True negatives (TN) = 18</b>: other species correctly <i>not</i> called Versicolor (the 10 Setosa and the 8 correct Virginica).</li>
+</ul>
+<div class="analogy"><b>Memory aid:</b> the <b>second</b> word is what the model <b>said</b> (positive or negative). The <b>first</b> word is whether it was <b>right</b> (true or false). So a “false positive” is the model saying “positive” and being wrong: a <b>false alarm</b>. A “false negative” is the model saying “negative” and being wrong: a <b>miss</b>.</div>
+<figure class="fig" aria-label="2 by 2 confusion matrix"><svg viewBox="0 0 400 190" style="max-width:420px;font-family:var(--font)" role="img"><text x="250" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600">predicted</text><text x="190" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">positive</text><text x="310" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">negative</text><text x="40" y="115" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600" transform="rotate(-90 40 115)">actual</text><text x="118" y="86" font-size="12.5" fill="var(--ink)" text-anchor="end">positive</text><text x="118" y="150" font-size="12.5" fill="var(--ink)" text-anchor="end">negative</text><rect x="130" y="50" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="190" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TP</text><text x="190" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">hit</text><rect x="250" y="50" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="310" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FN</text><text x="310" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">miss</text><rect x="130" y="114" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FP</text><text x="190" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">false alarm</text><rect x="250" y="114" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="310" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TN</text><text x="310" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">correct reject</text></svg><figcaption>Rows = actual, columns = predicted. The diagonal (green) is correct.</figcaption></figure>
+<p>Always check that the four add up to the total: 10 + 0 + 2 + 18 = 30. ✓</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: Virginica as the positive class</h2>
+<p>Use the same 3 × 3 matrix, but now “positive” means Virginica and “negative” means Setosa or Versicolor.</p>
+<div class="ask num">
+<p class="prompt">Find TP, FN, FP and TN for Virginica.</p>
+<div class="fields">
+<label class="field">TP = <input data-answer="8" data-tol="0"></label>
+<label class="field">FN = <input data-answer="2" data-tol="0"></label>
+<label class="field">FP = <input data-answer="0" data-tol="0"></label>
+<label class="field">TN = <input data-answer="20" data-tol="0"></label>
+</div>
+<div class="hint">TP: the Virginica diagonal cell. FN: the rest of the Virginica <b>row</b>. FP: the rest of the Virginica <b>column</b>. TN: everything else.</div>
+<div class="after">
+<ul>
+<li>TP = 8 (Virginica called Virginica).</li>
+<li>FN = 0 + 2 = 2 (the Virginica row, off the diagonal: the two called Versicolor).</li>
+<li>FP = 0 + 0 = 0 (the Virginica column, off the diagonal: nothing else was called Virginica).</li>
+<li>TN = 30 − 8 − 2 − 0 = 20.</li>
+</ul>
+<p>The same two mistakes were <b>false positives for Versicolor</b> but <b>false negatives for Virginica</b>. One error always shows up twice, from two points of view.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Accuracy, properly</h2>
+<p>Accuracy is all the correct predictions divided by everything. In the 2 × 2 view, the correct ones are TP and TN:</p>
+<div class="named"><span class="t">Accuracy</span>
+$$\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+For a multi-class matrix it's simply the diagonal total ÷ the grand total.</div>
+<p>For the Iris KNN:</p>
+$$\begin{aligned} \text{accuracy} &= \frac{10 + 10 + 8}{30} \\[4pt] &= \frac{28}{30} \approx 0.933 \end{aligned}$$
+<p>(It comes out the same whichever class you call positive: with Versicolor, (10 + 18)/30 = 28/30.)</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q5 asked which is a common evaluation metric for <b>classification</b>. Answer: <b>accuracy</b>. The other options (RMSE, MAE, R²) are regression metrics from Lesson 4.</div>
+<div class="ask num">
+<p class="prompt">A disease test is tried on 100 patients. TP = 8, FN = 2, FP = 5, TN = 85. What is its accuracy?</p>
+<div class="fields">
+<label class="field">accuracy = <input data-answer="0.93" data-tol="0.005"></label>
+</div>
+<div class="hint">Add TP and TN, then divide by 100.</div>
+<div class="after">
+$$\begin{aligned} \text{accuracy} &= \frac{8 + 85}{8 + 2 + 5 + 85} \\[4pt] &= \frac{93}{100} = 0.93 \end{aligned}$$
+<p>93% sounds great. But only 10 patients were ill, and the test also raised 5 false alarms. Is that good? Accuracy alone can't say. Next lesson splits it apart.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Why accuracy can lie</h2>
+<p>Back to the do-nothing spam filter, with spam as the positive class. It never says “spam”, so it has no true positives and no false positives:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px">
+<tr><th></th><th>predicted spam</th><th>predicted not spam</th></tr>
+<tr><th>actually spam</th><td>TP = 0</td><td>FN = 1</td></tr>
+<tr><th>actually not spam</th><td>FP = 0</td><td>TN = 99</td></tr>
+</table></div>
+$$\text{accuracy} = \frac{0 + 99}{100} = 0.99$$
+<p>The matrix makes the problem obvious at a glance: the TP cell is 0. The model found none of the spam. When one class is much rarer than the other (we say the classes are <span class="term">imbalanced</span>), accuracy is dominated by the big class and can hide total failure on the small one.</p>
+<div class="box trap"><span class="t">Trap: high accuracy on imbalanced data</span>With imbalanced classes, never trust accuracy alone. Look at the confusion matrix, and at precision and recall (next lesson). The do-nothing filter has recall 0.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A fraud detector is 98% accurate on a dataset where 2% of transactions are fraud. What's the honest conclusion?</p>
+<div class="opts">
+<button class="opt" data-k="a">It's an excellent fraud detector</button>
+<button class="opt" data-k="b">Nothing yet: a model that never flags fraud would also score 98%, so check the confusion matrix</button>
+<button class="opt" data-k="c">It catches 98% of the fraud</button>
+</div>
+<div class="why" data-k="a">Maybe, maybe not. 98% is exactly what “never say fraud” would score.</div>
+<div class="why" data-k="b">Right. 98% matches the do-nothing baseline. Only the confusion matrix (or recall) reveals whether it catches any fraud.</div>
+<div class="why" data-k="c">That would be recall, a different number. Accuracy counts all transactions, mostly honest ones.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="Kdsp6soqA7o" data-title="Machine Learning Fundamentals: The Confusion Matrix" data-by="StatQuest with Josh Starmer" data-len="7 min">How to build and read a confusion matrix. Watch for true positives and true negatives on the diagonal.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Confusion matrix: rows = actual class, columns = predicted class. The diagonal is correct.</li>
+<li>Pick a positive class: TP = hit, FN = miss, FP = false alarm, TN = correct reject. They add up to the total.</li>
+<li>FN reads along the positive class's row; FP reads down its column.</li>
+<li>Accuracy = (TP + TN) / total = diagonal / total. Iris KNN: 28/30 = 0.933.</li>
+<li>With imbalanced classes, accuracy can lie: “never spam” is 99% accurate and catches nothing.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

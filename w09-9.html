@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 9 Famous CNNs · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w09" data-lesson="w09-9"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 9 of 9 · about 15 minutes</div>
+<h1>Famous CNNs</h1>
+</div>
+
+<article class="lesson" data-next="w09-practice.html" data-next-title="Week 9 practice">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In 2012, one network won an image-recognition competition by such a huge margin that the whole field changed direction within a couple of years. The networks that followed each fixed one problem the previous one had. Learn them as a story, and the exam's “match the architecture to its idea” questions become easy.</p>
+<p>An <span class="term">architecture</span> is the overall design of a network: how many layers, of what kind, and how they connect. First, the background, because the ideas are older than you might think:</p>
+<ul>
+<li><b>1980</b>: Fukushima's <b>Neocognitron</b>, an early network inspired by how the eye and brain process images.</li>
+<li><b>1986</b>: Rumelhart, Hinton and Williams made <b>backpropagation</b> popular as a general way to train networks. (It's a training method, not a CNN.)</li>
+<li><b>1989–1998</b>: LeCun's <b>LeNet</b> read handwritten digits, for example on bank cheques.</li>
+<li><b>2012</b>: <b>AlexNet</b>, the breakthrough.</li>
+</ul>
+<p>Most of these networks were tested in the <b>ImageNet</b> competition: sort over a million photos into 1,000 categories. Results are given as the <b>top-5 error</b>: how often the right answer is <i>not</i> among the network's five best guesses. Lower is better.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">AlexNet used ideas you've already met. Which combination do you think made it work in 2012?</p>
+<div class="opts">
+<button class="opt" data-k="a">Hand-designed HOG features with a bigger SVM</button>
+<button class="opt" data-k="b">A deep CNN trained on GPUs, with ReLU and dropout</button>
+<button class="opt" data-k="c">A single huge fully connected layer</button>
+</div>
+<div class="why" data-k="a">That's the traditional pipeline AlexNet beat.</div>
+<div class="why" data-k="b">Yes. Next step.</div>
+<div class="why" data-k="c">That's the expensive, layout-blind approach from Lesson 5.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>AlexNet (2012): deep networks really work</h2>
+<p>AlexNet won ImageNet 2012 by a huge margin and started the deep-learning boom. It had <b>8 learned layers</b>: 5 convolutional, then 3 fully connected. What made it work was a combination of things you now know:</p>
+<ul>
+<li>training on <b>GPUs</b> (graphics cards, which do thousands of multiplications at once, perfect for convolutions);</li>
+<li><b>ReLU</b> (about 6× faster training than tanh, Lesson 7);</li>
+<li><b>max pooling</b>;</li>
+<li><b>dropout</b> against overfitting.</li>
+</ul>
+<p>Its big lesson: features <b>learned</b> from data beat features designed by hand.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which architecture won ImageNet 2012 and is credited with launching modern deep learning, using GPUs, ReLU and dropout?</p>
+<div class="opts">
+<button class="opt" data-k="a">AlexNet</button>
+<button class="opt" data-k="b">LeNet</button>
+<button class="opt" data-k="c">ResNet</button>
+</div>
+<div class="why" data-k="a">Yes, AlexNet, 2012.</div>
+<div class="why" data-k="b">LeNet (1989–1998) read digits on cheques, long before ImageNet.</div>
+<div class="why" data-k="c">ResNet won in 2015, with skip connections.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>VGG (2014): deeper, with tiny filters</h2>
+<p>VGG's idea was simplicity: use only small <b>3 × 3 filters</b> (stride 1, padding 1) and 2 × 2 max pooling, and just stack lots of them. VGG-16 has 16 layers and VGG-19 has 19, against AlexNet's 8. The top-5 error fell from 11.7% to 7.3%.</p>
+<p>Why small filters? Stack two 3 × 3 convolutions. A unit in the second layer sees a 3 × 3 patch of the first layer's map, and each of those cells saw a 3 × 3 patch of the image. Together that reaches a 5 × 5 area of the image. Each extra 3 × 3 layer widens the view by 2, so <b>three stacked 3 × 3 layers see a 7 × 7 area</b>, the same as one big 7 × 7 filter. Now compare the cost (per input and output channel):</p>
+<div class="calc">
+$$\begin{aligned} \text{one } 7\times7 &= 7 \times 7 = 49 \\ \text{three } 3\times3 &= 3 \times (3 \times 3) = 27 \end{aligned}$$
+</div>
+<p>The stack is <b>cheaper</b>. It also has three ReLUs instead of one, so it can learn more complex patterns. Deeper and cheaper.</p>
+<div class="ask num">
+<p class="prompt">The same idea with two layers: two stacked 3 × 3 convolutions see a 5 × 5 area. How many weights are they proportional to, and how many would one 5 × 5 filter need?</p>
+<div class="fields">
+<label class="field">two 3 × 3 = <input data-answer="18" data-tol="0"></label>
+<label class="field">one 5 × 5 = <input data-answer="25" data-tol="0"></label>
+</div>
+<div class="hint">Two filters of 9 weights each, against one filter of 5 × 5.</div>
+<div class="after">
+$$\begin{aligned} 2 \times (3 \times 3) &= 18 \\ 5 \times 5 &= 25 \end{aligned}$$
+<p>Again the stack sees the same area with fewer weights and an extra ReLU.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>GoogLeNet / Inception (2014): several sizes at once</h2>
+<p>Should a layer use 1 × 1, 3 × 3 or 5 × 5 filters? An eye might fill a small patch in one photo and a large patch in another. GoogLeNet's answer: use all of them, side by side. Its building block, the <b>Inception module</b>, runs several filter sizes <b>in parallel</b> and joins their outputs. This is called <b>multi-scale</b> feature extraction.</p>
+<p>Running big filters over many channels is expensive. So before the 3 × 3 and 5 × 5 filters, it uses <b>1 × 1 convolutions</b> to cut the number of channels down (next step). It also replaced the big fully connected layers at the end with a cheap averaging step, <b>global average pooling</b>. The result: 22 layers, but about <b>12 times fewer parameters</b> than AlexNet. It won ImageNet 2014 with 6.7% top-5 error.</p>
+<div class="analogy"><b>Picture it:</b> a panel of three judges looking at the same photo through a magnifying glass, normal glasses and binoculars. Each spots different things; their notes are combined.</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>1 × 1 convolutions: mixing channels</h2>
+<p>A 1 × 1 filter sounds useless: it looks at a single pixel. But remember Lesson 5: a filter spans <b>all the channels</b>. So a 1 × 1 filter on a 64-channel input is really 1 × 1 × 64. At each pixel it takes the 64 channel values and makes <b>one weighted mix</b> of them.</p>
+<p>Input 56 × 56 × 64, with 32 filters of 1 × 1:</p>
+<ul>
+<li>Height and width: a 1 × 1 filter fits at every position, so they stay <b>56 × 56</b>. (Formula: (56 − 1)/1 + 1 = 56.)</li>
+<li>Depth: one map per filter, so <b>32</b>.</li>
+<li>Output: <b>56 × 56 × 32</b>. The image size is unchanged; the channels went from 64 to 32.</li>
+</ul>
+<p>That's why it makes things cheaper: whatever expensive filters come next have half as many channels to work through. (“Dimension reduction” here means fewer channels.)</p>
+<div class="ask num">
+<p class="prompt">For that 1 × 1 layer (64 channels in, 32 filters), how many weights does each filter have, and how many weights in total (ignore biases)?</p>
+<div class="fields">
+<label class="field">per filter = <input data-answer="64" data-tol="0"></label>
+<label class="field">total = <input data-answer="2048" data-tol="0"></label>
+</div>
+<div class="hint">Each filter is 1 × 1 × 64. There are 32 filters.</div>
+<div class="after">
+$$\begin{aligned} 1 \times 1 \times 64 &= 64 \text{ per filter} \\ 64 \times 32 &= 2{,}048 \end{aligned}$$
+<p>(With biases: 2,048 + 32 = 2,080 parameters.)</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>ResNet (2015): shortcuts for very deep networks</h2>
+<p>You'd expect a deeper network to be at least as good as a shallower one. In the worst case, the extra layers could just pass their input through unchanged. But in practice, very deep plain networks trained <b>worse</b>. Even “copy the input unchanged” turned out to be hard for a stack of layers to learn.</p>
+<p>ResNet's fix is the <span class="term">skip connection</span> (or <b>residual connection</b>). A shortcut carries the input x <b>around</b> a block of layers and <b>adds</b> it back at the end. So the block's output is:</p>
+$$\text{output} = F(x) + x$$
+<p>where F(x) is whatever the block's layers computed. The layers only have to learn the <b>change</b> F(x), called the residual. If nothing needs changing, they learn F(x) ≈ 0, and the input passes straight through.</p>
+<div class="analogy"><b>Picture it:</b> editing a document. Instead of retyping the whole page each time, you write down only the changes and apply them to the original. If no change is needed, you write nothing.</div>
+<p>With this trick ResNet trained <b>152 layers</b> and won the 2015 competition with <b>3.57%</b> top-5 error, better than the human benchmark measured on the same test.</p>
+<div class="ask num">
+<p class="prompt">A residual block receives x = (2, −1). Its layers compute F(x) = (0.5, 0.5). What does the block output?</p>
+<div class="fields">
+<label class="field">first value = <input data-answer="2.5"></label>
+<label class="field">second value = <input data-answer="-0.5"></label>
+</div>
+<div class="hint">Add the input back, value by value: F(x) + x.</div>
+<div class="after">
+$$\begin{aligned} F(x) + x &= (0.5 + 2,\ 0.5 + (-1)) \\ &= (2.5,\ -0.5) \end{aligned}$$
+<p>The block only nudged its input. If F had learned (0, 0), the output would be exactly x.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>MobileNet (2017): small enough for a phone</h2>
+<p>Phones have little memory and battery, so MobileNet aims for <b>efficiency</b>. It splits a normal convolution into two cheaper steps:</p>
+<ol>
+<li><b>Depthwise</b>: each input channel gets its own single 3 × 3 filter. This finds spatial patterns, one channel at a time.</li>
+<li><b>Pointwise</b>: a 1 × 1 convolution then mixes the channels together (step 5).</li>
+</ol>
+<p>The lecture's example: 32 input channels, 64 output channels, 3 × 3 filters.</p>
+<div class="calc">
+$$\begin{aligned} \text{standard} &= 3 \times 3 \times 32 \times 64 \\ &= 18{,}432 \\ \text{depthwise} &= 3 \times 3 \times 32 = 288 \\ \text{pointwise} &= 32 \times 64 = 2{,}048 \\ \text{together} &= 288 + 2{,}048 = 2{,}336 \\ \text{saving} &= 18{,}432 \div 2{,}336 \approx 7.9\times \end{aligned}$$
+</div>
+<p>Read the standard count as: “for each of the 64 output channels, one 3 × 3 filter for each of the 32 input channels”. Two extra dials, the <b>width and resolution multipliers</b>, let you shrink MobileNet further, trading a little accuracy for speed.</p>
+<div class="ask num">
+<p class="prompt">16 input channels, 32 output channels, 3 × 3 filters. How many weights for a standard convolution, and for MobileNet's depthwise + pointwise version?</p>
+<div class="fields">
+<label class="field">standard = <input data-answer="4608" data-tol="0"></label>
+<label class="field">depthwise + pointwise = <input data-answer="656" data-tol="0"></label>
+</div>
+<div class="hint">Standard: 3 × 3 × 16 × 32. Depthwise: 3 × 3 × 16. Pointwise: 16 × 32. Add the last two.</div>
+<div class="after">
+$$\begin{aligned} \text{standard} &= 3 \times 3 \times 16 \times 32 = 4{,}608 \\ \text{depthwise} &= 3 \times 3 \times 16 = 144 \\ \text{pointwise} &= 16 \times 32 = 512 \\ \text{together} &= 144 + 512 = 656 \end{aligned}$$
+<p>About 7 times fewer weights (4,608 ÷ 656 ≈ 7.0).</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>EfficientNet (2019): grow in a balanced way</h2>
+<p>To make a network more accurate, you can make it <b>deeper</b> (more layers), <b>wider</b> (more channels per layer), or feed it <b>higher-resolution</b> images. Earlier networks usually turned just one of these dials. EfficientNet's idea, <b>compound scaling</b>, is to turn all three together, in a fixed balance, using one number φ (“phi”).</p>
+<p>Each time φ goes up by 1, depth, width and resolution all grow by set amounts, chosen so the total computation roughly doubles. In symbols: depth = α<sup>φ</sup>, width = β<sup>φ</sup>, resolution = γ<sup>φ</sup>, with α · β² · γ² ≈ 2. (These α, β, γ are just three growth factors, nothing to do with learning rates.) The smallest version, B0, was designed by an automatic search; B1 to B7 are scaled-up versions of it.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Match: “multi-scale feature extraction with parallel filters, and 1 × 1 convolutions to reduce channels”.</p>
+<div class="opts">
+<button class="opt" data-k="a">VGG</button>
+<button class="opt" data-k="b">MobileNet</button>
+<button class="opt" data-k="c">GoogLeNet / Inception</button>
+<button class="opt" data-k="d">EfficientNet</button>
+</div>
+<div class="why" data-k="a">VGG is one filter size (3 × 3), stacked deep.</div>
+<div class="why" data-k="b">MobileNet splits convolutions into depthwise + pointwise for efficiency.</div>
+<div class="why" data-k="c">Yes: the Inception module.</div>
+<div class="why" data-k="d">EfficientNet scales depth, width and resolution together.</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>The whole story on one page</h2>
+<div class="tbl-wrap"><table style="max-width:700px">
+<tr><th>Network</th><th>Year</th><th>The one idea</th></tr>
+<tr><td><b>AlexNet</b></td><td>2012</td><td>deep CNN on GPUs, with ReLU and dropout; won ImageNet 2012</td></tr>
+<tr><td><b>VGG</b></td><td>2014</td><td>deep stacks of small 3 × 3 filters (27 vs 49)</td></tr>
+<tr><td><b>GoogLeNet / Inception</b></td><td>2014</td><td>parallel filters of several sizes; 1 × 1 convs to cut channels</td></tr>
+<tr><td><b>ResNet</b></td><td>2015</td><td>skip connections: output F(x) + x; 152 layers</td></tr>
+<tr><td><b>MobileNet</b></td><td>2017</td><td>depthwise + pointwise convolutions for phones (18,432 → 2,336)</td></tr>
+<tr><td><b>EfficientNet</b></td><td>2019</td><td>compound scaling of depth, width and resolution together</td></tr>
+</table></div>
+<div class="box exam"><span class="t">In the exam</span>Expect “match the architecture to its key idea”. The worked numbers (VGG's 27 vs 49, MobileNet's 18,432) come from the lecture slides.</div>
+<div class="video" data-yt="o_3mboe1jYI" data-title="ResNet (actually) explained in under 10 minutes" data-by="rupert ai" data-len="10 min">Why very deep plain networks train badly, and how adding the input back (F(x) + x) fixes it.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>AlexNet (2012): 8 layers, GPUs, ReLU, dropout. Learned features beat hand-designed ones.</li>
+<li>VGG: three stacked 3 × 3 filters see 7 × 7 with 27 weights instead of 49, plus more ReLUs.</li>
+<li>GoogLeNet: Inception modules run several filter sizes in parallel; 1 × 1 convs cut channels (56 × 56 × 64 → 56 × 56 × 32).</li>
+<li>ResNet: skip connections, output F(x) + x, made 152 layers trainable.</li>
+<li>MobileNet: depthwise + pointwise, about 7.9× fewer weights. EfficientNet: compound scaling.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

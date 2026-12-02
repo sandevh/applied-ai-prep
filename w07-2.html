@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 · 2 Getting the data ready · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w07" data-lesson="w07-2"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 7 · Lesson 2 of 11 · about 12 minutes</div>
+<h1>Getting the data ready</h1>
+</div>
+
+<article class="lesson" data-next="w07-3.html" data-next-title="Split, scale, and don't leak">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">A hospital gives you a spreadsheet of 5,000 patients to train a model. Some ages are blank. One patient appears three times. Someone's height is recorded as 1,750 cm. The “smoker” column says “yes”, “Yes”, “Y” and “1”. You haven't trained anything yet, and already the data is fighting you.</p>
+<p>This is normal. Real data is messy, and a model can only be as good as what you feed it. People in the field have a blunt saying: <b>garbage in, garbage out</b>. A clever model trained on broken data learns broken rules.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">In a typical real ML project, where does most of the work happen?</p>
+<div class="opts">
+<button class="opt" data-k="a">Before any model is trained: understanding, cleaning and preparing the data</button>
+<button class="opt" data-k="b">Choosing the cleverest algorithm</button>
+<button class="opt" data-k="c">Waiting for the model to train</button>
+</div>
+<div class="why" data-k="a">Yes, and it surprises most people. Training is often a few lines of code. Getting the data into shape is the bulk of the job.</div>
+<div class="why" data-k="b">The algorithm matters, but usually less than the data. A simple model on clean, well-chosen data often beats a fancy one on a mess.</div>
+<div class="why" data-k="c">Training can take a while, but it's the computer's time, not yours. Most of <i>your</i> effort goes elsewhere.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The ML pipeline: eight steps</h2>
+<p>A typical project goes through these steps, in this order. The word <span class="term">pipeline</span> just means “a fixed sequence of stages, where each one's output feeds the next”.</p>
+<ol>
+<li><b>Define the problem</b>: e.g. classify iris species.</li>
+<li><b>Collect data</b>: load the 150 flowers.</li>
+<li><b>Explore</b> (EDA, short for <span class="term">exploratory data analysis</span>): make plots and summaries, and get a feel for the data.</li>
+<li><b>Clean</b>: fix missing values, duplicates and outliers; turn text into numbers.</li>
+<li><b>Engineer features</b>: create or choose useful inputs.</li>
+<li><b>Split and scale</b>: divide into training, validation and test sets; put features on similar scales.</li>
+<li><b>Train and tune</b>: fit the model and adjust its settings.</li>
+<li><b>Evaluate and deploy</b>: measure on test data, then put it to use and keep monitoring it.</li>
+</ol>
+<p>Why explore first? Because plots tell you what to expect. On Iris, plotting petal length against petal width shows that <b>all 50 Setosa have petals under 2 cm</b>: they sit in their own corner, far from the others. Versicolor and Virginica, though, <b>overlap</b>: some flowers of each sit right next to each other.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">From that plot alone, where would you expect any Iris model to make its mistakes?</p>
+<div class="opts">
+<button class="opt" data-k="a">Mostly on Setosa</button>
+<button class="opt" data-k="b">Equally on all three species</button>
+<button class="opt" data-k="c">Between Versicolor and Virginica, where they overlap</button>
+</div>
+<div class="why" data-k="a">Setosa sits alone in its own corner. Separating it is easy.</div>
+<div class="why" data-k="b">The plot shows one easy species and two that overlap. Mistakes won't be spread evenly.</div>
+<div class="why" data-k="c">Exactly. Where the clouds of points overlap, even a good model must guess. You'll see this prediction come true in Lesson 10.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Cleaning: missing values and duplicates</h2>
+<p><b>Missing values.</b> A blank cell can't go into a calculation, so you have two choices:</p>
+<ul>
+<li><b>Drop</b> the rows with blanks. Simple, but you throw away the rest of each row's information.</li>
+<li><b>Impute</b> (fill in) the blank with a typical value: the <b>mean</b> (the average: add up and divide by how many), the <b>median</b> (the middle value once sorted) or the <b>mode</b> (the most common value, useful for categories like “smoker: yes/no”).</li>
+</ul>
+<p>Mean or median? The mean gets dragged by extreme values; the median doesn't. Ages 20, 22, 24 and 90 have mean 39, which describes nobody, but median 23, which is typical. So with outliers around, the median is the safer fill.</p>
+<p><b>Duplicates.</b> Identical rows make the model treat one example as if it were several, which biases training. Worse, a copy might end up in both the training and the test set. Then the model is “tested” on something it has already seen, and the score comes out too good. (Iris has no missing values and 1 duplicate row.)</p>
+<div class="ask num">
+<p class="prompt">A column has the values 4, 6, 8, 30 and one blank. What would you fill the blank with using the mean, and using the median?</p>
+<div class="fields">
+<label class="field">mean = <input data-answer="12"></label>
+<label class="field">median = <input data-answer="7"></label>
+</div>
+<div class="hint">Mean: add the four known values and divide by 4. Median: sort them; with an even count, take the average of the middle two.</div>
+<div class="after">
+$$\begin{aligned} \text{mean} &= \frac{4 + 6 + 8 + 30}{4} \\[4pt] &= \frac{48}{4} = 12 \\[6pt] \text{median} &= \frac{6 + 8}{2} = 7 \end{aligned}$$
+<p>The single extreme value, 30, drags the mean up to 12, bigger than three of the four values. The median, 7, sits in the middle of the typical values. That's why the median is the safer choice when there are outliers.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Outliers: the IQR rule</h2>
+<p>An <span class="term">outlier</span> is a value that's unusually far from the rest, like that height of 1,750 cm. We need a fair, automatic way to flag them. The common one is the <b>IQR rule</b>. It needs two new words.</p>
+<p>Sort a column from smallest to largest. The <span class="term">first quartile</span> Q1 is the value a quarter of the way up (the 25th percentile: 25% of values are below it). The <span class="term">third quartile</span> Q3 is three-quarters of the way up (75% are below it). So the middle half of the data lies between Q1 and Q3. The width of that middle half is the <span class="term">interquartile range</span>:</p>
+$$\text{IQR} = Q_3 - Q_1$$
+<div class="analogy"><b>Picture it:</b> line up a class by height. Ignore the shortest quarter and the tallest quarter. The IQR is the height difference across the “typical” middle group. A pupil is suspicious only if they're far outside that typical band, not just a bit taller than average.</div>
+<p>“Far outside” is defined as more than 1.5 IQRs beyond the middle half. That gives two <b>fences</b>:</p>
+$$\begin{aligned} \text{lower fence} &= Q_1 - 1.5 \times \text{IQR} \\ \text{upper fence} &= Q_3 + 1.5 \times \text{IQR} \end{aligned}$$
+<p>Anything below the lower fence or above the upper fence is flagged. Let's do it on Iris sepal width, where Q1 = 2.8 cm and Q3 = 3.3 cm:</p>
+<div class="calc">
+$$\begin{aligned} \text{IQR} &= 3.3 - 2.8 = 0.5 \\ 1.5 \times \text{IQR} &= 1.5 \times 0.5 = 0.75 \\ \text{lower fence} &= 2.8 - 0.75 = 2.05 \\ \text{upper fence} &= 3.3 + 0.75 = 4.05 \end{aligned}$$
+</div>
+<p>Four Iris sepal widths fall outside these fences: one flower at 2.0 cm (below 2.05) and three at 4.1, 4.2 and 4.4 cm (above 4.05). That matches the chapter's count of <b>4 outliers</b> in sepal width.</p>
+<p>Flagged doesn't mean deleted. <b>Investigate first.</b> It might be a typo (1,750 cm should be 175.0), or a genuinely rare case the model needs to learn about.</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn: find the fences</h2>
+<p>Same three moves: IQR, then 1.5 × IQR, then subtract from Q1 and add to Q3.</p>
+<div class="ask num">
+<p class="prompt">A column of delivery times (in minutes) has Q1 = 10 and Q3 = 16. Find the lower and upper fences.</p>
+<div class="fields">
+<label class="field">lower fence = <input data-answer="1"></label>
+<label class="field">upper fence = <input data-answer="25"></label>
+</div>
+<div class="hint">IQR = 16 − 10. Multiply that by 1.5. Lower = Q1 minus that; upper = Q3 plus that.</div>
+<div class="after">
+$$\begin{aligned} \text{IQR} &= 16 - 10 = 6 \\ 1.5 \times \text{IQR} &= 9 \\ \text{lower fence} &= 10 - 9 = 1 \\ \text{upper fence} &= 16 + 9 = 25 \end{aligned}$$
+<p>So a delivery taking 26 minutes would be flagged as an outlier; one taking 24 would not.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Trap: the fence starts at Q1 and Q3, not at the median</span>People often add 1.5 × IQR to the median, or forget the 1.5 and just add the IQR. The upper fence is <b>Q3 + 1.5 × IQR</b>. Also, the question may ask for only one fence: read which.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Turning words into numbers: encoding</h2>
+<p>Models do arithmetic, so a column like species = “setosa” has to become numbers. This is <span class="term">encoding</span>. Two ways:</p>
+<ul>
+<li><b>Label encoding</b> gives each category a whole number: setosa → 0, versicolor → 1, virginica → 2. Compact, one column.</li>
+<li><b>One-hot encoding</b> creates one new 0/1 column per category. A versicolor becomes (0, 1, 0): “not setosa, yes versicolor, not virginica”. Exactly one column is “hot” (1).</li>
+</ul>
+<p>Why bother with one-hot when label encoding is shorter? Because numbers carry an order. Label encoding quietly tells a model that virginica (2) is “bigger than” versicolor (1), and that versicolor is halfway between setosa and virginica. For species, or colours, or towns, that's nonsense. One-hot makes every category equally different from every other.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A “town” column holds London, Leeds, Bristol or Cardiff. Using one-hot encoding, how is Bristol written?</p>
+<div class="opts">
+<button class="opt" data-k="a">2</button>
+<button class="opt" data-k="b">(0, 0, 1, 0)</button>
+<button class="opt" data-k="c">(1, 1, 1, 0)</button>
+</div>
+<div class="why" data-k="a">That's label encoding (London 0, Leeds 1, Bristol 2). It wrongly suggests Bristol is “between” Leeds and Cardiff.</div>
+<div class="why" data-k="b">Yes. Four towns, four 0/1 columns, and only Bristol's column is 1.</div>
+<div class="why" data-k="c">In one-hot encoding exactly one column is 1. Three 1s would mean “London and Leeds and Bristol at once”.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Feature engineering: better inputs</h2>
+<p>A <span class="term">feature</span> is one input column. <span class="term">Feature engineering</span> means improving the inputs before training. It's often worth more than a cleverer algorithm. There are four things you can do:</p>
+<ul>
+<li><b>Create</b> a new feature from old ones. Multiply petal length by petal width and you get <b>petal area</b>. On Iris, petal area alone separates the three species very well.</li>
+<li><b>Transform</b> a feature, for example take its logarithm or square root, so a very stretched-out column (like incomes, where a few are enormous) becomes easier to use.</li>
+<li><b>Encode</b> text categories as numbers (the last step).</li>
+<li><b>Select</b> the useful features and drop the ones that only add noise.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> a doctor judging whether you're a healthy weight doesn't look at height and weight separately. They combine them into one number, BMI. One well-built feature can say more than two raw ones.</div>
+<div class="ask num">
+<p class="prompt">The Versicolor flower from Lesson 1 has petal length 4.5 cm and petal width 1.5 cm. What is its engineered “petal area” feature (length × width)?</p>
+<div class="fields">
+<label class="field">petal area = <input data-answer="6.75"></label>
+</div>
+<div class="hint">Multiply 4.5 by 1.5.</div>
+<div class="after">
+$$\begin{aligned} \text{petal area} &= 4.5 \times 1.5 \\ &= 6.75 \text{ cm}^2 \end{aligned}$$
+<p>Compare the Setosa (1.4 × 0.2 = 0.28) and the Virginica (6.0 × 2.5 = 15). The three species land far apart on this single new feature.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Wrapping up</h2>
+<p>Everything so far happened before learning began. The next lesson finishes the preparation: splitting the data so you can test honestly, and scaling it so no feature drowns out the others.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>The pipeline: define → collect → explore → clean → engineer features → split &amp; scale → train &amp; tune → evaluate &amp; deploy.</li>
+<li>Missing values: drop the row, or impute with the mean, median (safer with outliers) or mode (for categories).</li>
+<li>Duplicates bias training and can leak into the test set, making scores too good.</li>
+<li>IQR rule: IQR = Q3 − Q1; flag anything below Q1 − 1.5·IQR or above Q3 + 1.5·IQR. Investigate before deleting.</li>
+<li>Label encoding gives 0, 1, 2 (implies an order); one-hot gives one 0/1 column per category.</li>
+<li>Feature engineering: create (petal area), transform, encode, select.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

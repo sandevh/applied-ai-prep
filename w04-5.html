@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 · 5 Five kinds of agent · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w04" data-lesson="w04-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 4 · Lesson 5 of 6 · about 15 minutes</div>
+<h1>Five kinds of agent</h1>
+</div>
+
+<article class="lesson" data-next="w04-6.html" data-next-title="Writing a problem down">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Run our four-line vacuum program from Lesson 1 on a floor where both squares start dirty. It sucks A, moves right, sucks B. Job done. Then it moves left. Then right. Then left. It keeps shuttling back and forth, forever, burning battery, on a floor that is already spotless.</p>
+<p>Nothing is broken. The program is doing exactly what it was told. The problem is the <i>kind</i> of brain it has. This lesson builds up five standard designs for an agent's brain. Think of them as a ladder: each step up adds <b>one new ability</b> to the step below, and fixes a problem the lower step can't handle.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">What single ability would stop the vacuum shuttling forever?</p>
+<div class="opts">
+<button class="opt" data-k="a">Remembering that it has already cleaned the other square</button>
+<button class="opt" data-k="b">A faster motor</button>
+<button class="opt" data-k="c">A better dirt sensor</button>
+</div>
+<div class="why" data-k="a">Yes. It already knows the square it's on is clean. What it lacks is any memory of the square it just left.</div>
+<div class="why" data-k="b">A faster motor would just make it shuttle faster.</div>
+<div class="why" data-k="c">Its dirt sensor works fine. The trouble is that it can only sense the square it's standing on.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>1 · Simple reflex agent: “if I see this, do that”</h2>
+<p>A <span class="term">simple reflex agent</span> looks only at what it senses <b>right now</b>, and follows fixed rules of the form “if this, then that”. These are called <span class="term">condition–action rules</span>. Our vacuum program is one: “if dirty, then suck”.</p>
+<div class="analogy"><b>Picture it:</b> your knee jerks when the doctor taps it. No thinking, no memory: the same input always gives the same response. Fast and simple, and perfect for some jobs.</div>
+<p>It has <b>no memory</b>. So it works well only when everything it needs to know is visible right now, which means a <b>fully observable</b> world. If the right action depends on something it can't currently see, it has no way to choose well.</p>
+<p>Trace the failure from the hook. After cleaning both squares, the vacuum is in B:</p>
+<ol class="steps">
+<li>Senses [B, Clean]. Rule: not dirty, in B, so <b>Left</b>.</li>
+<li>Senses [A, Clean]. Rule: not dirty, in A, so <b>Right</b>.</li>
+<li>Senses [B, Clean]. Exactly the same percept as step 1, so exactly the same action. Forever.</li>
+</ol>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Simple reflex agents work well mainly when the environment is…</p>
+<div class="opts">
+<button class="opt" data-k="a">Fully observable</button>
+<button class="opt" data-k="b">Stochastic</button>
+<button class="opt" data-k="c">Multi-agent</button>
+<button class="opt" data-k="d">Continuous</button>
+</div>
+<div class="why" data-k="a">Yes. With no memory, the right action must be decidable from the current percept alone, which means seeing everything.</div>
+<div class="why" data-k="b">Randomness doesn't help a reflex agent. It's visibility that matters.</div>
+<div class="why" data-k="c">Other agents make things harder, not easier.</div>
+<div class="why" data-k="d">Continuous values don't help; it's about what can be seen right now.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>2 · Model-based reflex agent: add memory</h2>
+<p>A <span class="term">model-based reflex agent</span> keeps a small picture of the world in its memory, called its <span class="term">internal state</span>. It updates that picture using a <span class="term">model</span>: knowledge of how the world changes, and what its own actions do (“if I suck, the square becomes clean”).</p>
+<p>That lets it act sensibly about things it can't see right now. In other words, it copes with a <b>partially observable</b> world.</p>
+<p>Same sensors, same floor, both squares start dirty, vacuum starts in A. Watch the two agents side by side:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Percept</th><th>Simple reflex</th><th>Model-based</th><th>Model-based memory afterwards</th></tr>
+<tr><td>[A, Dirty]</td><td>Suck</td><td>Suck</td><td>A clean, B unknown</td></tr>
+<tr><td>[A, Clean]</td><td>Right</td><td>Right</td><td>A clean, B unknown</td></tr>
+<tr><td>[B, Dirty]</td><td>Suck</td><td>Suck</td><td>A clean, B clean</td></tr>
+<tr><td>[B, Clean]</td><td>Left (and shuttles forever)</td><td>?</td><td>A clean, B clean</td></tr>
+</table></div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In the last row, what does the model-based agent do?</p>
+<div class="opts">
+<button class="opt" data-k="a">Left, to check A again</button>
+<button class="opt" data-k="b">Suck</button>
+<button class="opt" data-k="c">NoOp: it stops</button>
+</div>
+<div class="why" data-k="a">Its memory already says A is clean, and nothing in this world makes squares dirty again. Going back would waste energy.</div>
+<div class="why" data-k="b">B is clean. There's nothing to suck.</div>
+<div class="why" data-k="c">Yes. Memory says both squares are clean, so the best action is to do nothing. Same sensors, same world: memory alone made it smarter.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>3 · Goal-based agent: add a goal and think ahead</h2>
+<p>Rules, even with memory, aren't enough when the right action depends on <b>where you're trying to get to</b>. At a road junction, “turn left” is right if you're going to the airport and wrong if you're going home. No fixed rule can know that.</p>
+<p>A <span class="term">goal-based agent</span> is given a <b>goal</b>: a description of the situation it wants to reach. Then it thinks ahead: “if I do this, what will happen? Does that get me to the goal?” It often uses the search methods from Week 2.</p>
+<p>The lecture's example: you're on holiday in Arad, in Romania, and your flight leaves from Bucharest tomorrow.</p>
+<ol class="steps">
+<li><b>Set the goal</b>: be in Bucharest.</li>
+<li><b>Describe the problem</b>: the situations are cities; the actions are driving from one city to the next.</li>
+<li><b>Search for a solution</b>: a list of cities, for example Arad → Sibiu → Fagaras → Bucharest.</li>
+</ol>
+<p>The new ability is <b>looking ahead</b>: the agent imagines the results of actions before it takes them.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Why can't a reflex agent (even with memory) plan the Arad-to-Bucharest trip?</p>
+<div class="opts">
+<button class="opt" data-k="a">It can't see the road</button>
+<button class="opt" data-k="b">Its rules react to the current situation; they don't consider where each action leads</button>
+<button class="opt" data-k="c">It's too slow</button>
+</div>
+<div class="why" data-k="a">Seeing isn't the problem. A map would show every road.</div>
+<div class="why" data-k="b">Yes. A reflex agent asks “what do I see?”; a goal-based agent asks “where will this take me?”.</div>
+<div class="why" data-k="c">Reflex agents are the fastest kind. Speed isn't the issue.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>4 · Utility-based agent: add a score for “how good”</h2>
+<p>A goal is only yes or no: you reached Bucharest, or you didn't. But one route might be faster, another safer, another cheaper. A goal can't tell them apart.</p>
+<p>A <span class="term">utility function</span> gives every situation a number that says <b>how good</b> it is: higher is better. A <span class="term">utility-based agent</span> picks the action with the highest <b>expected</b> utility (the same “best bet” idea as Lesson 2). This lets it balance goals that pull in different directions.</p>
+<p>Most utility functions are a <b>weighted sum</b>: each thing we care about gets a weight saying how much it matters. Suppose a car rates routes with</p>
+$$U = 10\times\text{safety} - 2\times\text{hours}$$
+<p>Safety is a score from 0 to 1. Each hour of driving costs 2 points. Route A has safety 0.9 and takes 3 hours, so \(U_A = 10\times0.9 - 2\times3 = 9 - 6 = 3\).</p>
+<div class="ask num">
+<p class="prompt">Route B has safety 0.6 and takes 2 hours. What is \(U_B\)? Which route does the agent pick (enter 1 for A, 2 for B)?</p>
+<div class="fields">
+<label class="field">U_B = <input data-answer="2"></label>
+<label class="field">route = <input data-answer="1" data-tol="0"></label>
+</div>
+<div class="hint">10 × 0.6 − 2 × 2. Then compare with U_A = 3: higher wins.</div>
+<div class="after">
+$$\begin{aligned} U_B &= 10\times 0.6 - 2\times 2 \\ &= 6 - 4 \\ &= 2 \end{aligned}$$
+<p>\(U_A = 3 &gt; U_B = 2\), so it picks <b>Route A</b>: the extra safety is worth the extra hour. A goal-based agent would have treated both routes as equally good, since both reach the goal.</p>
+</div>
+</div>
+<p>The lecture's examples of utility functions. Read each as “how good = this plus that minus the other”:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Utility function</th><th>What it balances</th></tr>
+<tr><td>Self-driving car</td><td>U = w₁·Safety + w₂·TravelTime + w₃·FuelEfficiency + w₄·Comfort</td><td>speed against safety against fuel</td></tr>
+<tr><td>Trading system</td><td>U = ExpectedReturn − RiskAversion × Risk</td><td>profit against risk</td></tr>
+<tr><td>Recommender (e.g. films)</td><td>U = PredictedUserRating − w × ItemPopularity</td><td>things you'll like against variety</td></tr>
+<tr><td>Hospital planning</td><td>U = w₁·PatientOutcomes + w₂·ResourceUse + w₃·WaitingTimes</td><td>patient results against cost</td></tr>
+</table></div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>5 · Learning agent: add the ability to improve</h2>
+<p>All four agents so far are only as good as their designer made them. A <span class="term">learning agent</span> can get better from experience. It has four parts, and the easiest way to understand them is a person learning to cook:</p>
+<ul>
+<li>The <b>performance element</b> is the student actually cooking. It chooses the actions. (This is the whole agent from designs 1–4.)</li>
+<li>The <b>critic</b> is the friend who tastes the food and says “too salty”. It judges how well things went against a fixed standard, and gives feedback.</li>
+<li>The <b>learning element</b> is the student changing the recipe because of that feedback. It improves the performance element.</li>
+<li>The <b>problem generator</b> is the friend who says “try cooking something new this week”. It suggests new experiments, so the agent discovers things it would never find by repeating the same dish.</li>
+</ul>
+<p>Why do we need a problem generator at all? Because an agent that only does what currently works best never finds out whether something else works better. Sometimes you have to try the unusual dish.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In a learning agent, which part judges how well the agent is doing against a performance standard and gives feedback?</p>
+<div class="opts">
+<button class="opt" data-k="a">Performance element</button>
+<button class="opt" data-k="b">Learning element</button>
+<button class="opt" data-k="c">Critic</button>
+<button class="opt" data-k="d">Problem generator</button>
+</div>
+<div class="why" data-k="a">The performance element acts. It doesn't judge itself.</div>
+<div class="why" data-k="b">The learning element <i>uses</i> the feedback to make changes. Something else produces it.</div>
+<div class="why" data-k="c">Yes: the friend tasting the food.</div>
+<div class="why" data-k="d">The problem generator suggests new things to try.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Learning agents in the real world</h2>
+<p>The lecture uses two real systems. Read across each row, asking “is this part acting, judging, changing, or trying something new?”:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Part</th><th>In Amazon's recommender</th><th>In AlphaGo (the Go-playing AI)</th></tr>
+<tr><td>Performance element (acts)</td><td>suggests products and films</td><td>plays Go moves</td></tr>
+<tr><td>Critic (judges)</td><td>judges suggestions by clicks and user satisfaction</td><td>judges play by who won the game</td></tr>
+<tr><td>Learning element (changes)</td><td>learns from ratings, clicks and purchases</td><td>learns from past games (reinforcement learning, Week 11)</td></tr>
+<tr><td>Problem generator (tries new)</td><td>sometimes recommends unusual items to discover new interests</td><td>tries unusual moves in less-explored parts of the game</td></tr>
+</table></div>
+<div class="box exam"><span class="t">In the exam</span>Questions often describe one part and ask which it is. Use the four verbs: <b>acting</b> (performance element), <b>judging</b> (critic), <b>changing</b> the agent (learning element), <b>trying something new</b> (problem generator).</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Amazon deliberately recommends some less common items to discover your interests in unexplored areas. Which part is this?</p>
+<div class="opts">
+<button class="opt" data-k="a">Critic</button>
+<button class="opt" data-k="b">Problem generator</button>
+<button class="opt" data-k="c">Performance element</button>
+<button class="opt" data-k="d">Learning element</button>
+</div>
+<div class="why" data-k="a">The critic judges results; it doesn't choose experiments.</div>
+<div class="why" data-k="b">Yes: “trying something new” to gather informative experience.</div>
+<div class="why" data-k="c">The performance element makes the normal recommendations. Deliberately unusual ones are experiments.</div>
+<div class="why" data-k="d">The learning element changes the agent based on feedback; it doesn't pick what to try.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>The ladder in one table</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>Adds</th><th>Fixes this problem</th></tr>
+<tr><td>1 · Simple reflex</td><td>condition–action rules on the current percept</td><td>(the starting point: fast, but no memory)</td></tr>
+<tr><td>2 · Model-based reflex</td><td>internal state + a model of the world</td><td>can't see everything (partially observable)</td></tr>
+<tr><td>3 · Goal-based</td><td>a goal, and thinking ahead</td><td>the right action depends on where you're going</td></tr>
+<tr><td>4 · Utility-based</td><td>a number for how good each situation is</td><td>several ways to reach the goal, some better</td></tr>
+<tr><td>5 · Learning</td><td>critic, learning element, problem generator</td><td>the designer didn't know everything</td></tr>
+</table></div>
+<div class="box trap"><span class="t">Trap: goal or utility?</span>If the description mentions a <b>number to maximise</b> or a <b>trade-off</b> (return against risk, speed against safety), it's utility-based. If it's only “reach this state”, it's goal-based. A trading system maximising U = ExpectedReturn − RiskAversion × Risk is <b>utility-based</b>.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Simple reflex: rules on the current percept only; needs a fully observable world; can loop forever.</li>
+<li>Model-based: adds internal state and a model, so it copes with partial observability.</li>
+<li>Goal-based: adds a goal and looks ahead (search).</li>
+<li>Utility-based: adds a score for “how good”, so it can trade goals off; maximises expected utility.</li>
+<li>Learning: performance element (acts), critic (judges), learning element (changes), problem generator (tries new things).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

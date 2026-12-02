@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 1 Learning from rewards · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 1 of 8 · about 12 minutes</div>
+<h1>Learning from rewards</h1>
+</div>
+
+<article class="lesson" data-next="w11-2.html" data-next-title="Adding up the future">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">How did you learn to ride a bike? Nobody handed you a table of correct handlebar angles for every situation. You tried, wobbled, fell (bad), stayed up a bit longer (good), and slowly got better. The only feedback was how things turned out.</p>
+<p>Now imagine teaching a computer to play a video game the same way. Nobody can tell it the “right” button for every one of millions of screens. All it gets is the score: points when something good happens, a lost life when something bad happens. Can it learn from that alone?</p>
+<p>It can, and that's <span class="term">reinforcement learning</span> (RL): an agent learns what to do purely from the <b>rewards and penalties</b> its actions produce. It's how AlphaGo learned Go, how robots learn to walk, and part of how chatbots are tuned (RLHF, Week 10).</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Week 7 named three kinds of machine learning. Which one is “learning by trial and error from rewards”?</p>
+<div class="opts">
+<button class="opt" data-k="a">Supervised learning</button>
+<button class="opt" data-k="b">Unsupervised learning</button>
+<button class="opt" data-k="c">Reinforcement learning</button>
+</div>
+<div class="why" data-k="a">Supervised learning needs the correct answer for every example. A game player doesn't get told the correct move.</div>
+<div class="why" data-k="b">Unsupervised learning gets no feedback at all; it just finds structure. Here there <i>is</i> feedback: the rewards.</div>
+<div class="why" data-k="c">Right. Rewards instead of right answers. This whole week is about how that works.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The loop: act, see what happens, repeat</h2>
+<p>RL uses the agent vocabulary from Week 4. Picture a robot in a maze. At each time step:</p>
+<ol class="steps">
+<li>The <span class="term">agent</span> (the learner, the robot) observes the current <span class="term">state</span> \(s\) of the <span class="term">environment</span> (the world it's in). Here, the state is its position in the maze.</li>
+<li>It chooses an <span class="term">action</span> \(a\), for example “move right”.</li>
+<li>The environment responds with a <b>new state</b> \(s'\) (read “s-prime”, meaning “the next s”) and a <span class="term">reward</span> \(r\): a number saying how good that step was. For example +10 for reaching the exit, −1 for bumping into a wall, 0 otherwise.</li>
+<li>Repeat.</li>
+</ol>
+<p>You'll often see a little \(t\) underneath, as in \(s_t\), \(a_t\), \(r_{t+1}\). It just means “at time step \(t\)”. So \(s_t\) is “the state now”, and \(r_{t+1}\) is “the reward that arrives one step later”.</p>
+<figure class="fig" aria-label="agent environment loop"><svg viewBox="0 0 580 228" style="max-width:580px;font-family:var(--font)" role="img"><defs><marker id="m11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="190" y="14" width="200" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="290" y="40" font-size="15" fill="var(--ink)" text-anchor="middle" font-weight="600">Agent</text><text x="290" y="60" font-size="12" fill="var(--muted)" text-anchor="middle">policy π: state → action</text><rect x="190" y="150" width="200" height="64" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="290" y="176" font-size="15" fill="var(--ink)" text-anchor="middle" font-weight="600">Environment</text><text x="290" y="196" font-size="12" fill="var(--muted)" text-anchor="middle">the world: maze, game, road</text><path d="M392,46 C470,46 470,182 394,182" fill="none" stroke="var(--ink2)" stroke-width="1.6" marker-end="url(#m11a)"/><text x="478" y="118" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600">action aₜ</text><path d="M188,182 C110,182 110,46 186,46" fill="none" stroke="var(--ink2)" stroke-width="1.6" marker-end="url(#m11a)"/><text x="102" y="108" font-size="13" fill="var(--ink)" text-anchor="end" font-weight="600">new state sₜ₊₁</text><text x="102" y="126" font-size="13" fill="var(--ok)" text-anchor="end" font-weight="600">reward rₜ₊₁</text></svg><figcaption>The RL loop. The agent never sees “the right answer”, only rewards, often long after the actions that earned them.</figcaption></figure>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which is the RL loop?</p>
+<div class="opts">
+<button class="opt" data-k="a">The agent is shown labelled examples and copies them</button>
+<button class="opt" data-k="b">Observe the state, choose an action, receive a new state and a reward, repeat</button>
+<button class="opt" data-k="c">Group unlabelled data into clusters</button>
+</div>
+<div class="why" data-k="a">That's supervised learning. No labelled examples here.</div>
+<div class="why" data-k="b">Right. State → action → (new state, reward) → and round again.</div>
+<div class="why" data-k="c">That's unsupervised learning (k-means, Week 7).</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>One short episode, step by step</h2>
+<p>Let's watch the loop run. A tiny corridor has three squares: <b>Start</b>, <b>Middle</b> and <b>Exit</b>. Bumping into a wall gives −1, reaching the Exit gives +10 and ends the run, and every other move gives 0. One complete run from start to finish is called an <span class="term">episode</span>.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:560px">
+<tr><th>time</th><th>state</th><th>action</th><th>reward</th><th>new state</th></tr>
+<tr><td>1</td><td>Start</td><td>Left</td><td>−1 (wall)</td><td>Start</td></tr>
+<tr><td>2</td><td>Start</td><td>Right</td><td>0</td><td>Middle</td></tr>
+<tr><td>3</td><td>Middle</td><td>Right</td><td>+10</td><td>Exit (episode ends)</td></tr>
+</table></div>
+<p>Read each row as a sentence: “At time 1, in state Start, the agent moved Left, hit the wall, got −1, and stayed in Start.” Notice the agent wasn't told “Left is wrong”. It just got a −1 and has to work out for itself that Left from Start is a bad idea.</p>
+<div class="ask num">
+<p class="prompt">What's the total reward the agent collected in this episode?</p>
+<div class="fields">
+<label class="field">total = <input data-answer="9" data-tol="0"></label>
+</div>
+<div class="hint">Add up the reward column.</div>
+<div class="after">
+$$\begin{aligned} \text{total} &= -1 + 0 + 10 \\ &= 9 \end{aligned}$$
+<p>Going straight Right twice would have scored 10. The wasted move into the wall cost 1. Next lesson refines this “total” idea, because a reward far in the future should count a bit less than one now.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>What the agent learns: a policy</h2>
+<p>The agent's goal is to <b>maximise the total reward over time</b>, not just the next reward. Grabbing a small reward now is no good if it leads somewhere terrible.</p>
+<p>What it ends up with is a <span class="term">policy</span>, written π (the Greek letter “pi”, here nothing to do with 3.14). A policy is simply a rule that says <b>which action to take in each state</b>. “In Start, go Right. In Middle, go Right.” That's a complete policy for our corridor.</p>
+<div class="analogy"><b>Picture it:</b> training a dog. It doesn't understand words at first. It tries things: sitting when told gets a treat (positive reward), jumping on guests gets a firm “no” (negative reward). Over time it learns a policy: in the state “owner says sit”, the best action is to sit.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In reinforcement learning, what does the agent learn?</p>
+<div class="opts">
+<button class="opt" data-k="a">A label for each input</button>
+<button class="opt" data-k="b">A policy: which action to take in each state, to maximise long-term reward</button>
+<button class="opt" data-k="c">Clusters of similar states</button>
+<button class="opt" data-k="d">The single action with the highest immediate reward</button>
+</div>
+<div class="why" data-k="a">Labels are supervised learning.</div>
+<div class="why" data-k="b">Right. A state → action rule, chosen for the total reward over time.</div>
+<div class="why" data-k="c">That's unsupervised clustering.</div>
+<div class="why" data-k="d">Only the next reward is short-sighted. RL aims for the total over time.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>How RL differs from the other kinds of learning</h2>
+<div class="tbl-wrap"><table style="max-width:680px">
+<tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+<tr><td>Feedback</td><td>the correct answer for every example</td><td>none</td><td><b>a reward signal, often delayed</b></td></tr>
+<tr><td>Data</td><td>a fixed labelled dataset</td><td>a fixed unlabelled dataset</td><td>generated by the agent's own actions</td></tr>
+<tr><td>Goal</td><td>predict labels</td><td>find structure</td><td>a policy that maximises long-term reward</td></tr>
+</table></div>
+<p>A rule of thumb that settles most exam questions: <b>have labels → supervised; no labels → unsupervised; trial and error with rewards → reinforcement</b>.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q8 asked for the key difference between supervised and unsupervised learning: supervised uses labelled data, unsupervised doesn't. RL is the third option, and the clue is always <b>actions and rewards</b>.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">True or false: classifying Iris flowers into species is a natural fit for reinforcement learning.</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">There are no actions that change a world, and we already have the correct labels. That's a job for supervised learning.</div>
+<div class="why" data-k="b">Right. Iris is a fixed labelled dataset with no actions, so it's supervised learning.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Two things that make RL hard</h2>
+<p><b>1. Delayed reward.</b> In chess, you only find out whether you won at the very end. Suppose you made 40 moves and won. Which of the 40 moves deserve the credit? Maybe move 12 was brilliant and move 30 was a blunder you got away with. The reward doesn't say. Working out which earlier actions led to a later reward is the central puzzle of RL, and Lesson 5 shows how Q-learning solves it.</p>
+<p><b>2. The agent's choices decide what it sees.</b> In supervised learning the dataset is fixed. In RL, if the agent always goes Left, it never finds out what's to the Right. So it must <b>explore</b>, deliberately trying options it isn't sure about, to discover good ones (Lesson 6).</p>
+<div class="analogy"><b>Picture it:</b> a football team that wins 3–0. The goal-scorer gets the headlines, but maybe the real reason was a defender's tackle twenty minutes earlier that started the move. Handing out credit fairly after a delayed result is genuinely hard.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Why is RL harder than supervised learning when rewards are delayed?</p>
+<div class="opts">
+<button class="opt" data-k="a">The agent doesn't know which of its many earlier actions deserve credit for a reward that arrives much later</button>
+<button class="opt" data-k="b">Delayed rewards are always negative</button>
+<button class="opt" data-k="c">The agent can't see the state</button>
+</div>
+<div class="why" data-k="a">Right. The value of the final reward has to be traced back to the actions that led to it.</div>
+<div class="why" data-k="b">A delayed reward can be positive (winning) or negative. The problem is timing, not sign.</div>
+<div class="why" data-k="c">The agent does observe the state. The trouble is linking rewards to earlier actions.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Where RL is used, and what to remember</h2>
+<p>RL fits any problem where an agent takes actions over time and gets feedback on how things turn out: game-playing agents (AlphaGo learned to beat world champions at Go), robot navigation and grasping, staying in lane, traffic-light control, data-centre cooling and trading. And, as Week 10 showed, tuning chatbots with human preferences as the reward (RLHF).</p>
+<div class="video" data-yt="nIgIv4IfJ6s" data-title="Reinforcement Learning: Crash Course AI #9" data-by="CrashCourse" data-len="11 min">A friendly overview with a robot learning to navigate. Watch for the agent, environment, state, action and reward words, and the explore-versus-exploit idea you'll meet in Lesson 6.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>RL: an <b>agent</b> observes a <b>state</b>, takes an <b>action</b>, and the environment returns a <b>new state</b> and a <b>reward</b>. Repeat.</li>
+<li>It learns a <b>policy</b> π (state → action) that maximises <b>total reward over time</b>.</li>
+<li>Feedback is a reward signal, often delayed, not the correct answer. The data comes from the agent's own actions.</li>
+<li>Labels → supervised; no labels → unsupervised; trial and error with rewards → reinforcement.</li>
+<li>Hard parts: <b>delayed reward</b> (which action earned it?) and the need to <b>explore</b>.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

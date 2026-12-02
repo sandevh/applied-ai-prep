@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 7 The chain rule · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 7 of 9 · about 15 minutes</div>
+<h1>The chain rule: how backpropagation works</h1>
+</div>
+
+<article class="lesson" data-next="w00-8.html" data-next-title="Vectors, dot products and counting">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Gradient descent needs the slope of the loss for every weight. But in a neural network, a weight never touches the loss directly. The weight changes the neuron's total \(z\), which changes its output \(a\), which changes the loss \(L\). It's a <b>chain</b> of effects. How do you get the slope through a chain?</p>
+<p>Lesson 6 gave you slopes of single functions. This lesson joins them up. The rule is short, and it's the entire mathematical idea behind <b>backpropagation</b>, the algorithm that trains every neural network. Start with something you can picture.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Three gears are connected. Turning gear A once turns gear B 3 times. Turning gear B once turns gear C 2 times. If you turn A once, how many times does C turn?</p>
+<div class="opts">
+<button class="opt" data-k="a">5</button>
+<button class="opt" data-k="b">6</button>
+<button class="opt" data-k="c">1.5</button>
+</div>
+<div class="why" data-k="a">Adding feels natural, but think it through: B turns 3 times, and <i>each</i> of those turns C twice.</div>
+<div class="why" data-k="b">Yes. A turns B 3 times, and each turn of B turns C twice: 3 × 2 = 6. Rates along a chain <b>multiply</b>. That's the chain rule.</div>
+<div class="why" data-k="c">That would be dividing. Each turn of B turns C twice, and B turns 3 times, so C turns 3 × 2 = 6 times.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Rates along a chain multiply</h2>
+<p>The <span class="term">chain rule</span> says: <b>to find how the end of a chain responds to the start, multiply the rates of each link.</b></p>
+<p>Try it with numbers. Suppose \(u = 2x\) and \(y = 3u\). Nudge x up by 1: u goes up by 2 (its rate is 2). Each unit of u pushes y up by 3 (its rate is 3), so y goes up by 2 × 3 = 6. Check directly: \(y = 3\times 2x = 6x\), whose slope is indeed 6.</p>
+<p>Written with slope notation (from Lesson 6, \(\frac{dy}{du}\) reads “how much y changes per change in u”):</p>
+$$\frac{dy}{dx} = \frac{dy}{du}\times\frac{du}{dx}$$
+<div class="analogy"><b>Picture it:</b> exchange rates. One pound buys 1.2 euros, and one euro buys 1.1 dollars. How many dollars per pound? 1.2 × 1.1 = 1.32. You don't need a direct pound-to-dollar rate: you multiply the rates along the chain.</div>
+<p>It looks as if the \(du\)'s “cancel”, and that's a fine way to remember it, even though they're not really fractions.</p>
+<div class="ask num">
+<p class="prompt">\(u = -2x + 1\) and \(y = 5u\). What is the slope \(\frac{dy}{dx}\)?</p>
+<div class="fields"><label class="field">dy/dx = <input data-answer="-10"></label></div>
+<div class="hint">Rate of y per u: 5. Rate of u per x: −2 (the +1 is a constant, slope 0). Multiply.</div>
+<div class="after">
+$$\begin{aligned} \frac{dy}{du} &= 5 \\ \frac{du}{dx} &= -2 \\ \frac{dy}{dx} &= 5\times(-2) = -10 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Where the “(something)²” rule comes from</h2>
+<p>Lesson 6 used a rule without proving it: the slope of (something)² is 2 × (something) × (slope of the something). Now you can see why. It's a two-link chain.</p>
+<p>Take a squared-error loss \(L = (a - t)^2\). Call the bracket \(s\), so \(s = a - t\) and \(L = s^2\). Then:</p>
+<ul>
+<li>Link 1: \(L = s^2\), so \(\frac{dL}{ds} = 2s\) (the x² rule).</li>
+<li>Link 2: \(s = a - t\), so \(\frac{ds}{da} = 1\) (t is a fixed number, slope 0).</li>
+<li>Multiply: \(\frac{dL}{da} = 2s\times 1 = 2(a - t)\).</li>
+</ul>
+<p>The same chain explains Week 7's \(\frac{\partial J}{\partial \beta_1} = 2(\hat{y} - y)\,x\). There, \(s = \beta_0 + \beta_1 x - y\), and nudging \(\beta_1\) changes \(s\) at rate \(x\). So the slope is \(2s\times x\).</p>
+<div class="analogy"><b>Picture it:</b> “2 × (something)” is how sensitive the square is; “× slope of the something” is how sensitive the inside is. Outside sensitivity times inside sensitivity.</div>
+<div class="ask num">
+<p class="prompt">\(L = (3w - 1)^2\). What is the slope \(\frac{dL}{dw}\) at \(w = 1\)?</p>
+<div class="fields"><label class="field">dL/dw = <input data-answer="12"></label></div>
+<div class="hint">The something is s = 3w − 1. At w = 1 it equals 2. Its slope with respect to w is 3. Use 2 × s × 3.</div>
+<div class="after">
+$$\begin{aligned} s &= 3\times 1 - 1 = 2 \\ \frac{dL}{ds} &= 2s = 4 \\ \frac{ds}{dw} &= 3 \\ \frac{dL}{dw} &= 4\times 3 = 12 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The links inside a neuron</h2>
+<p>A neuron with one input \(x\), a weight \(w\), a bias \(b\) and squared-error loss works in three links:</p>
+$$\begin{aligned} z &= wx + b \\ \to\; a &= \text{activation}(z) \\ \to\; L &= (a - t)^2 \end{aligned}$$
+<p>Each link has its own <b>local slope</b>, the rate for just that link. You already know them all:</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Link</th><th>Local slope</th><th>Why</th></tr>
+<tr><td>\(z = wx + b\)</td><td>\(\frac{\partial z}{\partial w} = x\)</td><td>w is multiplied by x (Lesson 6's ax rule)</td></tr>
+<tr><td>\(a = \sigma(z)\)</td><td>\(\frac{\partial a}{\partial z} = a(1 - a)\)</td><td>the sigmoid rule, where a = σ(z)</td></tr>
+<tr><td>\(a = \text{ReLU}(z)\)</td><td>\(\frac{\partial a}{\partial z} = 1\) if z &gt; 0, 0 if z &lt; 0</td><td>a 45° line, or flat</td></tr>
+<tr><td>\(L = (a - t)^2\)</td><td>\(\frac{\partial L}{\partial a} = 2(a - t)\)</td><td>the rule from step 3</td></tr>
+</table></div>
+<p>Chain them together:</p>
+$$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a}\times\frac{\partial a}{\partial z}\times\frac{\partial z}{\partial w}$$
+<p>Read it right to left as a story: “how the sum reacts to the weight, times how the output reacts to the sum, times how the loss reacts to the output”. Each factor is easy on its own. The chain rule just multiplies them.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A ReLU neuron has \(z = -2\). What is \(\frac{\partial a}{\partial z}\), and what does it do to \(\frac{\partial L}{\partial w}\)?</p>
+<div class="opts">
+<button class="opt" data-k="a">It's 1, so the gradient passes through unchanged</button>
+<button class="opt" data-k="b">It's 0, so the whole product is 0 and w doesn't learn from this example</button>
+<button class="opt" data-k="c">It's −2, so the gradient flips sign</button>
+</div>
+<div class="why" data-k="a">That's for positive z. For negative z, ReLU is flat, so its slope is 0.</div>
+<div class="why" data-k="b">Right. Anything times 0 is 0, so no gradient reaches w. When this happens for every example, it's called a “dead ReLU” (<a href="w08-6.html">Week 8, Lesson 6</a>).</div>
+<div class="why" data-k="c">The slope of ReLU is never negative: it's either 0 (flat) or 1 (the 45° line). At z = −2 it's flat.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>A worked example: forward, then back</h2>
+<p>A sigmoid neuron with input \(x = 1\), weight \(w = 0.5\), bias \(b = 0\). The target is \(t = 1\) and the loss is \(L = (a - t)^2\).</p>
+<p><b>Forward</b>: run the chain from the weight to the loss, keeping 4 decimal places.</p>
+<div class="calc">
+$$\begin{aligned} z &= 0.5\times 1 + 0 = 0.5 \\ a &= \sigma(0.5) \approx 0.6225 \\ L &= (0.6225 - 1)^2 \approx 0.1425 \end{aligned}$$
+</div>
+<p><b>Backward</b>: find each local slope, then multiply them, starting from the loss end.</p>
+<div class="calc">
+$$\begin{aligned} \tfrac{\partial L}{\partial a} &= 2(0.6225 - 1) = -0.755 \\ \tfrac{\partial a}{\partial z} &= 0.6225\times 0.3775 \approx 0.235 \\ \tfrac{\partial z}{\partial w} &= x = 1 \\ \tfrac{\partial L}{\partial w} &= -0.755\times 0.235\times 1 \\ &\approx -0.177 \end{aligned}$$
+</div>
+<figure class="fig"><svg viewBox="0 0 560 182" style="max-width:560px;font-family:var(--font)" role="img" aria-label="Chain from w = 0.5 to z = 0.5 to a = 0.6225 to L = 0.143, with local slopes 1, 0.235 and minus 0.755 multiplied on the way back to give minus 0.177"><defs><marker id="m0c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="40" width="120" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="70" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">w = 0.5</text><text x="70" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">weight</text><rect x="150" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">z = w·x + b</text><text x="210" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.5</text><rect x="290" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="350" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">a = σ(z)</text><text x="350" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.6225</text><rect x="430" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="490" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">L = (a − t)²</text><text x="490" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.143</text><line x1="132" y1="64" x2="148" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="140" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂z/∂w = x = 1</text><line x1="272" y1="64" x2="288" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="280" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂a/∂z = 0.235</text><line x1="412" y1="64" x2="428" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c)"/><text x="420" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂L/∂a = −0.755</text><path d="M490,92 C490,130 70,130 70,94" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#m0c)"/><text x="280" y="146" font-size="12" fill="var(--warn)" text-anchor="middle">backprop: multiply the rates on the way back</text><text x="280" y="170" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600">∂L/∂w = −0.755 × 0.235 × 1 ≈ −0.177</text></svg><figcaption>Forward along the arrows, then multiply the local slopes on the way back.</figcaption></figure>
+<p>The slope is negative: increasing w would <i>decrease</i> the loss. So gradient descent (Lesson 6) increases w. With \(\eta = 0.5\):</p>
+$$\begin{aligned} w &\leftarrow 0.5 - 0.5\times(-0.177) \\ &\approx 0.589 \end{aligned}$$
+<p>The weight went up, pushing the output towards the target of 1. That's one training step. <b>Backpropagation</b> is this, done for every weight in the network, working backwards from the loss and reusing the shared parts of the chain so nothing is computed twice.</p>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: a ReLU neuron</h2>
+<p>Same set-up with ReLU instead of sigmoid: input \(x = 2\), weight \(w = 0.5\), bias 0, target \(t = 3\), loss \(L = (a - t)^2\), learning rate \(\eta = 0.1\).</p>
+<p>Go link by link. Forward: z, then a, then L. Backward: \(\frac{\partial L}{\partial a}\), \(\frac{\partial a}{\partial z}\), \(\frac{\partial z}{\partial w}\), multiply. Then the update.</p>
+<div class="ask num">
+<p class="prompt">Find \(\frac{\partial L}{\partial w}\) and the new \(w\).</p>
+<div class="fields">
+<label class="field">∂L/∂w = <input data-answer="-8"></label>
+<label class="field">new w = <input data-answer="1.3"></label>
+</div>
+<div class="hint">z = 0.5 × 2 = 1, which is positive, so a = 1 and ReLU's slope is 1. ∂L/∂a = 2(a − t). ∂z/∂w = x = 2. Multiply the three, then w ← w − 0.1 × that.</div>
+<div class="after">
+<p><b>Forward</b></p>
+$$\begin{aligned} z &= 0.5\times 2 = 1 \\ a &= \text{ReLU}(1) = 1 \\ L &= (1 - 3)^2 = 4 \end{aligned}$$
+<p><b>Backward</b></p>
+$$\begin{aligned} \tfrac{\partial L}{\partial a} &= 2(1 - 3) = -4 \\ \tfrac{\partial a}{\partial z} &= 1 \quad (z &gt; 0) \\ \tfrac{\partial z}{\partial w} &= x = 2 \\ \tfrac{\partial L}{\partial w} &= -4\times 1\times 2 = -8 \end{aligned}$$
+<p><b>Update</b></p>
+$$\begin{aligned} w &\leftarrow 0.5 - 0.1\times(-8) \\ &= 0.5 + 0.8 = 1.3 \end{aligned}$$
+<p>The new output would be 1.3 × 2 = 2.6, much closer to 3. You'll do the same on a two-weight network in <a href="w08-6.html">Week 8, Lesson 6</a>.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Why deep networks prefer ReLU</h2>
+<p>In a deep network, the chain from an early weight to the loss passes through one activation per layer. The chain rule multiplies one local slope per layer.</p>
+<p>Sigmoid's slope \(a(1 - a)\) is <b>at most 0.25</b> (when a = 0.5), and often much smaller. Multiply several of those and the product collapses towards zero. Early layers then get almost no gradient and barely learn. This is the <span class="term">vanishing gradient</span> problem.</p>
+<div class="analogy"><b>Picture it:</b> a whisper passed down a long line of people. If each person passes on only a quarter of what they heard, after a few people there's nothing left.</div>
+<p>ReLU's slope is exactly <b>1</b> for positive inputs, and 1 × 1 × 1 × … stays 1. The signal survives. That's the main reason ReLU replaced sigmoid in hidden layers (<a href="w08-5.html">Week 8, Lesson 5</a> and <a href="w09.html">Week 9</a>).</p>
+<div class="ask num">
+<p class="prompt">A gradient passes back through 4 sigmoid layers, each with the best possible slope, 0.25. By what factor has it been multiplied? (4 decimal places.)</p>
+<div class="fields"><label class="field">factor = <input data-answer="0.0039" data-tol="0.0002"></label></div>
+<div class="hint">Multiply 0.25 by itself 4 times: \(0.25^4\).</div>
+<div class="after">
+$$\begin{aligned} 0.25^4 &= 0.25\times 0.25\times 0.25\times 0.25 \\ &= 0.0625\times 0.0625 \\ &\approx 0.0039 \end{aligned}$$
+<p>Less than half a percent survives, even in the best case. With ReLU (slope 1), the factor would be 1.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Watch it, then wrap up</h2>
+<div class="video" data-yt="YG15m2VwSjA" data-title="Visualizing the chain rule and product rule | Chapter 4, Essence of calculus" data-by="3Blue1Brown" data-len="16 min">The chain rule as nudges passing through a chain of functions. Watch the first half on the chain rule; the product rule isn't needed for this module.</div>
+<div class="video" data-yt="tIeHLnjs5U8" data-title="Backpropagation calculus | Deep Learning Chapter 4" data-by="3Blue1Brown" data-len="10 min">Exactly this lesson's chain, ∂L/∂w = ∂L/∂a × ∂a/∂z × ∂z/∂w, drawn for a real network.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Chain rule: the rate along a chain is the rates of each link multiplied together.</li>
+<li>In a neuron: \(\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a}\times\frac{\partial a}{\partial z}\times\frac{\partial z}{\partial w}\).</li>
+<li>The local slopes: \(\frac{\partial z}{\partial w} = x\); sigmoid \(a(1-a)\); ReLU 1 or 0; squared error \(2(a - t)\).</li>
+<li>Backpropagation = the chain rule, worked backwards from the loss for every weight. Gradient descent then makes the update.</li>
+<li>Sigmoid slopes (≤ 0.25) multiply towards zero in deep networks (vanishing gradients); ReLU's slope of 1 doesn't.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

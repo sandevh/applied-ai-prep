@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W11 · 6 Explore or exploit? · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w11" data-lesson="w11-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 11 · Lesson 6 of 8 · about 12 minutes</div>
+<h1>Explore or exploit?</h1>
+</div>
+
+<article class="lesson" data-next="w11-7.html" data-next-title="Value iteration and SARSA">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">There's a restaurant near you that you really like. Tonight, do you go there again, or try the new place that just opened? The usual place is a safe good meal. The new place might be awful, or it might become your new favourite. You'll never know unless you try.</p>
+<p>An RL agent faces this choice at every single step. In the corridor last lesson, the agent always walked Right, so we never had to think about it. But a real agent doesn't know which actions are good. If it only ever does what currently looks best, it might never discover something better.</p>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">An agent's first try from the start state was Left, which gave +1. So Q(start, Left) = 1 and every other Q is still 0. If it always picks the highest Q from now on, what happens?</p>
+<div class="opts">
+<button class="opt" data-k="a">It eventually tries Right anyway</button>
+<button class="opt" data-k="b">It learns the best route</button>
+<button class="opt" data-k="c">It goes Left forever and never finds out whether Right is better</button>
+</div>
+<div class="why" data-k="a">Right has Q = 0, Left has Q = 1. A pure “highest Q” rule never picks Right.</div>
+<div class="why" data-k="b">Only if Left happens to be best. It has no way to check.</div>
+<div class="why" data-k="c">Right. It locks into the first decent habit. If Right led to +10, it would never know.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The dilemma</h2>
+<p>Every step, the agent chooses between two things:</p>
+<ul>
+<li><span class="term">Exploit</span>: take the action with the highest current Q-value, cashing in on what it already knows.</li>
+<li><span class="term">Explore</span>: try a different action that might turn out better, to gather information.</li>
+</ul>
+<p>Both extremes fail. <b>Only exploiting</b> can lock the agent into a mediocre habit it never discovers is mediocre (step 1). <b>Only exploring</b> means it acts at random forever and never uses what it has learned. The art is in the balance.</p>
+<div class="analogy"><b>Picture it:</b> the restaurant again. Always the same place (pure exploit): you'll never find the better one round the corner. A different random place every night (pure explore): you'll eat plenty of bad meals even after you've found a great one. Sensible people mostly go to their favourite and occasionally try somewhere new.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“Exploit” in RL means…</p>
+<div class="opts">
+<button class="opt" data-k="a">Try a random action to learn more</button>
+<button class="opt" data-k="b">Take the action with the highest current Q-value</button>
+<button class="opt" data-k="c">Cheat the reward function</button>
+</div>
+<div class="why" data-k="a">That's exploring.</div>
+<div class="why" data-k="b">Right. Use what you already know.</div>
+<div class="why" data-k="c">That's reward hacking (Lesson 8), a different idea.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>ε-greedy: roll a dice before every move</h2>
+<p>The simple, standard solution is the <span class="term">ε-greedy</span> policy. ε is the Greek letter “epsilon”, a small number like 0.1. Before each move:</p>
+<ul>
+<li>with probability <b>ε</b>, pick an action <b>completely at random</b> (explore);</li>
+<li>otherwise (probability <b>1 − ε</b>), pick the action with the highest Q (exploit, the “greedy” action).</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> with ε = 0.1, roll a ten-sided dice before every move. If it shows 1, do something random. If it shows 2 to 10, do your best-known action. Nine moves in ten use your knowledge; one in ten tests it.</div>
+<p>One detail matters for the calculations: the random choice is usually made <b>uniformly from all the actions</b>, the best one included. So even when the agent “explores”, it might happen to pick the best action anyway. The next step shows what that does to the probabilities.</p>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Worked: the chance of each action</h2>
+<p>An agent has <b>4 actions</b> and uses <b>ε = 0.2</b>. What's the probability it picks the best action?</p>
+<p>There are <b>two routes</b> to the best action, so add them:</p>
+<ol class="steps">
+<li><b>Exploit route.</b> With probability 1 − 0.2 = 0.8 it exploits, and exploiting always picks the best action. That's 0.8.</li>
+<li><b>Explore route.</b> With probability 0.2 it explores, and then picks one of the 4 actions at random, so the best one with chance ¼. That's 0.2 × ¼ = 0.05.</li>
+</ol>
+<div class="calc">
+$$\begin{aligned} P(\text{best}) &= 0.8 + 0.2\times\tfrac{1}{4} \\ &= 0.8 + 0.05 \\ &= 0.85 \\[6pt] P(\text{each other}) &= 0.2\times\tfrac{1}{4} = 0.05 \end{aligned}$$
+</div>
+<p class="calc-cap">A non-best action can only be picked through the explore route.</p>
+<p>Check: the probabilities of all 4 actions must add to 1. 0.85 + 3 × 0.05 = 0.85 + 0.15 = 1. ✓</p>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Your turn</h2>
+<p>An agent has <b>3 actions</b> and uses <b>ε = 0.3</b>. Do the same two routes.</p>
+<div class="ask num">
+<p class="prompt">What's the probability of picking the best action, and of picking each of the other two?</p>
+<div class="fields">
+<label class="field">P(best) = <input data-answer="0.8"></label>
+<label class="field">P(each other) = <input data-answer="0.1"></label>
+</div>
+<div class="hint">Exploit route: 1 − 0.3. Explore route: 0.3 × ⅓. Add them for the best action.</div>
+<div class="after">
+$$\begin{aligned} P(\text{best}) &= 0.7 + 0.3\times\tfrac{1}{3} \\ &= 0.7 + 0.1 = 0.8 \\[6pt] P(\text{each other}) &= 0.3\times\tfrac{1}{3} = 0.1 \end{aligned}$$
+<p>Check: 0.8 + 2 × 0.1 = 1. ✓</p>
+</div>
+</div>
+<div class="named"><span class="t">ε-greedy probabilities</span>
+$$\begin{aligned} P(\text{best}) &= (1-\varepsilon) + \frac{\varepsilon}{n} \\[6pt] P(\text{each other}) &= \frac{\varepsilon}{n} \end{aligned}$$
+ε = exploration rate; \(n\) = number of actions (the random pick is from all \(n\), the best one included).</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Read the wording carefully</h2>
+<div class="box trap"><span class="t">Trap: what ε means</span>“ε = 0.1” means a 10% chance of a <b>random</b> action, not a 10% chance of the best one. And if the random choice is over <i>all</i> actions, the best action can also be picked by chance, so P(best) = (1 − ε) + ε/n, which is <b>more</b> than 1 − ε. If a question says the random choice is only among the <i>other</i> actions, then P(best) is exactly 1 − ε.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">An agent uses ε-greedy with ε = 0. Why is that risky?</p>
+<div class="opts">
+<button class="opt" data-k="a">It explores too much and never uses what it knows</button>
+<button class="opt" data-k="b">It stops updating its Q-values</button>
+<button class="opt" data-k="c">It never explores, so it may get stuck repeating a mediocre action and never discover better ones</button>
+</div>
+<div class="why" data-k="a">ε = 0 means zero exploring. The opposite problem.</div>
+<div class="why" data-k="b">Updating is controlled by α. ε only decides which action to take.</div>
+<div class="why" data-k="c">Right. Pure exploitation locks in whatever looked best first.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Explore less as you learn more</h2>
+<p>Early on, the Q-values are just guesses, so exploring is cheap and useful. Later they're reliable, so exploring mostly wastes reward. A common fix is to <b>decay</b> ε: shrink it a little after every episode, for example by multiplying it by 0.9.</p>
+<p>Starting from ε = 1 (always random), after 1 episode it's 0.9, after 2 it's 0.9 × 0.9 = 0.81, and after \(n\) episodes it's \(0.9^n\). Approximately: 0.59 after 5 episodes, 0.35 after 10, 0.12 after 20, and almost 0 after 50. The agent starts curious and ends up mostly exploiting.</p>
+<div class="ask num">
+<p class="prompt">ε starts at 1 and is multiplied by 0.9 after every episode. What is ε after 10 episodes (3 decimal places)?</p>
+<div class="fields">
+<label class="field">ε = <input data-answer="0.349" data-tol="0.001"></label>
+</div>
+<div class="hint">ε = 1 × 0.9¹⁰. On a calculator: 0.9 ^ 10.</div>
+<div class="after">
+$$\begin{aligned} \varepsilon_{10} &= 1\times0.9^{10} \\ &= 0.3487 \\ &\approx 0.349 \end{aligned}$$
+<p>After 10 episodes the agent still explores about a third of the time.</p>
+</div>
+</div>
+<div class="video" data-yt="mo96Nqlo1L8" data-title="Exploration vs. Exploitation - Learning the Optimal Reinforcement Learning Policy" data-by="deeplizard" data-len="10 min">Explains ε-greedy and why ε is decayed over time, with the same “start curious, end greedy” idea.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>Exploit</b>: take the best-known action. <b>Explore</b>: try something else to learn. Either one alone fails.</li>
+<li><b>ε-greedy</b>: with probability ε a random action (from all n), otherwise the greedy one.</li>
+<li>P(best) = (1 − ε) + ε/n; P(each other) = ε/n. With 4 actions and ε = 0.2: 0.85 and 0.05.</li>
+<li>Decay ε over time, e.g. × 0.9 per episode: 1 → about 0.349 after 10 episodes.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

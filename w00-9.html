@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 9 Probability and proportions · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-9"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 9 of 9 · about 15 minutes</div>
+<h1>Probability, averages and proportions</h1>
+</div>
+
+<article class="lesson" data-next="w00-practice.html" data-next-title="Practice &amp; exam questions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You're playing a board game with dice. Move A gives you a position worth <b>4 points, guaranteed</b>. Move B depends on a dice roll: <b>70% of the time</b> you reach a position worth 6, and <b>30% of the time</b> one worth 0. Which move should a computer player choose?</p>
+<p>The computer can't know how the dice will land. Week 3 (games with dice), Week 4 (rational agents) and Week 11 (reinforcement learning) all face this problem: choosing well when the outcome is uncertain. The answer is a single, simple calculation, and this lesson builds up to it.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Guess: which move is better on average?</p>
+<div class="opts">
+<button class="opt" data-k="a">A: a guaranteed 4 beats a gamble</button>
+<button class="opt" data-k="b">B: it's worth slightly more on average</button>
+<button class="opt" data-k="c">They're exactly equal</button>
+</div>
+<div class="why" data-k="a">Safe feels better, but the numbers say otherwise. Played many times, B averages 4.2 points. You'll see how in step 4.</div>
+<div class="why" data-k="b">Yes. If you played B ten times, you'd expect about 7 sixes and 3 zeros: 42 points, an average of 4.2. That beats 4. The calculation is called the <b>expected value</b>.</div>
+<div class="why" data-k="c">Close, but not quite. B averages 4.2 over many plays, slightly more than 4.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>What a probability is</h2>
+<p>A <span class="term">probability</span> is a number from <b>0</b> (impossible) to <b>1</b> (certain) that says how likely something is. A fair coin lands heads with probability 0.5. Percentages are the same thing times 100: 0.7 = 70%. We write \(P(\text{rain}) = 0.3\), read “the probability of rain is 0.3”.</p>
+<p>Two facts carry most of the weight:</p>
+<ul>
+<li><b>All the possible outcomes add up to 1.</b> Something has to happen. That's why softmax's outputs (Lesson 4) always add up to 1.</li>
+<li><b>Not:</b> \(P(\text{not } A) = 1 - P(A)\). If it rains with probability 0.3, it stays dry with probability 0.7. The “not” is everything that's left.</li>
+</ul>
+<div class="analogy"><b>Picture it:</b> a pizza that is the whole of “what could happen”. Each outcome gets a slice. The slices always make up exactly one whole pizza, so if you know all the slices but one, the last slice is whatever's left over.</div>
+<div class="ask num">
+<p class="prompt">A classifier's softmax gives cat 0.6 and dog 0.25. The only other class is bird. What is P(bird)?</p>
+<div class="fields"><label class="field">P(bird) = <input data-answer="0.15"></label></div>
+<div class="hint">All three must add up to 1. Take the other two away from 1.</div>
+<div class="after">
+$$\begin{aligned} P(\text{bird}) &= 1 - 0.6 - 0.25 \\ &= 0.15 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>“Or” adds, “and” multiplies</h2>
+<p><b>Or</b>, for things that can't both happen: <b>add</b>. A die shows 1 <i>or</i> 2 with probability \(\frac{1}{6} + \frac{1}{6} = \frac{1}{3}\). You're just collecting more slices of the pizza.</p>
+<p><b>And</b>, for things that don't affect each other (called <span class="term">independent</span>): <b>multiply</b>. Two coins both landing heads: \(0.5\times 0.5 = 0.25\).</p>
+<p>Why multiply? Half the time the first coin is heads. Of <i>those</i> times, half the time the second is heads too. Half of a half is a quarter. Each extra “and” takes a fraction of a fraction, so “and” probabilities only ever get smaller.</p>
+<div class="analogy"><b>Picture it:</b> to get to work on time, the bus must be on time (0.9) <i>and</i> the train must be on time (0.9). Both happening: 0.9 × 0.9 = 0.81. Each extra thing that has to go right makes success less likely.</div>
+<div class="box trap"><span class="t">Add or multiply?</span>Ask: “one way OR another way?” (add) or “this AND that both?” (multiply). And sanity-check: an answer above 1 is always wrong.</div>
+<div class="ask num">
+<p class="prompt">Flip a fair coin and roll a fair six-sided die. What's the probability of heads <b>and</b> a six? (3 decimal places.)</p>
+<div class="fields"><label class="field">P = <input data-answer="0.0833" data-tol="0.001"></label></div>
+<div class="hint">The coin doesn't affect the die, so multiply: P(heads) × P(six).</div>
+<div class="after">
+$$\begin{aligned} P &= 0.5\times\tfrac{1}{6} \\[6pt] &= \tfrac{1}{12} \approx 0.083 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Expected value: the long-run average</h2>
+<p>The <span class="term">expected value</span> of something random is its average result if you could repeat it many, many times. To calculate it: <b>multiply each outcome by its probability, then add</b>. It's Lesson 2's Σ again, and in fact it's a dot product (Lesson 8) of the probabilities with the values.</p>
+$$\text{expected value} = \sum (\text{probability}\times\text{value})$$
+<p>The opening move B:</p>
+$$\begin{aligned} \text{EV}(B) &= 0.7\times 6 + 0.3\times 0 \\ &= 4.2 + 0 \\ &= 4.2 \end{aligned}$$
+<p>4.2 beats move A's guaranteed 4, so on average B is better. This is exactly how <b>expectiminimax</b> values a dice “chance node” in <a href="w03.html">Week 3</a>. A rational agent (<a href="w04.html">Week 4</a>) maximises <i>expected</i> performance, because it can't see the future. And <a href="w11.html">Week 11</a> averages over uncertain outcomes in the same way.</p>
+<div class="analogy"><b>Picture it:</b> a raffle. You'll never win exactly “the expected value” on a single ticket: you win the prize or nothing. But if you bought thousands of tickets, your average winnings per ticket would settle on the expected value.</div>
+<div class="ask num">
+<p class="prompt">A move leads to a win (+10) with probability 0.2, a draw (0) with probability 0.5, and a loss (−4) otherwise. What's its expected value?</p>
+<div class="fields"><label class="field">EV = <input data-answer="0.8"></label></div>
+<div class="hint">First find P(loss): everything that's left over. Then multiply each value by its probability and add (watch the negative).</div>
+<div class="after">
+$$\begin{aligned} P(\text{loss}) &= 1 - 0.2 - 0.5 = 0.3 \\ \text{EV} &= 0.2(10) + 0.5(0) + 0.3(-4) \\ &= 2 + 0 - 1.2 \\ &= 0.8 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Two ways to the same result: ε-greedy</h2>
+<p>In <a href="w11.html">Week 11</a> an agent must balance using what it knows with trying new things. A popular rule is <span class="term">ε-greedy</span> (say “epsilon-greedy”): with probability \(\varepsilon\) it picks an action completely at random; otherwise it picks its current best action.</p>
+<p>Say \(\varepsilon = 0.1\) and there are 4 actions. What's the chance the agent ends up taking its best action? There are <b>two separate ways</b> it can happen:</p>
+<ol class="steps">
+<li>It decides to be greedy (probability 0.9), and picks the best one.</li>
+<li>It decides to explore (probability 0.1), <b>and</b> the random pick happens to be the best one (1 in 4). That's an “and”, so multiply: 0.1 × ¼ = 0.025.</li>
+</ol>
+<p>Those two ways can't both happen, so they're an “or”: add them.</p>
+$$\begin{aligned} P(\text{best}) &= 0.9 + 0.1\times\tfrac{1}{4} \\[6pt] &= 0.9 + 0.025 = 0.925 \end{aligned}$$
+<div class="analogy"><b>Picture it:</b> you usually order your favourite dish, but one night in ten you close your eyes and point at the menu. Sometimes your finger lands on your favourite anyway.</div>
+<div class="box trap"><span class="t">Common slip</span>Answering 0.9 forgets that the random choice can also land on the best action. The random pick is over <b>all</b> the actions, the best one included.</div>
+<div class="ask num">
+<p class="prompt">\(\varepsilon = 0.2\) and there are 5 actions. What's the probability the agent takes its best action?</p>
+<div class="fields"><label class="field">P(best) = <input data-answer="0.84"></label></div>
+<div class="hint">Greedy with probability 1 − 0.2. Plus: explore (0.2) and land on the best (1 in 5).</div>
+<div class="after">
+$$\begin{aligned} P(\text{best}) &= 0.8 + 0.2\times\tfrac{1}{5} \\[6pt] &= 0.8 + 0.04 = 0.84 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Middle and spread: mean, median, standard deviation</h2>
+<p>From probability to describing data. The <b>mean</b> \(\mu\) (“mu”) is the ordinary average: add up, divide by how many (Lesson 2). The <b>median</b> is the middle value once you sort the list. They can be very different: for 1, 2, 3, 4, 100 the mean is 22 but the median is 3. The median ignores how extreme the extremes are; the mean doesn't.</p>
+<p>The <span class="term">standard deviation</span> \(\sigma\) (small sigma, its Week 7 meaning) measures <b>how spread out</b> the values are, roughly “the typical distance from the mean”. The recipe:</p>
+<ol class="steps">
+<li>Find the mean.</li>
+<li>Find each value's distance from the mean.</li>
+<li>Square those distances (so negatives don't cancel positives, as in Lesson 1).</li>
+<li>Average the squares. That average is called the <b>variance</b>.</li>
+<li>Take the square root, to get back to the original units.</li>
+</ol>
+<p>For 2, 4, 4, 4, 5, 5, 7, 9: the mean is 40 / 8 = 5. Distances: −3, −1, −1, −1, 0, 0, 2, 4. Squares: 9, 1, 1, 1, 0, 0, 4, 16, which add to 32. Variance = 32 / 8 = 4. Standard deviation = √4 = <b>2</b>.</p>
+<p>Week 7 uses this to <b>standardise</b> a value: \(z = (x - \mu)/\sigma\). For 9, that's (9 − 5)/2 = 2, meaning “two standard deviations above average”.</p>
+<p>You'll also meet <b>percentiles</b>. The 25th percentile (Q1, the first quartile) is the value a quarter of the data lies below; the 75th (Q3), three quarters. The gap Q3 − Q1 is the <b>interquartile range</b> (IQR), which Week 7 uses to spot outliers. In the exam you're usually given Q1 and Q3.</p>
+<div class="analogy"><b>Picture it:</b> two classes both average 60%. In one, everyone scored between 55 and 65. In the other, half scored 30 and half 90. Same mean, very different spread. The standard deviation tells them apart.</div>
+<div class="ask num">
+<p class="prompt">Data: 1, 3, 5, 7. Find the mean and the standard deviation (divide by n, as above).</p>
+<div class="fields">
+<label class="field">mean = <input data-answer="4"></label>
+<label class="field">σ = <input data-answer="2.2361"></label>
+</div>
+<div class="hint">Mean = 16 / 4. Distances from it: −3, −1, 1, 3. Square, average, then square-root.</div>
+<div class="after">
+$$\begin{aligned} \mu &= \tfrac{1+3+5+7}{4} = 4 \\[4pt] \text{squares} &= 9,\ 1,\ 1,\ 9 \\ \text{variance} &= \tfrac{20}{4} = 5 \\[4pt] \sigma &= \sqrt{5} \approx 2.236 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Proportions: choose the right “out of”</h2>
+<p>A <b>proportion</b> is “how many out of how many”. Most of Week 7's classifier scores are proportions, and the whole skill is choosing the right “out of”. Say a spam filter <b>flags</b> 10 emails, 8 of them really are spam (true positives), and there were 16 spam emails in total.</p>
+<ul>
+<li><b>Precision</b> = true positives / everything the model <i>called</i> positive = 8 / 10 = <b>0.8</b>. “When it says spam, how often is it right?”</li>
+<li><b>Recall</b> = true positives / everything that <i>really was</i> positive = 8 / 16 = <b>0.5</b>. “Of all the spam, how much did it catch?”</li>
+<li><b>Accuracy</b> = correct answers / <i>all</i> cases.</li>
+</ul>
+<p>This filter is careful (high precision) but misses half the spam (low recall). Same 8 on top, different “out of” underneath.</p>
+<div class="analogy"><b>Picture it:</b> fishing with a net. Precision: of everything in your net, how much is fish (not old boots)? Recall: of all the fish in the lake, how many did you catch?</div>
+<div class="ask num">
+<p class="prompt">A fraud detector flags 12 transactions. 9 really are fraud. There were 15 fraudulent transactions in total. Find the precision and recall.</p>
+<div class="fields">
+<label class="field">precision = <input data-answer="0.75"></label>
+<label class="field">recall = <input data-answer="0.6"></label>
+</div>
+<div class="hint">Top of both: the 9 it got right. Precision: out of what it flagged. Recall: out of all real fraud.</div>
+<div class="after">
+$$\begin{aligned} \text{precision} &= \tfrac{9}{12} = 0.75 \\[6pt] \text{recall} &= \tfrac{9}{15} = 0.6 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Gini impurity</h2>
+<p>One more proportion formula. Week 7's decision trees want each group of data to be <b>pure</b> (all one class). Their default measure of how mixed a group is, is <span class="term">Gini impurity</span>:</p>
+$$\text{Gini} = 1 - \sum_i p_i^2$$
+<p>Read it: “one minus the sum of each class's proportion squared”. Square each proportion, add them, take the total away from 1.</p>
+<ul>
+<li><b>Pure</b> (all one class, p = 1): \(1 - 1^2 = 0\). No impurity.</li>
+<li><b>50/50</b>: \(1 - (0.25 + 0.25) = 0.5\). As mixed as two classes can be.</li>
+<li><b>3 cats and 1 dog</b>: p = 0.75 and 0.25, so \(1 - (0.5625 + 0.0625) = 0.375\).</li>
+</ul>
+<p>It behaves like entropy from Lesson 5 (0 for pure, biggest when evenly mixed), but needs no logs, just squares.</p>
+<div class="analogy"><b>Picture it:</b> pick two items from the group at random (putting the first back). Gini is the chance they're <b>different</b> classes. In a pure group that never happens: Gini 0.</div>
+<div class="ask num">
+<p class="prompt">A group has 6 cats, 2 dogs and 2 birds. What is its Gini impurity?</p>
+<div class="fields"><label class="field">Gini = <input data-answer="0.56"></label></div>
+<div class="hint">Proportions out of 10: 0.6, 0.2, 0.2. Square each, add, subtract from 1.</div>
+<div class="after">
+$$\begin{aligned} \text{Gini} &= 1 - (0.6^2 + 0.2^2 + 0.2^2) \\ &= 1 - (0.36 + 0.04 + 0.04) \\ &= 1 - 0.44 = 0.56 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step">
+<h2>Watch it, then wrap up</h2>
+<p>That's the whole toolkit. Every calculation in the module is built from the pieces in these nine lessons. Next, the practice page gives you endless fresh questions on each one.</p>
+<div class="video" data-yt="SzZ6GpcfoQY" data-title="Calculating the Mean, Variance and Standard Deviation, Clearly Explained!!!" data-by="StatQuest with Josh Starmer" data-len="14 min">Mean, variance and standard deviation built up slowly with pictures. (It also explains dividing by n − 1 for samples; this module's examples divide by n.)</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Probabilities run from 0 to 1, and all outcomes add up to 1. P(not A) = 1 − P(A).</li>
+<li>“Or” (can't both happen): add. “And” (independent): multiply.</li>
+<li>Expected value = Σ probability × value: the long-run average. ε-greedy's best action: (1 − ε) + ε / number of actions.</li>
+<li>Standard deviation: distances from the mean, squared, averaged, square-rooted. z = (x − μ)/σ.</li>
+<li>Precision = TP / flagged; recall = TP / really positive. Gini = 1 − Σ p².</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

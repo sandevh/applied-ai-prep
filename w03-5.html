@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 5 Alpha and beta in full · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/gametree.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 5 of 7 · about 15 minutes</div>
+<h1>Alpha and beta in full</h1>
+</div>
+
+<article class="lesson" data-next="w03-6.html" data-next-title="Cut-offs and evaluation functions">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">So far we've only pruned at MIN nodes, using what MAX already had. But in a deeper tree there are MAX nodes underneath MIN nodes too. Can the opponent's guarantees prune <i>our</i> choices in the same way?</p>
+<p>Take the three-level tree from Lesson 3: MAX root → two MIN nodes → each with two MAX nodes → two leaves.</p>
+<p class="mono" style="margin-left:1em">Left MIN: MAX(3, 5), MAX(6, 9) &nbsp;|&nbsp; Right MIN: MAX(1, 2), MAX(0, −1)</p>
+<p>Start on the left. The left MIN node's first child is MAX(3, 5), worth 5. So the left MIN node can already hold MAX to <b>at most 5</b>: whatever else happens, MIN has a way to make the score 5 here.</p>
+<p>Now the left MIN node's second child, a MAX node. Its first leaf is <b>6</b>.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Does this MAX node need to look at its second leaf (9)?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes: 9 is bigger, so it changes the value</button>
+<button class="opt" data-k="b">No: MIN will never let play reach this node</button>
+<button class="opt" data-k="c">Only if the 9 is smaller than 6</button>
+</div>
+<div class="why" data-k="a">It would change this node's value from 6 to 9, but that doesn't matter: MIN won't choose this node either way.</div>
+<div class="why" data-k="b">Yes. This MAX node is worth at least 6. MIN already has 5 available, so MIN will never pick something worth 6 or more. The 9 can be skipped.</div>
+<div class="why" data-k="c">Even then, the node is worth at least 6 (MAX picks the larger), which MIN already rejects.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Two safety nets: α and β</h2>
+<p>That was the mirror image of last lesson's rule. To do both automatically, the algorithm carries <b>two</b> numbers down the tree:</p>
+<div class="two">
+<div class="box idea"><span class="t">α (alpha): MAX's safety net</span>The best value <b>MAX</b> is already guaranteed somewhere higher up on the current path. It starts at −∞ and only goes up. “I can already get at least α.”</div>
+<div class="box idea"><span class="t">β (beta): MIN's safety net</span>The best (lowest) value <b>MIN</b> is already guaranteed somewhere higher up. It starts at +∞ and only goes down. “The opponent can already hold me to at most β.”</div>
+</div>
+<div class="box ok"><span class="t">The two pruning rules</span>
+<ul style="margin:.3em 0"><li>At a <b>MIN</b> node: as soon as its value drops to <b>≤ α</b>, stop. MAX already has α elsewhere and will never come here.</li>
+<li>At a <b>MAX</b> node: as soon as its value rises to <b>≥ β</b>, stop. MIN already has β elsewhere and will never let play come here.</li></ul></div>
+<p>A memory aid: each node checks against the <b>other player's</b> safety net. MIN nodes look at α (what MAX has); MAX nodes look at β (what MIN has). Ties prune too.</p>
+<div class="analogy"><b>Picture it:</b> two negotiators. MAX has a written offer in their pocket for at least α; MIN has one for at most β. Any deal on the table that's worse for MAX than α, or worse for MIN than β, is dead: one side will simply walk away to their pocket offer. There's no point negotiating its details.</div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">What does β represent?</p>
+<div class="opts">
+<button class="opt" data-k="a">The best value found so far for MAX along the path</button>
+<button class="opt" data-k="b">The best (lowest) value MIN is already guaranteed along the path</button>
+<button class="opt" data-k="c">The depth limit</button>
+<button class="opt" data-k="d">The value of the root</button>
+</div>
+<div class="why" data-k="a">That's α.</div>
+<div class="why" data-k="b">Yes. β is an upper bound: MIN can hold MAX to at most β.</div>
+<div class="why" data-k="c">Depth limits are Lesson 6, and have nothing to do with β.</div>
+<div class="why" data-k="d">The root's value is only known at the end. β is a running bound.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Full walkthrough: the left half</h2>
+<p>Here's the tree with names (A1 = left MIN, A11 and A12 its MAX children, A111 the first leaf, and so on). α and β are passed <b>down</b> from parent to child. When a child returns a value, the parent updates its own α (if it's MAX) or β (if it's MIN).</p>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>node</th><th>receives (α, β)</th><th>what happens</th></tr>
+<tr><td>root (MAX)</td><td>(−∞, +∞)</td><td>go into A1</td></tr>
+<tr><td>A1 (MIN)</td><td>(−∞, +∞)</td><td>go into A11</td></tr>
+<tr><td>A11 (MAX)</td><td>(−∞, +∞)</td><td>leaves 3, 5 → value 5. Is 5 ≥ β (+∞)? No. Returns 5.</td></tr>
+<tr><td>A1 (MIN)</td><td></td><td>value ≤ 5. Is 5 ≤ α (−∞)? No. β becomes <b>5</b>. Go into A12 with (−∞, 5).</td></tr>
+<tr><td>A12 (MAX)</td><td>(−∞, 5)</td><td>leaf 6 → value ≥ 6. Is 6 ≥ β = 5? <b>Yes: prune A122 (the 9).</b> Returns 6.</td></tr>
+<tr><td>A1 (MIN)</td><td></td><td>min(5, 6) = 5. Done: A1 = <b>5</b>.</td></tr>
+<tr><td>root (MAX)</td><td></td><td>α becomes <b>5</b>. Go into A2 with (5, +∞).</td></tr>
+</table></div>
+<p>Read row 5 as a sentence: “A12 has seen a 6, so MAX at A12 can get at least 6. But A12's parent, MIN, can already get 5 via A11. MIN will never choose A12. Stop.”</p>
+<div class="ask num">
+<p class="prompt">When A12 is entered, what β does it receive? And what value does the left MIN node A1 end up with?</p>
+<div class="fields">
+<label class="field">β at A12 = <input data-answer="5" data-tol="0"></label>
+<label class="field">A1 = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">β is what MIN (A1) has already guaranteed from its first child.</div>
+<div class="after">
+<p>A1's first child, A11, returned 5, so A1 set β = 5 and passed it to A12. A12 hit 6 ≥ 5 and stopped. A1 = min(5, 6) = <b>5</b>. Pruning A122 didn't change anything: whether that leaf was 9 or 900, A1 is 5.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Full walkthrough: the right half</h2>
+<div class="tbl-wrap"><table class="mono">
+<tr><th>node</th><th>receives (α, β)</th><th>what happens</th></tr>
+<tr><td>A2 (MIN)</td><td>(5, +∞)</td><td>go into A21</td></tr>
+<tr><td>A21 (MAX)</td><td>(5, +∞)</td><td>leaves 1, 2 → value 2. Is 2 ≥ β (+∞)? No. Returns 2.</td></tr>
+<tr><td>A2 (MIN)</td><td></td><td>value ≤ 2. Is 2 ≤ α = 5? <b>Yes: prune A22</b> (both its leaves, 0 and −1).</td></tr>
+<tr><td>root (MAX)</td><td></td><td>max(5, ≤2) = <b>5</b>.</td></tr>
+</table></div>
+<p>The right half used the α rule from last lesson: the root already had 5 from the left, and the right MIN node showed it could hold MAX to 2. So the whole of A22 is skipped, without even looking at it.</p>
+<div class="ask num">
+<p class="prompt">In total, how many leaves were pruned, and what is the root's value?</p>
+<div class="fields">
+<label class="field">leaves pruned = <input data-answer="3" data-tol="0"></label>
+<label class="field">root = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">One leaf on the left (by the β rule), and a whole two-leaf subtree on the right (by the α rule).</div>
+<div class="after">
+$$\begin{aligned} \text{pruned} &= 1 + 2 = 3 \\ \text{root} &= 5 \end{aligned}$$
+<p>Pruned: A122 (the 9), A221 (0) and A222 (−1). Root 5, the same as plain minimax in Lesson 3. Both rules fired in one tree.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The algorithm</h2>
+<p>Alpha-beta is minimax with two extra numbers and one extra check in each function:</p>
+<pre>function MAX-VALUE(state, α, β):
+    if TERMINAL-TEST(state): return UTILITY(state)
+    v ← −∞
+    for each successor s:
+        v ← MAX(v, MIN-VALUE(s, α, β))
+        if v ≥ β: return v        # prune: MIN above won't allow this
+        α ← MAX(α, v)
+    return v
+
+# MIN-VALUE mirrors it:
+#   v ← +∞;  v ← MIN(v, MAX-VALUE(s, α, β))
+#   if v ≤ α: return v;  β ← MIN(β, v)</pre>
+<p>Line by line, inside MAX-VALUE: work out the next child's value; if v has reached β, return immediately (that's the prune: the loop over the remaining children is abandoned); otherwise raise α if v is the best so far, and carry on. The call starts at the root with α = −∞ and β = +∞.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Inside MAX-VALUE, after updating v with a child's value, the algorithm prunes if…</p>
+<div class="opts">
+<button class="opt" data-k="a">v ≤ α</button>
+<button class="opt" data-k="b">α ≥ v</button>
+<button class="opt" data-k="c">v = 0</button>
+<button class="opt" data-k="d">v ≥ β</button>
+</div>
+<div class="why" data-k="a">That's the test in MIN-VALUE. MIN nodes check against α.</div>
+<div class="why" data-k="b">Same as option A, written backwards: the MIN test.</div>
+<div class="why" data-k="c">Zero has no special meaning.</div>
+<div class="why" data-k="d">Yes. A MAX node checks against β, MIN's safety net from above.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Why the order of moves matters</h2>
+<p>Pruning depends on finding good moves early: a high α (or low β) early on is what lets later branches be cut. Take the lecture tree's exact leaves, but reorder the moves:</p>
+<p class="mono" style="margin-left:1em">A1: 2, 4, 6 &nbsp;·&nbsp; A2: 3, 12, 8 &nbsp;·&nbsp; A3: 14, 5, 2</p>
+<div class="ask num">
+<p class="prompt">Run alpha-beta on this reordered tree. How many leaves are examined?</p>
+<div class="fields">
+<label class="field">examined = <input data-answer="9" data-tol="0"></label>
+</div>
+<div class="hint">A1 gives α = 2. Is any of A2's leaves ≤ 2? Then α rises. Check A3's leaves before its last.</div>
+<div class="after">
+<ol class="steps">
+<li>A1 = min(2, 4, 6) = 2, so α = 2.</li>
+<li>A2: 3, 12, 8 are all &gt; 2, so all are examined. A2 = 3, α = 3.</li>
+<li>A3: 14 &gt; 3, 5 &gt; 3, then 2 is the last leaf. Nothing to prune.</li>
+</ol>
+<p>All <b>9</b> leaves, against 7 for the same leaves in the lecture's order. Same tree values, same root (3), different amount of work.</p>
+</div>
+</div>
+<ul>
+<li>With <b>perfect ordering</b> (best move always searched first), alpha-beta examines about <b>O(b<sup>m/2</sup>)</b> nodes instead of O(b<sup>m</sup>). Halving the exponent means you can search <b>twice as deep</b> in the same time. Another way to say it: the effective branching factor drops from b to √b.</li>
+<li>With the worst ordering it's no better than minimax.</li>
+<li>In every case <b>the answer is identical</b> to minimax. Only the amount of work changes.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q2 (true/false): “Move ordering is significant in alpha-beta pruning.” <b>True</b>.</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>How much does perfect ordering save?</h2>
+<p>Put numbers on “twice as deep”. With b = 10 and depth m = 6, minimax looks at 10<sup>6</sup> = 1,000,000 leaves. Perfectly ordered alpha-beta looks at about 10<sup>6/2</sup> = 10<sup>3</sup> = 1,000.</p>
+<p>Alpha-beta is an example of <span class="term">metareasoning</span>: thinking about your own thinking. Before doing a calculation, it asks “is this calculation worth doing at all?” and skips the ones that can't change the decision. But even b<sup>m/2</sup> is 35<sup>50</sup> for a whole chess game, still impossible, which brings us to Lesson 6.</p>
+<div class="ask num">
+<p class="prompt">A game has b = 4 and you search to depth m = 8. Roughly how many leaves does minimax examine (4<sup>8</sup>), and how many does perfectly ordered alpha-beta examine (4<sup>8/2</sup>)?</p>
+<div class="fields">
+<label class="field">minimax = <input data-answer="65536" data-tol="0"></label>
+<label class="field">alpha-beta = <input data-answer="256" data-tol="0"></label>
+</div>
+<div class="hint">4<sup>8/2</sup> = 4<sup>4</sup>. Multiply out: 4 × 4 = 16, 16 × 4 = 64, and so on.</div>
+<div class="after">
+$$\begin{aligned} 4^8 &= 65{,}536 \\ 4^{8/2} &= 4^4 = 256 \end{aligned}$$
+<p>256 times less work for the same answer. Put the other way round, the effort minimax spends on depth 4 lets perfectly ordered alpha-beta reach depth 8.</p>
+</div>
+</div>
+<div class="box idea"><span class="t">True or false?</span>“Alpha-beta pruning can change the minimax value computed for the root.” <b>False.</b> The slide: pruning has no effect on the minimax value computed for the root. It only skips branches it has proved can't affect the decision.</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Practise with the solver</h2>
+<p>Load the <b>3-ply practice</b> preset and press <b>Step alpha-beta</b>: the log shows α and β after every child, and says which rule fired. Then try <b>Bad ordering</b> and see nothing pruned. One more to test yourself: the <b>Mock 1 Q11</b> tree. Before you run it, predict how many leaves get pruned. (Answer: none. Each bottom MAX node stays below the β it receives, and the right MIN node's values, 100 and then 12, never drop to α = 2.)</p>
+<div class="widget" data-widget="gametree"><span class="wt">Minimax and alpha-beta solver</span></div>
+<div class="video" data-yt="zp3VMe0Jpf8" data-title="Minimax with Alpha Beta Pruning" data-by="John Levine" data-len="14 min">A lecturer traces alpha-beta on a deeper tree by hand, writing α and β at every node, the way exam questions expect.</div>
+<div class="video" data-yt="STjW3eH0Cik" data-title="6. Search: Games, Minimax, and Alpha-Beta" data-by="MIT OpenCourseWare" data-len="48 min">Optional: Patrick Winston's full MIT lecture on game search, including why ordering makes alpha-beta so much faster.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li><b>α</b> = best MAX already has (starts −∞, only rises). <b>β</b> = best MIN already has (starts +∞, only falls). Both are passed down the tree.</li>
+<li>MIN node: prune when <b>v ≤ α</b>. MAX node: prune when <b>v ≥ β</b>. Each checks the other player's safety net; ties prune.</li>
+<li>3-ply tree MAX(3,5) MAX(6,9) | MAX(1,2) MAX(0,−1): β prunes the 9, α prunes MAX(0,−1); root 5.</li>
+<li><b>Move ordering matters</b> (Mock 1 Q2: True). Perfect ordering gives O(b<sup>m/2</sup>): twice the depth. Worst ordering: no better than minimax.</li>
+<li>The root value never changes.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

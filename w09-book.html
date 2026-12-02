@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 Deep Learning & Vision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/q-w09.js"></script>
+<script src="assets/x-w09.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/cv.js"></script>
+</head>
+<body data-page="w09" data-mode="book"><main><div class="wrap prose">
+<div class="kicker">Week 9 · Deep learning and computer vision · approx. 80 minutes</div>
+<h1>Deep learning for vision: how computers learn to see</h1>
+<p class="lead">How does your phone recognise your face, or a hospital system spot bleeding in an eye scan? This chapter explains, from zero, how images become numbers, why the old approach of hand-designing visual features hit a wall, and how <b>convolutional neural networks (CNNs)</b> learn their own features. You'll learn to compute a <b>convolution</b> and a <b>max pooling</b> by hand (both are high-mark calculation questions), and you'll meet the famous architectures from AlexNet to EfficientNet.</p>
+
+<div class="objectives"><b>What you will be able to do after this chapter</b>
+<ul>
+<li>Explain how an image is represented as numbers, and name the four vision tasks in order of difficulty.</li>
+<li>Explain the traditional pipeline (hand-crafted features + classifier) and why deep learning replaced it.</li>
+<li>Compute a convolution by hand and explain what a filter and a feature map are.</li>
+<li>Explain local receptive fields, weight sharing, multiple filters, stride, padding, and output sizes.</li>
+<li>Compute max and average pooling, and explain what ReLU does.</li>
+<li>Describe how a CNN is put together and trained, and its feature hierarchy.</li>
+<li>Name the key idea of each landmark architecture: AlexNet, VGG, GoogLeNet, ResNet, MobileNet, EfficientNet.</li>
+</ul></div>
+
+<div class="box idea"><span class="t">Maths you'll use here</span>New to the maths? Read these short sections of the <a href="w00-book.html">Maths toolkit</a> first: <ul><li><a href="w00-book.html#vectors">the dot product</a> (each convolution step)</li><li><a href="w00-book.html#grids">grids and counting</a> (output sizes and parameter counts)</li><li><a href="w00-book.html#functions">max and ReLU</a> (pooling and activations)</li></ul></div>
+
+<!-- ============================================================ -->
+<div class="box ok"><span class="t">Where this fits</span><b>Builds on</b> Week 8: networks, ReLU, softmax and training.<br><b>Leads to</b> Week 10: the same training, with attention instead of convolution.<br><b>Big ideas in this chapter</b>: <a href="ideas-book.html#weightedsum">4 · the weighted sum</a>, <a href="ideas-book.html#representation">5 · representation</a>, <a href="ideas-book.html#generalise">7 · generalise, don't memorise</a>.</div>
+<div class="box deep"><span class="t">Watch</span><a href="https://www.youtube.com/watch?v=KuXjwB4LzSA" target="_blank" rel="noopener"><b>But what is a convolution? (3Blue1Brown, 23 min)</b></a>. The part on images (sliding a small grid over a picture to blur it or find edges) matches Part 2 of this chapter. The later part on FFTs is not needed for the exam. Videos are optional extras; this chapter has everything you need.</div>
+
+<div class="part">Part 1 · How computers see</div>
+<h2 id="images" data-short="Images as numbers">An image is just a grid of numbers</h2>
+<p>To a computer, a greyscale image is a grid of <span class="term">pixels</span>, each holding a number for its brightness, typically 0 (black) to 255 (white). A colour image has three such grids stacked together (red, green and blue <span class="term">channels</span>), so a 32 × 32 colour image is a 32 × 32 × 3 block of numbers.</p>
+<p>Image <b>classification</b> means: given that grid of numbers, output a probability for each possible class. A handwritten-digit classifier might say “One 0.05, Five 0.15, Eight 0.7, Six 0.1”, so the predicted class is Eight.</p>
+<h3>Four computer vision tasks (getting harder)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Task</th><th>Question it answers</th><th>Output</th></tr>
+<tr><td><b>Classification</b></td><td>What is in this image?</td><td>one label: “dog”</td></tr>
+<tr><td><b>Localisation</b></td><td>What is it, and where?</td><td>a label plus one box around it</td></tr>
+<tr><td><b>Detection</b></td><td>Find <i>every</i> object and where each is</td><td>many labels and boxes</td></tr>
+<tr><td><b>Segmentation</b></td><td>Which object does each <i>pixel</i> belong to?</td><td>a label for every pixel</td></tr>
+</table></div>
+<p>Each task needs more detail than the one before, so difficulty increases down the table.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q4 (“object segmentation is more difficult than classification”) was <b>true</b>. Learn the order: classification → localisation → detection → segmentation.</div>
+<p>Where is computer vision used? Face recognition, detecting haemorrhages in retina scans, self-driving cars, robotics (perception is one of the biggest bottlenecks in robotics), surveillance.</p>
+
+<h2 id="features" data-short="Features & filters">Recognising objects through features</h2>
+<p>How do <i>you</i> recognise a face? By its parts: eyes, nose, mouth in the right arrangement. A car: headlights, number plate, wheels. A house: windows, door, steps. Different objects are characterised by different <span class="term">visual features</span>.</p>
+<h3>The traditional pipeline</h3>
+<p>For decades, computer vision worked like this:</p>
+<ol class="steps">
+<li>Engineers use <b>domain knowledge</b> to decide which visual cues matter (edges, corners, textures, shapes).</li>
+<li>They hand-design a <b>feature extractor</b> to measure those cues. Famous ones: edge detectors, HOG, SIFT, SURF.</li>
+<li>A <b>learning algorithm</b> (e.g. a support vector machine, decision tree, random forest or k-NN) learns to classify using those features.</li>
+</ol>
+<p>Key point: the <b>features were not learned</b>. Humans designed them; the algorithm only learned the final classifier.</p>
+
+<h3>Detecting a pattern with a filter</h3>
+<p>Here's the basic tool for detecting features. Look at these two 9 × 9 patterns. Are they the same letter?</p>
+<div class="two">
+<pre style="margin:0;text-align:center">0 0 0 0 0 0 0 0 0
+0 1 0 0 0 0 0 1 0
+0 0 1 0 0 0 1 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 0 1 0 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 1 0 0 0 1 0 0
+0 1 0 0 0 0 0 1 0
+0 0 0 0 0 0 0 0 0</pre>
+<pre style="margin:0;text-align:center">0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 1 0 0
+0 1 0 0 0 1 0 0 0
+0 0 1 1 0 1 0 0 0
+0 0 0 0 1 0 0 0 0
+0 0 0 1 0 1 1 0 0
+0 0 0 1 0 0 0 1 0
+0 0 1 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0</pre></div>
+<p>Both are an “X”, but distorted, so comparing pixel by pixel fails. What they share are <b>local features</b>: little diagonal strokes and a crossing in the middle, appearing at <i>different positions</i>. So instead of matching the whole image, we search for small patterns anywhere in it.</p>
+<p>A small pattern is described by a <span class="term">filter</span> (also called a kernel): a small grid of numbers, e.g. 3 × 3. A ↘ diagonal stroke looks like:</p>
+<pre style="max-width:120px;text-align:center">1 0 0
+0 1 0
+0 0 1</pre>
+
+<!-- ============================================================ -->
+<div class="part">Part 2 · Convolution</div>
+<h2 id="convolution" data-short="The convolution operation">Convolution: sliding a filter over an image</h2>
+<p><span class="term">Convolution</span> is how we check every position of the image for the filter's pattern. One step works like this:</p>
+<ol class="steps">
+<li>Place the 3 × 3 filter over a 3 × 3 patch of the image.</li>
+<li><b>Multiply</b> each filter number by the image number underneath it (9 multiplications).</li>
+<li><b>Add</b> the 9 products. That single number is the response at this position.</li>
+</ol>
+<p>Then <b>slide</b> the filter one pixel to the right and repeat; at the end of a row, move down one pixel and start again from the left. The grid of all the responses is the <span class="term">feature map</span>: it shows <b>where in the image the pattern appears</b>. High values mean a strong match.</p>
+<figure class="fig" aria-label="convolution diagram"><svg viewBox="0 0 560 214" style="max-width:640px;font-family:var(--font)" role="img"><defs><marker id="m9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><text x="85" y="20" font-size="13" fill="var(--muted)" text-anchor="middle">image (5 × 5)</text><rect x="20" y="32" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="33.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="46" y="32" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="59.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="72" y="32" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="85.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="98" y="32" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="111.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="124" y="32" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="137.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="20" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="33.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="46" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="59.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="72" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="85.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="98" y="58" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="111.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="124" y="58" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="137.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="20" y="84" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="33.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="46" y="84" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="59.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="72" y="84" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="85.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="98" y="84" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="111.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="124" y="84" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="137.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="20" y="110" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="33.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="46" y="110" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="59.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="72" y="110" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="85.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="98" y="110" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="111.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="124" y="110" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="137.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="20" y="136" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="33.0" y="153.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="46" y="136" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="59.0" y="153.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="72" y="136" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="85.0" y="153.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="98" y="136" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="111.0" y="153.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="124" y="136" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="137.0" y="153.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="20" y="32" width="78" height="78" rx="0" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="183" y="112" font-size="22" fill="var(--ink2)" text-anchor="middle">×</text><text x="240" y="20" font-size="13" fill="var(--muted)" text-anchor="middle">filter (3 × 3)</text><rect x="201" y="71" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="214.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="227" y="71" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="240.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="253" y="71" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="266.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="201" y="97" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="214.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="227" y="97" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="240.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="253" y="97" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="266.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="201" y="123" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="214.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><rect x="227" y="123" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="240.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="253" y="123" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="266.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">1</text><text x="300" y="112" font-size="22" fill="var(--ink2)" text-anchor="middle">=</text><text x="460" y="20" font-size="13" fill="var(--muted)" text-anchor="middle">feature map (3 × 3)</text><rect x="420" y="71" width="26" height="26" rx="0" fill="var(--hl)" stroke="var(--line2)" stroke-width="1"/><text x="433.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">3</text><rect x="446" y="71" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="459.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="472" y="71" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="485.0" y="88.68" font-size="13" fill="var(--ink)" text-anchor="middle">3</text><rect x="420" y="97" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="433.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="446" y="97" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="459.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">5</text><rect x="472" y="97" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="485.0" y="114.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="420" y="123" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="433.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">3</text><rect x="446" y="123" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="459.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="472" y="123" width="26" height="26" rx="0" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="485.0" y="140.68" font-size="13" fill="var(--ink)" text-anchor="middle">3</text><rect x="420" y="71" width="26" height="26" rx="0" fill="none" stroke="var(--warn)" stroke-width="2.5"/><text x="280" y="204" font-size="12.5" fill="var(--ink2)" text-anchor="middle">highlighted patch × filter, cell by cell, then add: 1·1 + 1·1 + 1·1 = 3 → top-left cell</text><path d="M100,114 C170,186 400,186 431,100" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m9a)"/></svg><figcaption>One convolution step. Slide the filter one pixel right and repeat to fill the next cell; the centre position matches perfectly and gives 5.</figcaption></figure>
+
+<details class="qa worked" open><summary>Worked example: a 5 × 5 X image with an X-shaped filter</summary><div>
+<div class="two">
+<div><p class="small muted" style="margin:0">Image</p><pre style="margin:4px 0">1 0 0 0 1
+0 1 0 1 0
+0 0 1 0 0
+0 1 0 1 0
+1 0 0 0 1</pre></div>
+<div><p class="small muted" style="margin:0">Filter</p><pre style="margin:4px 0">1 0 1
+0 1 0
+1 0 1</pre></div></div>
+<ol class="steps">
+<li><b>Top-left position.</b> The image patch is rows 1–3, columns 1–3: <code>1 0 0 / 0 1 0 / 0 0 1</code>. Multiply cell by cell with the filter <code>1 0 1 / 0 1 0 / 1 0 1</code>: (1·1)+(0·0)+(0·1) + (0·0)+(1·1)+(0·0) + (0·1)+(0·0)+(1·1) = 1 + 1 + 1 = <b>3</b>.</li>
+<li><b>Slide right one step.</b> Patch columns 2–4: <code>0 0 0 / 1 0 1 / 0 1 0</code>. Products: 0+0+0 + 0+0+0 + 0+0+0 = <b>0</b>. No match here.</li>
+<li><b>Centre position</b> (rows 2–4, columns 2–4): patch <code>1 0 1 / 0 1 0 / 1 0 1</code>, identical to the filter. All five 1s line up: <b>5</b>, the strongest response.</li>
+<li>Doing all 9 positions gives the feature map:</li>
+</ol>
+<pre style="max-width:120px;text-align:center">3 0 3
+0 5 0
+3 0 3</pre>
+<p>The 5 in the centre shows the filter's X shape is found exactly in the middle of the image. A 5 × 5 image with a 3 × 3 filter gives a <b>3 × 3</b> feature map, because the filter fits in 3 positions across and 3 down.</p></div></details>
+<div class="widget" data-widget="conv"><span class="wt">Convolution, one position at a time</span><p class="small muted" style="margin:.2em 0">Press “Next position” to see the highlighted patch and the multiply-and-add. Both grids are editable. The “Mock 2 Q1” preset is a real exam question.</p></div>
+<div class="box exam"><span class="t">Exam strategy for “which filter produces this feature map?” (Mock 2 Q1)</span>Don't compute all 9 cells for all 5 options. Compute just the <b>top-left cell</b> for each option and cross out any that don't match. Then check a second cell for the survivors. Usually two or three cells settle it, which takes under a minute.</div>
+<div class="try"><div class="head">Try it yourself</div><div class="body"><p>Image <code>3 1 0 2 / 1 4 2 0 / 0 2 5 1 / 2 0 1 3</code> (4 × 4), filter <code>1 0 / 0 1</code> (2 × 2), stride 1. What is the top-left value of the feature map, and what size is the feature map?</p>
+<details><summary></summary><div>Top-left patch <code>3 1 / 1 4</code>: 3·1 + 1·0 + 1·0 + 4·1 = <b>7</b>. The feature map is <b>3 × 3</b> (the 2 × 2 filter fits in 3 positions each way). The full map is 7 3 0 / 3 9 3 / 0 3 8.</div></details></div></div>
+<p>No single filter describes an X completely; it needs several: one for ↘ strokes, one for ↙ strokes, one for the crossing. <b>Complex patterns are represented by multiple filters</b>, each producing its own feature map. Classic vision used many hand-designed filters for edges, corners, textures, blurring and sharpening.</p>
+
+<h2 id="why-dl" data-short="Why deep learning?">Why hand-crafted features hit a wall</h2>
+<p>Real objects look wildly different from one photo to the next. A hand-designed feature extractor must cope with <b>all</b> of these at once:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Challenge</th><th>Example</th></tr>
+<tr><td>Viewpoint variation</td><td>a cat from the front vs from above</td></tr>
+<tr><td>Scale variation</td><td>filling the frame vs a few pixels in the distance</td></tr>
+<tr><td>Lighting</td><td>the same object in sunlight vs shadow</td></tr>
+<tr><td>Deformation</td><td>people and animals bend and change pose</td></tr>
+<tr><td>Occlusion</td><td>other objects hide part of it</td></tr>
+<tr><td>Background clutter</td><td>busy patterns make it hard to isolate</td></tr>
+<tr><td>Within-class variation</td><td>chairs come in thousands of shapes</td></tr>
+</table></div>
+<p>As problems grew more complex, designing robust features by hand became extremely difficult and task-specific, and adding more data barely helped traditional methods. The question became: <b>can we learn the features automatically from data?</b></p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Traditional vision</th><th>Deep learning</th></tr>
+<tr><td>Feature design</td><td>humans design the features</td><td>features are <b>learned</b></td></tr>
+<tr><td>Representation</td><td>hand-crafted descriptors</td><td>learned filters</td></tr>
+<tr><td>Training</td><td>only the classifier is learned</td><td>the <b>entire pipeline</b> is learned end-to-end</td></tr>
+</table></div>
+<p><span class="term">Deep learning</span> means neural networks with many layers that learn the feature extractor and the classifier <b>together</b> (end-to-end), directly from labelled images.</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 3 · Convolutional neural networks</div>
+<h2 id="cnn" data-short="Why CNNs?">Why not just use the Week 8 network?</h2>
+<p>We could flatten an image into a long list of pixels and feed it to an ordinary fully connected network. Two big problems:</p>
+<ol class="steps">
+<li><b>Flattening loses the 2-D layout.</b> Pixels that are neighbours in the image (and so belong to the same edge or eye) end up far apart in the list. The network has no idea which pixels are next to each other.</li>
+<li><b>Far too many parameters.</b> In a fully connected layer every unit connects to every pixel. A 100 × 100 colour image has 30,000 inputs; connecting them to just 1,000 units needs <b>30 million</b> weights in the first layer alone.</li>
+</ol>
+<p>A <span class="term">convolutional neural network (CNN)</span> fixes both by building convolution into the network. Two key ideas:</p>
+<h3>Idea 1: local receptive fields</h3>
+<p>Each unit in a convolutional layer connects only to a <b>small patch</b> of the image (e.g. 3 × 3), not to every pixel. The patch a unit “sees” is its <span class="term">receptive field</span>. Neighbouring units look at neighbouring patches, so the 2-D layout is preserved: the output is still a grid, the feature map.</p>
+<h3>Idea 2: weight sharing</h3>
+<p>Every unit in the same feature map uses the <b>same filter weights</b> (and the same bias). That's exactly the convolution operation: one filter slid across the whole image. A vertical-edge detector that's useful in the top-left is just as useful in the bottom-right, so we learn it once and reuse it everywhere. This slashes the number of parameters, and it means a pattern is detected <b>wherever it appears</b>.</p>
+<div class="analogy">Weight sharing is like having one stencil of the shape you're looking for and moving it across the whole poster, instead of cutting a different stencil for every position.</div>
+<h3>Multiple filters, multiple feature maps</h3>
+<p>A convolutional layer has <b>K different filters</b>, each with its own learned weights and bias, each looking for a different pattern. Each produces its own feature map, so the layer outputs <b>K feature maps</b>, stacked like channels.</p>
+<p>For a colour input, each filter spans all the channels: a 5 × 5 filter on a 32 × 32 × 3 image is really 5 × 5 × 3.</p>
+<h3>Output size: stride and padding</h3>
+<ul>
+<li><span class="term">Stride</span> = how many pixels the filter moves each step. Stride 1 slides one pixel at a time; stride 2 skips every other position (giving a smaller output).</li>
+<li><span class="term">Padding</span> = adding a border of zeros around the image so the filter can sit over the edges. Padding 1 with a 3 × 3 filter keeps the output the same size as the input.</li>
+</ul>
+<div class="formula">output width = (n − f + 2p) / s + 1<span class="cap">n = input width · f = filter width · p = padding · s = stride · output depth = number of filters</span></div>
+<details class="qa worked" open><summary>Worked: the output of one convolutional layer</summary><div>Input 32 × 32 × 3. Two filters, each 5 × 5 × 3, stride 1, no padding. Width = (32 − 5 + 0)/1 + 1 = <b>28</b>. Two filters give depth 2, so the output volume is <b>28 × 28 × 2</b>. (Each filter has 5 × 5 × 3 = 75 weights + 1 bias = 76 parameters; two filters = 152, tiny compared with a fully connected layer.)</div></details>
+<div class="widget" data-widget="convsize"><span class="wt">Output-size calculator</span></div>
+
+<h2 id="relu-pool" data-short="ReLU & pooling">ReLU and pooling</h2>
+<h3>ReLU: adding non-linearity</h3>
+<p>After each convolution, a CNN passes every value in the feature map through <b>ReLU</b> (short for "rectified linear unit"). The rule is very simple: <b>if a value is negative, make it 0; if it is positive, leave it alone</b>. In maths: g(z) = max(0, z).</p>
+<p>Why do this at all? As in Week 8: without a non-linear step, stacked layers collapse into one simple linear function and can't learn complex patterns.</p>
+<p>Why ReLU rather than the older sigmoid function? Think about how learning works. Each weight is nudged in proportion to a slope (the gradient, Week 8). That slope is passed backwards through every layer, and at each layer it gets multiplied by the slope of the activation function.</p>
+<ul>
+<li><b>Sigmoid</b> squashes everything into the range 0 to 1. For very large or very small inputs its curve goes flat, so its slope is almost 0. We say the neuron is <span class="term">saturated</span>. Multiply by "almost 0" a few times as you go back through the layers, and the signal disappears. The early layers stop learning. People say saturated neurons "kill the gradient".</li>
+<li><b>tanh</b> is a similar S-shaped curve, but from −1 to 1. Its outputs are centred on 0, which helps a little, but it also goes flat at both ends, so it has the same problem.</li>
+<li><b>ReLU</b> has a slope of exactly 1 for every positive input. It never goes flat on the positive side, so the learning signal passes back through many layers without fading. It is also very cheap to compute (just "is it below 0?"). In the AlexNet experiments, networks with ReLU trained about <b>6 times faster</b> than with tanh. Its one small weakness: its outputs are never negative, so they are not centred on 0.</li>
+</ul>
+<div class="box exam"><span class="t">In the exam</span>Know the three reasons ReLU won: it doesn't saturate for positive inputs (so gradients don't vanish), it is cheap to compute, and it converged about 6× faster in practice.</div>
+
+<h3>Pooling: shrinking feature maps</h3>
+<p><span class="term">Pooling</span> summarises small regions to make feature maps smaller (<span class="term">downsampling</span>). Most common: <b>2 × 2 max pooling with stride 2</b>. Split the map into non-overlapping 2 × 2 blocks and keep only the <b>largest</b> value of each. (Average pooling keeps the mean instead.)</p>
+<details class="qa worked" open><summary>Worked: 2 × 2 max pooling (an exam question, Mock 2 Q9)</summary><div>
+<pre style="max-width:200px;text-align:center">34  3 | 99 66
+ 0 34 | 70 38
+------+------
+11 12 | 12  2
+12 11 | 45  6</pre>
+<ol class="steps"><li>Top-left block {34, 3, 0, 34}: max = <b>34</b>.</li><li>Top-right block {99, 66, 70, 38}: max = <b>99</b>.</li><li>Bottom-left block {11, 12, 12, 11}: max = <b>12</b>.</li><li>Bottom-right block {12, 2, 45, 6}: max = <b>45</b>.</li></ol>
+Result: <code>34 99 / 12 45</code>. The 4 × 4 map becomes 2 × 2. A common wrong answer is the <i>average</i> of each block instead of the max, e.g. (34+3+0+34)/4 ≈ 18.</div></details>
+<div class="widget" data-widget="pool"><span class="wt">Max and average pooling</span></div>
+
+<figure class="fig" aria-label="max pooling diagram"><svg viewBox="0 0 320 150" style="max-width:440px;font-family:var(--font)" role="img"><defs><marker id="m9b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><text x="78" y="20" font-size="13" fill="var(--muted)" text-anchor="middle">feature map (4 × 4)</text><rect x="26" y="32" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="39.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">34</text><rect x="52" y="32" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="65.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">3</text><rect x="78" y="32" width="26" height="26" rx="0" fill="var(--ok-soft)" stroke="var(--line2)" stroke-width="1"/><text x="91.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">99</text><rect x="104" y="32" width="26" height="26" rx="0" fill="var(--ok-soft)" stroke="var(--line2)" stroke-width="1"/><text x="117.0" y="49.68" font-size="13" fill="var(--ink)" text-anchor="middle">66</text><rect x="26" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="39.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">0</text><rect x="52" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="65.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">34</text><rect x="78" y="58" width="26" height="26" rx="0" fill="var(--ok-soft)" stroke="var(--line2)" stroke-width="1"/><text x="91.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">70</text><rect x="104" y="58" width="26" height="26" rx="0" fill="var(--ok-soft)" stroke="var(--line2)" stroke-width="1"/><text x="117.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle">38</text><rect x="26" y="84" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="39.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">11</text><rect x="52" y="84" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="65.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">12</text><rect x="78" y="84" width="26" height="26" rx="0" fill="var(--purple-soft)" stroke="var(--line2)" stroke-width="1"/><text x="91.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">12</text><rect x="104" y="84" width="26" height="26" rx="0" fill="var(--purple-soft)" stroke="var(--line2)" stroke-width="1"/><text x="117.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle">2</text><rect x="26" y="110" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="39.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">12</text><rect x="52" y="110" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="65.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">11</text><rect x="78" y="110" width="26" height="26" rx="0" fill="var(--purple-soft)" stroke="var(--line2)" stroke-width="1"/><text x="91.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">45</text><rect x="104" y="110" width="26" height="26" rx="0" fill="var(--purple-soft)" stroke="var(--line2)" stroke-width="1"/><text x="117.0" y="127.68" font-size="13" fill="var(--ink)" text-anchor="middle">6</text><line x1="150" y1="84" x2="220" y2="84" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9b)"/><text x="185" y="74" font-size="12" fill="var(--muted)" text-anchor="middle">2 × 2 max,</text><text x="185" y="104" font-size="12" fill="var(--muted)" text-anchor="middle">stride 2</text><text x="260" y="20" font-size="13" fill="var(--muted)" text-anchor="middle">pooled (2 × 2)</text><rect x="234" y="58" width="26" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--line2)" stroke-width="1"/><text x="247.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">34</text><rect x="260" y="58" width="26" height="26" rx="0" fill="var(--ok-soft)" stroke="var(--line2)" stroke-width="1"/><text x="273.0" y="75.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">99</text><rect x="234" y="84" width="26" height="26" rx="0" fill="var(--warn-soft)" stroke="var(--line2)" stroke-width="1"/><text x="247.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">12</text><rect x="260" y="84" width="26" height="26" rx="0" fill="var(--purple-soft)" stroke="var(--line2)" stroke-width="1"/><text x="273.0" y="101.68" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="700">45</text></svg><figcaption>Max pooling keeps the largest value in each coloured block. Height and width halve; nothing is learned.</figcaption></figure>
+<p>Key facts about pooling: it's applied to <b>each channel separately</b>; it has <b>no learned weights</b>; height and width shrink but the <b>number of channels stays the same</b>. Keeping the max also gives some tolerance to small shifts: a feature counts as present if it appears anywhere in the block.</p>
+
+<h2 id="architecture" data-short="Putting it together">Putting a CNN together</h2>
+
+<figure class="fig" aria-label="CNN pipeline diagram"><svg viewBox="0 0 560 190" style="max-width:660px;font-family:var(--font)" role="img"><defs><marker id="m9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="16" y="44.0" width="72" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="52.0" y="138.0" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8 × 8 × 1</text><text x="52.0" y="154.0" font-size="11.5" fill="var(--muted)" text-anchor="middle">input image</text><line x1="98" y1="80" x2="150" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="124" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="124" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="163" y="50.0" width="50" height="50" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="158" y="55.0" width="50" height="50" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="185.5" y="127.0" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4 × 4 × 2</text><text x="185.5" y="143.0" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 1</text><line x1="222" y1="80" x2="274" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="248" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="248" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="297" y="48.0" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="292" y="53.0" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="287" y="58.0" width="34" height="34" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="282" y="63.0" width="34" height="34" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="306.5" y="119.0" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2 × 2 × 4</text><text x="306.5" y="135.0" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 2</text><line x1="338" y1="80" x2="390" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="364" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">conv+ReLU</text><text x="364" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">+ pool</text><rect x="413" y="56.0" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="408" y="61.0" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="403" y="66.0" width="18" height="18" rx="2" fill="var(--panel)" stroke="var(--accent)" stroke-width="1"/><rect x="398" y="71.0" width="18" height="18" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="414.5" y="111.0" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1 × 1 × 8</text><text x="414.5" y="127.0" font-size="11.5" fill="var(--muted)" text-anchor="middle">stage 3</text><line x1="436" y1="80" x2="488" y2="80" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9c)"/><text x="462" y="36" font-size="11" fill="var(--muted)" text-anchor="middle">flatten +</text><text x="462" y="50" font-size="11" fill="var(--muted)" text-anchor="middle">fully conn.</text><rect x="500" y="50" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><rect x="500" y="72" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><rect x="500" y="94" width="16" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><text x="508" y="138" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3 scores</text><text x="508" y="154" font-size="11.5" fill="var(--muted)" text-anchor="middle">→ softmax</text><text x="270" y="178" font-size="12.5" fill="var(--ink2)" text-anchor="middle">maps get smaller (pooling halves height and width) but deeper (more filters per stage)</text></svg><figcaption>A small CNN. Depth = number of filters in that stage; each filter spans all the maps before it.</figcaption></figure>
+<p>A CNN repeats the pattern <b>[convolution → ReLU → pooling]</b> several times, then <b>flattens</b> the final feature maps into a list and passes it through <b>fully connected</b> layer(s) with a <b>softmax</b> to give class probabilities. So the key components are <b>convolutional layers, pooling layers and fully connected layers</b>.</p>
+<div class="box exam"><span class="t">In the exam</span>Mock 2 Q12 asked for the key components of a CNN: convolutional layers, pooling layers and fully connected layers.</div>
+<details class="qa worked" open><summary>A small CNN, layer by layer</summary><div>
+<div class="tbl-wrap"><table>
+<tr><th>Stage</th><th>Operation</th><th>Output size</th></tr>
+<tr><td>Input</td><td>8 × 8 greyscale image of an “X”</td><td>8 × 8 × 1</td></tr>
+<tr><td>Stage 1</td><td>conv with 2 filters (3 × 3 × 1, stride 1, padding 1, so size kept) → ReLU → 2 × 2 max pool</td><td>4 × 4 × 2</td></tr>
+<tr><td>Stage 2</td><td>conv with 4 filters (3 × 3 × 2) → ReLU → pool</td><td>2 × 2 × 4</td></tr>
+<tr><td>Stage 3</td><td>conv with 8 filters (3 × 3 × 4) → ReLU → pool</td><td>1 × 1 × 8</td></tr>
+<tr><td>Classifier</td><td>flatten to 8 values → fully connected → 3 class scores</td><td>3</td></tr>
+</table></div>
+Notice the pattern: each pool halves the height and width, and each stage uses more filters, so the maps get smaller but deeper. Each filter spans <b>all</b> the feature maps from the previous stage (that's why stage 2's filters are 3 × 3 × 2).</div></details>
+<h3>Training a CNN</h3>
+<p>Exactly as in Week 8: forward pass → loss (compare with the target class) → backpropagation → gradient descent updates <b>all</b> learned weights: every filter in every stage, the fully connected weights, and all biases. One twist: since a filter is shared across all positions, the gradients from all positions are <b>summed</b> to update that one filter.</p>
+<p>A few practical “tricks of the trade” make deep networks train well. Here's what each one is and why it helps:</p>
+<ul>
+<li><b>Mini-batches and stochastic gradient descent (SGD).</b> ImageNet has over a million images, and computing the gradient over all of them before every single update would be painfully slow. Instead, take a small <b>random batch</b> (e.g. 32 images), compute the gradient on just that batch, update, then take the next batch. Each step is a slightly noisy estimate of the true downhill direction, but you get thousands of updates per epoch instead of one. One <b>epoch</b> is one pass through all the batches, and training runs for <b>many epochs</b>, reshuffling the batches each time so the network sees the data “in different ways”.</li>
+<li><b>Weight initialisation.</b> Weights start random, but the scale matters: too large and activations explode, too small and they fade to nothing in deep networks. Good schemes pick the scale based on the <b>number of connections into each unit</b> and the <b>activation function</b>.</li>
+<li><b>Data augmentation.</b> Make extra training images by transforming the ones you have: flip horizontally, crop, rotate slightly, change brightness or colour. A cat flipped left-to-right is still a cat, so the label stays the same. A dataset of 10,000 photos effectively becomes much larger, and the network learns that the object matters, not its exact position or lighting. This directly fights the variation problems listed earlier (viewpoint, scale, lighting) and reduces <b>overfitting</b>.</li>
+<li><b>Dropout.</b> Randomly switch off units during training (Week 8), so the network can't depend on any one of them.</li>
+</ul>
+
+<h2 id="hierarchy" data-short="Feature hierarchy">What does a CNN learn? The feature hierarchy</h2>
+<p>When you look inside a trained CNN, a striking pattern appears. Each layer builds on the one before:</p>
+<figure class="fig" aria-label="feature hierarchy diagram"><svg viewBox="0 0 550 160" style="max-width:550px;font-family:var(--font)" role="img"><defs><marker id="m9d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="26" width="130" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><line x1="30" y1="60" x2="54" y2="60" stroke="var(--ink2)" stroke-width="2.5"/><line x1="70" y1="54" x2="70" y2="78" stroke="var(--ink2)" stroke-width="2.5"/><line x1="100" y1="60" x2="118" y2="78" stroke="var(--ink2)" stroke-width="2.5"/><line x1="30" y1="94" x2="48" y2="80" stroke="var(--ink2)" stroke-width="2.5"/><line x1="70" y1="100" x2="94" y2="108" stroke="var(--ink2)" stroke-width="2.5"/><line x1="106" y1="94" x2="106" y2="116" stroke="var(--ink2)" stroke-width="2.5"/><rect x="180" y="26" width="120" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><ellipse cx="218" cy="62" rx="20" ry="11" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="218" cy="62" r="5" fill="var(--ink2)"/><circle cx="268" cy="70" r="17" fill="none" stroke="var(--ink2)" stroke-width="2"/><line x1="268" y1="70" x2="285.0" y2="70.0" stroke="var(--ink2)"/><line x1="268" y1="70" x2="276.5" y2="84.7" stroke="var(--ink2)"/><line x1="268" y1="70" x2="259.5" y2="84.7" stroke="var(--ink2)"/><line x1="268" y1="70" x2="251.0" y2="70.0" stroke="var(--ink2)"/><line x1="268" y1="70" x2="259.5" y2="55.3" stroke="var(--ink2)"/><line x1="268" y1="70" x2="276.5" y2="55.3" stroke="var(--ink2)"/><path d="M205,104 L230,104 L230,84" fill="none" stroke="var(--ink2)" stroke-width="2"/><rect x="355" y="26" width="185" height="100" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><circle cx="400" cy="72" r="30" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="389" cy="65" r="4" fill="var(--ink2)"/><circle cx="411" cy="65" r="4" fill="var(--ink2)"/><path d="M388,84 Q400,93 412,84" fill="none" stroke="var(--ink2)" stroke-width="2"/><rect x="452" y="64" width="70" height="22" rx="6" fill="none" stroke="var(--ink2)" stroke-width="2"/><path d="M466,64 L476,50 L500,50 L510,64" fill="none" stroke="var(--ink2)" stroke-width="2"/><circle cx="468" cy="90" r="8" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/><circle cx="506" cy="90" r="8" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/><line x1="142" y1="76" x2="176" y2="76" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9d)"/><line x1="302" y1="76" x2="351" y2="76" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m9d)"/><text x="75" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">early layers</text><text x="240" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">middle layers</text><text x="447" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle">deep layers</text><text x="75" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">edges, colour, contrast</text><text x="240" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">parts: eye, wheel, corner</text><text x="447" y="146" font-size="12.5" fill="var(--ink)" text-anchor="middle">objects: face, car</text></svg><figcaption>pixels → edges → parts → objects. Nobody programs these features; they emerge from training.</figcaption></figure>
+
+<ol class="steps">
+<li><b>Early layers</b> learn simple features: <b>edges</b>, colour and contrast.</li>
+<li><b>Middle layers</b> combine edges into <b>textures and object parts</b> (an eye, a wheel).</li>
+<li><b>Deep layers</b> combine parts into <b>whole objects</b> and high-level concepts (a face, a car).</li>
+</ol>
+<p>So pixels → edges → parts → objects. Nobody programmed this; it emerges from training. The learned features “bridge the representation gap” between raw pixels and meaning. (The exact features depend on the model and training data.)</p>
+
+<!-- ============================================================ -->
+<div class="part">Part 4 · Landmark architectures</div>
+<h2 id="history" data-short="CNN architectures">Famous CNNs, and the one idea each added</h2>
+<p>An <span class="term">architecture</span> is the overall design of a network: how many layers, what kind, and how they connect. Between 2012 and 2019 a handful of designs each solved one problem the previous one had. Learn them as a story: each new network fixed something.</p>
+<p>First, the background. The ideas are older than you might think:</p>
+<ul>
+<li><b>1980</b>: Fukushima's <b>Neocognitron</b>, an early network inspired by how the eye and brain process images.</li>
+<li><b>1986</b>: Rumelhart, Hinton and Williams made <b>backpropagation</b> popular as a general way to train networks (it is a training method, not a CNN).</li>
+<li><b>1989–1998</b>: LeCun's <b>LeNet</b> read handwritten digits, for example on bank cheques.</li>
+<li><b>2012</b>: <b>AlexNet</b>, the breakthrough.</li>
+</ul>
+<p>Most of these networks were tested in the <b>ImageNet</b> competition: sort over a million photos into 1,000 categories. Results are given as the <b>top-5 error</b>: how often the right answer is <i>not</i> among the network's five best guesses. Lower is better.</p>
+
+<h3>AlexNet (2012): deep networks really work</h3>
+<p>AlexNet won ImageNet 2012 by a huge margin and started the deep-learning boom. It had 8 learned layers (5 convolutional, then 3 fully connected). What made it work was a combination of things you now know: training on <b>GPUs</b> (graphics cards, which do many multiplications at once), <b>ReLU</b>, max pooling and <b>dropout</b>. Its big lesson: features <b>learned</b> from data beat features designed by hand.</p>
+
+<h3>VGG (2014): go deeper, with tiny filters</h3>
+<p>VGG's idea was simplicity: use only small 3 × 3 filters (stride 1, padding 1) and 2 × 2 max pooling, and just stack many of them. VGG-16 has 16 layers and VGG-19 has 19, against AlexNet's 8. The top-5 error fell from 11.7% to 7.3%.</p>
+<p>Why small filters? Picture three 3 × 3 convolutions stacked on top of each other. A unit at the top "sees" a 7 × 7 area of the original image, the same area as one big 7 × 7 filter would. But compare the cost:</p>
+<ul>
+<li>One 7 × 7 filter: weights proportional to 7 × 7 = <b>49</b>.</li>
+<li>Three 3 × 3 filters: 3 × (3 × 3) = <b>27</b>.</li>
+</ul>
+<p>So the stack is cheaper. It also has three ReLUs instead of one, so it can learn more complex patterns. Deeper and cheaper.</p>
+
+<h3>GoogLeNet / Inception (2014): look at several sizes at once</h3>
+<p>Should a layer use 1 × 1, 3 × 3 or 5 × 5 filters? An eye might fill a small patch in one photo and a large patch in another. GoogLeNet's answer: use all of them, side by side. Its building block, the <b>Inception module</b>, runs several filter sizes in parallel and joins their outputs. This is called <b>multi-scale</b> feature extraction.</p>
+<p>Running big filters on many channels is expensive. So before the 3 × 3 and 5 × 5 filters, it uses <b>1 × 1 convolutions</b> to cut the number of channels down (explained below). It also replaced the large fully connected layers at the end with a cheap averaging step (<b>global average pooling</b>). The result: 22 layers, but about 12 times fewer parameters than AlexNet. It won ImageNet 2014 with 6.7% top-5 error.</p>
+
+<h3>1 × 1 convolutions: mixing channels</h3>
+<p>A 1 × 1 filter sounds useless: it looks at just one pixel. But remember that a filter spans <b>all the channels</b>. So a 1 × 1 filter on a 64-channel input is really 1 × 1 × 64. At each pixel position it takes the 64 channel values and makes one weighted mix of them.</p>
+<details class="qa worked" open><summary>Worked: a 1 × 1 convolution</summary><div>Input: 56 × 56 × 64. Use 32 filters, each 1 × 1 (so really 1 × 1 × 64).
+<ul><li>Height and width: a 1 × 1 filter fits at every position, so they stay 56 × 56.</li>
+<li>Depth: one feature map per filter, so 32.</li>
+<li>Output: <b>56 × 56 × 32</b>. The image size is unchanged; the channels went from 64 down to 32.</li></ul>
+That is why it's used to make things cheaper: the expensive filters that come next have half as many channels to work through. ("Dimension reduction" here means fewer channels.)</div></details>
+
+<h3>ResNet (2015): shortcuts that make very deep networks trainable</h3>
+<p>You'd expect a deeper network to be at least as good as a shallower one. In the worst case, the extra layers could just pass their input through unchanged. But in practice, very deep plain networks trained <b>worse</b>. Even copying the input unchanged turned out to be hard for a stack of layers to learn.</p>
+<p>ResNet's fix is a <b>skip connection</b> (also called a <b>residual connection</b>). A shortcut carries the input x around a block of layers and adds it back at the end. So the block's output is <b>F(x) + x</b>, where F(x) is whatever the layers computed.</p>
+<div class="analogy">Think of editing a document. Instead of retyping the whole page each time, you only write down the <b>changes</b> and apply them to the original. If no change is needed, you write nothing. A ResNet block only has to learn the change F(x); if nothing needs changing, it learns F(x) ≈ 0 and the input passes straight through.</div>
+<p>With this trick ResNet trained 152 layers and won the 2015 competition with 3.57% top-5 error, better than the human benchmark measured on the same test.</p>
+
+<h3>MobileNet (2017): small enough for a phone</h3>
+<p>Phones have little memory and battery, so MobileNet aims for <b>efficiency</b>. It splits a normal convolution into two cheaper steps:</p>
+<ol class="steps">
+<li><b>Depthwise</b>: each input channel gets its own single 3 × 3 filter. This finds spatial patterns, one channel at a time.</li>
+<li><b>Pointwise</b>: a 1 × 1 convolution then mixes the channels together.</li>
+</ol>
+<details class="qa worked" open><summary>Worked: how much MobileNet saves</summary><div>32 input channels, 64 output channels, 3 × 3 filters.
+<ul><li>A standard convolution needs one 3 × 3 filter for every (input channel, output channel) pair: 3 × 3 × 32 × 64 = <b>18,432</b> weights.</li>
+<li>Depthwise step: one 3 × 3 filter per input channel: 3 × 3 × 32 = <b>288</b>.</li>
+<li>Pointwise step: 1 × 1 mixing from 32 to 64 channels: 32 × 64 = <b>2,048</b>.</li>
+<li>Together: 288 + 2,048 = <b>2,336</b>. That is about <b>7.9 times</b> fewer.</li></ul>
+Two extra dials, the width and resolution multipliers, let you shrink it further, trading a little accuracy for speed.</div></details>
+
+<h3>EfficientNet (2019): grow a network in a balanced way</h3>
+<p>To make a network more accurate, you can make it <b>deeper</b> (more layers), <b>wider</b> (more channels per layer) or feed it <b>higher-resolution</b> images. Earlier networks usually turned just one of these dials. EfficientNet's idea, called <b>compound scaling</b>, is to turn all three together, in a fixed balance, using one number φ ("phi").</p>
+<p>Each time φ goes up by 1, the depth, width and resolution all grow by set amounts, chosen so the total computation roughly doubles. (In symbols: depth = α<sup>φ</sup>, width = β<sup>φ</sup>, resolution = γ<sup>φ</sup>, with α·β²·γ² ≈ 2.) The smallest version, B0, was designed by an automatic search; B1 to B7 are scaled-up versions of it.</p>
+
+<div class="box exam"><span class="t">In the exam</span>Expect "match the architecture to its key idea":
+<ul>
+<li><b>AlexNet</b>: deep CNN trained on GPUs, with ReLU and dropout; won ImageNet 2012.</li>
+<li><b>VGG</b>: deep stacks of small 3 × 3 filters (27 vs 49).</li>
+<li><b>GoogLeNet / Inception</b>: parallel filters at several sizes, with 1 × 1 convolutions to cut channels.</li>
+<li><b>ResNet</b>: skip connections, output F(x) + x.</li>
+<li><b>MobileNet</b>: depthwise + pointwise convolutions for phones.</li>
+<li><b>EfficientNet</b>: compound scaling of depth, width and resolution together.</li>
+</ul>
+The worked numbers (VGG's 27 vs 49, MobileNet's 18,432) come from the lecture slides.</div>
+
+<h2 id="summary" data-short="Summary & exam guide">Summary and exam guide</h2>
+<ul>
+<li>Images are grids of numbers. Tasks, in increasing difficulty: classification → localisation → detection → segmentation.</li>
+<li>Traditional vision: hand-crafted features + a learned classifier. Deep learning: features and classifier learned end-to-end.</li>
+<li>Convolution: slide a filter, multiply-and-add at each position, giving a feature map that shows where the pattern is.</li>
+<li>CNNs use local receptive fields and weight sharing; K filters give K feature maps. Output size = (n − f + 2p)/s + 1.</li>
+<li>ReLU zeroes negatives (non-linearity, fast training). Pooling (max/average) shrinks height and width, keeps the channels, and has no weights.</li>
+<li>CNN = [conv → ReLU → pool] × N → flatten → fully connected → softmax. Trained by backprop + gradient descent; dropout and data augmentation reduce overfitting.</li>
+<li>The feature hierarchy goes edges → parts → objects. Architectures: AlexNet (GPU, deep), VGG (3 × 3 stacks), GoogLeNet (Inception, 1 × 1), ResNet (skip connections), MobileNet (efficiency), EfficientNet (compound scaling).</li>
+</ul>
+<div class="box exam"><span class="t">Calculations to practise</span>A convolution value at a given position · which filter matches a feature map · a full small feature map · max and average pooling · output size with stride and padding · parameter counts (filters, VGG 27 vs 49, MobileNet).</div>
+
+<h2 id="check" data-short="Check yourself">Check your understanding</h2>
+<details class="qa"><summary>Why does a CNN need far fewer parameters than a fully connected network on images?</summary><div>Each unit connects only to a small local patch, and all units in a feature map share the same filter weights. One 3 × 3 filter has 9 weights however big the image is.</div></details>
+<details class="qa"><summary>A 28 × 28 input passes through a 3 × 3 convolution with padding 1, stride 1, and 16 filters, then 2 × 2 max pooling. Output size?</summary><div>The convolution keeps 28 × 28 (since (28 − 3 + 2)/1 + 1 = 28), with depth 16: 28 × 28 × 16. Pooling halves the width and height: <b>14 × 14 × 16</b>.</div></details>
+<details class="qa"><summary>What does a high value in a feature map mean?</summary><div>The filter's pattern strongly matches the image at that position.</div></details>
+
+<h2 id="quiz" class="nodone" data-short="Theory questions">Theory questions: Week 9</h2>
+<p class="small muted">Answer each question yourself first (on paper for calculations), then press <b>Show answer</b> for the full answer and explanation. Mark whether you got it, so your progress is tracked. For exam-style multiple choice, use the <a href="practice.html">question bank</a> and the <a href="mocks.html">mocks</a>.</p>
+<div class="quiz" data-week="9" data-mode="open"></div>
+</div></main>
+</body></html>

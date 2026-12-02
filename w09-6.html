@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 6 Stride, padding and output size · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/cv.js"></script>
+<script defer src="assets/lesson.js"></script>
+<style>.g td{min-width:2em}.g td.p{background:var(--hl);font-weight:700}.g td.z{color:var(--muted)}</style>
+</head>
+<body data-page="w09" data-lesson="w09-6"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 6 of 9 · about 15 minutes</div>
+<h1>Stride, padding and output size</h1>
+</div>
+
+<article class="lesson" data-next="w09-7.html" data-next-title="ReLU and pooling">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In Lesson 3, a 5 × 5 image went in and a 3 × 3 feature map came out. Every convolution shrinks the picture a little. Stack ten layers and a small image could shrink to nothing. Exam questions love asking “what size comes out?”, and you need a reliable way to answer.</p>
+<p>The answer depends on three things: how big the filter is, how far it jumps each step (the <b>stride</b>), and whether we add a border round the image (<b>padding</b>). Let's build the rule one piece at a time.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">A 3 × 3 filter on a 5 × 5 image fits in 3 positions across. How many positions across does a 5 × 5 filter fit in on a 32 × 32 image?</p>
+<div class="opts">
+<button class="opt" data-k="a">32</button>
+<button class="opt" data-k="b">28</button>
+<button class="opt" data-k="c">27</button>
+</div>
+<div class="why" data-k="a">The filter can't start at column 30, 31 or 32: it would hang off the right edge.</div>
+<div class="why" data-k="b">Yes. It can start at columns 1 to 28: the last start is 32 − 5 + 1 = 28.</div>
+<div class="why" data-k="c">Close, but you've lost one. Count the starting columns: 1, 2, …, 28.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Counting positions</h2>
+<p>Think about where the filter's <b>left edge</b> can sit. It starts at column 1. Its right edge must stay inside the image, so the furthest it can start is column n − f + 1 (n = image width, f = filter width). Starting positions 1, 2, …, n − f + 1: that's</p>
+$$\text{output width} = n - f + 1$$
+<p>Check with Lesson 3: 5 − 3 + 1 = 3. ✓ And the lecture's example, a 32 × 32 image with a 5 × 5 filter: 32 − 5 + 1 = <b>28</b>.</p>
+<p>The same rule works for height. Images and filters in this module are square, so we just calculate one side.</p>
+<div class="ask num">
+<p class="prompt">A 10 × 10 image is convolved with a 3 × 3 filter, sliding one pixel at a time. What is the width of the feature map?</p>
+<div class="fields">
+<label class="field">width = <input data-answer="8" data-tol="0"></label>
+</div>
+<div class="hint">n − f + 1 with n = 10, f = 3.</div>
+<div class="after">
+$$10 - 3 + 1 = 8$$
+<p>The filter can start at columns 1 to 8.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Stride: jumping more than one pixel</h2>
+<p>The <span class="term">stride</span>, written s, is how many pixels the filter moves each step. So far it's been 1. With <b>stride 2</b> the filter skips every other position, so the output is roughly half the size.</p>
+<p>Take a 7 × 7 image and a 3 × 3 filter with stride 2. The filter's left edge can sit at columns 1, 3 and 5. The next would be 7, but a 3-wide filter starting at 7 would cover columns 7, 8, 9, off the edge. So there are <b>3</b> positions:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="p">1</td><td class="p">2</td><td class="p">3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+<tr><td>1</td><td>2</td><td class="p">3</td><td class="p">4</td><td class="p">5</td><td>6</td><td>7</td></tr>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td><td class="p">5</td><td class="p">6</td><td class="p">7</td></tr>
+</table></div>
+<p class="calc-cap">Each row shows one position of the filter along the columns 1–7.</p>
+<p>As a calculation: the filter has n − f = 7 − 3 = 4 columns of room to move. Each step uses up s = 2 of them, so it can take 4 ÷ 2 = 2 steps, giving 2 + 1 = 3 positions (the “+1” is the starting position).</p>
+$$\text{output width} = \frac{n - f}{s} + 1 = \frac{7-3}{2} + 1 = 3$$
+<div class="analogy"><b>Picture it:</b> walking along a row of paving stones taking strides of two. You land on stones 1, 3 and 5. Stride 1 would land on every stone.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Padding: a border of zeros</h2>
+<p><span class="term">Padding</span>, written p, means adding a border of zeros, p pixels thick, all round the image before convolving. Why bother?</p>
+<ul>
+<li>It <b>stops the shrinking</b>, so many layers can be stacked.</li>
+<li>Pixels at the edges get <b>looked at as often</b> as those in the middle. Without padding, a corner pixel is inside only one patch.</li>
+</ul>
+<p>Here's a 3 × 3 image with padding 1. It becomes 5 × 5 (the zeros are grey):</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="z">0</td></tr>
+<tr><td class="z">0</td><td>4</td><td>1</td><td>2</td><td class="z">0</td></tr>
+<tr><td class="z">0</td><td>3</td><td>5</td><td>0</td><td class="z">0</td></tr>
+<tr><td class="z">0</td><td>1</td><td>2</td><td>6</td><td class="z">0</td></tr>
+<tr><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="z">0</td></tr>
+</table></div>
+<p>Padding p adds p on the left <b>and</b> p on the right, so the width grows by <b>2p</b>: from n to n + 2p. Now a 3 × 3 filter fits in 5 − 3 + 1 = 3 positions: the output is 3 × 3, the same size as the original image. That's the standard trick: <b>padding 1 with a 3 × 3 filter (stride 1) keeps the size the same</b>.</p>
+<div class="ask num">
+<p class="prompt">A 28 × 28 image, 3 × 3 filter, stride 1, padding 1. What is the output width?</p>
+<div class="fields">
+<label class="field">width = <input data-answer="28" data-tol="0"></label>
+</div>
+<div class="hint">Padded width = 28 + 2 × 1. Then subtract the filter width and add 1.</div>
+<div class="after">
+$$\begin{aligned} \text{padded} &= 28 + 2 = 30 \\ \text{output} &= 30 - 3 + 1 = 28 \end{aligned}$$
+<p>Same size as the input, as promised.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The output-size formula</h2>
+<p>Put the three pieces together. Padding makes the image n + 2p wide. The filter has (n + 2p − f) pixels of room to move, in steps of s, plus the starting position:</p>
+<div class="named"><span class="t">Output size of a convolution</span>
+$$\text{output width} = \frac{n + 2p - f}{s} + 1$$
+n = input width, f = filter width, p = padding, s = stride. If the division isn't exact, <b>round down</b> before adding 1 (the filter can't hang off the edge). The output <b>depth</b> = the number of filters.</div>
+<p>The same formula is sometimes written (n − f + 2p)/s + 1. It's identical: only the order of the terms changed.</p>
+<p>A real example: the first layer of a famous network takes a 224 × 224 image, with a 7 × 7 filter, stride 2 and padding 3.</p>
+<div class="calc">
+$$\begin{aligned} n + 2p - f &= 224 + 6 - 7 = 223 \\ 223 \div 2 &= 111.5 \to 111 \\ \text{output} &= 111 + 1 = 112 \end{aligned}$$
+</div>
+<p class="calc-cap">111.5 is rounded down to 111 before adding 1.</p>
+<p>Notice the order of operations: do the top first, then divide, then round down, and only then add 1.</p>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The whole output volume</h2>
+<p>A layer's output is a 3-D block: <b>width × height × depth</b>. Width and height come from the formula; the depth is the number of filters (Lesson 5).</p>
+<p>The lecture's example: input 32 × 32 × 3, two filters of 5 × 5 × 3, stride 1, no padding. Width = (32 + 0 − 5)/1 + 1 = 28. Two filters give depth 2. Output: <b>28 × 28 × 2</b>.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Input 28 × 28 × 1. A layer applies 16 filters of 3 × 3, stride 1, padding 1. What is the output volume?</p>
+<div class="opts">
+<button class="opt" data-k="a">26 × 26 × 16</button>
+<button class="opt" data-k="b">28 × 28 × 1</button>
+<button class="opt" data-k="c">28 × 28 × 16</button>
+<button class="opt" data-k="d">14 × 14 × 16</button>
+</div>
+<div class="why" data-k="a">That forgets the padding: (28 + 2 − 3)/1 + 1 = 28, not 26.</div>
+<div class="why" data-k="b">The depth is the number of filters, 16, not the input's 1 channel.</div>
+<div class="why" data-k="c">Yes. Padding 1 with a 3 × 3 filter keeps 28 × 28, and 16 filters give depth 16.</div>
+<div class="why" data-k="d">Halving happens with pooling or stride 2. Here the stride is 1.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Your turn: when it doesn't divide exactly</h2>
+<div class="ask num">
+<p class="prompt">A 64 × 64 input, 5 × 5 filter, stride 2, padding 2. What is the output width?</p>
+<div class="fields">
+<label class="field">width = <input data-answer="32" data-tol="0"></label>
+</div>
+<div class="hint">Top: 64 + 2 × 2 − 5. Divide by 2, round down, then add 1.</div>
+<div class="after">
+$$\begin{aligned} n + 2p - f &= 64 + 4 - 5 = 63 \\ 63 \div 2 &= 31.5 \to 31 \\ \text{output} &= 31 + 1 = 32 \end{aligned}$$
+<p>Stride 2 roughly halves the size: 64 → 32.</p>
+</div>
+</div>
+<div class="box trap"><span class="t">Traps in output-size questions</span><ul style="margin:.3em 0"><li>Padding is added on <b>both</b> sides: + 2p, not + p.</li><li>Add the 1 <b>after</b> dividing by the stride, not before.</li><li>Round <b>down</b> when the division isn't exact (31.5 → 31), never up.</li><li>The output depth is the number of filters, not the input's channels.</li></ul></div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Play with it, then watch it explained</h2>
+<p>Change n, f, p, s and the number of filters, and check your answers from this lesson.</p>
+<div class="widget" data-widget="convsize"><span class="wt">Output-size calculator</span></div>
+<div class="video" data-yt="smHa2442Ah4" data-title="C4W1L04 Padding" data-by="DeepLearningAI" data-len="10 min">Why padding is used, and “same” versus “valid” convolutions (padding chosen to keep the size, or no padding).</div>
+<div class="video" data-yt="tQYZaDn_kSg" data-title="C4W1L05 Strided Convolutions" data-by="DeepLearningAI" data-len="9 min">Stride, and the same output-size formula with rounding down.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Stride s: how far the filter jumps each step. Padding p: a border of zeros p pixels thick, on every side.</li>
+<li>Output width = (n + 2p − f)/s + 1, rounding down before adding 1.</li>
+<li>Padding 1 with a 3 × 3 filter at stride 1 keeps the size the same. Stride 2 roughly halves it.</li>
+<li>Output depth = number of filters. Example: 32 × 32 × 3 with two 5 × 5 filters → 28 × 28 × 2.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

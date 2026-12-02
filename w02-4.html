@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W2 · 4 How good is an algorithm? · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w02" data-lesson="w02-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 2 · Lesson 4 of 9 · about 14 minutes</div>
+<h1>How good is an algorithm?</h1>
+</div>
+
+<article class="lesson" data-next="w02-5.html" data-next-title="Depth limits and iterative deepening">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You now know two algorithms. BFS found M in 13 steps and DFS in 12. For goal G it was 7 against 13. On Romania, DFS fell into a loop while BFS would have been fine. So which one is “better”? We need a fair way to judge.</p>
+<p>Comparing step counts on one example isn't fair: change the goal and the winner changes. Instead, the lecture judges every algorithm with the same <b>four questions</b>. Each one asks about the algorithm's behaviour on <i>any</i> problem, not just one example.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Question</th><th>In plain words</th></tr>
+<tr><td><b>Complete?</b></td><td>If a solution exists, is the algorithm <i>guaranteed</i> to find it? Or could it wander forever?</td></tr>
+<tr><td><b>Optimal?</b></td><td>When it finds a solution, is it guaranteed to be the <i>cheapest</i> one?</td></tr>
+<tr><td><b>Time complexity</b></td><td>Roughly how many nodes does it generate before finishing? More nodes, more time.</td></tr>
+<tr><td><b>Space complexity</b></td><td>The most nodes it has to keep in memory at the same time.</td></tr>
+</table></div>
+<div class="analogy"><b>Picture it:</b> choosing a delivery company. Will the parcel definitely arrive (complete)? Will it come by the fastest route (optimal)? How long will it take (time)? How big a van do they need (space)? A company can be great on one question and terrible on another.</div>
+<div class="ask choice" data-predict data-answer="c">
+<p class="prompt">Based on Lesson 3, which question does DFS on Romania (tree search) fail?</p>
+<div class="opts">
+<button class="opt" data-k="a">Space: it ran out of memory</button>
+<button class="opt" data-k="b">Optimal: it found an expensive route</button>
+<button class="opt" data-k="c">Complete: a route existed but it never found one</button>
+</div>
+<div class="why" data-k="a">It might eventually, but the real failure is more basic than that.</div>
+<div class="why" data-k="b">Tree-search DFS never found <i>any</i> route on Romania, so optimality doesn't come into it. (With graph search it found 450, which isn't optimal either.)</div>
+<div class="why" data-k="c">Yes. It looped forever with Bucharest reachable. That's what “not complete” means.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Three letters that describe a tree</h2>
+<p>To talk about time and space, we need a way to describe the size of a search tree. Three letters do it. Look at the picture first:</p>
+<figure class="fig"><svg viewBox="0 0 640 210" style="max-width:640px;font-family:var(--font)" font-size="12" role="img" aria-label="A tree with branching factor 2, the shallowest goal G at depth 2, and dashed branches going deeper">
+<g stroke="var(--line2)"><line x1="200" y1="25" x2="120" y2="85"/><line x1="200" y1="25" x2="280" y2="85"/><line x1="120" y1="85" x2="80" y2="145"/><line x1="120" y1="85" x2="160" y2="145"/><line x1="280" y1="85" x2="240" y2="145"/><line x1="280" y1="85" x2="320" y2="145"/><line x1="80" y1="145" x2="60" y2="195" stroke-dasharray="3 3"/><line x1="80" y1="145" x2="100" y2="195" stroke-dasharray="3 3"/></g>
+<g fill="var(--panel)" stroke="var(--ink2)"><circle cx="200" cy="25" r="10"/><circle cx="120" cy="85" r="10"/><circle cx="280" cy="85" r="10"/><circle cx="80" cy="145" r="10"/><circle cx="160" cy="145" r="10" fill="var(--ok-soft)" stroke="var(--ok)"/><circle cx="240" cy="145" r="10"/><circle cx="320" cy="145" r="10"/></g>
+<text x="160" y="149" text-anchor="middle" font-size="10" fill="var(--ok)">G</text>
+<g fill="var(--ink2)"><text x="360" y="30">depth 0 (the start)</text><text x="360" y="89">depth 1</text><text x="360" y="149">depth 2: shallowest goal G, so d = 2</text><text x="360" y="199">… the tree may go deeper: m</text></g>
+<text x="205" y="60" fill="var(--accent)">b = 2 children each</text>
+</svg><figcaption>b = branching factor, d = depth of the shallowest goal, m = maximum depth of the tree.</figcaption></figure>
+<ul>
+<li><b>b</b>, the <span class="term">branching factor</span>: the (maximum) number of children a node has. In Romania, a city has about 3 or 4 roads, so b ≈ 3 or 4.</li>
+<li><b>d</b>: the <span class="term">depth</span> of the shallowest (or cheapest) solution, i.e. how many steps away the nearest goal is.</li>
+<li><b>m</b>: the <span class="term">maximum depth</span> of the whole tree, how deep it goes anywhere. If you can drive in circles, m is infinite.</li>
+</ul>
+<p>d and m are easy to mix up. d is about the <b>goal</b>; m is about the <b>whole tree</b>. In a tree where the goal is near the top but some branches go very deep, d is small and m is big. That gap is exactly what separates BFS from DFS.</p>
+<div class="ask num">
+<p class="prompt">Every node in a tree has 3 children. The nearest goal is 2 steps from the start, and the deepest branch goes 5 steps down. What are b, d and m?</p>
+<div class="fields">
+<label class="field">b = <input data-answer="3" data-tol="0"></label>
+<label class="field">d = <input data-answer="2" data-tol="0"></label>
+<label class="field">m = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">b counts children. d is about the nearest goal. m is about the deepest branch.</div>
+<div class="after"><p>b = 3 (children per node), d = 2 (the shallowest goal), m = 5 (the deepest point of the tree). m ≥ d always, because the goal is somewhere in the tree.</p></div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Why numbers like b<sup>d</sup> appear</h2>
+<p>If every node has b children, then level 0 has 1 node, level 1 has b nodes, and level 2 has b × b nodes. We write b × b as b², read “b squared” or “b to the power 2”. Level 3 has b × b × b = b³ nodes, and level d has <b>b<sup>d</sup></b> nodes. (A power is just repeated multiplication: the small raised number says how many b's are multiplied together. There's a refresher in the <a href="w00-3.html">Maths toolkit</a>.)</p>
+<p>This is <span class="term">exponential growth</span>, and it gets out of hand frighteningly fast. With b = 10:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:420px"><tr><th>depth d</th><th>nodes at that level, 10<sup>d</sup></th></tr><tr><td>2</td><td>100</td></tr><tr><td>6</td><td>1,000,000</td></tr><tr><td>12</td><td>1,000,000,000,000</td></tr></table></div>
+<p>To get a feel for it: a computer creating nodes at 100 MB per second would fill 8,640 GB of memory in a single day. Six more levels of search can turn “a second” into “impossible”.</p>
+<p>Complexities are written with a big O, like O(b<sup>d</sup>). Read “O(…)” as “grows roughly like…”. It ignores small details and keeps the shape: O(b<sup>d</sup>) means exponential, which is bad news; O(bd) means b times d, which is tiny (10 × 12 = 120).</p>
+<div class="ask num">
+<p class="prompt">A tree has b = 3. How many nodes are there altogether from depth 0 down to depth 4: 1 + b + b² + b³ + b⁴?</p>
+<div class="fields">
+<label class="field">total = <input data-answer="121" data-tol="0"></label>
+</div>
+<div class="hint">The levels have 1, 3, 9, 27 and 81 nodes.</div>
+<div class="after">
+$$\begin{aligned} \text{total} &= 1 + 3 + 9 + 27 + 81 \\ &= 121 \end{aligned}$$
+<p>Look how lopsided that is: the bottom level alone (81) is two thirds of the whole tree. In an exponential tree, <b>most nodes are on the deepest level</b>. Hold on to that fact; it explains why iterative deepening (next lesson) is cheaper than it looks.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Judging BFS</h2>
+<p>Now we can answer the four questions for BFS, and more importantly, see <i>why</i> each answer is what it is.</p>
+<ul>
+<li><b>Complete? Yes</b> (as long as b is finite). BFS sweeps every level fully before moving down, so if a goal exists at depth d, BFS reaches level d eventually. It can't get lost down an infinite branch, because it never goes deep before finishing the shallow levels.</li>
+<li><b>Optimal? Only if every step costs the same.</b> It finds the goal with the fewest steps. With equal step costs, fewest steps = cheapest. Romania's 450 versus 418 shows it failing when costs differ.</li>
+<li><b>Time: O(b<sup>d+1</sup>).</b> It may generate every node down to the goal's level: 1 + b + b² + … + b<sup>d</sup>. And because the goal test happens when a node is taken off, nodes on level d get expanded before the goal's turn comes, generating children on level d + 1 too. That's where the extra +1 comes from. The important point: it's <b>exponential</b>.</li>
+<li><b>Space: O(b<sup>d+1</sup>).</b> This is BFS's real problem. To go level by level it must <b>keep a whole level on the fringe at once</b>, and the bottom level is enormous. Remember the fringe in Lesson 2 growing to [H, I, J, K, L, M, N, O]: that was a whole level.</li>
+</ul>
+<p>The lecture's summary: for BFS, <b>“space is the big problem”</b>. Memory fills up long before you run out of patience.</p>
+<div class="ask choice" data-answer="d">
+<p class="prompt">What is the main practical problem with breadth-first search?</p>
+<div class="opts">
+<button class="opt" data-k="a">It isn't complete</button>
+<button class="opt" data-k="b">It can loop forever</button>
+<button class="opt" data-k="c">It's never optimal</button>
+<button class="opt" data-k="d">It has to keep a huge number of nodes in memory, O(b<sup>d+1</sup>)</button>
+</div>
+<div class="why" data-k="a">BFS is complete when b is finite. It can't get lost because it never goes deep early.</div>
+<div class="why" data-k="b">Looping forever is DFS's problem. BFS always finishes a level, then moves on.</div>
+<div class="why" data-k="c">It is optimal when step costs are equal.</div>
+<div class="why" data-k="d">Yes. A whole level has to sit on the fringe, and levels grow exponentially.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Judging DFS</h2>
+<ul>
+<li><b>Space: O(bm), tiny.</b> This is DFS's great strength. At any moment it only stores the current path from the root (at most m nodes deep) plus the not-yet-tried siblings at each level along that path (up to b per level). That's about b × m nodes. Once a subtree is finished, it's thrown away. Look back at the DFS table in Lesson 3: the fringe never got longer than four nodes.</li>
+<li><b>Complete? No.</b> If a branch is infinitely deep, or loops (Arad → Sibiu → Arad…), DFS dives down it forever. It <i>is</i> complete in finite trees, and in finite maps if repeated states are avoided.</li>
+<li><b>Optimal? No.</b> It returns the first goal it bumps into. That could be deep and expensive even when there's a shallow, cheap goal in a branch it hasn't looked at yet (goal G cost 13 steps).</li>
+<li><b>Time: O(b<sup>m</sup>).</b> In the worst case it explores the whole tree down to depth m. That's terrible when m is much bigger than d. (But when there are lots of goals, it can get lucky and find one fast.)</li>
+</ul>
+<p>Notice the pattern: BFS and DFS are opposites. BFS is safe (complete, optimal for equal costs) but memory-hungry. DFS is memory-light but can get lost and isn't optimal.</p>
+<div class="ask num">
+<p class="prompt">A tree has b = 10 and maximum depth m = 12. Roughly how many nodes does DFS keep in memory at once (b × m)? And how many nodes are on level 12 alone (b<sup>m</sup>), as a power of 10 (enter the exponent)?</p>
+<div class="fields">
+<label class="field">DFS memory ≈ <input data-answer="120" data-tol="0"></label>
+<label class="field">level 12 = 10 to the power <input data-answer="12" data-tol="0"></label>
+</div>
+<div class="hint">b × m = 10 × 12. Level 12 has 10<sup>12</sup> nodes.</div>
+<div class="after">
+$$\begin{aligned} bm &= 10\times 12 = 120 \\ b^m &= 10^{12} \end{aligned}$$
+<p>About 120 nodes of memory for DFS, against a trillion nodes on the bottom level, which a BFS-style search to that depth would have to hold.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The mock question, and its trap</h2>
+<div class="box exam"><span class="t">In the exam</span>Mock 1 Q5 asked: “Given b = branching factor and d = depth, what is the time and space complexity of DFS?” The answer was <b>Time O(b<sup>d</sup>), Space O(bd)</b>.</div>
+<p>But wait: we just said DFS is O(b<sup>m</sup>) and O(bm), with <b>m</b>. The mock used the letter d to mean “depth” in general. Don't let the letter throw you. Look for the <b>shape</b> of the answer instead:</p>
+<div class="box trap"><span class="t">How to spot DFS whatever the letters</span>DFS is <b>exponential in time but linear in space</b>. If an option has exponential space, that's BFS. If an option has time smaller than space, it's nonsense: an algorithm can't store more nodes than it ever generates.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Given b = branching factor and d = depth, what is the time and space complexity of DFS?</p>
+<div class="opts">
+<button class="opt" data-k="a">Time O(b<sup>d</sup>), Space O(bd)</button>
+<button class="opt" data-k="b">Time O(b<sup>d</sup>), Space O(b<sup>d</sup>)</button>
+<button class="opt" data-k="c">Time O(bd), Space O(b<sup>d</sup>)</button>
+<button class="opt" data-k="d">Time O(bd), Space O(bd)</button>
+</div>
+<div class="why" data-k="a">Yes: exponential time, linear space. Just the lecture's b<sup>m</sup> and bm written with d.</div>
+<div class="why" data-k="b">Exponential space is BFS's profile. DFS only keeps one path plus siblings.</div>
+<div class="why" data-k="c">Time smaller than space is impossible.</div>
+<div class="why" data-k="d">DFS can't explore a whole tree in linear time: the tree itself is exponential.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Putting BFS and DFS side by side</h2>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>BFS (FIFO queue)</th><th>DFS (LIFO stack)</th></tr>
+<tr><td>Complete?</td><td>Yes (finite b)</td><td>No (infinite or looping branches)</td></tr>
+<tr><td>Optimal?</td><td>Yes, if all steps cost the same</td><td>No</td></tr>
+<tr><td>Time</td><td>O(b<sup>d+1</sup>)</td><td>O(b<sup>m</sup>)</td></tr>
+<tr><td>Space</td><td>O(b<sup>d+1</sup>): the big problem</td><td>O(bm): its big strength</td></tr>
+</table></div>
+<p>You don't need to memorise this as a grid of symbols. Each entry follows from the picture of how the algorithm moves: BFS keeps whole levels (exponential memory, but thorough); DFS keeps one path (linear memory, but can get lost).</p>
+<p>Wouldn't it be nice to have DFS's small memory <i>and</i> BFS's guarantees? That's exactly what the next lesson builds.</p>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Judge every algorithm on four questions: <b>complete</b>, <b>optimal</b>, <b>time</b>, <b>space</b>.</li>
+<li><b>b</b> = branching factor, <b>d</b> = depth of the shallowest goal, <b>m</b> = maximum depth of the tree (can be infinite).</li>
+<li>Level k of a tree has b<sup>k</sup> nodes, so most nodes are on the deepest level. Exponential growth makes memory the bottleneck.</li>
+<li>BFS: complete, optimal for equal costs, time and space O(b<sup>d+1</sup>). Space is its big problem.</li>
+<li>DFS: not complete, not optimal, time O(b<sup>m</sup>), space O(bm). Mock 1 Q5 wrote this as O(b<sup>d</sup>) and O(bd).</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

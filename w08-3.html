@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 · 3 What one neuron can't do · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/nn.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w08" data-lesson="w08-3"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 8 · Lesson 3 of 7 · about 12 minutes</div>
+<h1>What one neuron can't do</h1>
+</div>
+
+<article class="lesson" data-next="w08-4.html" data-next-title="Layers of neurons">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">The perceptron learns by nudging its weights, and it's guaranteed to succeed… <i>if</i> a straight line can separate the yes cases from the no cases. In 1969 that “if” almost killed neural network research for over a decade. Let's see why.</p>
+<p>To see the problem clearly, shrink the world right down. Our neuron gets just <b>two inputs</b>, and each one is either 0 (“no”, “off”, “false”) or 1 (“yes”, “on”, “true”). That gives only four possible situations: (0, 0), (0, 1), (1, 0) and (1, 1). Small enough to check every case by hand.</p>
+<p>First task: make the neuron compute <b>AND</b>. AND outputs 1 only when <b>both</b> inputs are 1. In everyday terms: you get into the concert only if you have a ticket <b>and</b> ID. One of them isn't enough.</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:300px"><tr><th>x₁</th><th>x₂</th><th>AND</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></div>
+<p>Try weights w = (1, 1) and bias b = −1.5, with the usual rule “1 if z &gt; 0”.</p>
+<div class="ask num">
+<p class="prompt">Work out z for the input (1, 0) and for the input (1, 1).</p>
+<div class="fields">
+<label class="field">z for (1, 0) = <input data-answer="-0.5"></label>
+<label class="field">z for (1, 1) = <input data-answer="0.5"></label>
+</div>
+<div class="hint">z = 1·x₁ + 1·x₂ − 1.5</div>
+<div class="after">
+$$\begin{aligned} (1,0):\quad z &= 1 + 0 - 1.5 = -0.5 \;\Rightarrow\; 0 \\ (1,1):\quad z &= 1 + 1 - 1.5 = 0.5 \;\Rightarrow\; 1 \end{aligned}$$
+<p>(0, 0) gives −1.5 and (0, 1) gives −0.5, so both give 0. Only (1, 1) fires. That's AND.</p>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>A perceptron is a straight line</h2>
+<p>Here's the key picture, and it's the most important idea in this lesson. Treat each input pair as a <b>point on a graph</b>: x₁ tells you how far across to go, and x₂ how far up. So (1, 0) is bottom-right, (0, 1) is top-left, and (1, 1) is the top-right corner.</p>
+<p>Now ask: where on this graph does the neuron say 1? It says 1 when z &gt; 0 and 0 when z &lt; 0. The dividing line is where z is exactly 0. Every point on one side of that line gets 1, and every point on the other side gets 0.</p>
+<p>Plot the four possible inputs as points. The neuron fires on one side of the line where z = 0, and stays quiet on the other side:</p>
+$$x_1 + x_2 - 1.5 = 0 \quad\Longleftrightarrow\quad x_1 + x_2 = 1.5$$
+<figure class="fig"><svg viewBox="0 0 240 200" style="max-width:260px;font-family:var(--font)" font-size="12" role="img" aria-label="AND: the point (1,1) is filled and sits above a diagonal line; the other three points are open and below it">
+<line x1="40" y1="170" x2="220" y2="170" stroke="var(--line2)"/><line x1="40" y1="170" x2="40" y2="10" stroke="var(--line2)"/>
+<line x1="89" y1="6" x2="206" y2="114" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="50" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="50" cy="30" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="30" r="9" fill="var(--ink)"/>
+<text x="46" y="190" fill="var(--muted)">0</text><text x="176" y="190" fill="var(--muted)">1</text><text x="24" y="154" fill="var(--muted)">0</text><text x="24" y="34" fill="var(--muted)">1</text>
+<text x="200" y="190" fill="var(--muted)">x₁</text><text x="8" y="18" fill="var(--muted)">x₂</text>
+</svg><figcaption>AND. Filled = output 1, open = output 0. One straight line separates them.</figcaption></figure>
+<p>Check it against your calculations: the only filled point, (1, 1), is above the line (z = 0.5), and the three open points are below it (z = −0.5 or −1.5).</p>
+<p>Change the weights or the bias and the line moves or tilts. The weights set the <b>angle</b> of the line, and the bias <b>slides</b> it without changing the angle. <b>That's all a single perceptron can ever do: draw one straight line</b> (with more inputs, a flat plane), and say “yes” on one side.</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Keep the weights at (1, 1). Which bias turns this neuron into <b>OR</b> (fire if at least one input is 1)?</p>
+<div class="opts">
+<button class="opt" data-k="a">b = −0.5</button>
+<button class="opt" data-k="b">b = 0.5</button>
+<button class="opt" data-k="c">b = −1.5</button>
+<button class="opt" data-k="d">b = −2.5</button>
+</div>
+<div class="why" data-k="a">Yes. (0, 0) gives −0.5, so 0. (0, 1) and (1, 0) give 0.5, so 1. (1, 1) gives 1.5, so 1. The line moved down-left, so it only cuts off the (0, 0) corner.</div>
+<div class="why" data-k="b">Then (0, 0) gives z = 0.5 &gt; 0 and fires. But OR(0, 0) should be 0.</div>
+<div class="why" data-k="c">That's the AND neuron from before. (0, 1) gives −0.5 and doesn't fire, but OR(0, 1) should be 1.</div>
+<div class="why" data-k="d">Then even (1, 1) gives −0.5. Nothing ever fires.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Now try XOR</h2>
+<p><b>XOR</b> (“exclusive or”) means “exactly one of the inputs is 1”. Not zero, not both: exactly one.</p>
+<div class="analogy"><b>Picture it:</b> a staircase light with a switch at the bottom and a switch at the top. Flip either switch and the light changes. With both switches down the light is off. Flip one and it's on. Flip the other one too and it's off again. The light is on when the switches <i>disagree</i>. That's XOR.</div>
+<p>Here are all four rows, and the same points plotted:</p>
+<div class="two">
+<div class="tbl-wrap" style="margin:0"><table class="mono center"><tr><th>x₁</th><th>x₂</th><th>XOR</th></tr>
+<tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div>
+<figure class="fig" style="margin:0"><svg viewBox="0 0 240 200" style="max-width:240px;font-family:var(--font)" font-size="12" role="img" aria-label="XOR: points (0,1) and (1,0) are filled, points (0,0) and (1,1) are open">
+<line x1="40" y1="170" x2="220" y2="170" stroke="var(--line2)"/><line x1="40" y1="170" x2="40" y2="10" stroke="var(--line2)"/>
+<circle cx="50" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="30" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="50" cy="30" r="9" fill="var(--ink)"/>
+<circle cx="180" cy="150" r="9" fill="var(--ink)"/>
+<text x="46" y="190" fill="var(--muted)">0</text><text x="176" y="190" fill="var(--muted)">1</text><text x="24" y="154" fill="var(--muted)">0</text><text x="24" y="34" fill="var(--muted)">1</text>
+</svg><figcaption>XOR. The filled points sit in opposite corners.</figcaption></figure>
+</div>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Picture drawing a straight line with both filled dots on one side and both open dots on the other. Can you?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, a diagonal line does it</button>
+<button class="opt" data-k="b">No, it's impossible with one straight line</button>
+</div>
+<div class="why" data-k="a">Try it. A diagonal from top-left to bottom-right would need to pass <i>through</i> both filled dots. A diagonal the other way puts one open dot on each side. Every straight line fails.</div>
+<div class="why" data-k="b">Right. The filled dots are in opposite corners, and so are the open ones. Any straight line that puts both filled dots on one side drags at least one open dot along with them.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Name it: linearly separable</h2>
+<div class="named"><span class="t">Linearly separable</span>A problem is <b>linearly separable</b> if one straight line (or flat plane, or “hyperplane” in more dimensions) can separate the classes. AND and OR are. <b>XOR is not.</b> So a single perceptron can't learn XOR, however long you train it. It also fails on circles, spirals, and any boundary that has to bend.</div>
+<p>In 1969, Minsky and Papert's book <i>Perceptrons</i> made this limitation famous. Funding for neural networks dried up, which is part of the first “AI winter” you met in Week 1.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">True or false: “A single perceptron can model any logical function.”</p>
+<div class="opts">
+<button class="opt" data-k="a">True</button>
+<button class="opt" data-k="b">False</button>
+</div>
+<div class="why" data-k="a">XOR is a logical function, and it's not linearly separable. One perceptron draws one straight line, so it can't do XOR.</div>
+<div class="why" data-k="b">Correct, because of XOR. This exact statement was a true/false question in Mock 2 (Q3).</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The fix: use two lines</h2>
+<p>One line can't do it. But <b>two</b> lines can. Look at the XOR picture again: we want the points that are</p>
+<ul>
+<li>above the OR line (at least one input is 1), <b>and</b></li>
+<li>below the AND line (not both inputs are 1).</li>
+</ul>
+<p>Check it against the table: OR is true for (0, 1), (1, 0) and (1, 1), and AND is true only for (1, 1). Take the OR cases and remove the AND case. You're left with exactly (0, 1) and (1, 0), the XOR cases.</p>
+<p>In words, <b>XOR = OR, but not AND</b>. We already have a neuron for OR and a neuron for AND. So build a small team of neurons:</p>
+<figure class="fig"><svg viewBox="0 0 520 210" style="max-width:520px;font-family:var(--font)" font-size="13" role="img" aria-label="Network: inputs x1 and x2 both feed an OR neuron and an AND neuron; those two feed an output neuron">
+<defs><marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+<g fill="var(--ink)">
+<circle cx="60" cy="55" r="22" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="60" text-anchor="middle">x₁</text>
+<circle cx="60" cy="155" r="22" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="160" text-anchor="middle">x₂</text>
+<circle cx="250" cy="55" r="30" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="250" y="52" text-anchor="middle" font-weight="600">OR</text><text x="250" y="68" text-anchor="middle" font-size="10" fill="var(--muted)">b = −0.5</text>
+<circle cx="250" cy="155" r="30" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="250" y="152" text-anchor="middle" font-weight="600">AND</text><text x="250" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">b = −1.5</text>
+<circle cx="430" cy="105" r="30" fill="var(--hl)" stroke="var(--warn)"/><text x="430" y="102" text-anchor="middle" font-weight="600">out</text><text x="430" y="118" text-anchor="middle" font-size="10" fill="var(--muted)">b = −0.5</text>
+<g stroke="var(--ink2)"><line x1="82" y1="55" x2="218" y2="55" marker-end="url(#ax)"/><line x1="80" y1="65" x2="222" y2="143" marker-end="url(#ax)"/><line x1="80" y1="145" x2="222" y2="67" marker-end="url(#ax)"/><line x1="82" y1="155" x2="218" y2="155" marker-end="url(#ax)"/>
+<line x1="280" y1="62" x2="400" y2="96" marker-end="url(#ax)"/><line x1="280" y1="148" x2="400" y2="114" marker-end="url(#ax)"/></g>
+<text x="150" y="46" fill="var(--muted)" font-size="11">all input weights = 1</text>
+<text x="335" y="68" fill="var(--muted)">+1</text><text x="335" y="152" fill="var(--muted)">−1</text>
+</g></svg><figcaption>The OR and AND neurons sit in a <b>hidden layer</b>. The output neuron combines them: OR counts for, AND counts against.</figcaption></figure>
+<p>The output neuron computes \(z = 1\cdot\text{OR} - 1\cdot\text{AND} - 0.5\). Here's the row (1, 0):</p>
+$$\begin{aligned} \text{OR}: &\quad 1 + 0 - 0.5 = 0.5 > 0 \;\Rightarrow\; 1 \\ \text{AND}: &\quad 1 + 0 - 1.5 = -0.5 \;\Rightarrow\; 0 \\ \text{out}: &\quad 1\cdot 1 - 1\cdot 0 - 0.5 = 0.5 > 0 \;\Rightarrow\; 1 \;\checkmark \end{aligned}$$
+<div class="ask num">
+<p class="prompt">Now you do the hardest row, (1, 1). What do OR and AND output, what's the output neuron's z, and what's the final answer?</p>
+<div class="fields">
+<label class="field">OR = <input data-answer="1" data-tol="0"></label>
+<label class="field">AND = <input data-answer="1" data-tol="0"></label>
+<label class="field">z_out = <input data-answer="-0.5"></label>
+<label class="field">XOR = <input data-answer="0" data-tol="0"></label>
+</div>
+<div class="hint">OR: 1 + 1 − 0.5. AND: 1 + 1 − 1.5. Each fires if its z &gt; 0. Then z_out = OR − AND − 0.5.</div>
+<div class="after">
+$$\begin{aligned} \text{OR}: &\quad 1 + 1 - 0.5 = 1.5 \;\Rightarrow\; 1 \\ \text{AND}: &\quad 1 + 1 - 1.5 = 0.5 \;\Rightarrow\; 1 \\ \text{out}: &\quad 1 - 1 - 0.5 = -0.5 \;\Rightarrow\; 0 \;\checkmark \end{aligned}$$
+<p>XOR(1, 1) = 0, which is right. Both hidden neurons fire, and the AND neuron cancels the OR neuron.</p>
+</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>The big idea hiding in that network</h2>
+<p>Look at what the hidden neurons did. The raw inputs x₁ and x₂ were useless for XOR on their own. The hidden layer turned them into <b>new features</b>, “is OR true?” and “is AND true?”, and with those the output's job became easy: it just needs one straight line.</p>
+<div class="named"><span class="t">Hidden layers and multi-layer perceptrons</span>A <b>hidden layer</b> is a layer of neurons between the input and the output. (“Hidden” only means it's neither input nor output. There's nothing secret about it.) A network with one or more hidden layers is a <b>multi-layer perceptron (MLP)</b>. Each hidden layer turns its inputs into more useful features. Stack many layers and you get <b>deep learning</b>.</div>
+<p>One catch: we designed these weights by hand. The perceptron rule from Lesson 2 can't train the hidden neurons, because there's no “right answer” for a hidden neuron to compare against. That problem gets solved in Lesson 6 with <b>backpropagation</b>.</p>
+<div class="widget" data-widget="xor"><span class="wt">XOR with one hidden layer</span><p class="small muted" style="margin:.2em 0">Click through all four inputs and watch each neuron's z.</p></div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>See it again, another way</h2>
+<div class="video" data-yt="oWJh2CjSVXE" data-title="DL1.2 – XOR problem" data-by="Gerstner Lab (EPFL)" data-len="4.5 min">A university lecture clip that builds XOR from two hidden neurons, the same construction you just did.</div>
+<div class="video" data-yt="0c4xPrOT67E" data-title="Why One Perceptron Cannot Solve XOR: A Visual Proof" data-by="YBetu AI" data-len="4 min">Plots the four points and shows every line failing.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A single perceptron draws one straight line (a hyperplane) and says yes on one side.</li>
+<li>It can only solve <b>linearly separable</b> problems. AND and OR are. XOR is not.</li>
+<li>XOR = OR but not AND. A hidden layer with an OR neuron and an AND neuron, feeding one output neuron, solves it.</li>
+<li>Hidden layers create new features. Many layers = deep learning.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

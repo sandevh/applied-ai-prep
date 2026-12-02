@@ -23,6 +23,205 @@ const PAGES = [
   {id:"cheat", href:"cheatsheet.html", t:"Cheat sheet", n:"C"},
 ];
 
+/* Weeks rebuilt as short lessons. The sidebar lists these under the week instead of the page's headings. */
+const LESSONS = {
+  w00: [
+    {href:"w00-1.html", t:"Negative numbers & order of operations"},
+    {href:"w00-2.html", t:"Reading the symbols, and Σ"},
+    {href:"w00-3.html", t:"Powers, functions, max & argmax"},
+    {href:"w00-4.html", t:"The number e, sigmoid & softmax"},
+    {href:"w00-5.html", t:"ln, log₂, cross-entropy & entropy"},
+    {href:"w00-6.html", t:"Slopes & gradient descent"},
+    {href:"w00-7.html", t:"The chain rule"},
+    {href:"w00-8.html", t:"Vectors, dot products & counting"},
+    {href:"w00-9.html", t:"Probability, averages & proportions"},
+    {href:"w00-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w02: [
+    {href:"w02-1.html", t:"What is a search problem?"},
+    {href:"w02-2.html", t:"The to-do list and breadth-first search"},
+    {href:"w02-3.html", t:"Depth-first search, and getting stuck in loops"},
+    {href:"w02-4.html", t:"How good is an algorithm?"},
+    {href:"w02-5.html", t:"Depth limits and iterative deepening"},
+    {href:"w02-6.html", t:"Uniform-cost search"},
+    {href:"w02-7.html", t:"Heuristics and greedy best-first search"},
+    {href:"w02-8.html", t:"A* search"},
+    {href:"w02-9.html", t:"Admissible heuristics: why A* is optimal"},
+    {href:"w02-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w03: [
+    {href:"w03-1.html", t:"Games are a different kind of search"},
+    {href:"w03-2.html", t:"Minimax: assume the opponent plays perfectly"},
+    {href:"w03-3.html", t:"Deeper trees, and the cost of minimax"},
+    {href:"w03-4.html", t:"Alpha-beta pruning: skipping work that can't matter"},
+    {href:"w03-5.html", t:"Alpha and beta in full"},
+    {href:"w03-6.html", t:"Cut-offs and evaluation functions"},
+    {href:"w03-7.html", t:"Dice and hidden cards"},
+    {href:"w03-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w04: [
+    {href:"w04-1.html", t:"Sense, decide, act"},
+    {href:"w04-2.html", t:"Doing the right thing"},
+    {href:"w04-3.html", t:"PEAS: describing the job"},
+    {href:"w04-4.html", t:"How hard is the agent's world?"},
+    {href:"w04-5.html", t:"Five kinds of agent"},
+    {href:"w04-6.html", t:"Writing a problem down"},
+    {href:"w04-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w05: [
+    {href:"w05-1.html", t:"Facts a computer can reason with"},
+    {href:"w05-2.html", t:"If… then: the arrow that confuses everyone"},
+    {href:"w05-3.html", t:"Entailment, validity and satisfiability"},
+    {href:"w05-4.html", t:"Rewriting sentences"},
+    {href:"w05-5.html", t:"Converting to CNF step by step"},
+    {href:"w05-6.html", t:"Resolution: proof by contradiction"},
+    {href:"w05-7.html", t:"Chaining and Prolog"},
+    {href:"w05-8.html", t:"First-order logic"},
+    {href:"w05-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w07: [
+    {href:"w07-1.html", t:"What machine learning is"},
+    {href:"w07-2.html", t:"Getting the data ready"},
+    {href:"w07-3.html", t:"Split, scale, and don't leak"},
+    {href:"w07-4.html", t:"Fitting a straight line"},
+    {href:"w07-5.html", t:"Finding the best line"},
+    {href:"w07-6.html", t:"Decision trees and Gini"},
+    {href:"w07-7.html", t:"Entropy, and when to stop"},
+    {href:"w07-8.html", t:"Distance and nearest neighbours"},
+    {href:"w07-9.html", t:"Finding groups with k-means"},
+    {href:"w07-10.html", t:"Reading a confusion matrix"},
+    {href:"w07-11.html", t:"Precision, recall and F1"},
+    {href:"w07-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w08: [
+    {href:"w08-1.html", t:"One neuron makes a decision"},
+    {href:"w08-2.html", t:"Learning from a mistake"},
+    {href:"w08-3.html", t:"What one neuron can't do"},
+    {href:"w08-4.html", t:"Layers of neurons"},
+    {href:"w08-5.html", t:"Activation functions & softmax"},
+    {href:"w08-6.html", t:"How a network learns"},
+    {href:"w08-7.html", t:"Training well, testing honestly"},
+    {href:"w08-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w09: [
+    {href:"w09-1.html", t:"An image is a grid of numbers"},
+    {href:"w09-2.html", t:"Features, and why hand-made ones failed"},
+    {href:"w09-3.html", t:"Convolution by hand"},
+    {href:"w09-4.html", t:"Reading feature maps"},
+    {href:"w09-5.html", t:"From convolution to a CNN layer"},
+    {href:"w09-6.html", t:"Stride, padding and output size"},
+    {href:"w09-7.html", t:"ReLU and pooling"},
+    {href:"w09-8.html", t:"A whole CNN, and how it learns"},
+    {href:"w09-9.html", t:"Famous CNNs"},
+    {href:"w09-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w10: [
+    {href:"w10-1.html", t:"One token at a time"},
+    {href:"w10-2.html", t:"Same question, different answers"},
+    {href:"w10-3.html", t:"Cutting text into tokens"},
+    {href:"w10-4.html", t:"Embeddings: giving tokens meaning"},
+    {href:"w10-5.html", t:"Attention and the transformer"},
+    {href:"w10-6.html", t:"How an LLM learns"},
+    {href:"w10-7.html", t:"Using LLMs critically"},
+    {href:"w10-8.html", t:"Generating images, and the risks"},
+    {href:"w10-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+  w11: [
+    {href:"w11-1.html", t:"Learning from rewards"},
+    {href:"w11-2.html", t:"Adding up the future"},
+    {href:"w11-3.html", t:"Values and the Bellman idea"},
+    {href:"w11-4.html", t:"Q-learning: one update by hand"},
+    {href:"w11-5.html", t:"Watching values spread"},
+    {href:"w11-6.html", t:"Explore or exploit?"},
+    {href:"w11-7.html", t:"Value iteration and SARSA"},
+    {href:"w11-8.html", t:"When rewards go wrong"},
+    {href:"w11-practice.html", t:"Practice & exam questions", practice:true},
+  ],
+};
+window.LESSONS = LESSONS;
+
+/* ---------- two ways to study: interactive lessons or textbook chapters ----------
+   The original long chapters live on as wXX-book.html. The choice is remembered in this browser,
+   and any page opened in the "wrong" version is sent to its equivalent in the chosen one. */
+const MODE_KEY = "aaiprep_mode";
+const BOOK = new Set(["w00","w02","w03","w04","w05","w07","w08","w09","w10","w11","ideas"]);
+/* which textbook section each lesson covers: {week: {lessonNumber: "anchor", ...}} (first anchor = where the lesson starts) */
+const LESSON_ANCHORS = {
+  w00: {1:"arithmetic", 2:"notation", 3:"powers", 4:"exp-log", 5:"exp-log", 6:"slope", 7:"chain", 8:"vectors", 9:"probability"},
+  w02: {1:"problem",2:"fringe",3:"dfs",4:"judging",5:"dls-ids",6:"ucs",7:"heuristics",8:"astar",9:"admissible"},
+  w03: {1:"why",2:"minimax",3:"minimax",4:"alphabeta",5:"alphabeta",6:"limits",7:"chance"},
+  w10: {1:"genai", 2:"nexttoken", 3:"tokens", 4:"embeddings", 5:"attention", 6:"training", 7:"prompting", 8:"images"},
+  w11: {1:"loop", 2:"return", 3:"mdp", 4:"qlearning", 5:"qtable", 6:"explore", 7:"valueiter", 8:"rewards"},
+  w04: {1:"agents", 2:"rationality", 3:"peas", 4:"envtypes", 5:"agenttypes", 6:"problems"},
+  w05: {1:"kr", 2:"prop", 3:"basics", 4:"equiv", 5:"cnf", 6:"resolution", 7:"chaining", 8:"fol"},
+  w07: {1:"foundations", 2:"pipeline", 3:"pipeline", 4:"linreg", 5:"gd", 6:"trees", 7:"trees", 8:"eval", 9:"unsupervised", 10:"eval", 11:"eval"},
+  w09: {1:"images", 2:"features", 3:"convolution", 4:"convolution", 5:"cnn", 6:"cnn", 7:"relu-pool", 8:"architecture", 9:"history"},
+  w08: {1:"motivation", 2:"learning", 3:"limits", 4:"mlp", 5:"activation", 6:"training", 7:"problems"},
+};
+/* textbook anchors that map to a lesson other than the obvious one */
+const ANCHOR_LESSON = {
+  w00: {"exam-skills":1, sigma:2, "logic-sets":2, functions:3, partial:6, grids:8, stats:9, summary:9, quiz:"practice"},
+  w02: {tree:1, bfs:2, graph:3, compare:6, greedy:7, summary:9, check:9, visualiser:"practice", quiz:"practice"},
+  w03: {types:1, formal:1, tool:5, imperfect:7, summary:7, check:7, quiz:"practice"},
+  w10: {nexttoken:1, position:4, hallucination:7, ethics:8, summary:"practice", check:"practice", quiz:"practice"},
+  w11: {values:3, worked2:4, sarsa:7, connections:8, summary:"practice", check:"practice", quiz:"practice"},
+  w04: {trends:6, summary:"practice", check:"practice", quiz:"practice"},
+  w05: {prolog:7, proscons:8, summary:"practice", check:"practice", quiz:"practice"},
+  w07: {types:1, rl:1, eval:10, check:"practice", quiz:"practice"},
+  w09: {"why-dl":2, hierarchy:8, check:"practice", quiz:"practice"},
+  w08: {perceptron:1, bp:6, evaluation:7, summary:7, check:"practice", quiz:"practice"},
+};
+function getMode(){ try{ return localStorage.getItem(MODE_KEY); }catch(e){ return null; } }
+function setMode(m){ try{ localStorage.setItem(MODE_KEY, m); }catch(e){} }
+function lessonForAnchor(id, anchor){
+  const extra=(ANCHOR_LESSON[id]||{})[anchor]; if(extra!=null) return extra;
+  const la=LESSON_ANCHORS[id]||{}; for(const [n,a] of Object.entries(la)) if(a===anchor) return +n;
+  return null;
+}
+/* the same place in the other version, or null if this page has only one version */
+function equivalentPage(file, hash, mode){
+  const m=/^(w\d\d|ideas)(?:-(\d+|practice|book))?\.html$/.exec(file);
+  if(!m || !BOOK.has(m[1])) return null;
+  const id=m[1], suf=m[2];
+  if(suf==="practice") return null;                       // practice works in both versions
+  if(mode==="book"){
+    if(suf==="book") return null;
+    if(suf && /^\d+$/.test(suf)){ const a=(LESSON_ANCHORS[id]||{})[suf]; return `${id}-book.html${a?"#"+a:""}`; }
+    return `${id}-book.html${hash||""}`;
+  }
+  if(mode==="lessons"){
+    if(suf!=="book") return null;
+    if(id==="ideas") return `ideas.html${hash||""}`;         // the course map keeps the same section ids
+    const n=hash?lessonForAnchor(id, hash.slice(1)):null;
+    if(n==="practice") return `${id}-practice.html`;
+    return n?`${id}-${n}.html`:`${id}.html`;
+  }
+  return null;
+}
+(function redirectToChosenMode(){
+  const mode=getMode(); if(!mode) return;
+  const file=location.pathname.split("/").pop()||"index.html";
+  const t=equivalentPage(file, location.hash, mode);
+  if(t) location.replace(t);
+})();
+function modeHref(href){
+  const mode=getMode()||"lessons";
+  const [file,hash]=href.split("#");
+  return equivalentPage(file, hash?"#"+hash:"", mode) || href;
+}
+function switchMode(to){
+  setMode(to);
+  const file=location.pathname.split("/").pop()||"index.html";
+  const t=equivalentPage(file, location.hash, to);
+  if(t) location.href=t; else location.reload();
+}
+window.getMode=getMode; window.setMode=setMode; window.switchMode=switchMode; window.modeHref=modeHref;
+
+function lessonDone(href){
+  try{ const s=JSON.parse(localStorage.getItem("aaiprep_lessons_v1"))||{}; return !!(s[href.replace(".html","")]||{}).done; }catch(e){ return false; }
+}
+window.lessonDone = lessonDone;
+
 /* ---------- storage (safe) ---------- */
 const Store = {
   k: "aaiprep_v1",
@@ -66,6 +265,7 @@ function weekStats(wk){
 /* ---------- sidebar ---------- */
 function buildNav(){
   const page=document.body.dataset.page;
+  const isBook=document.body.dataset.mode==="book";
   const side=h("nav",{id:"sidebar"},
     h("div",{class:"brand"},"Applied AI"),
     h("div",{class:"sub"},"6COSC020W · exam study guide"));
@@ -74,14 +274,27 @@ function buildNav(){
     let pct="";
     if(p.wk!=null){ const st=weekStats(p.wk); if(st.total) pct=`${st.correct}/${st.total}`; }
     const num=p.wk!=null?String(p.wk).padStart(2,"0"):(p.n||"·");
-    const a=h("a",{class:"nav"+(p.id===page?" active":""),href:p.href}, h("span",{class:"num"},num), h("span",{class:"lbl"},p.t), h("span",{class:"pct"},pct));
+    const a=h("a",{class:"nav"+(p.id===page?" active":""),href:modeHref(p.href)}, h("span",{class:"num"},num), h("span",{class:"lbl"},p.t), h("span",{class:"pct"},pct));
     side.append(a);
     if(p.id===page){
       const toc=h("div",{class:"toc"});
-      document.querySelectorAll("main h2[id]").forEach(x=>toc.append(h("a",{href:"#"+x.id},x.dataset.short||x.textContent)));
+      if(LESSONS[page] && !isBook){
+        const here=location.pathname.split("/").pop()||"index.html";
+        LESSONS[page].forEach((l,i)=>toc.append(h("a",{href:l.href,class:l.href===here?"on":""},
+          h("span",{class:"ck"},lessonDone(l.href)?"✓":(l.practice?"◆":String(i+1))), l.t)));
+      } else {
+        document.querySelectorAll("main h2[id]").forEach(x=>toc.append(h("a",{href:"#"+x.id},x.dataset.short||x.textContent)));
+        if(isBook && LESSONS[page]) toc.append(h("a",{href:page+"-practice.html"},h("span",{class:"ck"},"◆"),"Practice (fresh numbers)"));
+      }
       side.append(toc);
     }
   }
+  const cur=getMode()||"lessons";
+  side.append(h("div",{class:"modesw"},
+    h("span",{class:"small muted"},"Studying with"),
+    h("div",{class:"seg"},
+      h("button",{class:cur==="lessons"?"on":"",onclick:()=>cur!=="lessons"&&switchMode("lessons"),title:"Short step-by-step lessons with questions"},"Lessons"),
+      h("button",{class:cur==="book"?"on":"",onclick:()=>cur!=="book"&&switchMode("book"),title:"Full textbook-style chapters"},"Textbook"))));
   side.append(h("div",{class:"tools"},
     h("button",{onclick:toggleTheme,title:"Toggle dark mode"},"Theme"),
     h("button",{onclick:()=>window.print(),title:"Print this page"},"Print")));
@@ -97,6 +310,7 @@ function ensureIds(){ document.querySelectorAll("main h2").forEach(x=>{ if(!x.id
 
 /* ---------- pager ---------- */
 function buildPager(){
+  if(document.body.dataset.lesson) return; // lessons have their own "Next" link
   const page=document.body.dataset.page; const list=PAGES.filter(p=>p.id);
   const i=list.findIndex(p=>p.id===page); if(i<0) return;
   const main=document.querySelector("main .wrap")||document.querySelector("main");
@@ -411,6 +625,7 @@ function mountQuizzes(){
 /* ---------- "mark as studied" toggles on h2 ---------- */
 function studiedToggles(){
   const page=document.body.dataset.page;
+  if(LESSONS[page] && document.body.dataset.mode!=="book") return; // lesson weeks track progress per lesson instead
   document.querySelectorAll("main h2[id]:not(.nodone)").forEach(x=>{
     const key=page+"#"+x.id; const s=Store.get();
     const cb=h("input",{type:"checkbox"}); cb.checked=!!(s.done||{})[key];
@@ -426,7 +641,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   studiedToggles();
   buildPager();
   document.dispatchEvent(new Event("prep-ready"));
-  // Links like w00.html#chain: the smooth initial scroll is interrupted when the nav and quizzes are built, so jump again once they exist.
+  // Links like ideas.html#learning: the smooth initial scroll is interrupted when the nav and quizzes are built, so jump again once they exist.
   if(location.hash){
     const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if(t) setTimeout(()=>t.scrollIntoView({behavior:"instant",block:"start"}),0);

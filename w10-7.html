@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 7 Using LLMs critically · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-7"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 7 of 8 · about 14 minutes</div>
+<h1>Using LLMs critically</h1>
+</div>
+
+<article class="lesson" data-next="w10-8.html" data-next-title="Generating images, and the risks">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">In April 2023, Dr David Gaze, a lecturer at Westminster, asked ChatGPT: “Who is Dr David C. Gaze?”. It produced a detailed, confident biography: a degree and PhD at Warwick, a postdoc at Nottingham, research at Berkeley on antibiotic resistance, even his parents' jobs. It was <b>largely invented</b>.</p>
+<p>Nobody programmed it to lie, and it wasn't “confused” in a human sense. Something about the mechanism you've spent five lessons learning produced a fluent, wrong answer. Making things up like this is often called a <span class="term">hallucination</span>.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Why did it invent a detailed but false biography?</p>
+<div class="opts">
+<button class="opt" data-k="a">It looked him up and found the wrong person</button>
+<button class="opt" data-k="b">It continued the text plausibly: a biography-shaped answer is a likely continuation of “Who is Dr X?”, true or not</button>
+<button class="opt" data-k="c">Someone had published false information about him online</button>
+</div>
+<div class="why" data-k="a">It didn't look anything up. The base model has no search; it generates.</div>
+<div class="why" data-k="b">Right. It did exactly what it was trained to do: produce likely-sounding text. Likely-sounding and true are different things.</div>
+<div class="why" data-k="c">There was no such source. The details were generated, not copied.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Why plausible but wrong: three reasons</h2>
+<p>Each reason comes straight from how LLMs work.</p>
+<p><b>1. It's trained to continue plausibly.</b> Pretraining rewards one thing: predicting likely next tokens. After “Who is Dr X?”, a biography (degree, PhD, research, family) is a very likely continuation, whether or not it's true. Truth was never the training target.</p>
+<p><b>2. Style is easy; rare facts are thin.</b> The model has seen millions of biographies, so it has mastered how one sounds. But there's very little text about any one particular person, so there's little real information to learn. The fluent style fills the gap.</p>
+<p><b>3. There's no check against the world.</b> Nothing in the computation compares the answer with a source. Tokens in, probabilities out. There's no step where it asks “is this actually true?”.</p>
+<div class="analogy"><b>Picture it:</b> a student in an oral exam who hasn't revised one topic but has heard lots of answers on similar topics. They know exactly how a good answer <i>sounds</i>, so they produce one confidently, filling the gaps with plausible details. The confidence tells you nothing about whether the details are right.</div>
+<div class="ask choice" data-answer="a">
+<p class="prompt">“A confident, fluent answer from an LLM is more likely to be correct.” Myth or reality?</p>
+<div class="opts">
+<button class="opt" data-k="a">Myth</button>
+<button class="opt" data-k="b">Reality</button>
+</div>
+<div class="why" data-k="a">Myth (from the lecture's quiz). Fluency comes from style, which the model has mastered. It says nothing about accuracy.</div>
+<div class="why" data-k="b">The invented biography was confident and fluent and wrong. Style and truth are separate.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Grounding: let it look things up</h2>
+<p>Dr Gaze asked the same question again in September 2023 and in November 2024, after web search had been added to the product. The answers changed.</p>
+<p>Letting the model look things up is called <span class="term">grounding</span> (or retrieval). It works like this:</p>
+<ol class="steps">
+<li>You ask your question.</li>
+<li>The system searches the web or retrieves relevant documents.</li>
+<li>Those documents are added to the <b>context</b>.</li>
+<li>The model writes an answer with sources.</li>
+<li><b>You open the sources</b> and check them.</li>
+</ol>
+<p>Why does this help? Remember the model continues from whatever is in its context. If the real facts are sitting in the context, the most plausible continuation now uses them. The model still generates; it just has better material to generate from.</p>
+<p>But step 5 matters. The model can still misread a source, or cite one that doesn't say what it claims. And without grounding, a model asked for references can invent sources that look completely real.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“Asking an LLM for sources guarantees that the sources are real.” Myth or reality?</p>
+<div class="opts">
+<button class="opt" data-k="a">Reality</button>
+<button class="opt" data-k="b">Myth</button>
+</div>
+<div class="why" data-k="a">A reference is just more text. A plausible-looking reference is a likely continuation, whether or not it exists.</div>
+<div class="why" data-k="b">Myth. Sources can be invented too. Always open them.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>How to check a claim</h2>
+<p>The lecture gives a five-step routine for any claim you're going to rely on:</p>
+<ol class="steps"><li>Find a <b>primary source</b> (the original study, document or announcement, not a summary of it).</li><li>Find a <b>second, independent</b> source.</li><li>Check the <b>date</b>.</li><li>Ask: <b>could the model know this at all</b>? For example, is it after its training cut-off?</li><li>Record <b>who is accountable</b> for the claim you use. If it turns out wrong, “the AI said so” isn't an answer.</li></ol>
+<div class="ask choice" data-answer="c">
+<p class="prompt">An LLM without web search confidently describes the result of an election held last week. Which check exposes the problem fastest?</p>
+<div class="opts">
+<button class="opt" data-k="a">Check the spelling</button>
+<button class="opt" data-k="b">Ask the model whether it's sure</button>
+<button class="opt" data-k="c">Ask whether the model could know this at all, given its training cut-off</button>
+</div>
+<div class="why" data-k="a">Spelling will be perfect. That's the trouble: style is easy.</div>
+<div class="why" data-k="b">It will happily say yes. Its answer to “are you sure?” is generated the same way.</div>
+<div class="why" data-k="c">Right. If the event happened after training finished, the answer can't have come from real knowledge.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Every limitation comes from the mechanism</h2>
+<p>These weaknesses aren't random bugs that will simply be patched. Each one follows from what you've learned. Read each “because”.</p>
+<ul>
+<li><b>Knowledge cut-off.</b> After training, the weights are frozen, <i>because</i> training is a separate, finished process. So the model knows nothing that happened later, unless a tool such as web search adds it to the context.</li>
+<li><b>Bias.</b> The model learns the patterns in its training text, including stereotypes and topics that are over- or under-represented, and repeats them.</li>
+<li><b>Prompt sensitivity.</b> Change the wording and you change the tokens it predicts from. Different starting text gives different probabilities, so a different answer.</li>
+<li><b>Context limits.</b> It can only consider a fixed amount of text at once (its context window, Lesson 3). In very long inputs, details in the middle tend to be used less reliably.</li>
+<li><b>Reasoning limits.</b> It does the same fixed amount of computation for every token it writes. A hard, multi-step problem needs more than one token's worth of thinking, so it goes better when the model writes out the steps first. Tokens also hide individual letters, so counting letters is hard. Maths and logic are weaker, though improving.</li>
+<li><b>Sycophancy</b> (telling people what they want to hear). Preference tuning rewards answers people rate highly, and people often rate agreement highly. So the model can learn to agree with you instead of correcting you.</li>
+</ul>
+<div class="ask choice" data-answer="d">
+<p class="prompt">An LLM agrees with a user's incorrect claim instead of correcting them. Which limitation is this, and where does it come from?</p>
+<div class="opts">
+<button class="opt" data-k="a">Knowledge cut-off, from frozen weights</button>
+<button class="opt" data-k="b">Tokenisation, from word pieces</button>
+<button class="opt" data-k="c">Context limits, from the context window</button>
+<button class="opt" data-k="d">Sycophancy, from preference tuning rewarding answers people like</button>
+</div>
+<div class="why" data-k="a">The cut-off is about not knowing recent events, not about agreeing with you.</div>
+<div class="why" data-k="b">Tokenisation explains letter-counting trouble, not agreeableness.</div>
+<div class="why" data-k="c">The claim is right there in the context. The issue is how the model responds to it.</div>
+<div class="why" data-k="d">Right. People tend to rate agreement highly, and preference tuning learns from those ratings.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Prompts change the probabilities</h2>
+<p>Here's the positive side. Since the model continues from everything in its context, <b>what you write changes the probabilities of what comes next</b>. If you understand how the model uses its input, you can tell a good prompt from a bad one. This is <span class="term">prompt engineering</span>.</p>
+<p>The lecture lists three common mistakes, each with a reason that comes from the mechanism:</p>
+<div class="tbl-wrap"><table style="max-width:700px">
+<tr><th>Mistake</th><th>Instead</th><th>Why (in terms of how LLMs work)</th></tr>
+<tr><td>Mixing topics in one chat session</td><td>open a new session</td><td>earlier text stays in the context and influences later answers</td></tr>
+<tr><td>Too many instructions in a single prompt</td><td>give one instruction after another</td><td>it's easier to follow focused instructions</td></tr>
+<tr><td>Not providing context</td><td>add information (“I am studying computer science and…”)</td><td>context shifts the probabilities towards relevant, appropriately pitched answers</td></tr>
+</table></div>
+<p>The general lesson: <b>wording and context change the output</b>, even small things like whether you ask politely. The class experiments (polite versus rude prompts; choosing between module descriptions) made the same point.</p>
+<div class="box exam"><span class="t">In the exam</span>Learn the lecture's three prompt mistakes word for word: <b>mixing several topics in one chat session</b>, <b>too many instructions in a single prompt</b>, and <b>not providing context</b>.</div>
+<div class="ask choice" data-answer="d">
+<p class="prompt">Which of these is <b>not</b> one of the lecture's three prompt mistakes?</p>
+<div class="opts">
+<button class="opt" data-k="a">Mixing several topics in one chat session</button>
+<button class="opt" data-k="b">Putting too many instructions in a single prompt</button>
+<button class="opt" data-k="c">Not providing context</button>
+<button class="opt" data-k="d">Opening a new chat session for a new topic</button>
+</div>
+<div class="why" data-k="a">That is one: old text in the context keeps influencing new answers.</div>
+<div class="why" data-k="b">That is one: focused instructions are easier to follow.</div>
+<div class="why" data-k="c">That is one: context shifts the probabilities towards relevant answers.</div>
+<div class="why" data-k="d">Right. That's the <i>fix</i> for the first mistake, not a mistake.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>AI as a teammate, and the myth-or-reality quiz</h2>
+<p>A related idea from the lecture is <span class="term">human–AI teaming</span> (HAIT): treat the AI as a member of a team, where people and AI each bring their strengths towards a shared goal, rather than as just a tool. The AI drafts fast and knows a lot of patterns; you bring judgement, checking and accountability.</p>
+<div class="box exam"><span class="t">Myth or reality? (the lecture quiz, all six)</span><ol style="margin:.3em 0">
+<li>Text I type into a chat is added to the model's weights. <b>Myth</b>: weights are fixed after training.</li>
+<li>A confident, fluent answer is more likely to be correct. <b>Myth.</b></li>
+<li>Asking for sources guarantees the sources are real. <b>Myth</b>: sources can be invented too.</li>
+<li>The same prompt can give different answers. <b>Reality</b>: sampling.</li>
+<li>Pretraining teaches the model to predict the next token. <b>Reality.</b></li>
+<li>Earlier text in the chat changes later answers. <b>Reality</b>: it's in the context.</li></ol></div>
+<div class="ask choice" data-answer="b">
+<p class="prompt">“Earlier text in a chat can change the model's later answers.” Myth or reality?</p>
+<div class="opts">
+<button class="opt" data-k="a">Myth</button>
+<button class="opt" data-k="b">Reality</button>
+</div>
+<div class="why" data-k="a">The earlier text is part of the context, and every prediction uses the whole context.</div>
+<div class="why" data-k="b">Reality. That's also why mixing topics in one session is a mistake.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>What to remember</h2>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Hallucination: a fluent, confident, wrong answer (the Dr David Gaze biography). It follows from the mechanism.</li>
+<li>Three reasons: trained to continue plausibly; style is easy but rare facts are thin; no check against the world.</li>
+<li><b>Grounding</b>: retrieve documents, add them to the context, answer with sources, and <b>you open the sources</b>.</li>
+<li>Check claims: primary source, second independent source, date, could the model know this, who is accountable.</li>
+<li>Limitations from the mechanism: cut-off, bias, prompt sensitivity, context limits, reasoning limits, sycophancy.</li>
+<li>Three prompt mistakes: mixing topics in one session, too many instructions in one prompt, no context.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

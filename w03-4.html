@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 · 4 Alpha-beta pruning: skipping work that can't matter · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/gametree.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w03" data-lesson="w03-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 3 · Lesson 4 of 7 · about 14 minutes</div>
+<h1>Alpha-beta pruning: skipping work that can't matter</h1>
+</div>
+
+<article class="lesson" data-next="w03-5.html" data-next-title="Alpha and beta in full">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Minimax looks at every single leaf. In chess that's hopeless. But do we really need to look at all of them? Let's evaluate the lecture tree again, slowly, left to right, the way the algorithm does, and watch for a moment where looking further is pointless.</p>
+<p>The tree is Lesson 2's: MAX root, moves A1, A2, A3, each leading to a MIN node with three leaves: A1: 3, 12, 8 · A2: 2, 4, 6 · A3: 14, 5, 2. The leaves are named like the mock: A21 is A2's first leaf, A22 its second, and so on.</p>
+<p>Minimax is depth-first, so it finishes A1 completely before starting A2. After A1 you know: A1 = min(3, 12, 8) = <b>3</b>. So you already have a move that guarantees you <b>at least 3</b>.</p>
+<p>Now you start on A2. The first leaf you see, A21, is <b>2</b>.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Do you need to look at A2's other two leaves (A22 and A23) before deciding whether to play A2?</p>
+<div class="opts">
+<button class="opt" data-k="a">Yes, one of them might be huge</button>
+<button class="opt" data-k="b">No, A2 can't possibly beat A1 now</button>
+<button class="opt" data-k="c">Only the last one</button>
+</div>
+<div class="why" data-k="a">Even a huge leaf won't help you: MIN chooses at A2, and MIN already has the 2 available.</div>
+<div class="why" data-k="b">Exactly. The next step explains why, carefully.</div>
+<div class="why" data-k="c">Neither of them can change your decision. The next step shows why.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>“At most 2” is enough to know</h2>
+<p>A2 is a MIN node, so the opponent will choose the <b>smallest</b> of A2's leaves. They can already get it down to 2. The other leaves can only make A2 <i>lower</i>, never higher. So, whatever A22 and A23 turn out to be, A2 is worth <b>at most 2</b>.</p>
+<p>You already have 3 from A1. A move worth at most 2 can never beat it. You don't need to know whether A2's other leaves are 4 and 6, or −100 and 1000: you'll never choose A2. So <b>skip the rest of A2</b>.</p>
+<figure class="fig"><svg viewBox="0 0 560 240" style="max-width:560px;font-family:var(--font)" role="img" aria-label="Alpha-beta on the lecture tree: A22 and A23 pruned"><polygon points="280,14 296,40 264,40" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="312" y="34" font-size="13" fill="var(--ink)" font-weight="600">root = 3</text><line x1="280" y1="40" x2="100" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="84,92 116,92 100,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="124" y="108" font-size="12.5" fill="var(--ink)" font-weight="600">A1 = 3</text><line x1="100" y1="118" x2="40" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="24" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="40" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3</text><text x="40" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A11</text><line x1="100" y1="118" x2="100" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="84" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="100" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">12</text><text x="100" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A12</text><line x1="100" y1="118" x2="160" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="144" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="160" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8</text><text x="160" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A13</text><line x1="280" y1="40" x2="280" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="264,92 296,92 280,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="304" y="108" font-size="12.5" fill="var(--ink)" font-weight="600">A2 ≤ 2</text><line x1="280" y1="118" x2="220" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="204" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="220" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2</text><text x="220" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A21</text><line x1="280" y1="118" x2="280" y2="168" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="264" y="168" width="32" height="26" rx="5" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="280" y="186" font-size="13" fill="var(--muted)" text-anchor="middle" font-weight="600">4</text><text x="280" y="210" font-size="10.5" fill="var(--bad)" text-anchor="middle">A22</text><line x1="280" y1="118" x2="340" y2="168" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="324" y="168" width="32" height="26" rx="5" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="340" y="186" font-size="13" fill="var(--muted)" text-anchor="middle" font-weight="600">6</text><text x="340" y="210" font-size="10.5" fill="var(--bad)" text-anchor="middle">A23</text><line x1="280" y1="40" x2="460" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="444,92 476,92 460,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="484" y="108" font-size="12.5" fill="var(--ink)" font-weight="600">A3 = 2</text><line x1="460" y1="118" x2="400" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="384" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="400" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">14</text><text x="400" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A31</text><line x1="460" y1="118" x2="460" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="444" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="460" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">5</text><text x="460" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A32</text><line x1="460" y1="118" x2="520" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="504" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)"/><text x="520" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2</text><text x="520" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A33</text><text x="310" y="230" font-size="12" fill="var(--bad)" text-anchor="middle" font-weight="600">A21 = 2, and 2 ≤ 3: A22 and A23 are pruned</text></svg><figcaption>Red dashed leaves are never examined: after A21 = 2, A2 can't beat the 3 that MAX already has.</figcaption></figure>
+<p>That skipping is called <span class="term">pruning</span> (like cutting branches off a plant), and it is the entire idea of <span class="term">alpha-beta pruning</span>. It gives <b>exactly the same answer</b> as minimax, just with less work: it only skips branches that provably can't change the decision.</p>
+<div class="analogy"><b>Picture it:</b> you're choosing a restaurant. You've already found one where you're guaranteed a decent meal (worth 3). A friend starts describing another place: “the first dish I checked there was awful (2), and the chef always serves you the worst dish on the menu.” You don't need to hear about the rest of their menu. That place is already worse than what you have.</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Finishing the tree: A3</h2>
+<p>Now A3, still with “MAX already has 3” in mind. Go leaf by leaf and ask each time: <b>can A3 still beat 3?</b></p>
+<ol class="steps">
+<li>A31 = 14. So A3 ≤ 14. Could still be above 3, so keep looking.</li>
+<li>A32 = 5. So A3 ≤ 5. Still could be above 3, so keep looking.</li>
+<li>A33 = 2. So A3 = 2. That's below 3, but there are no leaves left to skip.</li>
+</ol>
+<p>A3 ended up just as bad as A2, but nothing was pruned, because its small leaf came <b>last</b>. Pruning only helps when the bad news comes early. The root is max(3, ≤2, 2) = <b>3</b>, exactly the minimax answer.</p>
+<div class="ask num">
+<p class="prompt">How many of the 9 leaves did alpha-beta actually examine? And how many were pruned?</p>
+<div class="fields">
+<label class="field">examined = <input data-answer="7" data-tol="0"></label>
+<label class="field">pruned = <input data-answer="2" data-tol="0"></label>
+</div>
+<div class="hint">All 3 under A1, only A21 under A2, all 3 under A3.</div>
+<div class="after">
+$$\begin{aligned} \text{examined} &= 3 + 1 + 3 = 7 \\ \text{pruned} &= 9 - 7 = 2 \end{aligned}$$
+<p>The pruned leaves are <b>A22 and A23</b>. Same root value as minimax (3), with 7 of 9 leaves examined.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>The rule at a MIN node</h2>
+<p>Let's turn the reasoning into a rule a computer can follow. Keep a number for “the best MAX already has guaranteed”. It's called <b>α</b> (the Greek letter alpha). At the start nothing is guaranteed, so α = −∞. After A1 finished, α = 3.</p>
+<div class="box ok"><span class="t">The α rule</span>At a <b>MIN</b> node, after each child, ask: is the node's value so far <b>≤ α</b>? If yes, stop and skip its remaining children. MAX already has α elsewhere and will never come here.</div>
+<p>Notice <b>≤</b>, not &lt;. If A21 had been exactly 3, A2 would be worth at most 3, which can't <i>beat</i> the 3 MAX already has. So a tie prunes too.</p>
+<p>Two consequences worth learning by heart:</p>
+<ul>
+<li><b>The first subtree is never pruned.</b> While exploring A1, α is still −∞, and no value is ≤ −∞. You need one complete answer before you have anything to compare against.</li>
+<li><b>A small value only prunes the children after it.</b> If it comes last, there's nothing left to skip (A3 above).</li>
+</ul>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A MIN node is explored with α = 7. Its first child returns 5. What happens?</p>
+<div class="opts">
+<button class="opt" data-k="a">Keep going: 5 is still a good score</button>
+<button class="opt" data-k="b">The node's value becomes 7</button>
+<button class="opt" data-k="c">The node is worth at most 5, and 5 ≤ 7, so its remaining children are pruned</button>
+</div>
+<div class="why" data-k="a">5 is lower than the 7 MAX already has, so MAX will never choose this node. Looking further is wasted work.</div>
+<div class="why" data-k="b">α is what MAX has <i>elsewhere</i>. This node is worth at most 5.</div>
+<div class="why" data-k="c">Yes. That's the α rule.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>The mock question</h2>
+<figure class="fig"><img src="img/mock1-alphabeta.png" alt="Mock 1 Q12: MAX root, three MIN children; leaves 13, 12, 3 | 6, 2, 4 | 1, 2, 9" style="max-width:420px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line)"><figcaption>Mock 1 Q12. MAX root, three MIN children, searched left to right. Leaves: A1: 13, 12, 3 · A2: 6, 2, 4 · A3: 1, 2, 9.</figcaption></figure>
+<p>Work it with the α rule, one leaf at a time:</p>
+<ol class="steps">
+<li><b>A1</b> is the first subtree, so it's never pruned: min(13, 12, 3) = 3. Now α = <b>3</b>.</li>
+<li><b>A2</b>: first leaf 6, so A2 ≤ 6. Is 6 ≤ 3? No, keep looking. Next leaf 2, so A2 ≤ 2. Is 2 ≤ 3? Yes: prune what's left.</li>
+<li><b>A3</b>: first leaf 1, so A3 ≤ 1. Is 1 ≤ 3? Yes: prune what's left, immediately.</li>
+</ol>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which branches are pruned? (These were the mock's four options.)</p>
+<div class="opts">
+<button class="opt" data-k="a">A23, A32, A33</button>
+<button class="opt" data-k="b">A2, A3</button>
+<button class="opt" data-k="c">A12, A13, A22, A23, A32, A33</button>
+<button class="opt" data-k="d">A22, A23, A32, A33</button>
+</div>
+<div class="why" data-k="a">Yes. In A2 only the leaf after the 2 is skipped (A23). In A3 the 1 comes first, so A32 and A33 are skipped. Root value = 3.</div>
+<div class="why" data-k="b">A2 and A3 aren't skipped entirely: their first leaves (and A22) had to be looked at to discover they were bad.</div>
+<div class="why" data-k="c">A1 is the first subtree, which is never pruned.</div>
+<div class="why" data-k="d">A22 (the 2) has to be examined: it's the leaf that triggers the prune. The first A2 leaf, 6, wasn't low enough.</div>
+</div>
+<div class="box exam"><span class="t">In the exam</span>This was Mock 1 Q12, worth 6 marks: answer <b>A23, A32, A33</b>.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Your turn: ideal ordering</h2>
+<p class="mono" style="margin-left:1em">A1: 5, 6, 7 &nbsp;·&nbsp; A2: 4, 8, 9 &nbsp;·&nbsp; A3: 3, 2, 10</p>
+<p>This is the tree from Lesson 2 (root value 5). Run alpha-beta left to right.</p>
+<div class="ask num">
+<p class="prompt">How many leaves are pruned, and how many are examined?</p>
+<div class="fields">
+<label class="field">pruned = <input data-answer="4" data-tol="0"></label>
+<label class="field">examined = <input data-answer="5" data-tol="0"></label>
+</div>
+<div class="hint">A1 sets α. Then look at the <i>first</i> leaf of A2 and of A3: is each one ≤ α?</div>
+<div class="after">
+<ol class="steps">
+<li>A1 = min(5, 6, 7) = 5, so α = 5.</li>
+<li>A2: first leaf 4 ≤ 5, so prune A22 and A23.</li>
+<li>A3: first leaf 3 ≤ 5, so prune A32 and A33.</li>
+</ol>
+$$\begin{aligned} \text{pruned} &= 2 + 2 = 4 \\ \text{examined} &= 9 - 4 = 5 \end{aligned}$$
+<p>Only 5 of 9 leaves. Here the best move (A1) happened to be searched first, so α was high from the start and pruned as much as possible.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Your turn: watch where the small value sits</h2>
+<p class="mono" style="margin-left:1em">A1: 6, 3, 9 &nbsp;·&nbsp; A2: 8, 1, 7 &nbsp;·&nbsp; A3: 4, 10, 2</p>
+<div class="ask choice" data-answer="a">
+<p class="prompt">Which leaves are pruned?</p>
+<div class="opts">
+<button class="opt" data-k="a">A23 only</button>
+<button class="opt" data-k="b">A22, A23</button>
+<button class="opt" data-k="c">A23 and A33</button>
+<button class="opt" data-k="d">None</button>
+</div>
+<div class="why" data-k="a">Yes. A1 = 3, so α = 3. A2: 8 &gt; 3 (keep going), then 1 ≤ 3, so prune A23. A3: 4 &gt; 3, 10 &gt; 3, then 2 is the last child: nothing left to prune. Root = 3.</div>
+<div class="why" data-k="b">A22 (the 1) must be examined: it's the leaf that shows A2 is bad. Only the leaf after it is skipped.</div>
+<div class="why" data-k="c">A33 is the 2 that makes A3 bad, and it's the last child. Something has to be <i>after</i> the low value to be pruned.</div>
+<div class="why" data-k="d">In A2, the 1 arrives before the 7, so the 7 is skipped.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>Step through it</h2>
+<p>Load the <b>Mock 1 Q12</b> preset, solve it on paper, then press <b>Step alpha-beta</b> to check each decision. The log prints the α value at every MIN node and says exactly when and why it prunes.</p>
+<div class="widget" data-widget="gametree"><span class="wt">Minimax and alpha-beta solver</span></div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Alpha-beta gives <b>the same root value as minimax</b>; it only skips branches that can't change the decision.</li>
+<li><b>α</b> = the best MAX already has guaranteed (starts at −∞).</li>
+<li>At a <b>MIN</b> node, as soon as its value is <b>≤ α</b>, prune its remaining children.</li>
+<li>The first subtree is never pruned. A low value that comes last prunes nothing.</li>
+<li>Lecture tree: prune A22, A23. Mock 1 Q12: prune <b>A23, A32, A33</b>.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

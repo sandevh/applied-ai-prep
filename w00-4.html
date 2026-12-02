@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths · 4 e, sigmoid and softmax · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w00" data-lesson="w00-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Maths toolkit · Lesson 4 of 9 · about 15 minutes</div>
+<h1>The number e, sigmoid and softmax</h1>
+</div>
+
+<article class="lesson" data-next="w00-5.html" data-next-title="ln, log₂, cross-entropy and entropy">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">An image classifier looks at a photo and gives each possible answer a score: <b>cat 2, dog −1, bird 1</b>. Higher means “more likely”. But you want <b>probabilities</b>: numbers between 0 and 1 that add up to 1, like “70% cat”. How do you turn the scores into probabilities?</p>
+<p>A probability is a number from 0 (impossible) to 1 (certain), and the probabilities of all the possible answers must add up to exactly 1 (something has to happen). The scores break both rules: −1 is below 0, and 2 + (−1) + 1 = 2, not 1.</p>
+<p>The obvious idea is to divide each score by the total, so that they add up to 1. Let's see whether that works.</p>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Divide each score by the total, 2. You get cat 1, dog −0.5, bird 0.5. What's wrong?</p>
+<div class="opts">
+<button class="opt" data-k="a">Nothing, these are fine probabilities</button>
+<button class="opt" data-k="b">dog has a probability of −0.5, which is impossible</button>
+<button class="opt" data-k="c">They don't add up to 1</button>
+</div>
+<div class="why" data-k="a">Look at dog: −0.5. A probability can't be below 0. And cat is 1, “certain”, which is far too confident.</div>
+<div class="why" data-k="b">Exactly. Dividing keeps the minus sign, and a negative probability makes no sense. We first need a way to turn every score into a <b>positive</b> number while keeping bigger scores bigger. That's the job of \(e^x\).</div>
+<div class="why" data-k="c">Check: 1 + (−0.5) + 0.5 = 1. They do add up to 1. The real problem is the negative one.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Negative powers</h2>
+<p>We need one bit of power maths first. Lesson 3 showed \(2^3 = 8\). What could \(2^{-1}\) mean? You can't multiply “minus one copies” of 2.</p>
+<p>Look at the pattern as the exponent goes down. Each step down <b>divides by 2</b>:</p>
+$$\begin{aligned} 2^3 &= 8 & 2^2 &= 4 & 2^1 &= 2 \\ 2^0 &= 1 & 2^{-1} &= \tfrac{1}{2} & 2^{-2} &= \tfrac{1}{4} \end{aligned}$$
+<p>Keep going past 0 and the pattern carries on: halve again to get \(\frac{1}{2}\), halve again to get \(\frac{1}{4}\). So a <b>negative exponent means “one divided by”</b>:</p>
+$$x^{-n} = \frac{1}{x^n}$$
+<div class="analogy"><b>Picture it:</b> walking down a staircase where each step halves your height above the ground. You never reach the ground, however far you walk. That's why a negative power of a positive number is always small but <b>never zero, and never negative</b>.</div>
+<p>That last point is the key to this whole lesson: a positive number raised to <i>any</i> power, positive or negative, is always positive.</p>
+<div class="ask num">
+<p class="prompt">Work out \(10^{-2}\) and \(2^{-3}\) as decimals.</p>
+<div class="fields">
+<label class="field">10⁻² = <input data-answer="0.01"></label>
+<label class="field">2⁻³ = <input data-answer="0.125"></label>
+</div>
+<div class="hint">A negative power means “1 divided by”: \(10^{-2} = 1/10^2\) and \(2^{-3} = 1/2^3\).</div>
+<div class="after">
+$$\begin{aligned} 10^{-2} &= \frac{1}{10^2} = \frac{1}{100} = 0.01 \\[6pt] 2^{-3} &= \frac{1}{2^3} = \frac{1}{8} = 0.125 \end{aligned}$$
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Meet e</h2>
+<p><b>e</b> is a special number, about <b>2.718</b>. Like π (about 3.14), it's a never-ending decimal that turns up naturally, so mathematicians gave it a letter. You don't need to know why it's special for this module. You only need to know how it behaves and which buttons to press.</p>
+<div class="analogy"><b>Picture it:</b> a bank offers 100% interest a year on £1. Paid once at the end of the year, you get £2. Paid as two half-year chunks of 50%, the first chunk earns interest too, and you get £2.25. Paid monthly, £2.61. Daily, £2.71. Paid continuously, every instant, you get £2.718…: that's e. It's the number that natural, smooth growth produces.</div>
+<p>We care about \(e^x\), “e to the power x”. Here are some values:</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:480px">
+<tr><th>x</th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><th>e<sup>x</sup></th><td>0.135</td><td>0.368</td><td>1</td><td>2.718</td><td>7.389</td><td>20.086</td></tr>
+</table></div>
+<p>Three things to notice, because each one is used later:</p>
+<ul>
+<li>\(e^x\) is <b>always positive</b>, even for negative x. (From the last step: \(e^{-1} = 1/e \approx 0.368\).) This is exactly the fix the classifier needed.</li>
+<li>\(e^0 = 1\), like any number to the power 0.</li>
+<li>It <b>keeps the order</b> (a bigger x always gives a bigger \(e^x\)) and it grows fast: each +1 in x multiplies the result by about 2.7.</li>
+</ul>
+<p><b>On a calculator:</b> \(e^x\) is usually the second function of the <kbd>ln</kbd> key (press <kbd>shift</kbd> or <kbd>2nd</kbd>, then <kbd>ln</kbd>). On a phone, turn the calculator sideways to see it. Try \(e^1\) now: you should get 2.718…</p>
+<div class="ask num">
+<p class="prompt">Use your calculator: what are \(e^2\) and \(e^{-2}\)? (2 decimal places is fine.)</p>
+<div class="fields">
+<label class="field">e² = <input data-answer="7.389"></label>
+<label class="field">e⁻² = <input data-answer="0.135"></label>
+</div>
+<div class="hint">Find the eˣ key (often shift + ln). For e⁻², type the minus sign with the (−) key, not the subtract key. Or work out 1 ÷ 7.389.</div>
+<div class="after">
+$$\begin{aligned} e^2 &= e\times e \approx 2.718\times 2.718 \approx 7.389 \\[6pt] e^{-2} &= \frac{1}{e^2} \approx \frac{1}{7.389} \approx 0.135 \end{aligned}$$
+<p>Even though −2 is negative, \(e^{-2}\) is a small <i>positive</i> number.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Sigmoid: squash any number into 0 to 1</h2>
+<p>First use of e. A neuron's total \(z\) can be any number: −50, 0.3, 12. Often we want a <b>confidence</b> between 0 and 1 instead: “0.73 sure this email is spam”. The <span class="term">sigmoid</span> function does that squashing. It's written with small sigma, σ:</p>
+$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+<p>Read it aloud: “sigma of z is one over one plus e to the minus z”. Why does it always land between 0 and 1? Because \(e^{-z}\) is always positive, so the bottom of the fraction, \(1 + e^{-z}\), is always <b>bigger than 1</b>. One divided by something bigger than 1 is less than 1, and it's never negative. Now see what happens at the extremes:</p>
+<ul>
+<li><b>Big positive z</b> (say 10): \(e^{-10}\) is tiny, so σ ≈ 1/1 = 1. “Very confident yes.”</li>
+<li><b>Big negative z</b> (say −10): \(e^{10}\) is huge, so σ ≈ 1/huge ≈ 0. “Very confident no.”</li>
+<li><b>z = 0</b>: \(e^0 = 1\), so σ = 1/2 = 0.5. “No idea.”</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 200 170" style="max-width:240px;font-family:var(--font)" role="img" aria-label="Sigmoid curve: an S shape rising smoothly from 0 on the left to 1 on the right, passing 0.5 at z = 0.">
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="20" width="180" height="120" rx="8" fill="var(--panel)" stroke="var(--line2)"/>
+<text x="100" y="14" font-weight="600">sigmoid σ(z)</text>
+<line x1="18" y1="115" x2="182" y2="115" stroke="var(--line2)"/><line x1="100" y1="26" x2="100" y2="134" stroke="var(--line2)"/>
+<line x1="18" y1="45" x2="182" y2="45" stroke="var(--line2)" stroke-dasharray="4 3"/><text x="30" y="40" font-size="11" fill="var(--muted)">1</text>
+<polyline points="20,113.7 30,112.9 40,111.7 50,109.7 60,106.7 70,102.2 80,96.2 90,88.6 100,80.0 110,71.4 120,63.8 130,57.8 140,53.3 150,50.3 160,48.3 170,47.1 180,46.3" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<text x="100" y="160" font-size="11.5" fill="var(--muted)">z from −4 to 4</text>
+</g></svg><figcaption>A smooth version of the step function from Lesson 3.</figcaption></figure>
+<p>Worked example, \(\sigma(1)\), one step per line:</p>
+<div class="calc">
+$$\begin{aligned} e^{-1} &\approx 0.3679 \\ 1 + e^{-1} &\approx 1.3679 \\ \sigma(1) &= \frac{1}{1.3679} \approx 0.731 \end{aligned}$$
+</div>
+<p>So a neuron with \(z = 1\) is about 73% confident. You'll use sigmoid in <a href="w08-5.html">Week 8, Lesson 5</a>.</p>
+<div class="ask num">
+<p class="prompt">Work out \(\sigma(-1)\) to 3 decimal places.</p>
+<div class="fields"><label class="field">σ(−1) = <input data-answer="0.2689" data-tol="0.002"></label></div>
+<div class="hint">\(-z = -(-1) = +1\), so you need \(e^{1} \approx 2.718\). Add 1, then divide 1 by the result.</div>
+<div class="after">
+$$\begin{aligned} e^{-(-1)} &= e^{1} \approx 2.7183 \\ 1 + e^{1} &\approx 3.7183 \\ \sigma(-1) &= \frac{1}{3.7183} \approx 0.269 \end{aligned}$$
+<p>Notice 0.731 + 0.269 = 1. Sigmoid is symmetric: \(\sigma(-z) = 1 - \sigma(z)\). Watch the double minus in the first line: that's Lesson 1 paying off.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Softmax: scores into probabilities</h2>
+<p>Back to the classifier. Sigmoid handles one yes/no answer. With several classes we use <span class="term">softmax</span>, a three-step recipe:</p>
+<ol class="steps">
+<li><b>Exponentiate:</b> work out \(e^{\text{score}}\) for every class. Now everything is positive, and bigger scores are still bigger.</li>
+<li><b>Add up</b> all those positive numbers.</li>
+<li><b>Divide</b> each one by the total. Now they add up to exactly 1.</li>
+</ol>
+<p>Step 1 fixes the negative problem. Step 3 is the “divide by the total” idea from the start, which works now that nothing is negative.</p>
+<div class="analogy"><b>Picture it:</b> sharing out a prize pot. First everyone's score is turned into a positive number of tickets (exponentiate). Then the share each person gets is their tickets divided by all the tickets (divide by the total). Shares can't be negative, and together they make up the whole pot.</div>
+<p>Worked example with scores (1, 2, 3):</p>
+<div class="calc">
+$$\begin{aligned} e^1 &\approx 2.718 \\ e^2 &\approx 7.389 \\ e^3 &\approx 20.086 \\ \text{total} &\approx 30.193 \\[6pt] P_1 &= \tfrac{2.718}{30.193} \approx 0.090 \\[6pt] P_2 &= \tfrac{7.389}{30.193} \approx 0.245 \\[6pt] P_3 &= \tfrac{20.086}{30.193} \approx 0.665 \end{aligned}$$
+</div>
+<p class="calc-cap">Lines 1–3: exponentiate. Line 4: add up. Lines 5–7: divide. Check: 0.090 + 0.245 + 0.665 = 1.</p>
+<div class="ask num">
+<p class="prompt">Now the scores from the start: cat 2, dog −1, bird 1. What probability does softmax give <b>cat</b>? (3 decimal places.)</p>
+<div class="fields"><label class="field">P(cat) = <input data-answer="0.7054" data-tol="0.003"></label></div>
+<div class="hint">\(e^2 \approx 7.389\), \(e^{-1} \approx 0.368\), \(e^1 \approx 2.718\). Add them up, then divide cat's by the total.</div>
+<div class="after">
+$$\begin{aligned} e^{2} &\approx 7.389 \\ e^{-1} &\approx 0.368 \\ e^{1} &\approx 2.718 \\ \text{total} &\approx 10.475 \\[6pt] P(\text{cat}) &= \tfrac{7.389}{10.475} \approx 0.705 \end{aligned}$$
+<p>Dog gets \(0.368/10.475 \approx 0.035\) and bird \(2.718/10.475 \approx 0.259\). All positive, adding up to 1. Problem solved.</p>
+</div>
+</div>
+<div class="named"><span class="t">Softmax</span>
+$$P_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
+\(z_i\) is the score of class \(i\) (also called a <b>logit</b>). The top is step 1 for that class; the bottom is step 2, the total over every class \(j\). Dividing is step 3.</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What softmax does to the scores</h2>
+<p>Softmax isn't just a trick to remove minus signs. It has a personality worth knowing for “explain” questions:</p>
+<ul>
+<li><b>The biggest score gets the biggest probability, but the others don't drop to zero.</b> With (1, 2, 3), the top class got 0.665, not 1. That's why it's called <i>soft</i>max: a softened version of “pick the max”.</li>
+<li><b>A difference of 1 in score means a factor of about 2.7 in probability</b>, because \(e^1 \approx 2.7\). Compare 0.665 and 0.245: the ratio is 2.7.</li>
+<li><b>Equal scores give equal probabilities.</b> If every score is the same, every \(e^{z}\) is the same, so each class gets an equal share.</li>
+</ul>
+<p>You'll use softmax in <a href="w08-5.html">Week 8, Lesson 5</a> (the output layer of a classifier) and again in <a href="w10.html">Week 10</a>, where a language model uses it to turn scores for every possible next word into probabilities.</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">A classifier gives three classes the scores (5, 5, 5). What does softmax output?</p>
+<div class="opts">
+<button class="opt" data-k="a">(5, 5, 5)</button>
+<button class="opt" data-k="b">(1, 1, 1)</button>
+<button class="opt" data-k="c">(1/3, 1/3, 1/3)</button>
+</div>
+<div class="why" data-k="a">Those are the scores, not probabilities. Probabilities must add up to 1.</div>
+<div class="why" data-k="b">These add up to 3. Softmax divides by the total, so they must add up to 1.</div>
+<div class="why" data-k="c">Right. Each \(e^5\) is the same number, so each class gets the same share: one third each. You don't even need a calculator.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch it, then wrap up</h2>
+<p>This video covers argmax (Lesson 3) and softmax side by side, with a neural network's output layer as the example.</p>
+<div class="video" data-yt="KpKog-L9veg" data-title="Neural Networks Part 5: ArgMax and SoftMax" data-by="StatQuest with Josh Starmer" data-len="14 min">Watch for why softmax is used during training while argmax is used to make the final choice.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A negative power means “one divided by”: \(x^{-n} = 1/x^n\). It's small but never negative.</li>
+<li>e ≈ 2.718. \(e^x\) is always positive, \(e^0 = 1\), and it keeps bigger numbers bigger.</li>
+<li>Sigmoid \(\sigma(z) = 1/(1 + e^{-z})\) squashes any z into (0, 1); σ(0) = 0.5.</li>
+<li>Softmax: exponentiate each score, add them up, divide each by the total. The results are positive and add up to 1.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 Practice · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/q-w10.js"></script>
+<script src="assets/x-w10.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+<script defer src="assets/drill.js"></script>
+<script defer src="assets/drills-w10.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-practice"><main><div class="wrap prose">
+<div class="kicker">Week 10 · Practice</div>
+<h1>Practice until it's automatic</h1>
+<p class="lead">This week is mostly ideas, so practice comes in three parts: the few calculations (with new numbers every time you press <b>New question</b>), a recall check where you explain each idea in your own words before opening the answer, and the exam-style questions. A topic is ready when you can get it right <b>three times in a row</b> without opening the solution.</p>
+
+<h2 class="nodone">Calculations</h2>
+<p class="small muted">Answers within ±0.01 count as correct unless the question asks for a whole number. Negative numbers can be typed with a normal minus sign.</p>
+<div class="drills" data-set="DRILLS_W10"></div>
+
+<h2 class="nodone">Recall check</h2>
+<p>Say each answer out loud (or write it in one or two sentences) <b>before</b> you open it. If you can't, go back to the lesson in brackets.</p>
+<details class="qa"><summary>What makes a model “generative”? (Lesson 1)</summary><div>It <b>produces new content</b> (text, images, audio, code…) rather than only labelling or predicting something about its input. The term describes what the system does, not a particular architecture.</div></details>
+<details class="qa"><summary>What is an LLM's one job, and how does a whole answer come out of it? (Lesson 1)</summary><div>Estimate the probability of every possible <b>next token</b> given the text so far. A whole answer is that prediction in a loop: pick a token, append it, predict again, until an end token.</div></details>
+<details class="qa"><summary>Why can the same prompt give different answers? (Lesson 2)</summary><div>The model <b>samples</b> each token at random in proportion to its probability, instead of always taking the most probable one (greedy). Greedy would give the same flat answer every time.</div></details>
+<details class="qa"><summary>Why can an LLM struggle to count the letters in a word? (Lesson 3)</summary><div>It sees <b>token IDs, not letters</b>. A word may be one or two tokens, so its individual letters aren't directly visible to the model.</div></details>
+<details class="qa"><summary>Why pieces of words rather than characters or whole words? (Lesson 3)</summary><div>Characters: tiny vocabulary but very long sequences, and each symbol means little. Whole words: huge vocabulary and no entry for new words, names or typos. Pieces balance both; the splitting rule is learned.</div></details>
+<details class="qa"><summary>What is an embedding, and where do its numbers come from? (Lesson 4)</summary><div>A <b>vector</b> looked up for each token ID in the embedding table. The rows are parameters: random at first, learned by gradient descent. After training, tokens used in similar contexts get nearby vectors (“meaning becomes geometry”).</div></details>
+<details class="qa"><summary>Why does an LLM need position information? (Lesson 4)</summary><div>Attention compares vectors, and a token's embedding is the same wherever it appears. Without a <b>position vector added</b> to each embedding, “dog bites man” and “man bites dog” would look identical.</div></details>
+<details class="qa"><summary>Describe self-attention in three moves. (Lesson 5)</summary><div><b>Compare</b> the token with every token (dot product scores), <b>weight</b> the scores with softmax so they add to 1, then <b>mix</b> the vectors with those weights to get a new, context-aware vector.</div></details>
+<details class="qa"><summary>What is the transformer's key advantage? (Lesson 5)</summary><div>It processes <b>all positions at once</b> and lets them look at each other (through self-attention), instead of reading one word at a time.</div></details>
+<details class="qa"><summary>Why doesn't pretraining need hand-labelled data? (Lesson 6)</summary><div>The label is simply the <b>next token</b> in the text, which is already there.</div></details>
+<details class="qa"><summary>Name the three training stages and what each adds. (Lesson 6)</summary><div><b>Pretraining</b> (next-token prediction on huge text: language and world knowledge). <b>Instruction tuning</b> (instruction/response pairs, same loss: behaves like an assistant). <b>Preference tuning</b>, e.g. RLHF (comparisons between responses: what people prefer).</div></details>
+<details class="qa"><summary>Does chatting with ChatGPT immediately change its weights? (Lesson 6)</summary><div>No. The weights are fixed after training. Your conversation only affects the current context, which is why earlier messages change later answers.</div></details>
+<details class="qa"><summary>ChatGPT and Claude: same thing? (Lesson 6)</summary><div>They share these principles (next-token prediction, transformers, pretraining then fine-tuning). They differ in data, training, alignment and product, much of which isn't public.</div></details>
+<details class="qa"><summary>Give three reasons an LLM produces plausible but wrong answers. (Lesson 7)</summary><div>It's trained to continue <b>plausibly</b>, not truthfully; style is easy but <b>rare facts are thin</b>; and there's <b>no check against the world</b>.</div></details>
+<details class="qa"><summary>What is grounding? (Lesson 7)</summary><div>Letting the model look things up: retrieve documents, add them to the context, answer with sources, and then <b>you open the sources</b>.</div></details>
+<details class="qa"><summary>In a GAN, when does training stop? (Lesson 8)</summary><div>When the <b>discriminator can no longer distinguish</b> the generator's fakes from real images.</div></details>
+<details class="qa"><summary>How does a diffusion model generate an image? (Lesson 8)</summary><div>Start from random noise and run the learned <b>reverse (denoising) process</b> step by step until a clear image appears, optionally guided by a text prompt. The forward (noising) process is used in training.</div></details>
+<details class="qa"><summary>Why can't we just remove the bias from an LLM? (Lesson 8)</summary><div>The data is enormous, bias is often subtle and context-dependent, and deciding what counts as bias is itself a value judgement.</div></details>
+
+<h2 class="nodone">Exam-style questions</h2>
+<p>Multiple choice, true/false and numeric questions in the style of the In-Class Test. Your results are saved, and the <a href="practice.html">question bank</a> can filter to “only questions I missed”.</p>
+<div class="quiz" data-week="10"></div>
+
+<div class="pager"><a class="card" href="w10-8.html"><div class="n">← Previous</div><div>Generating images, and the risks</div></a><a class="card" href="w11.html" style="text-align:right"><div class="n">Next →</div><div>Week 11: Reinforcement Learning</div></a></div>
+</div></main></body></html>

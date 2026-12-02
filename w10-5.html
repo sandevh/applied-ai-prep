@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 5 Attention and the transformer · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/nn.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-5"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 5 of 8 · about 15 minutes</div>
+<h1>Attention and the transformer</h1>
+</div>
+
+<article class="lesson" data-next="w10-6.html" data-next-title="How an LLM learns">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Read these three sentences. “She works as a <b>model</b> in Milan.” “He built a <b>model</b> railway in the loft.” “Neural networks are a type of machine learning <b>model</b>.” Same word, three different meanings. You knew which was which instantly.</p>
+<p>Now remember Lesson 4. The embedding table has <b>one row</b> for “model”. So in all three sentences, “model” starts out with exactly the same vector. If the model never looked beyond that, it could never tell a fashion model from a machine-learning model.</p>
+<p>How did <i>you</i> tell them apart? You glanced at the other words: “Milan”, “railway”, “machine learning”. The meaning of a word depends on its <b>context</b>.</p>
+<div class="ask choice" data-predict data-answer="a">
+<p class="prompt">How could a model give “model” the right meaning in each sentence?</p>
+<div class="opts">
+<button class="opt" data-k="a">Let it look at the other words in the sentence and pull in information from the helpful ones</button>
+<button class="opt" data-k="b">Store three separate rows for “model” in the embedding table</button>
+<button class="opt" data-k="c">Pick one of the meanings at random</button>
+</div>
+<div class="why" data-k="a">Yes. That's exactly what <b>self-attention</b> does, and it's the heart of the transformer.</div>
+<div class="why" data-k="b">The model wouldn't know which row to use without looking at the context anyway. And words can have endless shades of meaning.</div>
+<div class="why" data-k="c">Then it would be wrong two times out of three.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>The plan: compare, weight, mix</h2>
+<p><span class="term">Self-attention</span> lets every token look at every other token in the sequence and pull in information from the ones that help interpret it. (“Self” because the sentence is attending to itself.) For each word, it asks: <i>which words help me understand this one?</i> It answers in three moves:</p>
+<ol class="steps">
+<li><b>Compare</b> the word with every word in the sequence, including itself, to get a <b>score</b> for each: how relevant is that word?</li>
+<li><b>Weight</b>: turn the scores into weights that add up to 1, so they say what share of attention each word gets.</li>
+<li><b>Mix</b>: build a new vector for the word as a weighted blend of all the words' vectors.</li>
+</ol>
+<div class="analogy"><b>Picture it:</b> you want a restaurant recommendation, so you ask three friends. First you <b>compare</b>: how close is each friend's taste to yours? Then you <b>weight</b>: you decide to trust the closest one 40%, the next 31%, the last 28%. Then you <b>mix</b>: your final opinion is a blend of their advice in those proportions. Attention does this for every word, with vectors.</div>
+<p>We'll work through it for the word “model” in “machine learning model”, using simplified 2-D vectors: <b>machine = (0.7, 0.6)</b>, <b>learning = (0.6, 0.8)</b>, <b>model = (0.8, 0.9)</b>.</p>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Move 1: compare with dot products</h2>
+<p>How do we score how relevant each word is to “model”? With the tool from Lesson 4: the <b>dot product</b>. A big dot product means the two vectors point the same way. Here's “model” compared with “machine”:</p>
+<div class="calc">
+$$\begin{aligned} \text{model} \cdot \text{machine} &= 0.8\times0.7 + 0.9\times0.6 \\ &= 0.56 + 0.54 \\ &= 1.10 \end{aligned}$$
+</div>
+<p>Notice that “model” is also compared with <b>itself</b>. A word's own meaning is relevant too, so it gets a score like every other word.</p>
+<div class="ask num">
+<p class="prompt">Work out the other two scores for “model”: against “learning” = (0.6, 0.8), and against itself = (0.8, 0.9).</p>
+<div class="fields">
+<label class="field">score(learning) = <input data-answer="1.2"></label>
+<label class="field">score(model) = <input data-answer="1.45"></label>
+</div>
+<div class="hint">model is (0.8, 0.9). For learning: 0.8 × 0.6 + 0.9 × 0.8. For itself: 0.8 × 0.8 + 0.9 × 0.9.</div>
+<div class="after">
+$$\begin{aligned} \text{model} \cdot \text{learning} &= 0.8\times0.6 + 0.9\times0.8 \\ &= 0.48 + 0.72 = 1.20 \\[6pt] \text{model} \cdot \text{model} &= 0.8\times0.8 + 0.9\times0.9 \\ &= 0.64 + 0.81 = 1.45 \end{aligned}$$
+<p>So the three scores are machine 1.10, learning 1.20, model 1.45.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Move 2: turn scores into weights with softmax</h2>
+<p>Scores like 1.10, 1.20, 1.45 aren't shares yet. We want weights that are all positive and <b>add up to 1</b>. You've met the tool for that in Week 8: <b>softmax</b>.</p>
+<p>A quick refresher. \(e\) is a fixed number, about 2.718. \(e^x\) (“e to the x”) is always positive, and it grows fast, so a bigger score becomes a noticeably bigger number. Softmax does two things: raise \(e\) to each score, then divide each result by the total. (More in <a href="w00-4.html">Maths toolkit: e<sup>x</sup> and softmax</a>.)</p>
+<div class="calc">
+$$\begin{aligned} e^{1.10} &= 3.00 \\ e^{1.20} &= 3.32 \\ e^{1.45} &= 4.26 \\ \text{total} &= 3.00 + 3.32 + 4.26 = 10.59 \end{aligned}$$
+</div>
+<p>Now divide each by the total. For “machine”:</p>
+$$\begin{aligned} w_{\text{machine}} &= \frac{3.00}{10.59} \\[6pt] &= 0.28 \end{aligned}$$
+<div class="ask num">
+<p class="prompt">Finish it: what are the weights for “learning” and for “model” (2 decimal places)?</p>
+<div class="fields">
+<label class="field">w(learning) = <input data-answer="0.31"></label>
+<label class="field">w(model) = <input data-answer="0.40"></label>
+</div>
+<div class="hint">Divide 3.32 by 10.59, then 4.26 by 10.59.</div>
+<div class="after">
+$$\begin{aligned} w_{\text{learning}} &= \frac{3.32}{10.59} = 0.31 \\[6pt] w_{\text{model}} &= \frac{4.26}{10.59} = 0.40 \end{aligned}$$
+<p>Check: 0.28 + 0.31 + 0.40 = 0.99, which is 1 apart from rounding. “model” pays 40% of its attention to itself, and the other 59% to “machine” and “learning”.</p>
+</div>
+</div>
+<p>Try the calculator: type <b>1.10, 1.20, 1.45</b> and you'll see the same weights.</p>
+<div class="widget" data-widget="softmax"><span class="wt">Softmax calculator</span></div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Move 3: mix the vectors</h2>
+<p>Last move. The new vector for “model” is a blend of all three vectors, each multiplied by its weight. Multiplying a vector by a number scales every entry; adding vectors goes entry by entry.</p>
+$$\begin{aligned} \text{new model} &= 0.28\,\text{machine} \\ &\quad + 0.31\,\text{learning} \\ &\quad + 0.40\,\text{model} \end{aligned}$$
+<p>Do it one entry at a time. The first entry blends the first entries of the three vectors (0.7, 0.6, 0.8):</p>
+<div class="calc">
+$$\begin{aligned} \text{1st} &= 0.28\times0.7 + 0.31\times0.6 \\ &\quad + 0.40\times0.8 \\ &= 0.196 + 0.186 + 0.32 \\ &\approx 0.70 \end{aligned}$$
+</div>
+<p class="calc-cap">With the unrounded weights (0.2837, 0.3136, 0.4027) this comes to 0.709, so 0.71. Either is fine; the small gap is just rounding.</p>
+<div class="ask num">
+<p class="prompt">Now the second entry, blending the second entries (0.6, 0.8, 0.9) with the same weights.</p>
+<div class="fields">
+<label class="field">2nd entry = <input data-answer="0.78" data-tol="0.015"></label>
+</div>
+<div class="hint">0.28 × 0.6 + 0.31 × 0.8 + 0.40 × 0.9.</div>
+<div class="after">
+$$\begin{aligned} \text{2nd} &= 0.28\times0.6 + 0.31\times0.8 \\ &\quad + 0.40\times0.9 \\ &= 0.168 + 0.248 + 0.36 \\ &\approx 0.78 \end{aligned}$$
+<p>So the new “model” vector is about <b>(0.71, 0.78)</b>. It isn't the same as the original (0.8, 0.9) any more: it has absorbed information from “machine” and “learning”. It now means “model, in the machine-learning sense”.</p>
+</div>
+</div>
+<figure class="fig" aria-label="self-attention diagram"><svg viewBox="0 0 620 226" style="max-width:620px;font-family:var(--font)" role="img"><text x="90" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">words in the sentence</text><text x="215" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">score → weight</text><text x="520" y="20" font-size="12.5" fill="var(--muted)" text-anchor="middle">new vector for “model”</text><rect x="20" y="40" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="58" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">machine</text><text x="90" y="73" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.7, 0.6)</text><line x1="262" y1="60" x2="438" y2="114" stroke="var(--accent)" stroke-width="3.9" stroke-opacity=".55"/><text x="170" y="65" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.10 → 0.28</text><rect x="20" y="92" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="110" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">learning</text><text x="90" y="125" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.6, 0.8)</text><line x1="262" y1="112" x2="438" y2="114" stroke="var(--accent)" stroke-width="4.3" stroke-opacity=".55"/><text x="170" y="117" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.20 → 0.31</text><rect x="20" y="144" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="90" y="162" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">model</text><text x="90" y="177" font-size="11.5" fill="var(--muted)" text-anchor="middle">(0.8, 0.9)</text><line x1="262" y1="164" x2="438" y2="114" stroke="var(--accent)" stroke-width="5.6" stroke-opacity=".55"/><text x="170" y="169" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">1.45 → 0.40</text><rect x="440" y="84" width="160" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="520" y="108" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600">(0.71, 0.78)</text><text x="520" y="128" font-size="11.5" fill="var(--muted)" text-anchor="middle">“model” in the ML sense</text><text x="310" y="214" font-size="12.5" fill="var(--ink2)" text-anchor="middle">thicker line = bigger weight · new vector = 0.28·machine + 0.31·learning + 0.40·model</text></svg><figcaption>Self-attention for the word “model”: compare (dot product) → weight (softmax) → mix.</figcaption></figure>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>What real transformers add</h2>
+<p>You've just done self-attention by hand. Real models follow the same compare → weight → mix idea, with some extra machinery you don't need to calculate:</p>
+<ul>
+<li>Instead of comparing the raw vectors, each vector first passes through learned weight matrices to make three versions of it, called <b>queries</b>, <b>keys</b> and <b>values</b>. The query of one word is compared with the keys of the others, and the values are what get mixed.</li>
+<li>The scores are <b>scaled</b> down before softmax, to keep the numbers well behaved.</li>
+<li>Many attention “<b>heads</b>” run in parallel, each free to focus on a different kind of relationship.</li>
+<li>Dozens of these layers are <b>stacked</b>, each building richer, more context-aware vectors from the last.</li>
+</ul>
+<p>Put the whole thing together and you have the core idea of the lecture: <b>for each word, compare it with every word, turn the scores into weights with softmax, and mix</b>.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">In self-attention, after the similarity scores are computed, what turns them into weights that add up to 1?</p>
+<div class="opts">
+<button class="opt" data-k="a">ReLU</button>
+<button class="opt" data-k="b">Softmax</button>
+<button class="opt" data-k="c">Max pooling</button>
+<button class="opt" data-k="d">The dot product</button>
+</div>
+<div class="why" data-k="a">ReLU just zeroes negatives (Week 8). It doesn't make things add up to 1.</div>
+<div class="why" data-k="b">Right. Softmax makes every weight positive and the total exactly 1.</div>
+<div class="why" data-k="c">Max pooling is from CNNs (Week 9). It keeps the biggest value and throws the rest away.</div>
+<div class="why" data-k="d">The dot product makes the <i>scores</i> (move 1). Something else turns them into weights.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>The transformer</h2>
+<p>A <span class="term">transformer</span> (2017) is a network built by stacking many layers around self-attention. The original design has two halves:</p>
+<ul>
+<li>an <b>encoder</b>, which reads the input and builds a representation of it;</li>
+<li>a <b>decoder</b>, which generates the output one token at a time.</li>
+</ul>
+<p>Chat LLMs mostly use the decoder part. Its key advantage over older designs: it <b>processes all positions at once and lets them look at each other</b>, instead of reading one word at a time from left to right. That makes it far better at linking words that are far apart, and much faster to train on modern hardware.</p>
+<p>The lecture's example is translation. Prompt: “Translate to Spanish: I am a student.” The encoder reads the English. The decoder starts with a special &lt;Start&gt; token and runs the Lesson 1 loop:</p>
+<ol class="steps"><li>&lt;Start&gt; → most probable next token “Soy”.</li><li>&lt;Start&gt; Soy → “un”.</li><li>&lt;Start&gt; Soy un → “estudiante”.</li><li>… → end token. Output: “Soy un estudiante.”</li></ol>
+<div class="ask choice" data-answer="c">
+<p class="prompt">The decoder has produced “&lt;Start&gt; Soy un”. What happens next?</p>
+<div class="opts">
+<button class="opt" data-k="a">It translates the whole sentence again from the beginning</button>
+<button class="opt" data-k="b">It looks up “un” in a dictionary</button>
+<button class="opt" data-k="c">It predicts the next token (“estudiante”) using the input and everything it has generated so far</button>
+</div>
+<div class="why" data-k="a">No restart. Each step adds one token to what is already there.</div>
+<div class="why" data-k="b">There's no dictionary. It's the same next-token prediction as always.</div>
+<div class="why" data-k="c">Right. Each output token is fed back in to predict the next one: the same loop as Lesson 1.</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>The whole pipeline, and what to remember</h2>
+<div class="box idea"><span class="t">The whole pipeline in one line</span>Text → <b>tokens</b> (Lesson 3) → <b>embedding vectors</b> + <b>position</b> (Lesson 4) → many <b>transformer</b> blocks, where self-attention builds context-aware vectors (this lesson) → <b>probabilities</b> for the next token with softmax (Lesson 1) → pick one (Lesson 2) → append → repeat.</div>
+<div class="video" data-yt="eMlx5fFNoYc" data-title="Attention in transformers, step-by-step | Deep Learning Chapter 6" data-by="3Blue1Brown" data-len="26 min">Shows attention with real queries and keys. Watch for the moment a word's vector gets nudged by the words around it: that's your “mix” step, done with learned weights.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>A word's meaning depends on context. <b>Self-attention</b> lets each token pull in information from the tokens that help interpret it.</li>
+<li>Three moves: <b>compare</b> (dot product scores), <b>weight</b> (softmax, so the weights add to 1), <b>mix</b> (weighted blend of the vectors).</li>
+<li>Worked example: scores 1.10, 1.20, 1.45 → weights 0.28, 0.31, 0.40 → new “model” ≈ (0.71, 0.78).</li>
+<li>Real transformers add queries, keys and values, scaling, many heads and dozens of stacked layers.</li>
+<li>The transformer (2017): encoder reads, decoder generates token by token; it processes all positions at once.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

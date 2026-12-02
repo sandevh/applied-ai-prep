@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W9 · 4 Reading feature maps · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+<style>.g td{min-width:2em}.g td.p{background:var(--hl);font-weight:700}</style>
+</head>
+<body data-page="w09" data-lesson="w09-4"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 9 · Lesson 4 of 9 · about 12 minutes</div>
+<h1>Reading feature maps</h1>
+</div>
+
+<article class="lesson" data-next="w09-5.html" data-next-title="From convolution to a CNN layer">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">Mock 2 Q1 was worth 6 marks, the biggest single question on the paper. It gave an image and a feature map, and asked: <b>which of five filters</b> produced this map (stride 1, no padding)?</p>
+<div class="two">
+<div><p class="small muted" style="margin:0">Image (5 × 5)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+</table></div></div>
+<div><p class="small muted" style="margin:0">Feature map (3 × 3)</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>3</td><td>5</td><td>3</td></tr>
+<tr><td>2</td><td>4</td><td>5</td></tr>
+<tr><td>2</td><td>4</td><td>3</td></tr>
+</table></div></div>
+</div>
+<p>The five options (rows separated by “/”):</p>
+<div class="tbl-wrap"><table class="mono center" style="max-width:520px">
+<tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+<tr><td>1 0 1<br>1 0 1<br>0 1 0</td><td>1 0 0<br>1 1 1<br>0 1 0</td><td>1 0 1<br>1 1 1<br>1 0 1</td><td>1 0 1<br>1 1 1<br>0 1 0</td><td>0 1 0<br>1 1 1<br>0 1 0</td></tr>
+</table></div>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">Five filters × nine cells is 45 convolution steps. What's the smart way to attack this under exam time pressure?</p>
+<div class="opts">
+<button class="opt" data-k="a">Compute the full 3 × 3 map for every filter, then compare</button>
+<button class="opt" data-k="b">Compute just one cell (the top-left) for every filter, cross out the ones that don't match, and repeat with another cell for the survivors</button>
+<button class="opt" data-k="c">Pick the filter that looks most like the image</button>
+</div>
+<div class="why" data-k="a">It works, but 45 multiply-and-adds takes far too long, and every extra step is a chance to slip.</div>
+<div class="why" data-k="b">Yes: elimination. One wrong cell is enough to rule a filter out. Usually two or three cells settle it, in under a minute.</div>
+<div class="why" data-k="c">Looks can deceive. You need at least a couple of real calculations.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Round 1: the top-left cell</h2>
+<p>The target top-left value is <b>3</b>. The top-left patch of the image (rows 1–3, columns 1–3) is:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td class="p">1</td><td class="p">1</td><td class="p">1</td></tr>
+<tr><td class="p">0</td><td class="p">1</td><td class="p">1</td></tr>
+<tr><td class="p">0</td><td class="p">0</td><td class="p">1</td></tr>
+</table></div>
+<p>With 0/1 grids there's a shortcut: the response is simply <b>how many cells are 1 in both the patch and the filter</b>. For filter A (1 0 1 / 1 0 1 / 0 1 0), go row by row:</p>
+$$\begin{aligned} \text{row 1: } & 1{\cdot}1 + 1{\cdot}0 + 1{\cdot}1 = 2 \\ \text{row 2: } & 0{\cdot}1 + 1{\cdot}0 + 1{\cdot}1 = 1 \\ \text{row 3: } & 0{\cdot}0 + 0{\cdot}1 + 1{\cdot}0 = 0 \\ \text{A total: } & 3 \quad\checkmark \end{aligned}$$
+<p>A gives 3, so A survives. Filter B (1 0 0 / 1 1 1 / 0 1 0) gives 1 + 2 + 0 = 3 and E (0 1 0 / 1 1 1 / 0 1 0) gives 1 + 2 + 0 = 3: both survive too.</p>
+<div class="ask num">
+<p class="prompt">Now you: compute the top-left value for filters C and D.</p>
+<div class="fields">
+<label class="field">C = <input data-answer="5" data-tol="0"></label>
+<label class="field">D = <input data-answer="4" data-tol="0"></label>
+</div>
+<div class="hint">C is 1 0 1 / 1 1 1 / 1 0 1. D is 1 0 1 / 1 1 1 / 0 1 0. Count the cells that are 1 in both the patch and the filter, row by row.</div>
+<div class="after">
+$$\begin{aligned} \text{C: } & (1+0+1) + (0+1+1) \\ &\quad + (0+0+1) = 5 \\ \text{D: } & (1+0+1) + (0+1+1) \\ &\quad + (0+0+0) = 4 \end{aligned}$$
+<p class="calc-cap">Each bracket is one row of products.</p>
+<p>Neither is 3, so <b>C and D are out</b>. Survivors: A, B, E.</p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>Round 2: another cell</h2>
+<p>Pick a cell where the target is distinctive. The <b>top-middle</b> value should be <b>5</b>. Its patch (rows 1–3, columns 2–4) is 1 1 0 / 1 1 1 / 0 1 1.</p>
+$$\begin{aligned} \text{A: } & (1+0+0) + (1+0+1) \\ &\quad + (0+1+0) = 4 \;\times \\ \text{B: } & (1+0+0) + (1+1+1) \\ &\quad + (0+1+0) = 5 \;\checkmark \\ \text{E: } & (0+1+0) + (1+1+1) \\ &\quad + (0+1+0) = 5 \;\checkmark \end{aligned}$$
+<p>A is out. B and E are still tied. One more cell: <b>middle-left</b>, target <b>2</b>, patch (rows 2–4, columns 1–3) 0 1 1 / 0 0 1 / 0 0 1.</p>
+<div class="ask choice" data-answer="e">
+<p class="prompt">B gives 0 + 1 + 0 = 1 at the middle-left; E gives 1 + 1 + 0 = 2. Which filter produced the map?</p>
+<div class="opts">
+<button class="opt" data-k="b">B</button>
+<button class="opt" data-k="e">E</button>
+</div>
+<div class="why" data-k="b">B gives 1 at middle-left, but the map says 2. One wrong cell rules it out.</div>
+<div class="why" data-k="e">Yes, E: 0 1 0 / 1 1 1 / 0 1 0, a plus-shaped filter. Computing every cell confirms the full map 3 5 3 / 2 4 5 / 2 4 3. Three cells settled a 6-mark question.</div>
+</div>
+<div class="box exam"><span class="t">Exam strategy (Mock 2 Q1)</span>Compute the <b>top-left cell</b> for every option and cross out mismatches. Then test the survivors on a second cell, then a third if needed. Don't compute full maps.</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Filters with negative numbers: edges</h2>
+<p>Filters aren't limited to 0s and 1s. Real ones contain negative numbers too, and that lets them detect <b>changes</b>, such as edges. Here's a classic <b>vertical-edge</b> filter:</p>
+<div class="tbl-wrap"><table class="mono center g" style="width:auto">
+<tr><td>1</td><td>0</td><td>−1</td></tr>
+<tr><td>1</td><td>0</td><td>−1</td></tr>
+<tr><td>1</td><td>0</td><td>−1</td></tr>
+</table></div>
+<p>Read it as: “add up the left column, ignore the middle, subtract the right column”. On a patch that's the same brightness everywhere, left and right cancel and the answer is 0. It only responds when the left side is <b>brighter than the right</b>.</p>
+<p>Try it on an image whose left half is bright (10) and right half is dark (0). Every row is 10 10 10 0 0. At the left-most position (columns 1–3), each row gives 10 + 0 − 10 = 0, so the response is 0: uniform bright area, no edge.</p>
+<div class="ask num">
+<p class="prompt">What is the response at the next position (columns 2–4), where each row of the patch is 10 10 0?</p>
+<div class="fields">
+<label class="field">response = <input data-answer="30" data-tol="0"></label>
+</div>
+<div class="hint">Each row: 10·1 + 10·0 + 0·(−1). There are three identical rows.</div>
+<div class="after">
+$$\begin{aligned} \text{one row: } & 10{\cdot}1 + 10{\cdot}0 + 0{\cdot}(-1) = 10 \\ \text{three rows: } & 10 + 10 + 10 = 30 \end{aligned}$$
+<p>The third position (columns 3–5, rows 10 0 0) also gives 30. So each row of the feature map is 0 30 30: big values exactly where the window straddles the boundary between bright and dark.</p>
+</div>
+</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">In general, where are the vertical-edge filter's responses largest?</p>
+<div class="opts">
+<button class="opt" data-k="a">Over the uniform bright region</button>
+<button class="opt" data-k="b">Over the uniform dark region</button>
+<button class="opt" data-k="c">Where the window straddles the boundary between bright and dark</button>
+</div>
+<div class="why" data-k="a">In a uniform region the left and right columns cancel: response 0.</div>
+<div class="why" data-k="b">Everything there is 0, so the response is 0.</div>
+<div class="why" data-k="c">Yes. An edge filter responds to a <i>change</i> in brightness, which is what an edge is.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>Complex shapes need several filters</h2>
+<p>No single 3 × 3 filter describes an X completely. You'd want one for ↘ strokes, one for ↙ strokes and one for the crossing in the middle. Each filter produces its <b>own</b> feature map, showing where its own pattern appears. Together, the maps describe the shape.</p>
+<p>This is the general principle: <b>complex patterns are represented by multiple filters</b>. Classic computer vision used many hand-designed filters: for edges at different angles, corners, textures, and for blurring and sharpening. A blur filter, for instance, has every cell equal to 1/9, so each response is the average of a 3 × 3 patch, which smooths the image.</p>
+<div class="analogy"><b>Picture it:</b> a team of spotters, each searching a crowd for one thing: one looks for red hats, one for umbrellas, one for dogs. Each produces their own map of sightings. Put the maps together and you know a lot about the crowd.</div>
+<p>The big question for the rest of the week: instead of people designing these filters, can a network <b>learn</b> what numbers to put in them? That's exactly what a CNN does.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">A layer applies 3 different filters to one image. How many feature maps come out?</p>
+<div class="opts">
+<button class="opt" data-k="a">1, combining all three</button>
+<button class="opt" data-k="b">3, one per filter</button>
+<button class="opt" data-k="c">9, because 3 × 3</button>
+</div>
+<div class="why" data-k="a">The maps are kept separate, stacked like channels. (Lesson 5.)</div>
+<div class="why" data-k="b">Yes. Each filter makes its own map.</div>
+<div class="why" data-k="c">The filter's size (3 × 3) has nothing to do with how many maps there are.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>Watch it explained another way</h2>
+<div class="video" data-yt="XuD4C8vJzEQ" data-title="C4W1L02 Edge Detection Examples" data-by="DeepLearningAI" data-len="12 min">Andrew Ng works through the same vertical-edge filter on a bright/dark image. Watch for the column of large values appearing exactly at the edge.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>“Which filter made this map?”: compute the top-left cell for every option, eliminate, then check survivors on another cell.</li>
+<li>With 0/1 grids, the response is the count of cells that are 1 in both the patch and the filter.</li>
+<li>Negative filter weights detect changes: a vertical-edge filter (1 0 −1 in each row) responds where bright meets dark, and gives 0 on uniform areas.</li>
+<li>Complex patterns need several filters; each filter makes its own feature map.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>

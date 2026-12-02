@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W10 · 1 One token at a time · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script defer src="assets/lesson.js"></script>
+</head>
+<body data-page="w10" data-lesson="w10-1"><main><div class="wrap prose">
+<div class="lesson-head">
+<div class="kicker">Week 10 · Lesson 1 of 8 · about 12 minutes</div>
+<h1>One token at a time</h1>
+</div>
+
+<article class="lesson" data-next="w10-2.html" data-next-title="Same question, different answers">
+
+<!-- 1 -->
+<section class="step">
+<p class="hook">You type “What is a neural network?” into ChatGPT. A few seconds later, a fluent, well-organised paragraph appears, word by word. Nobody at OpenAI wrote that paragraph. So where did it come from?</p>
+<p>It's worth stopping on this, because almost everything else this week (why answers vary, why chatbots make things up, why they can't count letters) follows from the answer. If you get this one idea right, the rest of the week is mostly consequences.</p>
+<p>This was a poll question in the lecture. Make a guess before reading on.</p>
+<div class="ask choice" data-predict data-answer="d">
+<p class="prompt">When ChatGPT answers “What is a neural network?”, where does the answer come from?</p>
+<div class="opts">
+<button class="opt" data-k="a">It's looked up in a stored database of answers</button>
+<button class="opt" data-k="b">It's found by a live web search</button>
+<button class="opt" data-k="c">It's produced by rules that programmers wrote</button>
+<button class="opt" data-k="d">It's generated token by token from patterns the model learned</button>
+</div>
+<div class="why" data-k="a">That's the most common guess, but there is no table of stored answers anywhere inside the model. Ask the same question twice and you'll usually get two different paragraphs, which a lookup could never do.</div>
+<div class="why" data-k="b">Some products can <i>add</i> a web search as an extra tool (Lesson 7), but the core mechanism doesn't search anything. A model with no internet connection still writes fluent answers.</div>
+<div class="why" data-k="c">That's how 1980s expert systems worked. Nobody could write rules for every possible question. The model's behaviour was learned from data, not written by hand.</div>
+<div class="why" data-k="d">Right. The answer is <b>generated</b>: built up one small piece at a time, each piece chosen using patterns the model learned from huge amounts of text. This lesson unpacks exactly what that means.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>Making, not labelling</h2>
+<p>Look back at everything you've built so far in this module. The spam filter said “spam” or “not spam”. The Iris classifier said “Setosa”. The image network said “this picture contains a dog”. Each of them took an input and <b>labelled it or predicted something about it</b>. The output was always a short answer chosen from a fixed list.</p>
+<p>A chatbot is different in kind. Its output isn't a label for your question. It's a brand-new piece of text that didn't exist before. That's the defining feature of <span class="term">generative AI</span>.</p>
+<div class="analogy"><b>Picture it:</b> an art critic and a painter. The critic looks at a painting and says “Impressionist, about 1880”. That's labelling. The painter starts with a blank canvas and makes something new. That's generating. Weeks 7 to 9 built critics. This week is about painters.</div>
+<div class="named"><span class="t">Generative AI</span>Any model that <b>produces new content</b> (text, images, audio, video, code, even molecules) rather than only labelling or predicting something about its input. The term describes <b>what the system does</b>, not one particular kind of network.</div>
+<p>Most modern generative AI is a deep neural network: input → neural network → new (synthetic) content. <span class="term">Large language models</span> (<b>LLMs</b>) are one type of generative AI: the kind that produces text. The lecture's examples: Google Flow (music), GitHub Copilot (code), ChatGPT and Claude (text), DALL·E and Stable Diffusion (images).</p>
+<div class="ask choice" data-answer="c">
+<p class="prompt">Which of these is generative AI?</p>
+<div class="opts">
+<button class="opt" data-k="a">A face-unlock system that decides “owner” or “not owner”</button>
+<button class="opt" data-k="b">A model that predicts a house's price from its size and location</button>
+<button class="opt" data-k="c">An app that writes a new birthday poem for your friend</button>
+<button class="opt" data-k="d">A spam filter</button>
+</div>
+<div class="why" data-k="a">That labels its input (one of two classes). It doesn't make anything new.</div>
+<div class="why" data-k="b">That predicts one number about its input. Prediction, not generation.</div>
+<div class="why" data-k="c">Yes. The poem is new content that didn't exist before. That's what makes it generative.</div>
+<div class="why" data-k="d">The classic labeller from Week 8: spam or not spam.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>It's not that new: four families</h2>
+<p>ChatGPT made generative AI famous in 2022, but the ideas behind it had been building for a decade. The lecture lists four families of generative model. You'll meet the transformer properly in Lesson 5 and the other three in Lesson 8. For now, just get the names, the years and the one-line idea.</p>
+<div class="tbl-wrap"><table style="max-width:640px">
+<tr><th>Year</th><th>Model</th><th>Core idea</th><th>Typical output</th></tr>
+<tr><td>2013</td><td><b>VAE</b> (variational autoencoder)</td><td>compress to a small space, then decode</td><td>images, voice</td></tr>
+<tr><td>2014</td><td><b>GAN</b> (generative adversarial network)</td><td>two networks competing with each other</td><td>images</td></tr>
+<tr><td>2017</td><td><b>Transformer</b></td><td>attention over a sequence</td><td>text, audio</td></tr>
+<tr><td>2020</td><td><b>Diffusion</b></td><td>add noise, then learn to remove it step by step</td><td>images, audio, video</td></tr>
+</table></div>
+<p>A way to remember the order: the years go 13, 14, 17, 20, and the letters spell <b>V, G, T, D</b>. Say it as “<b>V</b>ery <b>G</b>ood <b>T</b>ransformers <b>D</b>iffuse”.</p>
+<p>LLMs like ChatGPT and Claude are built on the <b>transformer</b>, so that's where most of this week goes.</p>
+<div class="ask choice" data-answer="b">
+<p class="prompt">Which family's core idea is “two networks competing with each other”?</p>
+<div class="opts">
+<button class="opt" data-k="a">VAE</button>
+<button class="opt" data-k="b">GAN</button>
+<button class="opt" data-k="c">Transformer</button>
+<button class="opt" data-k="d">Diffusion</button>
+</div>
+<div class="why" data-k="a">A VAE is one network that squeezes data down and rebuilds it. No competition.</div>
+<div class="why" data-k="b">Yes. “Adversarial” means “opponent”: a generator tries to fool a discriminator. Lesson 8 shows how.</div>
+<div class="why" data-k="c">The transformer's core idea is attention over a sequence.</div>
+<div class="why" data-k="d">Diffusion adds noise and learns to remove it. One network, no opponent.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>Finish the sentence</h2>
+<p>Try this yourself before reading on. What's the next word?</p>
+<p style="text-align:center;font-size:1.15em"><b>“Neural networks are a type of ____”</b></p>
+<p>You probably thought “machine” (as in “machine learning”) or “model”. You didn't look it up and you didn't follow a rule. You've simply seen sentences like this before, and some continuations feel much more likely than others.</p>
+<p>An LLM does the same thing, but with numbers. Imagine scanning every book and web page that talks about neural networks, finding the phrase “Neural networks are a type of”, and counting which word comes next. You might find “…machine learning approach”, “…model”, “…machine learning model”, “…artificial intelligence”. Turn the counts into fractions of the total and you get a <b>probability table</b>:</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:360px"><tr><th>next word</th><th>probability</th></tr><tr><td>machine</td><td>0.50 (50%)</td></tr><tr><td>model</td><td>0.25 (25%)</td></tr><tr><td>artificial</td><td>0.24 (24%)</td></tr><tr><td>other</td><td>?</td></tr></table></div>
+<p>Read the first row as a sentence: “half the time, the next word is <i>machine</i>”. A probability is just a number between 0 and 1 saying how often something happens: 0 means never, 1 means always, 0.5 means half the time. (Refresher: <a href="w00-9.html">Maths toolkit: probability</a>.)</p>
+<p>The rows cover every possible next word, so exactly one of them must happen. That means <b>the probabilities add up to 1</b> (100%).</p>
+<div class="ask num">
+<p class="prompt">What probability goes in the “other” row?</p>
+<div class="fields">
+<label class="field">P(other) = <input data-answer="0.01"></label>
+</div>
+<div class="hint">All four rows must add up to 1. Take 0.50, 0.25 and 0.24 away from 1.</div>
+<div class="after">
+$$\begin{aligned} P(\text{other}) &= 1 - 0.50 - 0.25 - 0.24 \\ &= 1 - 0.99 \\ &= 0.01 \end{aligned}$$
+<p>Every other word put together has only a 1% chance. The model's guesses are heavily concentrated on a few sensible options.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>One word, then the next, then the next</h2>
+<p>A table only gives you <b>one</b> next word. So how does a whole sentence appear? By running the same move in a loop:</p>
+<ol class="steps">
+<li>The model picks a word from the table, say <b>“machine”</b>, and sticks it on the end: “Neural networks are a type of machine”.</li>
+<li>Now it predicts again, from the <b>new, longer</b> text. After “…a type of machine”, the table is completely different: “learning” 99%, “where” 0.1%, and so on. It picks <b>“learning”</b>.</li>
+<li>Again, from “…a type of machine learning”: “model” 60%, “algorithm” 30%, “that” 10%. It picks <b>“model”</b>.</li>
+<li>…and so on, until it predicts a special <b>end-of-text</b> token that means “stop”. Result: “Neural networks are a type of machine learning model.”</li>
+</ol>
+<p>Notice what changed in step 2. The table after “machine” is nothing like the first table, because the model always looks at <b>everything written so far</b>, including the words it has just added itself.</p>
+<div class="analogy"><b>Picture it:</b> the phone keyboard that suggests the next word as you type. Keep tapping the middle suggestion and it writes a whole (rather odd) sentence. An LLM is that idea made enormously better: it has learned from far more text and looks at far more context.</div>
+<p>One word about wording: the pieces an LLM works with are called <span class="term">tokens</span>. A token is usually a whole word or a piece of one (Lesson 3 explains why). For now, “token” ≈ “word” is close enough.</p>
+<figure class="fig" aria-label="LLM generation loop"><svg viewBox="0 0 680 165" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="62" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">text so far</text><text x="62" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">“Neural networks are</text><text x="62" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">a type of”</text><rect x="132" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="184" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">tokens → IDs</text><text x="184" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">word pieces,</text><text x="184" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">each a number</text><rect x="254" y="30" width="104" height="70" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="306" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">embeddings</text><text x="306" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">+ position</text><text x="306" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">(vectors)</text><rect x="376" y="30" width="104" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="428" y="54" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">transformer</text><text x="428" y="72" font-size="11.5" fill="var(--muted)" text-anchor="middle">self-attention,</text><text x="428" y="87" font-size="11.5" fill="var(--muted)" text-anchor="middle">many layers</text><line x1="114" y1="65" x2="130" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="236" y1="65" x2="252" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="358" y1="65" x2="374" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><line x1="480" y1="65" x2="496" y2="65" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m10a)"/><rect x="498" y="22" width="172" height="86" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="584" y="40" font-size="12" fill="var(--ink)" text-anchor="middle" font-weight="600">next-token probabilities</text><text x="560" y="62" font-size="11.5" fill="var(--ink2)" text-anchor="end">machine</text><rect x="566" y="52" width="75.0" height="12" rx="2" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="645.0" y="62" font-size="11" fill="var(--muted)" text-anchor="start">50%</text><text x="560" y="79" font-size="11.5" fill="var(--ink2)" text-anchor="end">model</text><rect x="566" y="69" width="37.5" height="12" rx="2" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="607.5" y="79" font-size="11" fill="var(--muted)" text-anchor="start">25%</text><text x="560" y="96" font-size="11.5" fill="var(--ink2)" text-anchor="end">artificial</text><rect x="566" y="86" width="36.0" height="12" rx="2" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="606.0" y="96" font-size="11" fill="var(--muted)" text-anchor="start">24%</text><path d="M584,110 L584,150 L62,150 L62,104" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#m10a)"/><text x="323" y="143" font-size="12.5" fill="var(--accent)" text-anchor="middle">pick “machine”, append it to the text, and predict again (until an end token)</text></svg><figcaption>An LLM's only job: probabilities for the next token. A whole answer is this loop run many times. The middle boxes are Lessons 3 to 5.</figcaption></figure>
+<div class="ask choice" data-predict data-answer="b">
+<p class="prompt">The model has just added “machine”. When it predicts the next token, what does it look at?</p>
+<div class="opts">
+<button class="opt" data-k="a">Only the word “machine”</button>
+<button class="opt" data-k="b">The whole text so far, “Neural networks are a type of machine”</button>
+<button class="opt" data-k="c">Only your original question, ignoring what it has written</button>
+</div>
+<div class="why" data-k="a">If it only saw “machine”, it couldn't tell “machine learning” from “washing machine”. It needs the context.</div>
+<div class="why" data-k="b">Yes. Every prediction uses everything in the text so far, including the tokens it has just written. That's why each table is different.</div>
+<div class="why" data-k="c">Then it would keep predicting the same first word forever. Its own output becomes part of its input.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>It's Week 8's softmax, with a huge number of classes</h2>
+<p>A real LLM doesn't literally count web pages, of course. It has <b>learned</b> to produce those probabilities with a neural network trained on enormous amounts of text (Lesson 6). But the loop is exactly what you just did.</p>
+<p>And the very last step of that network is something you already know. Remember the cat/dog network from Week 8? Its final layer used <b>softmax</b> to turn scores into probabilities that add up to 1: cat 0.73, dog 0.27. Two classes, two probabilities.</p>
+<p>An LLM's final layer is the same thing with one change: there is <b>one class for every token in its vocabulary</b>. The vocabulary is the full list of tokens the model knows, typically tens of thousands up to a few hundred thousand. So the output is one probability for every one of those tokens, all adding up to 1.</p>
+<div class="named"><span class="t">Next-token prediction</span>
+$$P(\text{next token} \mid \text{text so far})$$
+Read the “|” aloud as “given”: “the probability of the next token, given the text so far”. An LLM has <b>one job</b>: estimate this for every token in its vocabulary. <b>An LLM is a classifier over its vocabulary, run again and again.</b> A whole answer is just many next-token predictions in a loop.</div>
+<div class="ask choice" data-answer="c">
+<p class="prompt">An LLM has a vocabulary of 50,000 tokens. How many probabilities does its final softmax layer output each time it predicts?</p>
+<div class="opts">
+<button class="opt" data-k="a">1: the probability of the best word</button>
+<button class="opt" data-k="b">2: like cat and dog</button>
+<button class="opt" data-k="c">50,000: one for every token in the vocabulary</button>
+</div>
+<div class="why" data-k="a">It needs a probability for every option so that it can choose (and, next lesson, sample) among them.</div>
+<div class="why" data-k="b">That was a two-class problem. Here every token is a class.</div>
+<div class="why" data-k="c">Right. One class per token, so 50,000 probabilities that add up to 1. Same softmax, many more classes.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>Watch it, and what to remember</h2>
+<div class="box trap"><span class="t">Trap: “it looked it up”</span>An exam option like “the model retrieves the answer from its database” is always wrong for the base mechanism. What the model learned lives in its billions of <b>weights</b>, not in a table of answers. Some products <i>add</i> a web search tool, but that's an extra, and the answer is still generated.</div>
+<div class="video" data-yt="LPZh9BOjkQs" data-title="Large Language Models explained briefly" data-by="3Blue1Brown" data-len="8 min">A short, plain overview. Watch for the bar chart of next-word probabilities: it's exactly the table you filled in, and the loop you just traced.</div>
+<h3>What to remember</h3>
+<ul class="recap">
+<li>Generative AI <b>produces new content</b> instead of labelling its input. LLMs are generative AI for text.</li>
+<li>Four families: VAE (2013), GAN (2014), Transformer (2017), Diffusion (2020).</li>
+<li>An LLM's one job: the probability of each possible <b>next token</b>, given the text so far. The answer is generated, not looked up.</li>
+<li>A whole answer is a loop: predict, pick, append, predict again, until an end token.</li>
+<li>The output layer is Week 8's softmax with one class per vocabulary token.</li>
+</ul>
+</section>
+
+</article>
+</div></main></body></html>
