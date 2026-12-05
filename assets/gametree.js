@@ -13,8 +13,9 @@ function make(root){
   const inp=h("input",{type:"text",style:"flex:1;min-width:240px;font-family:var(--mono)"});
   const rootT=h("select",{},h("option",{value:"MAX"},"Root = MAX"),h("option",{value:"MIN"},"Root = MIN"));
   const bMM=h("button",{class:"primary"},"Run minimax"), bAB=h("button",{},"Run alpha-beta"), bStep=h("button",{},"Step alpha-beta"), bClr=h("button",{},"Clear");
-  const svgW=h("div"), log=h("div",{class:"log"}), res=h("div",{class:"row small"});
-  root.append(h("div",{class:"row"},sel,rootT), h("div",{class:"row"},inp), h("div",{class:"row"},bMM,bAB,bStep,bClr), res, svgW, log);
+  const svgW=h("div"), log=h("div",{class:"log gt-log"}), res=h("div",{class:"row small"}), cur=h("div",{class:"gt-cur"});
+  cur.hidden=true;
+  root.append(h("div",{class:"row"},sel,rootT), h("div",{class:"row"},inp), h("div",{class:"row"},bMM,bAB,bStep,bClr), res, h("div",{class:"gt-split"},h("div",{class:"gt-tree"},cur,svgW),log));
   let T, layout, events=[], ptr=0, mode=null;
 
   function parse(){ try{ T=JSON.parse(inp.value); }catch(e){ log.textContent="Could not parse the tree. Use nested arrays, e.g. [[3,12,8],[2,4,6]]"; return false; } return true; }
@@ -71,7 +72,7 @@ function make(root){
     const maxD=Math.round((H-90)/96); for(let d=0; d<maxD; d++) s+=`<text x="6" y="${44+d*96}" font-size="11" fill="var(--muted)">${typeOf(d)}</text>`;
     s+="</svg>"; svgW.innerHTML=s;
   }
-  function fresh(){ if(!parse()) return false; T=build(T,0,""); layout=doLayout(T); events=[]; ptr=0; res.innerHTML=""; log.textContent=""; draw(); return true; }
+  function fresh(){ if(!parse()) return false; T=build(T,0,""); layout=doLayout(T); events=[]; ptr=0; res.innerHTML=""; log.textContent=""; cur.hidden=true; cur.textContent=""; draw(); return true; }
   function countLeaves(n){ return n.leaf?1:n.kids.reduce((a,c)=>a+countLeaves(c),0); }
   function countPrunedLeaves(n){ return n.leaf?(n.pruned?1:0):n.kids.reduce((a,c)=>a+countPrunedLeaves(c),0); }
   bMM.onclick=()=>{ if(!fresh()) return; const v=minimax(T); log.textContent=events.join("\n"); res.innerHTML=`<span class="pill">root value ${v}</span> <span class="pill">leaves evaluated ${countLeaves(T)}</span>`; draw(); };
@@ -83,11 +84,13 @@ function make(root){
     if(mode!=="step"){ const v=runAB(); if(v==null) return; mode="step"; const all=events.slice();
       // reset visual state, then replay
       (function rs(n){ n.seen=false; n.val=null; n._pr=n.pruned; n.pruned=false; n.kids.forEach(rs); })(T);
-      bStep._ev=all; ptr=0; log.textContent=""; draw(); }
+      bStep._ev=all; ptr=0; log.textContent=""; cur.hidden=true; draw(); }
     const all=bStep._ev; if(ptr>=all.length){ mode=null; return; }
     const e=all[ptr++]; e.n.seen=true; if(e.n.leaf) e.n.val=e.n.v; else if(e.val!=null) e.n.val=e.val;
     if(/PRUNE/.test(e.msg)) { (function mk(n){ if(n._pr) n.pruned=true; n.kids.forEach(mk); })(e.n); }
-    log.textContent+= e.msg+"\n"; log.scrollTop=log.scrollHeight; draw();
+    log.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));
+    log.append(h("div",{class:"now"},e.msg)); log.scrollTop=log.scrollHeight;
+    cur.hidden=false; cur.innerHTML=`<b>Step ${ptr} of ${all.length}:</b> `; cur.append(e.msg); draw();
     if(ptr>=all.length){ mode=null; res.innerHTML=`<span class="pill">done — root value ${T.val}</span>`; }
   };
   bClr.onclick=()=>{ mode=null; fresh(); };

@@ -165,6 +165,13 @@ input[type=range]{accent-color:var(--accent)}
 .widget .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .widget svg{max-width:100%;height:auto;display:block}
 .log{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:.8rem;max-height:280px;overflow:auto;white-space:pre-wrap;line-height:1.55}
+/* game-tree tool: tree and log side by side, so the log stays in view while stepping */
+.gt-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,34%);gap:12px;align-items:start;margin-top:8px}
+.gt-split .gt-log{position:sticky;top:12px;max-height:min(72vh,560px);margin:0}
+.gt-log .now{background:var(--hl);border-radius:4px;margin:0 -4px;padding:0 4px;font-weight:600}
+.gt-cur{font-size:.88rem;padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px;margin-bottom:6px}
+.gt-cur[hidden]{display:none}
+@media (max-width:900px){.gt-split{grid-template-columns:1fr}.gt-split .gt-log{position:static;max-height:240px}}
 .grid{display:inline-grid;gap:3px;margin:4px;vertical-align:middle}
 .grid input{width:44px;text-align:center;padding:4px}
 .grid .cell{width:40px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:.85rem;background:var(--bg);transition:background .15s}
