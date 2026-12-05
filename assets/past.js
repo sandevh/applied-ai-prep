@@ -359,7 +359,7 @@ window.PASTMOCK2024 = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* In-Class Test 2, December 2023 (29 of 30 questions, 95 points)     */
+/* In-Class Test 2, December 2023 (29 of 30 questions)               */
 /* From screenshots of the online paper. Options are the real ones    */
 /* where the screenshot shows them; where it cuts them off they are   */
 /* written here and the question says so. Q23 is left out: its third  */
@@ -464,7 +464,7 @@ window.PAST2023 = [
  answer:8,tol:0,
  explain:"<h5>Working</h5><ul><li>MIN nodes: min(5, 6, 10) = 5; min(11, 8, 9) = 8; min(2, 3, 9) = 2.</li><li>Root MAX: max(5, 8, 2) = <b>8</b>.</li></ul><h5>Trap</h5><p>The biggest leaf (11) is not the answer: MIN would never let MAX reach it, and would choose 8 instead.</p>"},
 
-{id:"p23-18",week:2,topic:"Heuristics",type:"mcq",pts:3,src:"ICT 2023 Q18",diff:1,
+{id:"p23-18",week:2,topic:"Heuristics",type:"mcq",src:"ICT 2023 Q18",diff:1,
  stem:"In AI, a heuristic is best described as:",
  options:[{id:"a",t:"A rule or method that helps in solving problems more efficiently"},{id:"b",t:"The final solution to a problem"},{id:"c",t:"A metric for evaluating the accuracy of a model"},{id:"d",t:"A detailed algorithm guaranteeing the optimal solution"},{id:"e",t:"A data structure used for storing states"}],
  answer:"a",
