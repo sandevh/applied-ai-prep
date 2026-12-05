@@ -40,15 +40,15 @@ function make(root){
       const c=n.kids[i]; const cv=ab(c,alpha,beta);
       if(t==="MAX"){ v=Math.max(v,cv);
         if(v>=beta){ const pr=n.kids.slice(i+1); pr.forEach(markPruned); n.val=v; n.seen=true;
-          events.push({n,msg:`${name(n)} (MAX): v = ${v} ≥ β = ${fmt(beta)} → MIN above will never allow this. PRUNE ${pr.map(name).join(", ")||"(nothing left)"}`}); return v; }
+          events.push({n,val:v,msg:`${name(n)} (MAX): v = ${v} ≥ β = ${fmt(beta)} → MIN above will never allow this. PRUNE ${pr.map(name).join(", ")||"(nothing left)"}`}); return v; }
         alpha=Math.max(alpha,v); }
       else { v=Math.min(v,cv);
         if(v<=alpha){ const pr=n.kids.slice(i+1); pr.forEach(markPruned); n.val=v; n.seen=true;
-          events.push({n,msg:`${name(n)} (MIN): v = ${v} ≤ α = ${fmt(alpha)} → MAX above already has ${fmt(alpha)}. PRUNE ${pr.map(name).join(", ")||"(nothing left)"}`}); return v; }
+          events.push({n,val:v,msg:`${name(n)} (MIN): v = ${v} ≤ α = ${fmt(alpha)} → MAX above already has ${fmt(alpha)}. PRUNE ${pr.map(name).join(", ")||"(nothing left)"}`}); return v; }
         beta=Math.min(beta,v); }
       events.push({n,msg:`${name(n)} (${t}): after ${name(c)} → v = ${v}, α = ${fmt(alpha)}, β = ${fmt(beta)}`});
     }
-    n.val=v; n.seen=true; events.push({n,msg:`${name(n)} (${t}) returns ${v}`}); return v; }
+    n.val=v; n.seen=true; events.push({n,val:v,msg:`${name(n)} (${t}) returns ${v}`}); return v; }
   function markPruned(n){ n.pruned=true; n.kids.forEach(markPruned); }
   const fmt=x=>x===Infinity?"+∞":x===-Infinity?"−∞":x;
 
@@ -85,7 +85,7 @@ function make(root){
       (function rs(n){ n.seen=false; n.val=null; n._pr=n.pruned; n.pruned=false; n.kids.forEach(rs); })(T);
       bStep._ev=all; ptr=0; log.textContent=""; draw(); }
     const all=bStep._ev; if(ptr>=all.length){ mode=null; return; }
-    const e=all[ptr++]; e.n.seen=true; if(e.n.leaf) e.n.val=e.n.v; else if(/returns|PRUNE/.test(e.msg)) e.n.val=+e.msg.match(/(?:returns|v = )(-?\d+)/)?.[1];
+    const e=all[ptr++]; e.n.seen=true; if(e.n.leaf) e.n.val=e.n.v; else if(e.val!=null) e.n.val=e.val;
     if(/PRUNE/.test(e.msg)) { (function mk(n){ if(n._pr) n.pruned=true; n.kids.forEach(mk); })(e.n); }
     log.textContent+= e.msg+"\n"; log.scrollTop=log.scrollHeight; draw();
     if(ptr>=all.length){ mode=null; res.innerHTML=`<span class="pill">done — root value ${T.val}</span>`; }
