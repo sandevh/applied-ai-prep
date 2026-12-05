@@ -1,6 +1,6 @@
-/* Official past papers with worked answers: ICT 2025, ICT 2024 (Q1–14), Mock Test 1 2024, In-Class Test 2 (Dec 2023), 2022 Mock Test.
-   Answers are worked out from the course material, not copied from any student's marked attempt
-   (the 2025 screenshots show one student's choices, and 13 of them are wrong).
+/* Official past papers with worked answers: ICT 2025, ICT 2024 (Q1–14), Mock Test 1 2024, In-Class Test 2 (Dec 2023),
+   2022 Mock Test, ICT 2021. Answers are worked out from the course material, not copied from any marked attempt or key
+   (the 2025 screenshots show one student's choices, and 13 of them are wrong; the 2021 key is wrong on 5).
    Every calculation was re-checked in Python. offsyl:true = the topic isn't taught in this year's content. */
 
 /* ------------------------------------------------------------------ */
@@ -359,164 +359,179 @@ window.PASTMOCK2024 = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* In-Class Test 2, December 2023                                      */
-/* Rebuilt from photos of the paper: the stems follow the photos, but  */
-/* most multiple-choice options were not visible, so they are written */
-/* here. Q8, Q23 and Q27 are left out because the photos don't show    */
-/* enough of the question to give a certain answer.                    */
+/* In-Class Test 2, December 2023 (29 of 30 questions, 95 points)     */
+/* From screenshots of the online paper. Options are the real ones    */
+/* where the screenshot shows them; where it cuts them off they are   */
+/* written here and the question says so. Q23 is left out: its third  */
+/* input value is hidden, and the answer depends on it.               */
 /* ------------------------------------------------------------------ */
 window.PAST2023 = [
-{id:"p23-01",week:2,topic:"BFS",type:"mcq",src:"ICT 2023 Q1",diff:1,
- stem:"Given b = branching factor and d = depth of the shallowest goal, what is the time and space complexity of Breadth-First Search?",
- options:[{id:"a",t:"Time: O(b<sup>d</sup>), Space: O(bd)"},{id:"b",t:"Time: O(b<sup>d</sup>), Space: O(b<sup>d</sup>)"},{id:"c",t:"Time: O(bd), Space: O(b<sup>d</sup>)"},{id:"d",t:"Time: O(bd), Space: O(bd)"}],
- answer:"b",
- explain:"<p>BFS generates every node down to depth d: 1 + b + b<sup>2</sup> + … + b<sup>d</sup> = <b>O(b<sup>d</sup>)</b> time. It also has to <b>keep</b> all of them (the whole frontier at depth d is b<sup>d</sup> nodes), so space is <b>O(b<sup>d</sup>)</b> too. That memory cost is BFS's big weakness.</p><p><b>Trap:</b> A is <b>DFS</b>'s profile (exponential time, linear space). Mock Test 1 asked the DFS version; this paper asked BFS.</p>"},
+{id:"p23-01",week:2,topic:"BFS",type:"mcq",pts:3,src:"ICT 2023 Q1",diff:1,
+ stem:"Given b stands for branching factor and d stands for depth, what is the time and space complexity of Breadth-First Search?",
+ options:[{id:"a",t:"Time: O(b<sup>d</sup>), Space: O(b<sup>d</sup>)"},{id:"b",t:"Time: O(bd), Space: O(b<sup>d</sup>)"},{id:"c",t:"Time: O(b<sup>d</sup>), Space: O(bd)"},{id:"d",t:"Time: O(bd), Space: O(bd)"}],
+ answer:"a",
+ explain:"<p>BFS generates every node down to depth d: 1 + b + b<sup>2</sup> + … + b<sup>d</sup> = <b>O(b<sup>d</sup>)</b> time. It also has to <b>keep</b> all of them (the whole frontier at depth d is b<sup>d</sup> nodes), so space is <b>O(b<sup>d</sup>)</b> too. That memory cost is BFS's big weakness.</p><h5>Why not the others</h5><p>C is <b>DFS</b>'s profile (exponential time, linear space): the 2021 paper and Mock Test 1 ask the DFS version with these same four options, so read which algorithm the question names. B and D are impossible: time can never be smaller than space, because every node stored had to be generated first.</p>"},
 
-{id:"p23-02",week:2,topic:"BFS",type:"mcq",src:"ICT 2023 Q2",diff:2,
- stem:"Consider a state space where the start state is number 1 and each state k has three successors: numbers 4k, 4k + 1 and 4k + 2. So the successors of state 1 are 4, 5 and 6, the successors of state 4 are 16, 17 and 18, and so on. Which of the following describes the order of nodes visited using breadth-first search to a depth of 2?",
- options:[{id:"a",t:"1, 4, 16, 5, 20, 6, 24, 17, 18, 21, 22, 25, 26"},{id:"b",t:"1, 4, 16, 17, 18, 5, 20, 21, 22, 6, 24, 25, 26"},{id:"c",t:"1, 4, 5, 6, 16, 20, 24, 17, 21, 25, 18, 22, 26"},{id:"d",t:"1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26"}],
- answer:"d",
- explain:"<h5>Working</h5><ul><li>Depth 0: <b>1</b>.</li><li>Depth 1 (children of 1): 4, 5, 6.</li><li>Depth 2: children of 4 = 16, 17, 18; of 5 = 20, 21, 22; of 6 = 24, 25, 26.</li></ul><p>BFS visits level by level, and within a level in the order the parents were expanded: <b>1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26</b>.</p><h5>Why not the others</h5><p>B is <b>DFS</b> (go deep under 4 first). C takes the first child of every parent, then the second children: right level, wrong order within it. A is a jumbled mix.</p>"},
+{id:"p23-02",week:2,topic:"BFS",type:"mcq",pts:6,src:"ICT 2023 Q2",diff:2,
+ stem:"Consider a state space where the start state is number 1 and each state k has three successors: numbers 4k, 4k + 1 and 4k + 2. So the successors of state 1 are 4, 5 and 6, the successors of state 4 are 16, 17 and 18, and so on. Which of the following describes the order of nodes visited using breadth first search to a depth of 2? (Hint: draw a graph.)",
+ options:[{id:"a",t:"1, 4, 16, 5, 20, 6, 24, 17, 18, 21, 22, 25, 26"},{id:"b",t:"1, 4, 5, 6, 16, 20, 24, 17, 21, 25, 18, 22, 26"},{id:"c",t:"1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26"},{id:"d",t:"1, 4, 16, 17, 18, 5, 20, 21, 22, 6, 24, 25, 26"}],
+ answer:"c",
+ explain:"<h5>Working</h5><ul><li>Depth 0: <b>1</b>.</li><li>Depth 1 (children of 1): 4, 5, 6.</li><li>Depth 2: children of 4 = 16, 17, 18; of 5 = 20, 21, 22; of 6 = 24, 25, 26.</li></ul><p>BFS visits level by level, and within a level in the order the parents were expanded: <b>1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26</b>.</p><h5>Why not the others</h5><p>D is <b>DFS</b> (go deep under 4 first). B takes the first child of every parent, then the second children: right level, wrong order within it. A is a jumbled mix. The same question was on the 2022 mock (Q10) with the letters in a different order.</p>"},
 
-{id:"p23-03",week:7,topic:"Regression vs classification",type:"tf",src:"ICT 2023 Q3",diff:1,
- stem:"Regression can be used to predict both numerical and categorical outcomes.",
+{id:"p23-03",week:7,topic:"Regression vs classification",type:"tf",pts:1,src:"ICT 2023 Q3",diff:1,
+ stem:"Regression analysis can be applied to predict both numerical and categorical outcomes.",
  answer:false,
- explain:"<p><b>False.</b> <b>Regression</b> predicts a <b>continuous number</b> (house price, petal width). Predicting a <b>category</b> (spam / not spam, Iris species) is <b>classification</b>. Both are supervised learning, but the type of output decides which one you're doing.</p>"},
+ explain:"<p><b>False.</b> <b>Regression</b> predicts a <b>continuous number</b> (house price, petal width). Predicting a <b>category</b> (spam / not spam, Iris species) is <b>classification</b>. Both are supervised learning, but the type of output decides which one you're doing.</p><p><b>If you know logistic regression:</b> despite its name it is a <b>classification</b> method (it outputs a class probability). In this course, “regression” means predicting a number, which is the distinction this question tests.</p>"},
 
-{id:"p23-04",week:5,topic:"Validity",type:"tf",src:"ICT 2023 Q4",diff:1,
- stem:"<span class='math'>P ∧ ¬P</span> is a tautology.",
+{id:"p23-04",week:5,topic:"Validity",type:"tf",pts:1,src:"ICT 2023 Q4",diff:1,
+ stem:"In propositional logic, the statement “P AND NOT P” (<span class='math'>P ∧ ¬P</span>) is an example of a tautology.",
  answer:false,
  explain:"<p><b>False.</b> P ∧ ¬P says “P is true <b>and</b> P is false”, which can never happen: it is false in every model, so it's a <b>contradiction</b> (unsatisfiable). A <b>tautology</b> (valid sentence) is true in every model, for example P ∨ ¬P.</p><table><tr><th>P</th><th>¬P</th><th>P ∧ ¬P</th><th>P ∨ ¬P</th></tr><tr><td>T</td><td>F</td><td>F</td><td>T</td></tr><tr><td>F</td><td>T</td><td>F</td><td>T</td></tr></table>"},
 
-{id:"p23-05",week:2,topic:"A* search",type:"num",src:"ICT 2023 Q5",diff:2,
- stem:"Using A* search with the straight-line distance heuristic to find a route from <b>Neamt</b> to <b>Bucharest</b>, what is the value of f(Urziceni)?",
+{id:"p23-05",week:2,topic:"A* search",type:"num",pts:6,src:"ICT 2023 Q5",diff:2,
+ stem:"Consider the problem of finding the shortest path from <b>Neamt</b> to <b>Bucharest</b> using the A* algorithm with the straight-line distance heuristic. The evaluation function is f(x) = g(x) + h(x), where g(x) is the cost of the path from the start node to x and h(x) is the estimated cost of the cheapest path from x to the goal. What is the value of f(Urziceni)?",
  img:"img/romania.png",alt:"Romania road map with straight-line distances to Bucharest",
  answer:401,tol:0,
  explain:"<h5>Working</h5><p>From Neamt there is only one way towards Bucharest: Neamt → Iasi → Vaslui → Urziceni.</p><ul><li>g(Urziceni) = 87 + 92 + 142 = <b>321</b>.</li><li>h(Urziceni) = <b>80</b> (straight-line table).</li><li>f(Urziceni) = 321 + 80 = <b>401</b>.</li></ul><h5>Trap</h5><p>Don't add the final 85 km to Bucharest into g (that's after Urziceni), and don't use h(Neamt) = 234.</p>"},
 
-{id:"p23-06",week:8,topic:"Counting weights",type:"num",src:"ICT 2023 Q6",diff:2,
- stem:"A fully connected neural network has 10 inputs, one hidden layer of 30 neurons and an output layer of 5 neurons. Ignoring biases, how many weights does it have?",
- answer:450,tol:0,
- explain:"<h5>Key idea</h5><p>Fully connected: every neuron in one layer connects to every neuron in the next, so the weights between two layers = (size of the first) × (size of the second).</p><h5>Working</h5><p>Input → hidden: 10 × 30 = 300.<br>Hidden → output: 30 × 5 = 150.<br>Total = 300 + 150 = <b>450</b>.</p><p>If the question asks for all <b>parameters</b> (weights and biases), add one bias per hidden and output neuron: 450 + 30 + 5 = 485. Read the question for which one it wants.</p>"},
+{id:"p23-06",week:8,topic:"Counting weights",type:"mcq",pts:4,src:"ICT 2023 Q6",diff:2,
+ stem:"If a neural network has an input layer with 10 neurons, one hidden layer with 30 neurons, and an output layer with 5 neurons, how many weights are there in the network (assuming full connectivity between layers)?",
+ options:[{id:"a",t:"300"},{id:"b",t:"200"},{id:"c",t:"450"},{id:"d",t:"150"},{id:"e",t:"45"}],
+ answer:"c",
+ explain:"<h5>Key idea</h5><p>Fully connected: every neuron in one layer connects to every neuron in the next, so the weights between two layers = (size of the first) × (size of the second).</p><h5>Working</h5><p>Input → hidden: 10 × 30 = 300.<br>Hidden → output: 30 × 5 = 150.<br>Total = 300 + 150 = <b>450</b>.</p><h5>Why not the others</h5><p>A (300) counts only input → hidden, and D (150) only hidden → output. E (45) adds up the neurons, not the connections. If a question asks for all <b>parameters</b>, add one bias per hidden and output neuron: 450 + 30 + 5 = 485.</p>"},
 
-{id:"p23-07",week:10,topic:"LLMs",type:"tf",src:"ICT 2023 Q7",diff:1,
- stem:"Large language models generate responses from patterns learned during training, rather than learning in real time from each conversation.",
+{id:"p23-07",week:10,topic:"LLMs",type:"tf",pts:1,src:"ICT 2023 Q7",diff:1,
+ stem:"Large Language Models (LLMs) like GPT-3 generate responses based on patterns learned during their initial training phase, rather than from real-time learning during user interactions.",
  answer:true,
  explain:"<p><b>True.</b> An LLM's weights are fixed after training. When you chat with it, it predicts the next token from the patterns stored in those weights plus whatever is in the current context window. It doesn't update its weights from your conversation. (That's also why it has a knowledge cut-off and can hallucinate.)</p>"},
 
-{id:"p23-09",week:7,topic:"K-means",type:"mcq",src:"ICT 2023 Q9",diff:1,
- stem:"In K-means clustering, what does K represent?",
- options:[{id:"a",t:"The number of iterations"},{id:"b",t:"The number of clusters"},{id:"c",t:"The number of features"},{id:"d",t:"The number of nearest neighbours used to classify a point"}],
- answer:"b",
- explain:"<p>K is the <b>number of clusters</b> (and so the number of centroids) you ask the algorithm to find. You choose it in advance, for example with the elbow method.</p><p><b>Trap:</b> D is the K in <b>K-nearest neighbours</b>, a different, supervised algorithm.</p>"},
+{id:"p23-08",week:9,topic:"Convolution",type:"mcq",pts:6,src:"ICT 2023 Q8",diff:2,
+ stem:"The convolution operation between which filter (choice) and the image below results in the given feature map? <i>(The screenshot cuts off the options, so the four below are written for this page. The correct filter is the only 0/1 filter that produces this map.)</i>",
+ fig:{"type":"grids","items":[{"label":"Image","m":[[1,1,1,0,0],[0,1,1,1,0],[0,0,1,1,1],[0,0,1,1,0],[0,1,1,0,0]]},{"op":"→"},{"label":"Feature map","m":[[2,3,2],[2,3,3],[3,3,2]]}]},
+ options:[{id:"a",t:"0 1 0<br>1 1 1<br>0 1 0"},{id:"b",t:"1 0 0<br>1 0 1<br>0 1 0"},{id:"c",t:"0 0 1<br>1 0 1<br>0 1 0"},{id:"d",t:"1 0 1<br>1 0 1<br>0 1 0"}],
+ answer:"c",
+ explain:"<h5>Method</h5><p>Slide the filter over the image (stride 1, no padding), multiply overlapping cells and add. Test each option on one cell, throw out the ones that don't match, then check the survivors on another cell.</p><p><b>Top-left</b> should be <b>2</b>. Patch (rows 1–3, columns 1–3): 1 1 1 / 0 1 1 / 0 0 1.</p><ul><li>A: 0+1+0 + 0+1+1 + 0+0+0 = 3 ✗</li><li>B: 1+0+0 + 0+0+1 + 0+0+0 = 2 ✓</li><li>C: 0+0+1 + 0+0+1 + 0+0+0 = 2 ✓</li><li>D: 1+0+1 + 0+0+1 + 0+0+0 = 3 ✗</li></ul><p><b>Top-middle</b> should be <b>3</b>. Patch (rows 1–3, columns 2–4): 1 1 0 / 1 1 1 / 0 1 1.</p><ul><li>B: 1+0+0 + 1+0+1 + 0+1+0 = 4 ✗</li><li><b>C</b>: 0+0+0 + 1+0+1 + 0+1+0 = 3 ✓</li></ul><p>Answer: <b>C</b>. Its full feature map is 2 3 2 / 2 3 3 / 3 3 2, an exact match (checked by computer, and it is the only filter of 0s and 1s that gives this map). For comparison, A gives 3 5 3 / 2 4 5 / 2 4 3 (that's the 2022 and 2021 question), B gives 2 4 3 / 1 3 4 / 2 2 2 and D gives 3 4 3 / 2 4 4 / 3 3 3.</p><h5>Trap</h5><p>This filter isn't symmetric, so slide it exactly as printed, without flipping it. Two options match the first cell, so never stop after one position.</p>"},
 
-{id:"p23-10",week:4,topic:"Agent types",type:"tf",src:"ICT 2023 Q10",diff:1,
- stem:"A simple reflex agent can learn from experience.",
+{id:"p23-09",week:7,topic:"K-means",type:"mcq",pts:3,src:"ICT 2023 Q9",diff:1,
+ stem:"In K-Means clustering, the ‘K’ represents:",
+ options:[{id:"a",t:"The number of data points"},{id:"b",t:"The distance between clusters"},{id:"c",t:"The dimensionality of the data"},{id:"d",t:"The number of features in the dataset"},{id:"e",t:"The number of clusters to be formed"}],
+ answer:"e",
+ explain:"<p>K is the <b>number of clusters</b> (and so the number of centroids) you ask the algorithm to find. You choose it in advance, for example with the elbow method.</p><p><b>Why not the others:</b> the number of data points, features or dimensions comes from the dataset, not from you, and the distance between clusters is something the algorithm produces. Don't confuse it with the K in <b>K-nearest neighbours</b> (the number of neighbours that vote).</p>"},
+
+{id:"p23-10",week:4,topic:"Agent types",type:"tf",pts:1,src:"ICT 2023 Q10",diff:1,
+ stem:"A simple reflex agent can learn from its experiences in the environment.",
  answer:false,
  explain:"<p><b>False.</b> A simple reflex agent acts only on the <b>current percept</b> using fixed condition–action rules (“if dirty then suck”). It has no memory of the past and no way to improve its rules. Learning from experience is what a <b>learning agent</b> adds (critic, learning element, problem generator).</p>"},
 
-{id:"p23-11",week:3,topic:"Alpha-beta",type:"mcq",src:"ICT 2023 Q11",diff:3,
- stem:"Which branches in this game tree will be pruned by the Alpha-Beta algorithm? (Root = MAX, second level = MIN, children examined left to right.)",
+{id:"p23-11",week:3,topic:"Alpha-beta",type:"mcq",pts:6,src:"ICT 2023 Q11",diff:3,
+ stem:"Which branches in this game tree will be pruned by the Alpha-Beta algorithm? (Root = MAX, second level = MIN, children examined left to right.) <i>(The screenshot cuts off after option C. The correct answer isn't among A–C, so option D is added here.)</i>",
  fig:{"type":"gametree","tree":[[10,9,5],[6,7,9],[4,8,11]]},
- options:[{id:"a",t:"A32, A33"},{id:"b",t:"A23, A32, A33"},{id:"c",t:"A33 only"},{id:"d",t:"Nothing is pruned"}],
- answer:"a",
- explain:"<h5>Working</h5><ul><li><b>A1</b> (MIN): min(10, 9, 5) = 5. Root α = 5.</li><li><b>A2</b> (MIN): A21 = 6 > 5, keep going; A22 = 7, A23 = 9 → value 6. None of these are ≤ α, so nothing is pruned here. Root α = 6.</li><li><b>A3</b> (MIN): A31 = 4 ≤ 6 → A3 can't beat 6. <b>Prune A32 and A33.</b></li><li>Root value = 6.</li></ul><h5>Trap</h5><p>B (A23, A32, A33) was the answer to the similar 2025 tree, not this one. In A2 every leaf is above α, so it must be explored fully. Only prune once a MIN node's value is already ≤ α.</p>"},
+ options:[{id:"a",t:"A13, A22, A23"},{id:"b",t:"A2, A3"},{id:"c",t:"A12, A13, A33"},{id:"d",t:"A32, A33"}],
+ answer:"d",
+ explain:"<h5>Working</h5><ul><li><b>A1</b> (MIN): min(10, 9, 5) = 5. Root α = 5.</li><li><b>A2</b> (MIN): A21 = 6 > 5, keep going; A22 = 7, A23 = 9 → value 6. None of these is ≤ α, so nothing is pruned here. Root α = 6.</li><li><b>A3</b> (MIN): A31 = 4 ≤ 6, so A3 can't beat 6. <b>Prune A32 and A33.</b></li><li>Root value = 6.</li></ul><h5>Why not the others</h5><p>The first MIN node is never pruned (there is no α yet), which rules out A12 and A13 in A and C. A2 can't be pruned either: every leaf under it is above α = 5. B (A2, A3) would skip two whole MIN nodes, but both have to be visited: A2's leaves are all above α, and A3 can only be cut off after A31 = 4 has been seen.</p>"},
 
-{id:"p23-12",week:11,topic:"Reinforcement learning",type:"tf",src:"ICT 2023 Q12",diff:1,
- stem:"Reinforcement learning requires a labelled dataset, like supervised learning.",
+{id:"p23-12",week:11,topic:"Reinforcement learning",type:"tf",pts:1,src:"ICT 2023 Q12",diff:1,
+ stem:"Reinforcement learning algorithms require a labeled dataset for training, similar to supervised learning algorithms.",
  answer:false,
  explain:"<p><b>False.</b> In RL nobody gives the agent the correct answers. It learns by <b>trial and error</b>: it acts in an environment and gets a <b>reward</b> signal, often delayed, then improves its policy to maximise total reward. Labels are what make supervised learning supervised.</p>"},
 
-{id:"p23-13",week:10,topic:"GANs",type:"mcq",src:"ICT 2023 Q13",diff:1,
- stem:"In a Generative Adversarial Network (GAN), the generator improves based on feedback from…",
- options:[{id:"a",t:"The discriminator"},{id:"b",t:"A labelled training set of correct outputs"},{id:"c",t:"The encoder"},{id:"d",t:"A human reviewer rating each image"}],
- answer:"a",
- explain:"<p>A GAN has two networks playing against each other. The <b>generator</b> makes fake samples; the <b>discriminator</b> tries to tell fake from real. The generator is trained using the <b>discriminator's</b> judgement: it changes so that its fakes are more often classified as real. Both improve together.</p><p><b>Trap:</b> C belongs to VAEs (encoder → latent space → decoder), not GANs.</p>"},
-
-{id:"p23-14",week:7,topic:"Linear regression",type:"mcq",src:"ICT 2023 Q14",diff:1,
- stem:"The line of best fit in linear regression is chosen to minimise…",
- options:[{id:"a",t:"The sum of the residuals"},{id:"b",t:"The sum of squared residuals"},{id:"c",t:"The number of points that lie off the line"},{id:"d",t:"The slope of the line"}],
+{id:"p23-13",week:10,topic:"GANs",type:"mcq",pts:3,src:"ICT 2023 Q13",diff:1,
+ stem:"In GANs, the Generator's performance is improved based on feedback from: <i>(The screenshot shows options A–C only.)</i>",
+ options:[{id:"a",t:"An external labeled dataset"},{id:"b",t:"The Discriminator"},{id:"c",t:"A separate validation dataset"}],
  answer:"b",
- explain:"<p>Least squares: choose m and b to minimise <b>Σ (y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup></b>, the sum of squared residuals (equivalently the MSE).</p><p><b>Why squared:</b> plain residuals (A) can be positive or negative and cancel out, so a terrible line could have a sum of 0. Squaring makes every error count and punishes big errors more.</p>"},
+ explain:"<p>A GAN has two networks playing against each other. The <b>generator</b> makes fake samples; the <b>discriminator</b> tries to tell fake from real. The generator is trained using the <b>discriminator's</b> judgement: it changes so that its fakes are more often classified as real. Both improve together.</p><p><b>Why not the others:</b> the generator never sees labels (A); the real images go to the discriminator, not to the generator. A validation set (C) is for measuring a model, not for training signals.</p>"},
 
-{id:"p23-15",week:7,topic:"K-means",type:"tf",src:"ICT 2023 Q15",diff:1,
- stem:"K-means clustering aims to minimise the variance within each cluster.",
+{id:"p23-14",week:7,topic:"Linear regression",type:"mcq",pts:3,src:"ICT 2023 Q14",diff:1,
+ stem:"In Linear Regression, the ‘line of best fit’ is determined by minimizing:",
+ options:[{id:"a",t:"The correlation coefficient"},{id:"b",t:"The cross-validation error"},{id:"c",t:"The maximum likelihood"},{id:"d",t:"The sum of squared residuals"},{id:"e",t:"The sum of absolute errors"}],
+ answer:"d",
+ explain:"<p>Least squares: choose the slope and intercept that minimise <b>Σ (y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup></b>, the sum of squared residuals (equivalently the MSE).</p><h5>Why not the others</h5><ul><li>A: the correlation coefficient measures how well a line fits; you don't minimise it.</li><li>B: cross-validation error is used to compare models, not to fit the line.</li><li>C: likelihood is <b>maximised</b>, never minimised.</li><li>E: minimising absolute errors is a different method (least absolute deviations), not the standard line of best fit. Squaring punishes big errors more and has a neat closed-form solution.</li></ul>"},
+
+{id:"p23-15",week:7,topic:"K-means",type:"tf",pts:1,src:"ICT 2023 Q15",diff:1,
+ stem:"The objective of K-Means clustering is to minimize the variance within each cluster.",
  answer:true,
  explain:"<p><b>True.</b> K-means minimises the <b>within-cluster sum of squares</b> (WCSS): the total squared distance from each point to its cluster's centroid. That is exactly the variance within the clusters. The elbow method plots WCSS against K.</p>"},
 
-{id:"p23-16",week:2,topic:"State space",type:"mcq",src:"ICT 2023 Q16",diff:1,
- stem:"A state space is…",
- options:[{id:"a",t:"The set of all possible states in which a problem can exist"},{id:"b",t:"The path from the initial state to the goal"},{id:"c",t:"The memory an algorithm needs to store the frontier"},{id:"d",t:"The set of goal states only"}],
- answer:"a",
- explain:"<p>The <b>state space</b> is every state reachable from the initial state by any sequence of actions, usually drawn as a graph (states = nodes, actions = edges). A <b>solution</b> is a path through it (B). C is space complexity, which is a different meaning of “space”.</p>"},
+{id:"p23-16",week:2,topic:"State space",type:"mcq",pts:3,src:"ICT 2023 Q16",diff:1,
+ stem:"State space in the context of AI refers to:",
+ options:[{id:"a",t:"The physical space where an AI robot operates"},{id:"b",t:"The memory space allocated for an AI program"},{id:"c",t:"The physical space where an AI agent operates"},{id:"d",t:"The computational complexity of an algorithm"},{id:"e",t:"The set of all possible states in which a problem can exist"}],
+ answer:"e",
+ explain:"<p>The <b>state space</b> is every state reachable from the initial state by any sequence of actions, usually drawn as a graph (states = nodes, actions = edges). A <b>solution</b> is a path through it.</p><p><b>Why not the others:</b> “space” here isn't physical space (A, C) or memory (B), and it isn't complexity (D). A robot's state space can include its position, but it is the abstract set of configurations, not the room.</p>"},
 
-{id:"p23-17",week:3,topic:"Minimax",type:"num",src:"ICT 2023 Q17",diff:1,
- stem:"Using minimax, what is the value of the root node of this game tree? (Root = MAX, second level = MIN.)",
+{id:"p23-17",week:3,topic:"Minimax",type:"num",pts:5,src:"ICT 2023 Q17",diff:1,
+ stem:"In the following game tree generated using the MiniMax algorithm, what will be the value in the root node? (Root = MAX, second level = MIN.)",
  fig:{"type":"gametree","tree":[[5,6,10],[11,8,9],[2,3,9]]},
  answer:8,tol:0,
  explain:"<h5>Working</h5><ul><li>MIN nodes: min(5, 6, 10) = 5; min(11, 8, 9) = 8; min(2, 3, 9) = 2.</li><li>Root MAX: max(5, 8, 2) = <b>8</b>.</li></ul><h5>Trap</h5><p>The biggest leaf (11) is not the answer: MIN would never let MAX reach it, and would choose 8 instead.</p>"},
 
-{id:"p23-18",week:2,topic:"Heuristics",type:"mcq",src:"ICT 2023 Q18",diff:1,
- stem:"In AI search, a heuristic is…",
- options:[{id:"a",t:"An estimate of the cost from a node to the goal, used to guide the search"},{id:"b",t:"The exact cost of the path found so far"},{id:"c",t:"A rule that guarantees the optimal solution"},{id:"d",t:"The number of nodes expanded by the search"}],
+{id:"p23-18",week:2,topic:"Heuristics",type:"mcq",pts:3,src:"ICT 2023 Q18",diff:1,
+ stem:"In AI, a heuristic is best described as:",
+ options:[{id:"a",t:"A rule or method that helps in solving problems more efficiently"},{id:"b",t:"The final solution to a problem"},{id:"c",t:"A metric for evaluating the accuracy of a model"},{id:"d",t:"A detailed algorithm guaranteeing the optimal solution"},{id:"e",t:"A data structure used for storing states"}],
  answer:"a",
- explain:"<p>A heuristic h(n) is a <b>rule of thumb</b>: an estimate of how far n is from the goal (for example, straight-line distance). It guides informed search (greedy, A*) towards promising nodes.</p><p><b>Why not the others:</b> B is g(n). C is false: a heuristic alone guarantees nothing; A* is only optimal when its heuristic is admissible.</p>"},
+ explain:"<p>A heuristic is a <b>rule of thumb</b> that makes search faster. In search it's h(n), an estimate of how far n is from the goal (for example, straight-line distance), which guides greedy search and A* towards promising nodes.</p><p><b>Why not the others:</b> D is the classic trap: a heuristic alone guarantees nothing (A* is only optimal when its heuristic is admissible). It isn't the solution (B), an accuracy metric (C) or a data structure like the frontier (E).</p>"},
 
-{id:"p23-19",week:2,topic:"Admissible heuristics",type:"mcq",src:"ICT 2023 Q19",diff:2,
- stem:"In the graph below, A is the start and G is the goal; the numbers are the actual step costs. Which pair of heuristic values for B and C is admissible?",
+{id:"p23-19",week:2,topic:"Admissible heuristics",type:"mcq",pts:6,src:"ICT 2023 Q19",diff:2,
+ stem:"In the diagram, A is the start node and G is the goal node; the arcs show the actual distance from one node to the next (A to B is 1, A to C is 1, B to G is 3 and C to G is 2). You are tasked to create an admissible heuristic for the A* algorithm. If h(B) and h(C) are the estimated costs to reach G from B and C, which of the following h-values for B and C are admissible? <i>(The screenshot shows only option A; B–D are written for this page.)</i>",
  fig:{"type":"graph","nodes":{"A":[50,100],"B":[190,40],"C":[190,160],"G":[330,100]},"edges":[["A","B",1],["A","C",1],["B","G",3],["C","G",2]]},
- options:[{id:"a",t:"h(B) = 4, h(C) = 1"},{id:"b",t:"h(B) = 3, h(C) = 2"},{id:"c",t:"h(B) = 2, h(C) = 3"},{id:"d",t:"h(B) = 5, h(C) = 2"}],
+ options:[{id:"a",t:"h(B) = 4, h(C) = 3"},{id:"b",t:"h(B) = 3, h(C) = 2"},{id:"c",t:"h(B) = 2, h(C) = 3"},{id:"d",t:"h(B) = 5, h(C) = 2"}],
  answer:"b",
- explain:"<h5>Working</h5><p>True costs to the goal: h*(B) = 3 (B → G), h*(C) = 2 (C → G). Admissible means h(B) ≤ 3 <b>and</b> h(C) ≤ 2.</p><ul><li>A: h(B) = 4 > 3. ✗</li><li><b>B</b>: 3 ≤ 3 and 2 ≤ 2. ✓ (equal to the true cost is allowed)</li><li>C: h(C) = 3 > 2. ✗</li><li>D: h(B) = 5 > 3. ✗</li></ul>"},
+ explain:"<h5>Working</h5><p>True costs to the goal: h*(B) = 3 (B → G), h*(C) = 2 (C → G). Admissible means it never overestimates: h(B) ≤ 3 <b>and</b> h(C) ≤ 2.</p><ul><li>A: 4 > 3 and 3 > 2. ✗</li><li><b>B</b>: 3 ≤ 3 and 2 ≤ 2. ✓ (equal to the true cost is allowed)</li><li>C: h(C) = 3 > 2. ✗</li><li>D: h(B) = 5 > 3. ✗</li></ul><p>The 2021 paper asked the reverse (which one is <b>not</b> admissible) on the same graph.</p>"},
 
-{id:"p23-20",week:3,topic:"Alpha-beta",type:"tf",src:"ICT 2023 Q20",diff:1,
- stem:"Alpha-beta pruning reduces the number of nodes evaluated by minimax without changing the final result.",
+{id:"p23-20",week:3,topic:"Alpha-beta",type:"tf",pts:1,src:"ICT 2023 Q20",diff:1,
+ stem:"Alpha-beta pruning reduces the number of nodes evaluated in the minimax algorithm without affecting the final result.",
  answer:true,
  explain:"<p><b>True.</b> Alpha-beta only skips branches that <b>cannot</b> affect the decision, so the root value and the chosen move are exactly the same as plain minimax. Good move ordering prunes more (best case O(b<sup>m/2</sup>)), but never changes the answer.</p>"},
 
-{id:"p23-21",week:9,topic:"Deep learning",type:"mcq",src:"ICT 2023 Q21",diff:1,
- stem:"The word “deep” in deep learning refers to…",
- options:[{id:"a",t:"The number (depth) of layers in the network"},{id:"b",t:"How detailed the training data is"},{id:"c",t:"How deeply the model understands its task"},{id:"d",t:"The size of each image fed to the network"}],
- answer:"a",
- explain:"<p>“Deep” means the network has <b>many layers</b> stacked between input and output (many hidden layers). Each layer learns features built from the previous layer's features: edges → shapes → objects. It says nothing about “understanding”.</p>"},
+{id:"p23-21",week:9,topic:"Deep learning",type:"mcq",pts:3,src:"ICT 2023 Q21",diff:1,
+ stem:"The term ‘Deep’ in Deep Learning refers to:",
+ options:[{id:"a",t:"The complexity of algorithms used"},{id:"b",t:"The depth of the analysis performed"},{id:"c",t:"The number of layers in the neural network"},{id:"d",t:"The level of accuracy achieved"}],
+ answer:"c",
+ explain:"<p>“Deep” means the network has <b>many layers</b> stacked between input and output (many hidden layers). Each layer learns features built from the previous layer's features: edges → shapes → objects.</p><p><b>Why not the others:</b> they all read “deep” in its everyday sense (complex, thorough, accurate). In deep learning it is a structural word: depth = number of layers.</p>"},
 
-{id:"p23-22",week:1,topic:"History of AI",type:"tf",src:"ICT 2023 Q22",diff:1,
+{id:"p23-22",week:1,topic:"History of AI",type:"tf",pts:1,src:"ICT 2023 Q22",diff:1,
  stem:"The development of neural networks began in the 1940s.",
  answer:true,
  explain:"<p><b>True.</b> In <b>1943</b> McCulloch and Pitts proposed a Boolean circuit model of the brain, the first artificial neuron. Rosenblatt's perceptron followed in 1957, and deep learning took off much later (AlexNet, 2012).</p>"},
 
-{id:"p23-24",week:7,topic:"Decision trees",type:"tf",src:"ICT 2023 Q24",diff:1,
- stem:"Gini impurity and information gain are both used to choose splits in decision trees.",
+{id:"p23-24",week:7,topic:"Decision trees",type:"tf",pts:1,src:"ICT 2023 Q24",diff:1,
+ stem:"In decision trees, the Gini impurity measure and information gain are both commonly used criteria for making splits in classification tasks.",
  answer:true,
  explain:"<p><b>True.</b> Both are attribute selection measures. <b>Gini impurity</b> (used by CART): choose the split with the lowest weighted Gini. <b>Information gain</b> (based on entropy, used by ID3/C4.5): choose the split that reduces entropy the most. They usually pick similar splits.</p>"},
 
-{id:"p23-25",week:9,topic:"CNNs",type:"mcq",src:"ICT 2023 Q25",diff:2,
- stem:"What is an advantage of Convolutional Neural Networks over traditional fully connected neural networks for image processing?",
- options:[{id:"a",t:"They use recurrent layers to remember previous images"},{id:"b",t:"They need fewer parameters because of local connections and shared weights, and they keep the image's spatial structure"},{id:"c",t:"They always need more computation, which makes them more accurate"},{id:"d",t:"They don't need any training data"}],
- answer:"b",
- explain:"<p>In a fully connected layer every pixel connects to every neuron, so a large image needs millions of weights and the 2-D layout is thrown away. A convolutional layer uses small filters that look at <b>local</b> patches and <b>reuses the same weights</b> across the whole image. That gives far fewer parameters, keeps spatial structure, and finds a feature wherever it appears.</p><p><b>Why not the others:</b> recurrent layers (A) belong to RNNs; C is backwards; D is false (CNNs need lots of labelled images).</p>"},
+{id:"p23-25",week:9,topic:"CNNs",type:"mcq",pts:3,src:"ICT 2023 Q25",diff:2,
+ stem:"Which of the following is an advantage of CNNs over traditional neural networks in image processing?",
+ options:[{id:"a",t:"Reduced sensitivity to the location of features in the image"},{id:"b",t:"Decreased training time compared to traditional neural networks"},{id:"c",t:"The use of recurrent layers for memory"},{id:"d",t:"Higher computational requirements"}],
+ answer:"a",
+ explain:"<p>A convolutional filter uses the <b>same weights</b> at every position of the image, so it finds an edge or an eye <b>wherever it appears</b>, and pooling makes small shifts matter even less. A fully connected network has separate weights for every pixel, so a cat in the top-left and a cat in the bottom-right look completely different to it. This is why CNNs are said to be (roughly) <b>translation invariant</b>.</p><h5>Why not the others</h5><p>B: sharing weights means fewer parameters, but CNNs on real images are still slow to train (that's why GPUs matter); faster training isn't the advantage being asked about. C: recurrent layers belong to RNNs. D is a cost, not an advantage.</p>"},
 
-{id:"p23-26",week:9,topic:"CNNs",type:"tf",src:"ICT 2023 Q26",diff:1,
- stem:"Convolutional layers extract features from images.",
+{id:"p23-26",week:9,topic:"CNNs",type:"tf",pts:1,src:"ICT 2023 Q26",diff:1,
+ stem:"In CNNs, convolutional layers are used to extract features from input data such as images.",
  answer:true,
  explain:"<p><b>True.</b> Each filter in a convolutional layer responds to a pattern (an edge, a corner, a texture) and produces a <b>feature map</b> showing where that pattern appears. Stacking layers builds more complex features, which the fully connected layers at the end use to classify.</p>"},
 
-{id:"p23-28",week:7,topic:"Overfitting",type:"mcq",src:"ICT 2023 Q28",diff:2,
- stem:"A decision tree has been grown until all of its leaves are pure. What is the most likely outcome?",
- options:[{id:"a",t:"It classifies every training example correctly, but has probably overfitted the training data"},{id:"b",t:"It is guaranteed to give 100% accuracy on the test set"},{id:"c",t:"It has underfitted the data"},{id:"d",t:"Its Gini index at every leaf is 0.5"}],
- answer:"a",
- explain:"<p>Pure leaves (Gini = 0) mean the tree fits every training example perfectly. A tree grown that far has usually learned noise and quirks of the training set, so it tends to <b>overfit</b>: high training accuracy, worse test accuracy. Pruning or a depth limit helps.</p><p><b>Why not the others:</b> B: training accuracy is not test accuracy. C is the opposite problem. D: a pure leaf has Gini <b>0</b>.</p>"},
+{id:"p23-27",week:5,topic:"Resolution",type:"mcq",pts:7,src:"ICT 2023 Q27",diff:2,
+ stem:"Using the premises 1, 2 and 3 provided, which one of the options below can be proven using Propositional Resolution?<br>Premises: 1. <span class='math'>P ⇒ R</span> 2. <span class='math'>P ⇒ Q</span> 3. <span class='math'>R ⇒ S</span><br><i>(The screenshot cuts off the options, so these are written for this page. Exactly one of them follows from the premises.)</i>",
+ options:[{id:"a",t:"S ⇒ P"},{id:"b",t:"P ⇒ S"},{id:"c",t:"Q ⇒ R"},{id:"d",t:"R ⇒ P"}],
+ answer:"b",
+ explain:"<h5>Step 1: premises as clauses</h5><p>(1) ¬P ∨ R &nbsp; (2) ¬P ∨ Q &nbsp; (3) ¬R ∨ S</p><h5>Step 2: add the negated goal</h5><p>Goal P ⇒ S is ¬P ∨ S. Its negation ¬(¬P ∨ S) = P ∧ ¬S gives two clauses: (4) P &nbsp; (5) ¬S.</p><h5>Step 3: resolve to the empty clause</h5><ul><li>(4) P with (1) ¬P ∨ R → <b>R</b></li><li>R with (3) ¬R ∨ S → <b>S</b></li><li>S with (5) ¬S → <b>empty clause</b>: contradiction, so P ⇒ S is proven.</li></ul><p>In words: P gives R (premise 1), and R gives S (premise 3), so P gives S.</p><h5>Why not the others</h5><p>Each fails in a model where all three premises are true: S ⇒ P fails with S true and P, Q, R false; Q ⇒ R fails with Q true and P, R, S false; R ⇒ P fails with R and S true and P false. Premise 2 is never needed here. (Every option was checked with a truth table.)</p>"},
 
-{id:"p23-29",week:5,topic:"CNF conversion",type:"mcq",src:"ICT 2023 Q29",diff:3,
- stem:"What is the CNF of <span class='math'>(P ⇔ Q) ∨ R</span>?",
+{id:"p23-28",week:7,topic:"Overfitting",type:"mcq",pts:3,src:"ICT 2023 Q28",diff:2,
+ stem:"What is the outcome of a decision tree when all leaves are pure?",
+ options:[{id:"a",t:"The tree can only be used for regression tasks"},{id:"b",t:"The tree requires more training data"},{id:"c",t:"The tree has overfitted the training data"},{id:"d",t:"The computational complexity of the tree is reduced"}],
+ answer:"c",
+ explain:"<p>Pure leaves (Gini = 0) mean the tree fits every training example perfectly. A tree grown that far has usually learned noise and quirks of the training set, so it tends to <b>overfit</b>: high training accuracy, worse test accuracy. Pruning or a depth limit helps.</p><p><b>Why not the others:</b> purity says nothing about regression (A) or needing more data (B), and a tree grown until every leaf is pure is usually <b>bigger</b>, not cheaper (D).</p>"},
+
+{id:"p23-29",week:5,topic:"CNF conversion",type:"mcq",pts:6,src:"ICT 2023 Q29",diff:3,
+ stem:"What is the CNF (Conjunctive Normal Form) for the expression <span class='math'>(P ⇔ Q) ∨ R</span>? You may use the standard logical equivalences. <i>(The screenshot cuts off the options, so these are written for this page.)</i>",
  options:[{id:"a",t:"(¬P ∨ Q ∨ R) ∧ (P ∨ ¬Q ∨ R)"},{id:"b",t:"(P ∨ Q ∨ R) ∧ (¬P ∨ ¬Q ∨ R)"},{id:"c",t:"(¬P ∨ Q) ∧ (P ∨ ¬Q) ∧ R"},{id:"d",t:"(¬P ∨ Q ∨ R) ∨ (P ∨ ¬Q ∨ R)"}],
  answer:"a",
  explain:"<h5>Working</h5><ol><li><b>Biconditional elimination</b>: P ⇔ Q ≡ (P ⇒ Q) ∧ (Q ⇒ P).</li><li><b>Implication elimination</b>: (¬P ∨ Q) ∧ (¬Q ∨ P). The expression is now ((¬P ∨ Q) ∧ (P ∨ ¬Q)) ∨ R.</li><li><b>Distribute ∨ over ∧</b> (R joins each clause): <b>(¬P ∨ Q ∨ R) ∧ (P ∨ ¬Q ∨ R)</b>.</li></ol><p>Checked with a truth table.</p><h5>Why not the others</h5><p>B is the CNF of ¬(P ⇔ Q) ∨ R (it flipped the biconditional). C attaches R with ∧ instead of ∨. D joins the clauses with ∨, so it isn't CNF, and it's always true.</p>"},
 
-{id:"p23-30",week:11,topic:"ε-greedy",type:"num",src:"ICT 2023 Q30",diff:2,
- stem:"An agent uses ε-greedy action selection with 4 possible actions and ε = 0.5. When it explores, it picks one of the 4 actions uniformly at random. What is the probability that the greedy (best-known) action is selected?",
- answer:0.625,tol:0.001,
- explain:"<h5>Key idea</h5><p>There are two ways to end up with the greedy action: <b>exploit</b> (always picks it), or <b>explore</b> and happen to pick it at random.</p><h5>Working</h5><p>P(greedy) = (1 − ε) + ε × 1/4 = 0.5 + 0.5 × 0.25 = 0.5 + 0.125 = <b>0.625</b>.</p><h5>Trap</h5><p>Answering 0.5 (1 − ε) forgets that random exploration can also choose the greedy action. Each non-greedy action has probability ε/4 = 0.125.</p>"},
+{id:"p23-30",week:11,topic:"ε-greedy",type:"mcq",pts:6,src:"ICT 2023 Q30",diff:2,
+ stem:"Consider the ε-greedy action selection in reinforcement learning problems, in the case of four actions and ε = 0.5. What is the probability that the greedy action is selected?",
+ options:[{id:"a",t:"1.0"},{id:"b",t:"0.5"},{id:"c",t:".63"},{id:"d",t:"0.75"},{id:"e",t:"0"},{id:"f",t:"0.67"}],
+ answer:"c",
+ explain:"<h5>Key idea</h5><p>With ε-greedy, the agent <b>exploits</b> with probability 1 − ε (always picks the greedy action) and <b>explores</b> with probability ε, picking uniformly at random from <b>all</b> the actions, the greedy one included (that's how Week 11 defines it). So there are two ways to end up with the greedy action.</p><h5>Working</h5><p>P(greedy) = (1 − ε) + ε × 1/4 = 0.5 + 0.5 × 0.25 = 0.5 + 0.125 = <b>0.625</b>, which the paper prints rounded as <b>.63</b>.</p><h5>Traps</h5><ul><li>B (0.5) is only the exploit part: it forgets that a random pick can also land on the greedy action.</li><li>F (0.67 = 0.5 + 0.5 × 1/3) assumes exploration picks only among the 3 non-greedy actions. That's not the standard definition.</li><li>D (0.75) would be 1 − ε/2, which has no meaning here.</li></ul>"},
 ];
 
 /* ------------------------------------------------------------------ */
@@ -581,4 +596,195 @@ window.PAST2022 = [
  options:[{id:"a",t:"1, 4, 16, 5, 20, 6, 24, 17, 18, 21, 22, 25, 26"},{id:"b",t:"1, 4, 16, 17, 18, 5, 20, 21, 22, 6, 24, 25, 26"},{id:"c",t:"1, 4, 5, 6, 16, 20, 24, 17, 21, 25, 18, 22, 26"},{id:"d",t:"1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26"}],
  answer:"d",
  explain:"<h5>Working</h5><ul><li>Depth 0: 1.</li><li>Depth 1: 4, 5, 6.</li><li>Depth 2: children of 4 = 16, 17, 18; of 5 = 20, 21, 22; of 6 = 24, 25, 26.</li></ul><p>BFS finishes each level before the next, taking parents in order: <b>1, 4, 5, 6, 16, 17, 18, 20, 21, 22, 24, 25, 26</b>.</p><p><b>Why not the others:</b> B is DFS. C interleaves the children of different parents (all first children, then all second children). A is a mix. The same question came up again in the 2023 In-Class Test (Q2).</p>"},
+];
+
+/* ------------------------------------------------------------------ */
+/* In-Class Test, 17 December 2021 (30 questions, 100 points)          */
+/* Part A: true/false (A1–A10). Part B: multiple choice (B1–B20).     */
+/* The paper came with marked answers; five of them are wrong (B2,     */
+/* B4, B9, B12, B15) and one question had no answer (B6). Every       */
+/* answer below is worked out from the course, not copied.            */
+/* ------------------------------------------------------------------ */
+window.PAST2021 = [
+{id:"p21-a01",week:4,topic:"Rationality",type:"tf",pts:1,src:"ICT 2021 A1",diff:1,
+ stem:"A rational agent chooses whichever action maximizes the expected value of the performance measure given the percept sequence to date.",
+ answer:true,
+ explain:"<p><b>True.</b> This is the textbook definition of rationality, word for word. Note the key words: <b>expected</b> value (rational is not the same as all-knowing), the <b>performance measure</b> (set by the designer), and the <b>percept sequence to date</b> (everything perceived so far, nothing from the future).</p>"},
+
+{id:"p21-a02",week:5,topic:"First-order logic",type:"tf",pts:2,src:"ICT 2021 A2",diff:2,
+ stem:"If we interpret the predicate Spouse(x,z) as “x is the Spouse of z”, the following FOL formula means “Everyone can be the spouse of any given person.”<br><span class='math'>∃x ∀x,y,z Spouse(x,z) ∧ Spouse(y,z) ⇒ x = y</span>",
+ answer:false,
+ explain:"<p><b>False.</b> Read it slowly: <i>for every x, y, z, if x is the spouse of z <b>and</b> y is the spouse of z, then x and y are the same person.</i> That says <b>each person has at most one spouse</b>. It limits spouses; it doesn't say anyone can be anyone's spouse. (The stray ∃x at the front changes nothing, because x is immediately re-bound by ∀.)</p><p><b>Pattern:</b> “∀ … A ∧ B ⇒ x = y” is always a <i>uniqueness</i> statement: there can be only one such thing. The same statement is on Mock Test 1.</p>"},
+
+{id:"p21-a03",week:3,topic:"Alpha-beta",type:"tf",pts:1,src:"ICT 2021 A3",diff:1,
+ stem:"Move ordering has no effect on Alpha-Beta pruning.",
+ answer:false,
+ explain:"<p><b>False.</b> Alpha-beta prunes more when the <b>best moves are examined first</b>. With perfect ordering the time drops from O(b<sup>m</sup>) to O(b<sup>m/2</sup>), so you can search about twice as deep. With the worst ordering it prunes nothing at all. What ordering never changes is the <b>final minimax value</b>; it changes how much work is needed to find it.</p>"},
+
+{id:"p21-a04",week:null,offsyl:true,topic:"Probability",type:"tf",pts:1,src:"ICT 2021 A4",diff:1,
+ stem:"The following table is a valid discrete probability distribution.<table><tr><th>x</th><td>−5</td><td>6</td><td>9</td></tr><tr><th>P(x)</th><td>0.5</td><td>0.25</td><td>0.25</td></tr></table>",
+ answer:true,
+ explain:"<p><b>True.</b> A discrete probability distribution needs two things: every probability is between 0 and 1, and they add up to 1. Here 0.5 + 0.25 + 0.25 = 1, and each is between 0 and 1.</p><p><b>Trap:</b> the value x = −5 is fine. The <b>values</b> can be anything (negative, large); only the <b>probabilities</b> must be in [0, 1].</p>"},
+
+{id:"p21-a05",week:null,offsyl:true,topic:"Probability",type:"tf",pts:1,src:"ICT 2021 A5",diff:1,
+ stem:"A and B are independent when P(A|B) = P(A).",
+ answer:true,
+ explain:"<p><b>True.</b> This is the definition of independence: knowing that B happened doesn't change the probability of A. It's equivalent to P(A ∧ B) = P(A) × P(B), the “multiply for independent events” rule from the maths lessons.</p>"},
+
+{id:"p21-a06",week:8,topic:"Perceptron",type:"tf",pts:1,src:"ICT 2021 A6",diff:1,
+ stem:"A perceptron can model any logical function.",
+ answer:false,
+ explain:"<p><b>False.</b> A single perceptron draws one straight line (a hyperplane) to separate the classes, so it can only model <b>linearly separable</b> functions such as AND, OR and NOT. <b>XOR</b> is not linearly separable: no single line puts (0,1) and (1,0) on one side and (0,0) and (1,1) on the other. You need a hidden layer (a multi-layer network) for XOR.</p>"},
+
+{id:"p21-a07",week:8,topic:"Training",type:"tf",pts:1,src:"ICT 2021 A7",diff:1,
+ stem:"Learning in Neural Networks happens through the adjustment of the weights.",
+ answer:true,
+ explain:"<p><b>True.</b> A network's knowledge is stored in its weights (and biases). Training compares the output with the target, measures the error, and uses backpropagation and gradient descent to nudge every weight in the direction that reduces the error. The architecture stays fixed; only the weights change.</p>"},
+
+{id:"p21-a08",week:null,offsyl:true,topic:"NLP",type:"tf",pts:1,src:"ICT 2021 A8",diff:2,
+ stem:"Voice assistants such as Siri and Cortana are now good at coping with embedded sentences.",
+ answer:false,
+ explain:"<p><b>False.</b> An <b>embedded</b> sentence has one clause nested inside another, for example “The report that the manager who joined last month wrote is late.” To understand it you have to track which verb belongs to which subject through the nesting. Voice assistants of that era handled short, direct commands well (“set a timer for ten minutes”) but were not reliable with nested structure like this.</p><p><b>Note:</b> this isn't covered in this year's content, so there is no course source to check it against (the paper's own answer is also False). The same statement is on the 2022 mock.</p>"},
+
+{id:"p21-a09",week:9,topic:"Vision tasks",type:"tf",pts:1,src:"ICT 2021 A9",diff:1,
+ stem:"In computer vision applications, classification is more difficult than object segmentation.",
+ answer:false,
+ explain:"<p><b>False</b>, it's the other way round. <b>Classification</b> gives one label for the whole image (“cat”). <b>Segmentation</b> has to label <b>every pixel</b> (which pixels are the cat), so it needs much more detailed output and training data. The usual order of difficulty is classification &lt; localisation/detection &lt; segmentation.</p>"},
+
+{id:"p21-a10",week:9,topic:"CNNs",type:"tf",pts:1,src:"ICT 2021 A10",diff:1,
+ stem:"A typical Automatic Feature extraction and Classification system consists of Input Layer, Convolution and Pooling layers, and finally a fully connected output layer.",
+ answer:true,
+ explain:"<p><b>True.</b> That is the standard CNN pipeline: <b>input</b> → (<b>convolution</b> + activation → <b>pooling</b>) repeated → <b>fully connected</b> layer(s) → output. The convolution and pooling layers <b>extract features automatically</b> (no hand-designed features), and the fully connected part <b>classifies</b> them.</p>"},
+
+{id:"p21-b01",week:2,topic:"DFS",type:"mcq",pts:3,src:"ICT 2021 B1",diff:1,
+ stem:"Given b stands for branching factor and d stands for depth, what is the time and space complexity of DFS?",
+ options:[{id:"a",t:"Time: O(b<sup>d</sup>), Space: O(b<sup>d</sup>)"},{id:"b",t:"Time: O(bd), Space: O(b<sup>d</sup>)"},{id:"c",t:"Time: O(b<sup>d</sup>), Space: O(bd)"},{id:"d",t:"Time: O(bd), Space: O(bd)"}],
+ answer:"c",
+ explain:"<p>DFS may have to explore the whole tree, so its time is <b>exponential</b>: O(b<sup>d</sup>). But it only keeps the current path plus the unexpanded siblings at each level (about b nodes per level, d levels), so its space is <b>linear</b>: O(bd).</p><h5>Why not the others</h5><p>A is <b>BFS</b>'s profile (the 2023 paper asks the BFS version with the same options). B and D are impossible: time can never be smaller than space. The lecture writes this with m (maximum depth): O(b<sup>m</sup>) time, O(bm) space. Same idea.</p>"},
+
+{id:"p21-b02",week:4,topic:"Environment types",type:"mcq",pts:3,src:"ICT 2021 B2",diff:2,
+ stem:"Which agent task environment description best characterises playing a game of tennis?",
+ options:[{id:"a",t:"Partially observable, stochastic, sequential, dynamic, continuous, multi-agent."},{id:"b",t:"Partially observable, stochastic, sequential, dynamic, continuous, single agent (unless there are alien life forms that are usefully modeled as agents)."},{id:"c",t:"Partially observable, deterministic, sequential, static, discrete, single agent. This can be multi-agent and dynamic if we buy books via auction, or dynamic if we purchase on a long enough scale that book offers change."},{id:"d",t:"Fully observable, stochastic, episodic (every point is separate), dynamic, continuous, multi-agent."}],
+ answer:"a",
+ explain:"<p>Property by property:</p><ul><li><b>Partially observable</b>: you can't see the opponent's intentions or the exact spin.</li><li><b>Stochastic</b>: wind, net cords; the same shot never lands identically.</li><li><b>Sequential</b>: each shot sets up the next; score and fatigue carry over.</li><li><b>Dynamic</b>: the ball and opponent move while you decide.</li><li><b>Continuous</b>: positions, speeds and angles are real numbers.</li><li><b>Multi-agent</b>: there's an opponent.</li></ul><p><b>Why not the others:</b> D (the answer marked on this paper) says fully observable and episodic, but points aren't independent (momentum, fatigue, score) and you can't see everything. B says single agent, but the opponent is an agent. C is text from a book-shopping example and has nothing to do with tennis. The same question is on Mock Test 1 and the 2022 mock, with the answer always “partially observable … multi-agent”.</p>"},
+
+{id:"p21-b03",week:2,topic:"State space",type:"mcq",pts:3,src:"ICT 2021 B3",diff:2,
+ stem:"A robot is trying to navigate out of a maze. You can turn the robot to face north, east, south, or west. The robot will stop before hitting a wall, turn around and continue. If b stands for branching factor and d stands for depth, how large is the state space generated by the robot?",
+ options:[{id:"a",t:"Infinite"},{id:"b",t:"O(b<sup>d</sup>)"},{id:"c",t:"O(bd)"},{id:"d",t:"O(d<sup>b</sup>)"}],
+ answer:"a",
+ explain:"<p>This is an exercise from the course textbook (AIMA), and its answer is <b>infinite</b>. A state has to say where the robot is and which way it faces. Its position is a <b>real-valued coordinate</b>: it can stop anywhere along a corridor, so there are infinitely many positions and infinitely many states.</p><p><b>Why not the others:</b> O(b<sup>d</sup>) and O(bd) describe the time and space of a <b>search</b> (how many nodes a search tree has), not the size of the state space. O(d<sup>b</sup>) is a scrambled version of O(b<sup>d</sup>).</p><p><b>Follow-up idea:</b> the state space only becomes finite if you abstract it, for example by recording only which intersection the robot is at and which way it faces (4 × the number of intersections).</p>"},
+
+{id:"p21-b04",week:2,topic:"BFS",type:"mcq",pts:3,src:"ICT 2021 B4",diff:1,
+ stem:"What is the sequence of nodes visited during Breadth First Search?",
+ fig:{"type":"tree","levels":[["1"],["2","3"],["4","5","6","7"],["8","9","10","11","12","13","14","15"]],"hl":[]},
+ options:[{id:"a",t:"1, 2, 4, 8, 9, 3, 6, 12, 5, 10, 7, 14, 11, 15"},{id:"b",t:"1, 4, 8, 9, 5, 10, 11, 3, 6, 12, 13, 7, 14, 15"},{id:"c",t:"1, 2, 4, 5, 8, 9, 10, 11, 6, 7, 12, 13, 14, 15"},{id:"d",t:"1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15"}],
+ answer:"d",
+ explain:"<p>BFS visits the tree <b>level by level, left to right</b>: 1; then 2, 3; then 4–7; then 8–15. The nodes are numbered in exactly that order, so the answer is <b>1, 2, 3, …, 15</b>.</p><h5>Why not the others</h5><p>B is the answer marked on this paper, and it is wrong: it's a <b>DFS</b> order (go down the left first) with node 2 missing; it can't be BFS because it visits 8 before 2 and 3. A and C are jumbled mixes. The same tree is on the 2022 mock.</p>"},
+
+{id:"p21-b05",week:2,topic:"DFS",type:"mcq",pts:7,src:"ICT 2021 B5",diff:2,
+ stem:"Consider a state space where the start state is number 1 and each state k has three successors: numbers 3k, 3k + 1 and 3k + 2. So the successors to state 1 are 3, 4 and 5, the successors to state 3 are 9, 10 and 11, and so on. Which of the following is the order of the nodes visited using depth first search to a depth of 2? (Hint: draw a graph.) <i>(In the paper, options B and C are printed identically, so C is left out here.)</i>",
+ options:[{id:"a",t:"1, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17"},{id:"b",t:"1, 3, 9, 10, 11, 4, 12, 13, 14, 5, 15, 16, 17"},{id:"d",t:"1, 3, 9, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17"}],
+ answer:"b",
+ explain:"<h5>Draw it</h5><ul><li>Depth 1 (children of 1): 3, 4, 5.</li><li>Depth 2: children of 3 = 9, 10, 11; of 4 = 12, 13, 14; of 5 = 15, 16, 17.</li></ul><h5>DFS</h5><p>Go as deep as allowed (depth 2) before moving to the next sibling: 1 → 3 → its children 9, 10, 11 → back up to 4 → 12, 13, 14 → back up to 5 → 15, 16, 17. Order: <b>1, 3, 9, 10, 11, 4, 12, 13, 14, 5, 15, 16, 17</b>.</p><h5>Why not the others</h5><p>A is <b>BFS</b> (level by level). D contains 8, which isn't even in the tree (8 would be a child of 2, and there is no state 2).</p>"},
+
+{id:"p21-b06",week:2,topic:"Admissible heuristics",type:"mcq",pts:5,src:"ICT 2021 B6",diff:2,
+ stem:"In the following diagram A is the start node and G is the goal node; the numbers are the actual step costs. The evaluation function is f(n) = g(n) + h(n), where g(n) is the cost so far to reach n, h(n) is the estimated cost to the goal from n, and f(n) is the estimated total cost of the path through n to the goal. Which heuristic function is <b>not</b> admissible?",
+ fig:{"type":"graph","nodes":{"A":[50,100],"B":[190,40],"C":[190,160],"G":[330,100]},"edges":[["A","B",1],["A","C",1],["B","G",3],["C","G",2]]},
+ options:[{id:"a",t:"h(B) = 3, h(C) = 4"},{id:"b",t:"h(B) = 3, h(C) = 2"},{id:"c",t:"h(B) = 2, h(C) = 1"},{id:"d",t:"h(B) = 2, h(C) = 0"}],
+ answer:"a",
+ explain:"<h5>Key idea</h5><p>A heuristic is <b>admissible</b> if it never <b>overestimates</b> the true cost to the goal: h(n) ≤ h*(n) for every node.</p><h5>Working</h5><p>True costs: h*(B) = 3 (B → G), h*(C) = 2 (C → G).</p><ul><li><b>A</b>: h(C) = 4 > 2, an overestimate. <b>Not admissible.</b></li><li>B: 3 ≤ 3 and 2 ≤ 2. Admissible (equal to the true cost is allowed).</li><li>C: 2 ≤ 3 and 1 ≤ 2. Admissible.</li><li>D: 2 ≤ 3 and 0 ≤ 2. Admissible (h = 0 always is, it just doesn't help much).</li></ul><p>The paper has no marked answer for this one. The 2023 paper asks the reverse on the same graph.</p>"},
+
+{id:"p21-b07",week:2,topic:"A* search",type:"mcq",pts:5,src:"ICT 2021 B7",diff:2,
+ stem:"A* is applied to the problem of getting from <b>Sibiu</b> to Bucharest using the straight-line distance heuristic. Which of the following is the correct application of the evaluation function f(x) = g(x) + h(x) for the given nodes? (Written as Node[g + h].)",
+ img:"img/romania.png",alt:"Romania road map with straight-line distances to Bucharest",
+ options:[{id:"a",t:"Rimnicu Vilcea[193+97], Pitesti[98+101]"},{id:"b",t:"Fagaras[0+178], Bucharest[211+0]"},{id:"c",t:"Rimnicu Vilcea[80+193], Pitesti[177+98]"},{id:"d",t:"Fagaras[253+99], Bucharest[178+0]"}],
+ answer:"c",
+ explain:"<h5>Working</h5><p>Here the start is <b>Sibiu</b>, so g counts from Sibiu.</p><ul><li>Rimnicu Vilcea: g = 80 (Sibiu → RV), h = 193. So [80 + 193].</li><li>Pitesti (via RV): g = 80 + 97 = 177, h = 98. So [177 + 98].</li></ul><p>That's <b>C</b>.</p><h5>Why not the others</h5><p>A puts Rimnicu Vilcea's h (193) in the g slot and a road length (97) as h; its Pitesti entry does the same. B gives Fagaras g = 0, but Sibiu → Fagaras is 99. D is also wrong: the correct entries would be Fagaras[99 + 178] and, via Fagaras, Bucharest[310 + 0] (99 + 211 = 310).</p>"},
+
+{id:"p21-b08",week:3,topic:"Minimax",type:"mcq",pts:4,src:"ICT 2021 B8",diff:2,
+ stem:"In the following game tree generated using the MiniMax algorithm, what will be the value in the root node? (Root = MAX, then MIN, then MAX, then the leaves.)",
+ fig:{"type":"gametree","tree":[[[20,4],[2,1]],[[100,8],[6,12]]]},
+ options:[{id:"a",t:"100"},{id:"b",t:"20"},{id:"c",t:"12"},{id:"d",t:"8"}],
+ answer:"c",
+ explain:"<h5>Working (bottom up)</h5><ul><li>Bottom MAX nodes: max(20, 4) = 20; max(2, 1) = 2; max(100, 8) = 100; max(6, 12) = 12.</li><li>MIN nodes: min(20, 2) = 2; min(100, 12) = 12.</li><li>Root MAX: max(2, 12) = <b>12</b>.</li></ul><h5>Traps</h5><p>100 is the biggest leaf, but MIN would steer away from it. 20 comes from stopping one level too early on the left. Always alternate MAX/MIN level by level up from the leaves.</p>"},
+
+{id:"p21-b09",week:3,topic:"Alpha-beta",type:"mcq",pts:5,src:"ICT 2021 B9",diff:3,
+ stem:"Which branches in this game tree will be pruned by the Alpha-Beta algorithm? (Root = MAX, second level = MIN, children examined left to right.)",
+ fig:{"type":"gametree","tree":[[13,12,3],[6,2,4],[1,2,9]]},
+ options:[{id:"a",t:"A2, A3"},{id:"b",t:"A12, A13, A22, A23, A32, A33"},{id:"c",t:"A22, A23, A32, A33"},{id:"d",t:"A23, A32, A33"}],
+ answer:"d",
+ explain:"<h5>Working</h5><ul><li><b>A1</b> (MIN): no bound yet, so look at all three leaves: min(13, 12, 3) = 3. Root α = 3.</li><li><b>A2</b> (MIN): A21 = 6 > 3, keep going. A22 = 2 ≤ 3: A2 is now worth at most 2, which can't beat 3. <b>Prune A23.</b></li><li><b>A3</b> (MIN): A31 = 1 ≤ 3. <b>Prune A32 and A33.</b></li><li>Root value = 3 (move A1).</li></ul><p>Pruned: <b>A23, A32, A33</b>.</p><h5>Why not the others</h5><p>C (the answer marked on this paper) also prunes A22, but A22 has to be looked at: it's the leaf (2 ≤ 3) that <b>causes</b> the cut. You can only prune the branches <b>after</b> the one that triggers it. B prunes inside A1, which is impossible (no α yet). A prunes whole MIN nodes without looking at any of their leaves.</p>"},
+
+{id:"p21-b10",week:5,topic:"CNF conversion",type:"mcq",pts:5,src:"ICT 2021 B10",diff:3,
+ stem:"What is the CNF form for the following sentence?<br><span class='math'>(P ⇒ P) ⇔ Q</span><br>You may use the standard logical equivalences for your conversion.",
+ options:[{id:"a",t:"(P ∨ ¬P ∨ ¬Q) ∧ (¬P ∨ Q) ∧ (P ∨ Q)"},{id:"b",t:"(¬P ∨ ¬Q) ∧ (¬P ∨ Q) ∧ (P ∨ Q)"},{id:"c",t:"(P ∧ ¬Q) ∨ (¬P ∧ Q) ∨ (P ∧ Q)"},{id:"d",t:"(P ∧ ¬P) ∨ (¬Q ∧ ¬P) ∨ (Q ∧ P)"}],
+ answer:"a",
+ explain:"<h5>Working</h5><ol><li><b>Biconditional elimination</b>: (α ⇔ β) ≡ (α ⇒ β) ∧ (β ⇒ α). So ((P ⇒ P) ⇒ Q) ∧ (Q ⇒ (P ⇒ P)).</li><li><b>Implication elimination</b> everywhere: (¬(¬P ∨ P) ∨ Q) ∧ (¬Q ∨ ¬P ∨ P).</li><li><b>De Morgan</b> on ¬(¬P ∨ P): (P ∧ ¬P). So ((P ∧ ¬P) ∨ Q) ∧ (P ∨ ¬P ∨ ¬Q).</li><li><b>Distribute ∨ over ∧</b>: (P ∨ Q) ∧ (¬P ∨ Q) ∧ (P ∨ ¬P ∨ ¬Q).</li></ol><p>Reorder the clauses and that's option <b>A</b>.</p><h5>Sanity check</h5><p>P ⇒ P is always true, so the whole sentence just means <b>Q</b>. In A, the first clause is always true (it contains P ∨ ¬P), and (¬P ∨ Q) ∧ (P ∨ Q) is true exactly when Q is true. ✓ (Checked with a truth table.)</p><h5>Why not the others</h5><p>B isn't equivalent: it forces ¬P. C and D are ORs of ANDs (DNF), not CNF, and neither equals Q (C means P ∨ Q, D means P ⇔ Q). The same question is on Mock Test 1.</p>"},
+
+{id:"p21-b11",week:5,topic:"Resolution",type:"mcq",pts:6,src:"ICT 2021 B11",diff:2,
+ stem:"Using the premises 1, 2 and 3 provided, which of the options can be proven using Propositional Resolution?<br>Premises: 1. <span class='math'>A ⇒ C</span> 2. <span class='math'>A ⇒ B</span> 3. <span class='math'>C ⇒ D</span>",
+ options:[{id:"a",t:"A ∨ B"},{id:"b",t:"B ∨ C"},{id:"c",t:"¬C ∨ B"},{id:"d",t:"D ∨ ¬C"}],
+ answer:"d",
+ explain:"<h5>Step 1: premises as clauses</h5><p>(1) ¬A ∨ C &nbsp; (2) ¬A ∨ B &nbsp; (3) ¬C ∨ D</p><h5>Step 2: spot it</h5><p>D ∨ ¬C is exactly clause (3): C ⇒ D rewritten. A premise can always be proven.</p><h5>Resolution proof</h5><p>Negate the goal: ¬(D ∨ ¬C) = ¬D ∧ C, giving clauses (4) ¬D and (5) C. Resolve (5) C with (3) ¬C ∨ D → <b>D</b>. Resolve D with (4) ¬D → <b>empty clause</b>. Proven.</p><h5>Why not the others</h5><p>Each fails in a model where all the premises are true. Make A, B, C, D all false: every premise is true (a false “if” part makes an implication true), but A ∨ B and B ∨ C are false. For ¬C ∨ B, make C and D true and A and B false: the premises still hold, but ¬C ∨ B is false. (Checked with a truth table.)</p>"},
+
+{id:"p21-b12",week:null,offsyl:true,topic:"Joint probability",type:"mcq",pts:5,src:"ICT 2021 B12",diff:2,
+ stem:"Given the joint probability distribution below, what is P(X &lt; 6, Y &lt; 9)?<table><tr><th>x \\ y</th><th>1</th><th>3</th><th>9</th></tr><tr><th>2</th><td>0.13</td><td>0.04</td><td>0.08</td></tr><tr><th>4</th><td>0.25</td><td>0.25</td><td>0.00</td></tr><tr><th>6</th><td>0.13</td><td>0.04</td><td>0.08</td></tr></table>",
+ options:[{id:"a",t:"0.625"},{id:"b",t:"0.67"},{id:"c",t:"0.8"},{id:"d",t:"0.75"}],
+ answer:"b",
+ explain:"<h5>Working</h5><p>Each cell is P(X = x, Y = y), and the whole table adds up to 1. P(X &lt; 6, Y &lt; 9) means x ∈ {2, 4} <b>and</b> y ∈ {1, 3}, so add those four cells:</p><p>0.13 + 0.04 + 0.25 + 0.25 = <b>0.67</b>.</p><h5>Why not the others</h5><p>A (0.625) is the answer marked on this paper, but no set of cells in the table adds up to 0.625, so it can't be right. D (0.75) forgets the Y &lt; 9 condition and includes the y = 9 column. Remember “&lt;” is strict: x = 6 and y = 9 are both left out.</p>"},
+
+{id:"p21-b13",week:null,offsyl:true,topic:"Bayes' rule",type:"mcq",pts:4,src:"ICT 2021 B13",diff:2,
+ stem:"The prior probability that the day starts cloudy is 0.4. The prior probability of rain is 0.1. The probability of a cloudy start given that rain happens is 0.5. What is the probability that it rains given that I know the day starts cloudy? Use <span class='math'>P(x|y) = P(y|x) P(x) / P(y)</span>.",
+ options:[{id:"a",t:"0.125"},{id:"b",t:"0.6"},{id:"c",t:"0.5"},{id:"d",t:"0.15"}],
+ answer:"a",
+ explain:"<h5>Working</h5><p>We want P(rain | cloudy). Bayes' rule with x = rain, y = cloudy:</p><p>P(rain | cloudy) = P(cloudy | rain) × P(rain) / P(cloudy) = 0.5 × 0.1 / 0.4 = 0.05 / 0.4 = <b>0.125</b>.</p><h5>Trap</h5><p>C (0.5) is P(cloudy | rain), the given probability the wrong way round. Bayes' rule is how you turn it around.</p>"},
+
+{id:"p21-b14",week:8,topic:"Perceptron",type:"mcq",pts:5,src:"ICT 2021 B14",diff:2,
+ stem:"What value for the bias (b) will cause the following perceptron to behave like an OR gate when the inputs are binary? (w<sub>1</sub> = w<sub>2</sub> = 2; output = 1 if w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0, else 0.)",
+ img:"img/past2021-q14-perceptron.png",alt:"Perceptron with weights W1 = 2 and W2 = 2 and an unknown bias b; output is 1 if w1*x1 + w2*x2 + b >= 0, otherwise 0",
+ options:[{id:"a",t:"b = −2.1"},{id:"b",t:"b = −1.1"},{id:"c",t:"b = 0"},{id:"d",t:"b = 0.5"}],
+ answer:"b",
+ explain:"<h5>What OR needs</h5><ul><li>(0, 0) must give 0: 0 + 0 + b &lt; 0, so <b>b &lt; 0</b>.</li><li>(1, 0) and (0, 1) must give 1: 2 + b ≥ 0, so <b>b ≥ −2</b>.</li><li>(1, 1) then gives 4 + b ≥ 0 automatically.</li></ul><p>So any b with −2 ≤ b &lt; 0 works, and the only option in that range is <b>b = −1.1</b>.</p><h5>Why not the others</h5><p>A: −2.1 &lt; −2, so a single 1 gives 2 − 2.1 = −0.1 &lt; 0 and the output is 0: that's an AND gate. C and D: with b ≥ 0, input (0, 0) already gives ≥ 0, so the output is always 1.</p>"},
+
+{id:"p21-b15",week:8,topic:"Perceptron",type:"mcq",pts:5,src:"ICT 2021 B15",diff:2,
+ stem:"Which logical function does the following perceptron model when the inputs are binary? Here threshold = −0.5 (weights −1 and −1; output = 1 if Σ w<sub>j</sub>x<sub>j</sub> > threshold, else 0). <i>(Option E is added on this page: none of the paper's four options is correct.)</i>",
+ img:"img/past2021-q15-perceptron.png",alt:"Perceptron with inputs x1 and x2, both weights −1, threshold −0.5; output 1 if the weighted sum is greater than the threshold, otherwise 0",
+ options:[{id:"a",t:"AND"},{id:"b",t:"OR"},{id:"c",t:"XOR"},{id:"d",t:"NAND"},{id:"e",t:"None of these: it computes NOR"}],
+ answer:"e",
+ explain:"<h5>Truth table</h5><table><tr><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>Σ = −x<sub>1</sub> − x<sub>2</sub></th><th>Σ > −0.5?</th></tr><tr><td>0</td><td>0</td><td>0</td><td><b>1</b></td></tr><tr><td>0</td><td>1</td><td>−1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>−1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>−2</td><td>0</td></tr></table><p>Output 1 only when both inputs are 0: that's <b>NOR</b> (NOT OR).</p><h5>Why not NAND</h5><p>The paper's marked answer is D (NAND), but NAND gives 1 for (0,0), (0,1) and (1,0). Here (0,1) and (1,0) give a sum of −1, which is not greater than −0.5, so the output is 0. A single 1 is enough to switch this perceptron off, which is NOR's behaviour. To get NAND you would need a threshold between −2 and −1, for example −1.5. (Reading the rule as ≥ instead of > gives the same table.)</p>"},
+
+{id:"p21-b16",week:8,topic:"Multi-layer networks",type:"mcq",pts:6,src:"ICT 2021 B16",diff:3,
+ stem:"Which logical function does the following MLP model when the inputs are binary? The number in each neuron is its threshold; the numbers on the arrows are weights. <i>(Brackets added to the options. Note: the paper prints the rule as “fires when Σ > threshold”, but with that rule the network outputs 0 for every input. The intended rule is Σ ≥ threshold; use that.)</i>",
+ img:"img/past2021-q16-mlp.png",alt:"MLP: inputs A and B feed a hidden neuron with threshold 1 (weights 1 and 1); input C feeds a hidden neuron with threshold 0 (weight −1); both hidden neurons feed an output neuron with threshold 2 (weights 1 and 1)",
+ options:[{id:"a",t:"A ∧ B ∧ C"},{id:"b",t:"(A ∧ B) ∨ ¬C"},{id:"c",t:"(A ∨ ¬B) ∧ ¬C"},{id:"d",t:"(A ∨ B) ∧ ¬C"}],
+ answer:"d",
+ explain:"<h5>Neuron by neuron (fires when Σ ≥ threshold)</h5><ul><li><b>Top hidden</b> (threshold 1): A + B ≥ 1, true when at least one is 1. That's <b>A ∨ B</b>.</li><li><b>Bottom hidden</b> (threshold 0): −C ≥ 0, true only when C = 0. That's <b>¬C</b>.</li><li><b>Output</b> (threshold 2): h<sub>1</sub> + h<sub>2</sub> ≥ 2, so both hidden neurons must fire. That's an AND.</li></ul><p>Output = <b>(A ∨ B) ∧ ¬C</b>, option D (the paper's answer too).</p><h5>Why not the others</h5><p>Test one input each: A says A = B = C = 1 fires, but C = 1 switches off the bottom neuron, so the output is 0. B and C both say A = B = C = 0 fires, but then the top neuron is off, so the output is 0.</p><h5>About the printed rule</h5><p>With a strict “>” the top neuron would need A + B > 1 (AND), the bottom one −C > 0 (never), and the output h<sub>1</sub> + h<sub>2</sub> > 2 (never). The network would always output 0, which isn't an option, so the question only works with ≥.</p>"},
+
+{id:"p21-b17",week:null,offsyl:true,topic:"Finite state machines",type:"mcq",pts:4,src:"ICT 2021 B17",diff:2,
+ stem:"Which of the strings is <b>not</b> accepted by the FSM? (S1 is the start state; S4, with the double circle, is the accepting state.)",
+ img:"img/past2022-fsm.png",alt:"Finite state machine: S1 -a-> S2, S2 -a-> S2, S2 -b-> S1, S2 -c-> S4, S4 -d-> S3, S3 -b-> S4, S3 -a-> S1; S4 accepting",
+ options:[{id:"a",t:"aacdbdb"},{id:"b",t:"ababacdaac"},{id:"c",t:"aaaacdaab"},{id:"d",t:"ababacdbdb"}],
+ answer:"c",
+ explain:"<h5>Key idea</h5><p>Start in S1, follow one arrow per letter, and see where you finish. The string is <b>accepted</b> only if you end in the accepting state S4.</p><p>Transitions: S1 –a→ S2; S2 –a→ S2; S2 –b→ S1; S2 –c→ S4; S4 –d→ S3; S3 –b→ S4; S3 –a→ S1.</p><h5>Working</h5><ul><li>A <code>aacdbdb</code>: S1→S2→S2 –c→ S4 –d→ S3 –b→ S4 –d→ S3 –b→ <b>S4</b>. Accepted.</li><li>B <code>ababacdaac</code>: S1→S2→S1→S2→S1→S2 –c→ S4 –d→ S3 –a→ S1 –a→ S2 –c→ <b>S4</b>. Accepted.</li><li>C <code>aaaacdaab</code>: S1→S2→S2→S2→S2 –c→ S4 –d→ S3 –a→ S1 –a→ S2 –b→ <b>S1</b>. Ends in S1, <b>not accepted</b>.</li><li>D <code>ababacdbdb</code>: …S2 –c→ S4 –d→ S3 –b→ S4 –d→ S3 –b→ <b>S4</b>. Accepted.</li></ul><p>Answer: <b>C</b>. The same machine and strings are on the 2022 mock, in a different order.</p>"},
+
+{id:"p21-b18",week:null,offsyl:true,topic:"Finite state machines",type:"mcq",pts:4,src:"ICT 2021 B18",diff:2,
+ stem:"Which binary numbers can be generated by the following FSM? (Start at a; f, with the double circle, is the accepting state.)",
+ img:"img/past2021-q18-fsm.png",alt:"FSM with states a to f: a -1-> a, a -0-> b, b -0-> b, b -1-> c, c -0-> b, c -1-> d, d -1-> a, d -0-> e, e -0-> b, e -1-> f, f -0,1-> f; f accepting",
+ options:[{id:"a",t:"111001011011001101"},{id:"b",t:"000111000110001100"},{id:"c",t:"111100011110011101"},{id:"d",t:"101010101010101010"}],
+ answer:"a",
+ explain:"<h5>Key idea</h5><p>A string is generated (accepted) if following its digits from a ends in <b>f</b>. Once you reach f you stay there (f –0,1→ f).</p><p>Transitions: a –1→ a, a –0→ b, b –0→ b, b –1→ c, c –0→ b, c –1→ d, d –1→ a, d –0→ e, e –0→ b, e –1→ f.</p><p>The only way into f is the chain b → c → d → e → f, which reads <b>1, 1, 0, 1</b> after a 0. So the machine accepts exactly the strings that contain <b>01101</b> somewhere.</p><h5>Working</h5><ul><li><b>A</b> 111001011011001101: a a a a (the 1s) → b b (00) → c (1) → b (0) → c (1) → d (1) → e (0) → <b>f</b> (1), then it stays in f. Accepted. (It contains 0<b>1101</b> at “…0 1 1 0 1…”.)</li><li>B 000111000110001100: reaches e twice, but each time the next digit is 0, which goes back to b. It never reaches f and ends in b.</li><li>C 111100011110011101: gets to d twice, but each time the next digit is 1, which sends it back to a. It never reaches e and ends in c.</li><li>D 101010101010101010: bounces between b and c forever (0 → b, 1 → c) and ends in b.</li></ul><p>Answer: <b>A</b> (the paper's answer too; all four were traced by computer).</p>"},
+
+{id:"p21-b19",week:9,topic:"Convolution",type:"mcq",pts:4,src:"ICT 2021 B19",diff:2,
+ stem:"The convolution operation of which filter with the image below results in the given feature map?",
+ fig:{"type":"grids","items":[{"label":"Image","m":[[1,1,1,0,0],[0,1,1,1,0],[0,0,1,1,1],[0,0,1,1,0],[0,1,1,0,0]]},{"op":"→"},{"label":"Feature map","m":[[3,5,3],[2,4,5],[2,4,3]]}]},
+ options:[{id:"a",t:"1 0 0<br>1 1 1<br>0 1 0"},{id:"b",t:"0 1 0<br>1 1 1<br>0 1 0"},{id:"c",t:"1 0 1<br>1 1 1<br>0 1 0"},{id:"d",t:"1 0 1<br>1 0 1<br>0 1 0"}],
+ answer:"b",
+ explain:"<h5>Method</h5><p>Slide the filter over the image (stride 1, no padding), multiply overlapping cells and add. Check a few cells, not just one.</p><p><b>Top-left</b> should be <b>3</b>. Patch: 1 1 1 / 0 1 1 / 0 0 1.</p><ul><li>A: 1+0+0 + 0+1+1 + 0+0+0 = 3 ✓</li><li>B: 0+1+0 + 0+1+1 + 0+0+0 = 3 ✓</li><li>C: 1+0+1 + 0+1+1 + 0+0+0 = 4 ✗</li><li>D: 1+0+1 + 0+0+1 + 0+0+0 = 3 ✓</li></ul><p><b>Top-middle</b> should be <b>5</b>. Patch: 1 1 0 / 1 1 1 / 0 1 1.</p><ul><li>A: 1+0+0 + 1+1+1 + 0+1+0 = 5 ✓</li><li><b>B</b>: 0+1+0 + 1+1+1 + 0+1+0 = 5 ✓</li><li>D: 1+0+0 + 1+0+1 + 0+1+0 = 4 ✗</li></ul><p><b>Top-right</b> should be <b>3</b>. Patch: 1 0 0 / 1 1 0 / 1 1 1.</p><ul><li>A: 1+0+0 + 1+1+0 + 0+1+0 = 4 ✗</li><li><b>B</b>: 0+0+0 + 1+1+0 + 0+1+0 = 3 ✓</li></ul><p>Answer: <b>B</b>, the plus-shaped filter. Its full feature map is 3 5 3 / 2 4 5 / 2 4 3, an exact match. Same question as the 2022 mock and Mock Test 2.</p>"},
+
+{id:"p21-b20",week:9,topic:"Pooling",type:"mcq",pts:3,src:"ICT 2021 B20",diff:1,
+ stem:"Which option below is the result of 2×2 max pooling (stride 2) on the following feature map?",
+ fig:{"type":"grids","items":[{"label":"Feature map","m":[[9,3,22,66],[0,34,70,38],[12,12,9,2],[12,12,45,6]],"blocks":2}]},
+ options:[{id:"a",t:"34 70<br>12 45"},{id:"b",t:"12 49<br>12 12"},{id:"c",t:"9 66<br>12 6"},{id:"d",t:"34 38<br>12 6"}],
+ answer:"a",
+ explain:"<h5>Working</h5><p>Split the 4×4 map into four 2×2 blocks (the colours) and keep the largest number in each:</p><ul><li>Top-left {9, 3, 0, 34} → <b>34</b></li><li>Top-right {22, 66, 70, 38} → <b>70</b></li><li>Bottom-left {12, 12, 12, 12} → <b>12</b></li><li>Bottom-right {9, 2, 45, 6} → <b>45</b></li></ul><p>Result: <b>34 70 / 12 45</b>.</p><h5>Why not the others</h5><p>C and D include numbers that aren't the largest in their block (9, 66 and 6 in C; 38 and 6 in D). B contains 49, which isn't in the map at all.</p>"},
 ];
