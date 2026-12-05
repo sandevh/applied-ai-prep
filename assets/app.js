@@ -19,6 +19,7 @@ const PAGES = [
   {id:"w11", href:"w11.html", t:"Reinforcement Learning", wk:11},
   {grp:"Exam practice"},
   {id:"mocks", href:"mocks.html", t:"Mock Tests 1 & 2", n:"M"},
+  {id:"past", href:"past-papers.html", t:"Past papers", n:"P"},
   {id:"practice", href:"practice.html", t:"Question bank", n:"Q"},
   {id:"cheat", href:"cheatsheet.html", t:"Cheat sheet", n:"C"},
 ];
@@ -467,6 +468,7 @@ function renderQuestion(q, n){
     h("span",{class:"tag d"+(q.diff||2)},diffName),
     q.pts?h("span",{class:"tag"},q.pts+" pts"):null,
     q.src?h("span",{class:"tag"},q.src):null,
+    q.offsyl?h("span",{class:"tag offsyl",title:"From an older paper: this topic isn't taught in this year's content"},"Off-syllabus"):null,
     prev?h("span",{class:"tag "+(prev==="c"?"d1":"d3")},prev==="c"?"previously correct":"previously missed"):null
   ));
   box.append(...qBody(q,q.stem));

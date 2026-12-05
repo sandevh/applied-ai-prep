@@ -133,15 +133,15 @@ $$\begin{aligned} \text{bottom MAX} &: 5,\; 9,\; 2,\; 0 \\ \text{left MIN} &= \m
 <li><b>Lessons 4–5:</b> alpha-beta pruning skips parts of the tree that can't change the answer.</li>
 <li><b>Lesson 6:</b> stop searching at a fixed depth and <i>estimate</i> how good the position is.</li>
 </ul>
-<div class="box exam"><span class="t">In the exam: Mock 1 Q6</span>“The minimax algorithm is only applicable to two-player, zero-sum games.” The most likely intended answer is <b>False</b>, but be aware it's debatable. Minimax is <i>presented</i> for two-player zero-sum games, but the textbook extends it to multiplayer games (each player maximises their own score) and to games of chance (expectiminimax, Lesson 7). The word “only” is the giveaway: absolute words like “only”, “always” and “never” are usually false in true/false questions.</div>
-<div class="ask choice" data-answer="b">
+<div class="box exam"><span class="t">In the exam: Mock 1 Q6</span>“The minimax algorithm is only applicable to two-player, zero-sum games.” The module's answer is <b>True</b>: the official 2024 Mock Test 1 answer key marks exactly this statement True. Minimax is taught for two-player, zero-sum games, where MAX and MIN alternate and one player's gain is the other's loss. The textbook does extend the idea to multiplayer games and to games of chance (expectiminimax, Lesson 7), but for this statement don't let the word “only” push you to False.</div>
+<div class="ask choice" data-answer="a">
 <p class="prompt">“The minimax algorithm is only applicable to two-player, zero-sum games.”</p>
 <div class="opts">
 <button class="opt" data-k="a">True</button>
 <button class="opt" data-k="b">False</button>
 </div>
-<div class="why" data-k="a">That's the setting it's taught in, but not the only one. It extends to chance (expectiminimax) and to multiplayer games, so “only” makes the statement false.</div>
-<div class="why" data-k="b">The most likely intended answer: minimax extends beyond two-player zero-sum games, and “only” is too strong.</div>
+<div class="why" data-k="a">Right, that's the module's answer (the official 2024 mock key marks it True). Minimax is taught for two-player, zero-sum games.</div>
+<div class="why" data-k="b">Tempting because of “only”, and the textbook does extend minimax to other games. But the official 2024 mock key marks this statement True: in this module, minimax is the algorithm for two-player, zero-sum games.</div>
 </div>
 </section>
 
@@ -156,7 +156,7 @@ $$\begin{aligned} \text{bottom MAX} &: 5,\; 9,\; 2,\; 0 \\ \text{left MIN} &= \m
 <li>Mock 1 Q11: bottom MAX 20, 2, 100, 12 → MIN 2 and 12 → root <b>12</b>.</li>
 <li>Minimax is complete (finite tree) and optimal against an optimal opponent. Time O(b<sup>m</sup>), space O(bm).</li>
 <li>Chess (b ≈ 35, m ≈ 100) would need about 10<sup>154</sup> leaves: we need shortcuts.</li>
-<li>Mock 1 Q6: “minimax is <i>only</i> for two-player zero-sum games” → most likely <b>False</b>.</li>
+<li>Mock 1 Q6: “minimax is <i>only</i> for two-player zero-sum games” → <b>True</b> (official 2024 key).</li>
 </ul>
 </section>
 

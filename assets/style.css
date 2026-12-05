@@ -136,6 +136,7 @@ input[type=range]{accent-color:var(--accent)}
 .tag.d1{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
 .tag.d2{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
 .tag.d3{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.tag.offsyl{color:var(--purple);border-color:color-mix(in srgb,var(--purple) 40%,transparent);background:var(--purple-soft);font-weight:600}
 .q .stem{font-weight:500;margin-bottom:12px;line-height:1.6}
 .q .stem p{margin:.3em 0}
 .q .figure{max-height:340px;margin:4px 0 12px;border-radius:8px;background:#fff;padding:6px;border:1px solid var(--line)}
