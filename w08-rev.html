@@ -108,7 +108,7 @@
 <h2 id="learning" data-short="Learning rule">The perceptron learning rule</h2>
 <p>Where do the weights come from? The perceptron <b>learns</b> them from examples. Show it an example; if it answers correctly, change nothing. If it's wrong, nudge each weight in the direction that would have made the answer more right. η (eta, the <b>learning rate</b>) controls how big the nudge is.</p>
 <div class="formula"><span class="lbl">Update (after each example)</span>w ← w + η(t − y)x &nbsp;·&nbsp; b ← b + η(t − y) &nbsp;(t = target, y = output, η = learning rate)</div>
-<div class="box ok"><span class="t">Worked example: learning AND, w = (0, 0), b = 0, η = 0.5, fire if z &gt; 0</span>
+<div class="box ok"><span class="t">Worked example: learning AND, w = (0, 0), b = 0, <span class="nc">η</span> = 0.5, fire if z &gt; 0</span>
 <ol style="margin:.4em 0">
 <li>x = (1, 1), t = 1: z = 0 → y = 0. Error t − y = +1 → w = (0 + 0.5×1, 0 + 0.5×1) = (0.5, 0.5), b = 0.5.</li>
 <li>x = (0, 0), t = 0: z = 0.5 → y = 1. Error −1 → w unchanged (both x are 0), b = 0.5 − 0.5 = <b>0</b>.</li>

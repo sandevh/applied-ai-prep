@@ -155,7 +155,7 @@ $$\begin{aligned} \text{target} &= -1 + 0.9\times\max(2, 5) \\ &= -1 + 4.5 = 3.5
 <p>Then the second move, B → Goal, is the terminal update from step 7: Q(B, Right) becomes 7.5. Step 1 used the <b>old</b> Q(B, Right) = 5, because that update happened first.</p>
 </div>
 </div>
-<div class="box trap"><span class="t">Trap: α or γ?</span>γ (gamma, discount) says how much the <b>future</b> is worth compared with now: it's part of the problem. α (alpha, learning rate) says how far each update <b>moves</b> the guess: it's a setting of the learning algorithm. γ goes inside the target; α multiplies the surprise.</div>
+<div class="box trap"><span class="t">Trap: <span class="nc">α</span> or <span class="nc">γ</span>?</span>γ (gamma, discount) says how much the <b>future</b> is worth compared with now: it's part of the problem. α (alpha, learning rate) says how far each update <b>moves</b> the guess: it's a setting of the learning algorithm. γ goes inside the target; α multiplies the surprise.</div>
 <div class="video" data-yt="qhRNvCVVJaA" data-title="Q-Learning Explained - A Reinforcement Learning Technique" data-by="deeplizard" data-len="9 min">Introduces the Q-table and the idea of updating it from experience. Watch for the table starting at all zeros, exactly as here.</div>
 <h3>What to remember</h3>
 <ul class="recap">

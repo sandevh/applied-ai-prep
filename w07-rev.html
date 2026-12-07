@@ -83,7 +83,7 @@
 <h2 id="gd" data-short="Gradient descent">Gradient descent</h2>
 <p>The formula above gives the best line in one go, but it only works for straight lines. Most models (including neural networks) are found a different way: start with any line, measure how wrong it is (the loss), and nudge the intercept and slope a little in whichever direction reduces the loss. Repeat until it stops improving. That's <b>gradient descent</b>: each parameter moves a small step <b>against</b> its gradient (the slope of the loss).</p>
 <div class="formula"><span class="lbl">One step (MSE loss)</span>∂J/∂β₀ = (2/n) Σ(ŷ − y) &nbsp;·&nbsp; ∂J/∂β₁ = (2/n) Σ(ŷ − y)x &nbsp;·&nbsp; β ← β − α · ∂J/∂β &nbsp;(α = learning rate)</div>
-<div class="box ok"><span class="t">Worked example: same data, start β₀ = β₁ = 0, α = 0.1</span>
+<div class="box ok"><span class="t">Worked example: same data, start <span class="nc">β</span>₀ = <span class="nc">β</span>₁ = 0, <span class="nc">α</span> = 0.1</span>
 <ol style="margin:.4em 0">
 <li>Predictions all 0 → ŷ − y = −2, −4, −5.</li>
 <li>∂J/∂β₀ = (2/3)(−11) = −7.333 · ∂J/∂β₁ = (2/3)(−2 − 8 − 15) = −16.667.</li>

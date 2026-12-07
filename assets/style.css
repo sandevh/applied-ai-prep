@@ -95,6 +95,7 @@ td th{text-transform:none}
 /* ---------- callouts (no icons; small label + thin rule) ---------- */
 .box{border-radius:var(--radius);padding:14px 18px;margin:1.2em 0;background:var(--panel);border:1px solid var(--line)}
 .box>.t{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.t .nc{text-transform:none}
 .box p:first-of-type{margin-top:.2em}
 .box.idea{border-left:3px solid var(--accent)} .box.idea>.t{color:var(--accent)}
 .box.exam{border-left:3px solid var(--warn)} .box.exam>.t{color:var(--warn)}

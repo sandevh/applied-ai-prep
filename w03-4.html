@@ -75,7 +75,7 @@ $$\begin{aligned} \text{examined} &= 3 + 1 + 3 = 7 \\ \text{pruned} &= 9 - 7 = 2
 <section class="step">
 <h2>The rule at a MIN node</h2>
 <p>Let's turn the reasoning into a rule a computer can follow. Keep a number for “the best MAX already has guaranteed”. It's called <b>α</b> (the Greek letter alpha). At the start nothing is guaranteed, so α = −∞. After A1 finished, α = 3.</p>
-<div class="box ok"><span class="t">The α rule</span>At a <b>MIN</b> node, after each child, ask: is the node's value so far <b>≤ α</b>? If yes, stop and skip its remaining children. MAX already has α elsewhere and will never come here.</div>
+<div class="box ok"><span class="t">The <span class="nc">α</span> rule</span>At a <b>MIN</b> node, after each child, ask: is the node's value so far <b>≤ α</b>? If yes, stop and skip its remaining children. MAX already has α elsewhere and will never come here.</div>
 <p>Notice <b>≤</b>, not &lt;. If A21 had been exactly 3, A2 would be worth at most 3, which can't <i>beat</i> the 3 MAX already has. So a tie prunes too.</p>
 <p>Two consequences worth learning by heart:</p>
 <ul>

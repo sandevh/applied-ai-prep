@@ -149,8 +149,8 @@ function MIN-VALUE(state):
 <h3>Keeping score: α and β</h3>
 <p>To do this automatically, the algorithm carries two numbers down the tree:</p>
 <div class="two">
-<div class="box idea"><span class="t">α (alpha): MAX's safety net</span>The best value <b>MAX</b> is already guaranteed somewhere higher up on the path. It starts at −∞ and only goes up. “I can already get at least α.”</div>
-<div class="box idea"><span class="t">β (beta): MIN's safety net</span>The best (lowest) value <b>MIN</b> is already guaranteed higher up. It starts at +∞ and only goes down. “The opponent can already hold me to at most β.”</div>
+<div class="box idea"><span class="t"><span class="nc">α</span> (alpha): MAX's safety net</span>The best value <b>MAX</b> is already guaranteed somewhere higher up on the path. It starts at −∞ and only goes up. “I can already get at least α.”</div>
+<div class="box idea"><span class="t"><span class="nc">β</span> (beta): MIN's safety net</span>The best (lowest) value <b>MIN</b> is already guaranteed higher up. It starts at +∞ and only goes down. “The opponent can already hold me to at most β.”</div>
 </div>
 <div class="box ok"><span class="t">The two pruning rules</span>
 <ul style="margin:.3em 0"><li>At a <b>MIN</b> node: as soon as its value drops to <b>≤ α</b>, stop. MAX already has α elsewhere and will never come here.</li>

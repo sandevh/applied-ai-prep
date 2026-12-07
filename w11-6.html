@@ -101,7 +101,7 @@ $$\begin{aligned} P(\text{best}) &= 0.7 + 0.3\times\tfrac{1}{3} \\ &= 0.7 + 0.1 
 <p>Check: 0.8 + 2 × 0.1 = 1. ✓</p>
 </div>
 </div>
-<div class="named"><span class="t">ε-greedy probabilities</span>
+<div class="named"><span class="t"><span class="nc">ε</span>-greedy probabilities</span>
 $$\begin{aligned} P(\text{best}) &= (1-\varepsilon) + \frac{\varepsilon}{n} \\[6pt] P(\text{each other}) &= \frac{\varepsilon}{n} \end{aligned}$$
 ε = exploration rate; \(n\) = number of actions (the random pick is from all \(n\), the best one included).</div>
 </section>
@@ -109,7 +109,7 @@ $$\begin{aligned} P(\text{best}) &= (1-\varepsilon) + \frac{\varepsilon}{n} \\[6
 <!-- 6 -->
 <section class="step">
 <h2>Read the wording carefully</h2>
-<div class="box trap"><span class="t">Trap: what ε means</span>“ε = 0.1” means a 10% chance of a <b>random</b> action, not a 10% chance of the best one. And if the random choice is over <i>all</i> actions, the best action can also be picked by chance, so P(best) = (1 − ε) + ε/n, which is <b>more</b> than 1 − ε. If a question says the random choice is only among the <i>other</i> actions, then P(best) is exactly 1 − ε.</div>
+<div class="box trap"><span class="t">Trap: what <span class="nc">ε</span> means</span>“ε = 0.1” means a 10% chance of a <b>random</b> action, not a 10% chance of the best one. And if the random choice is over <i>all</i> actions, the best action can also be picked by chance, so P(best) = (1 − ε) + ε/n, which is <b>more</b> than 1 − ε. If a question says the random choice is only among the <i>other</i> actions, then P(best) is exactly 1 − ε.</div>
 <div class="ask choice" data-answer="c">
 <p class="prompt">An agent uses ε-greedy with ε = 0. Why is that risky?</p>
 <div class="opts">
