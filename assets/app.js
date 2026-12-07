@@ -18,11 +18,29 @@ const PAGES = [
   {id:"w10", href:"w10.html", t:"Generative AI & LLMs", wk:10},
   {id:"w11", href:"w11.html", t:"Reinforcement Learning", wk:11},
   {grp:"Exam practice"},
+  {id:"rev", href:"revision.html", t:"Quick revision", n:"R"},
   {id:"mocks", href:"mocks.html", t:"Mock Tests 1 & 2", n:"M"},
   {id:"past", href:"past-papers.html", t:"Past papers", n:"P"},
   {id:"practice", href:"practice.html", t:"Question bank", n:"Q"},
   {id:"cheat", href:"cheatsheet.html", t:"Cheat sheet", n:"C"},
 ];
+
+/* Quick revision chapters: one sidebar entry (like Past papers) that opens into this list on any revision page. */
+const REVS = [
+  {id:"rev", href:"revision.html", t:"Start here", n:"R"},
+  {id:"r00", href:"w00-rev.html", t:"Maths you need", n:"00"},
+  {id:"r01", href:"w01-rev.html", t:"Intro & History of AI", n:"01"},
+  {id:"r02", href:"w02-rev.html", t:"Search", n:"02"},
+  {id:"r03", href:"w03-rev.html", t:"Adversarial Games", n:"03"},
+  {id:"r04", href:"w04-rev.html", t:"Agents & Environments", n:"04"},
+  {id:"r05", href:"w05-rev.html", t:"Logic", n:"05"},
+  {id:"r07", href:"w07-rev.html", t:"Machine Learning", n:"07"},
+  {id:"r08", href:"w08-rev.html", t:"Neural Networks", n:"08"},
+  {id:"r09", href:"w09-rev.html", t:"Deep Learning & Vision", n:"09"},
+  {id:"r10", href:"w10-rev.html", t:"Generative AI & LLMs", n:"10"},
+  {id:"r11", href:"w11-rev.html", t:"Reinforcement Learning", n:"11"},
+];
+const isRevPage = p => p==="rev" || /^r\d\d$/.test(p);
 
 /* Weeks rebuilt as short lessons. The sidebar lists these under the week instead of the page's headings. */
 const LESSONS = {
@@ -143,7 +161,8 @@ window.LESSONS = LESSONS;
 
 /* ---------- two ways to study: interactive lessons or textbook chapters ----------
    The original long chapters live on as wXX-book.html. The choice is remembered in this browser,
-   and any page opened in the "wrong" version is sent to its equivalent in the chosen one. */
+   and any page opened in the "wrong" version is sent to its equivalent in the chosen one.
+   (The quick revision chapters, wXX-rev.html, are a separate section and are never redirected.) */
 const MODE_KEY = "aaiprep_mode";
 const BOOK = new Set(["w00","w02","w03","w04","w05","w07","w08","w09","w10","w11","ideas"]);
 /* which textbook section each lesson covers: {week: {lessonNumber: "anchor", ...}} (first anchor = where the lesson starts) */
@@ -275,9 +294,21 @@ function buildNav(){
     let pct="";
     if(p.wk!=null){ const st=weekStats(p.wk); if(st.total) pct=`${st.correct}/${st.total}`; }
     const num=p.wk!=null?String(p.wk).padStart(2,"0"):(p.n||"·");
-    const a=h("a",{class:"nav"+(p.id===page?" active":""),href:modeHref(p.href)}, h("span",{class:"num"},num), h("span",{class:"lbl"},p.t), h("span",{class:"pct"},pct));
+    const open=p.id===page || (p.id==="rev" && isRevPage(page));
+    const a=h("a",{class:"nav"+(open?" active":""),href:modeHref(p.href)}, h("span",{class:"num"},num), h("span",{class:"lbl"},p.t), h("span",{class:"pct"},pct));
     side.append(a);
-    if(p.id===page){
+    if(p.id==="rev" && open){
+      const toc=h("div",{class:"toc revtoc"});
+      REVS.forEach(r=>{
+        toc.append(h("a",{href:r.href,class:r.id===page?"on":""},h("span",{class:"ck"},r.n),r.t));
+        if(r.id===page){
+          const sub=h("div",{class:"toc2"});
+          document.querySelectorAll("main h2[id]").forEach(x=>sub.append(h("a",{href:"#"+x.id},x.dataset.short||x.textContent)));
+          toc.append(sub);
+        }
+      });
+      side.append(toc);
+    } else if(p.id===page){
       const toc=h("div",{class:"toc"});
       if(LESSONS[page] && !isBook){
         const here=location.pathname.split("/").pop()||"index.html";
@@ -303,6 +334,13 @@ function buildNav(){
   const mb=h("button",{id:"menuBtn",onclick:()=>document.body.classList.toggle("nav-open")},"Menu");
   document.body.prepend(mb);
   side.addEventListener("click",e=>{ if(e.target.closest("a")) document.body.classList.remove("nav-open"); });
+  // Each page rebuilds the sidebar, so keep its scroll position between pages, and make sure the current page's entry is visible.
+  const NAV_SCROLL="aaiprep_navscroll";
+  const saved=sessionStorage.getItem(NAV_SCROLL);
+  if(saved!==null) side.scrollTop=+saved;
+  const here=side.querySelector(".toc a.on")||side.querySelector("a.nav.active");
+  if(here){ const r=here.getBoundingClientRect(), s=side.getBoundingClientRect(); if(r.top<s.top||r.bottom>s.bottom) side.scrollTop+=r.top-s.top-s.height/2; }
+  addEventListener("pagehide",()=>sessionStorage.setItem(NAV_SCROLL,side.scrollTop));
 }
 
 /* ---------- auto ids for h2 ---------- */
@@ -312,7 +350,7 @@ function ensureIds(){ document.querySelectorAll("main h2").forEach(x=>{ if(!x.id
 /* ---------- pager ---------- */
 function buildPager(){
   if(document.body.dataset.lesson) return; // lessons have their own "Next" link
-  const page=document.body.dataset.page; const list=PAGES.filter(p=>p.id);
+  const page=document.body.dataset.page; const list=isRevPage(page)?REVS:PAGES.filter(p=>p.id);
   const i=list.findIndex(p=>p.id===page); if(i<0) return;
   const main=document.querySelector("main .wrap")||document.querySelector("main");
   const pg=h("div",{class:"pager"});
@@ -624,6 +662,23 @@ function mountQuizzes(){
   });
 }
 
+/* ---------- revision chapters: <div class="asked" data-q="ICT 2025 Q4; Mock 1 Q6"> → linked pills ---------- */
+const PAPER_LINKS = [
+  [/^ICT 2025/, "past-papers.html#ict2025"], [/^ICT 2024/, "past-papers.html#ict2024"], [/^2024 Mock/, "past-papers.html#mock2024"],
+  [/^ICT 2023/, "past-papers.html#ict2023"], [/^2022 Mock/, "past-papers.html#mock2022"], [/^ICT 2021/, "past-papers.html#ict2021"],
+  [/^Mock 1/, "mocks.html#mock1"], [/^Mock 2/, "mocks.html#mock2"],
+  [/^Zoom/, "practice.html#zoom-0512"], [/^Team/, "practice.html#team-0612"],
+];
+function renderAsked(){
+  document.querySelectorAll(".asked[data-q]").forEach(el=>{
+    el.append(h("span",{},"Asked in:"));
+    el.dataset.q.split(";").map(s=>s.trim()).filter(Boolean).forEach(q=>{
+      const hit=PAPER_LINKS.find(([re])=>re.test(q));
+      el.append(hit?h("a",{class:"pill",href:hit[1]},q):h("span",{class:"pill"},q));
+    });
+  });
+}
+
 /* ---------- "mark as studied" toggles on h2 ---------- */
 function studiedToggles(){
   const page=document.body.dataset.page;
@@ -638,6 +693,7 @@ function studiedToggles(){
 
 document.addEventListener("DOMContentLoaded",()=>{
   ensureIds();
+  renderAsked();
   mountQuizzes();
   buildNav();
   studiedToggles();

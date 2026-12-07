@@ -56,6 +56,10 @@ ul,ol{padding-left:1.3em} li{margin:.2em 0}
 #sidebar .toc{margin:4px 0 8px 22px;border-left:1px solid var(--line)}
 #sidebar .toc a{display:block;padding:3px 10px 3px 14px;font-size:.8rem;color:var(--muted);margin-left:-1px;border-left:1px solid transparent;line-height:1.4}
 #sidebar .toc a:hover{color:var(--ink);border-left-color:var(--ink);text-decoration:none}
+#sidebar .toc a.on{color:var(--accent);font-weight:600}
+#sidebar .revtoc .ck{display:inline-block;min-width:1.9em;font-family:var(--mono);font-size:.72rem;opacity:.8}
+#sidebar .revtoc .toc2{margin:2px 0 6px 30px;border-left:1px solid var(--line)}
+#sidebar .revtoc .toc2 a{font-size:.76rem;padding:2px 10px 2px 12px}
 #sidebar .tools{display:flex;gap:6px;margin:22px 10px 0}
 #sidebar .tools button{flex:1;font-size:.8rem}
 main{margin-left:var(--side);padding:56px 56px 140px}
@@ -255,3 +259,19 @@ figure.fig figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
 .modepick .pick{display:inline-block;margin-top:.9em;font-weight:600;color:var(--accent);font-size:.9rem}
 body.choosing .after-choice{display:none}
 @media (max-width:700px){ .modepick{grid-template-columns:1fr} }
+
+/* ---------- quick revision chapters (wXX-rev.html) ---------- */
+.formula{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.08em;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px;margin:.9em 0;line-height:1.9;overflow-x:auto;text-align:left}
+.formula .lbl{font-family:var(--font);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;line-height:1.4;margin-bottom:2px}
+.asked{font-size:.85rem;color:var(--muted);margin:.8em 0 .4em;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.asked a.pill{text-decoration:none}
+.asked a.pill:hover{border-color:var(--accent);color:var(--accent)}
+.rev-map{columns:2 260px;column-gap:28px;padding-left:1.2em}
+.rev-map li{break-inside:avoid;margin:.15em 0}
+a.card.revcta{display:block;margin:0 0 1.6em;border:1.5px solid var(--warn);background:var(--warn-soft)}
+a.card.revcta .n{color:var(--warn)}
+a.card.revcta h3{margin:.25em 0 .35em}
+.revbars td:first-child{width:34%;white-space:nowrap}
+.revbars td:last-child{width:3.5em;text-align:right;font-family:var(--mono)}
+.revbars .bar{height:10px;margin:6px 0 0}
+.revbars .bar>i{background:var(--accent)}

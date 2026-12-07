@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths toolkit · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r00"><main><div class="wrap prose">
+<div class="kicker">Maths toolkit · Quick revision</div>
+<h1>The maths you need</h1>
+<p class="lead">Every calculation in the test uses only the handful of tools below. Nothing here is harder than school maths; most of it is just knowing what a symbol means. If a formula in a week's revision page looks scary, the symbol is explained here.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">No exam question is “about” maths on its own, but every calculation question uses it. This is which tool each high-mark question needs.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Tool</th><th>Used in these exam calculations</th></tr>
+<tr><td><a href="#arith">Negatives, order of operations</a></td><td>perceptron sums with negative weights, convolution with −1 filters, Q-learning with negative rewards</td></tr>
+<tr><td><a href="#sigma">Σ and weighted sums</a></td><td>perceptron z, convolution cells, Gini, metrics, expected values, attention</td></tr>
+<tr><td><a href="#maxmin">max, min, argmax</a></td><td>minimax, alpha-beta, max pooling, ReLU, Q-learning target, reading a policy</td></tr>
+<tr><td><a href="#exp">e, sigmoid, softmax</a></td><td>softmax of logits (W8, W10), sigmoid neurons, attention weights</td></tr>
+<tr><td><a href="#log">ln and log₂</a></td><td>entropy (W7), cross-entropy loss (W8)</td></tr>
+<tr><td><a href="#powers">Powers</a></td><td>discounting γ<sup>k</sup> (W11), b<sup>d</sup> complexities (W2), 2<sup>n</sup> truth-table rows (W5)</td></tr>
+<tr><td><a href="#slope">Slopes, gradient descent, chain rule</a></td><td>regression step (W7), backprop (W8)</td></tr>
+<tr><td><a href="#prob">Probability, mean, expected value</a></td><td>expectiminimax (W3), ε-greedy (W11), k-means centroids, scaling (W7)</td></tr>
+</table></div>
+
+<ol class="rev-map">
+<li><a href="#arith">Negatives and order of operations</a></li>
+<li><a href="#sigma">Symbols and Σ</a></li>
+<li><a href="#powers">Powers</a></li>
+<li><a href="#maxmin">max, min, argmax</a></li>
+<li><a href="#exp">e, sigmoid and softmax</a></li>
+<li><a href="#log">ln, log₂, entropy, cross-entropy</a></li>
+<li><a href="#slope">Slopes and gradient descent</a></li>
+<li><a href="#chain">The chain rule</a></li>
+<li><a href="#dot">Vectors and the dot product</a></li>
+<li><a href="#prob">Probability and averages</a></li>
+</ol>
+
+<h2 id="arith" data-short="Negatives">Negatives and order of operations</h2>
+<p>Two school rules do most of the work. <b>Order</b>: multiply before you add (unless brackets say otherwise). <b>Signs</b>: two minuses make a plus, one minus makes a minus. Neural networks and filters are full of negative weights, so these come up constantly.</p>
+<div class="formula"><span class="lbl">Rules</span>brackets → powers → × and ÷ → + and − &nbsp;·&nbsp; (−) × (−) = + &nbsp;·&nbsp; (−) × (+) = − &nbsp;·&nbsp; −3² = −9 but (−3)² = 9</div>
+<div class="box ok"><span class="t">Worked example</span>z = 3·5 + (−2)·8 + 4·1 = 15 − 16 + 4 = <b>3</b>. Do the multiplications first, then add left to right.</div>
+<div class="box idea"><span class="t">The idea</span>Most lost marks in calculations aren't AI mistakes, they're a dropped minus sign. Write each product on its own line.</div>
+<details class="qa"><summary>Self-check: 2 − 3 × (−2)?</summary><div>3 × (−2) = −6, so 2 − (−6) = <b>8</b>.</div></details>
+
+<h2 id="sigma" data-short="Σ">Symbols and Σ</h2>
+<p>Σ (capital sigma) just means “add them all up”. Whatever is written after it, work it out for each item in turn, then add the results. The little numbers under and over it (i = 1 to n) say which items. A small number written low (x₂) is a <b>label</b> (“the second x”); written high (x²) it's a <b>power</b>.</p>
+<div class="formula"><span class="lbl">Notation</span>Σ<sub>i=1</sub><sup>n</sup> xᵢ = x₁ + x₂ + … + xₙ (do it to each item, then add) &nbsp;·&nbsp; (1/n) Σ xᵢ = the mean<br>x₂ = the second x; x² = x × x &nbsp;·&nbsp; ŷ = a prediction &nbsp;·&nbsp; ← = “replace with” &nbsp;·&nbsp; ∈ = “is in”</div>
+<div class="box ok"><span class="t">Worked example</span>x = (1, 2, 3), w = (2, 0, −1): Σ wᵢxᵢ = 2 + 0 − 3 = <b>−1</b>. Σ xᵢ² = 1 + 4 + 9 = <b>14</b>.</div>
+<div class="box idea"><span class="t">The idea</span>The weighted sum Σ wᵢxᵢ appears in neurons, convolution, evaluation functions and attention: learn it once, use it everywhere.</div>
+<details class="qa"><summary>Self-check: Σ (xᵢ − 2) for x = (1, 2, 3)?</summary><div>(−1) + 0 + 1 = <b>0</b>.</div></details>
+
+<h2 id="powers" data-short="Powers">Powers</h2>
+<div class="formula"><span class="lbl">Rules</span>b<sup>d</sup> = b × b × … (d times) &nbsp;·&nbsp; b⁰ = 1 &nbsp;·&nbsp; 2¹⁰ = 1024 &nbsp;·&nbsp; 0.9² = 0.81, 0.9³ = 0.729</div>
+<div class="box ok"><span class="t">Worked example</span>b = 10, d = 4 → 10⁴ = 10,000 nodes. γ = 0.9: γ³ = 0.729 (not 3 × 0.9 = 2.7). A truth table with 5 symbols has 2⁵ = 32 rows.</div>
+<div class="box idea"><span class="t">The idea</span>A number &gt; 1 to a power explodes (search trees); a number &lt; 1 to a power shrinks (discounting).</div>
+<details class="qa"><summary>Self-check: 0.5⁴?</summary><div><b>0.0625</b>.</div></details>
+
+<h2 id="maxmin" data-short="max/argmax">max, min, argmax</h2>
+<div class="formula"><span class="lbl">Definitions</span>max(3, 7, 5) = 7 (the biggest <b>value</b>) &nbsp;·&nbsp; argmax = <b>which one</b> gives it (the 2nd)</div>
+<div class="box ok"><span class="t">Worked example</span>Q-values for actions (Left 2, Right 5, Up 1): max = <b>5</b> (used in the Q-learning target); argmax = <b>Right</b> (the policy).</div>
+<div class="box idea"><span class="t">The idea</span>Questions that ask for “the action” want argmax; “the value” wants max.</div>
+<details class="qa"><summary>Self-check: min(4, −1, 0) and argmin?</summary><div>min = <b>−1</b>, argmin = the <b>2nd</b> item.</div></details>
+
+<h2 id="exp" data-short="e, sigmoid, softmax">e, sigmoid and softmax</h2>
+<p><b>e</b> is just a number, about 2.718, like π is about 3.14. Your calculator has an e<sup>x</sup> button. The useful property: e<sup>x</sup> is always positive and grows fast, so it turns any score (even a negative one) into a positive number, bigger scores into much bigger numbers. Sigmoid and softmax use this to turn scores into probabilities.</p>
+<figure class="fig"><svg viewBox="0 0 200 170" style="max-width:240px;font-family:var(--font)" role="img" aria-label="Sigmoid curve: an S shape rising smoothly from 0 on the left to 1 on the right, passing 0.5 at z = 0.">
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="20" width="180" height="120" rx="8" fill="var(--panel)" stroke="var(--line2)"/>
+<text x="100" y="14" font-weight="600">sigmoid σ(z)</text>
+<line x1="18" y1="115" x2="182" y2="115" stroke="var(--line2)"/><line x1="100" y1="26" x2="100" y2="134" stroke="var(--line2)"/>
+<line x1="18" y1="45" x2="182" y2="45" stroke="var(--line2)" stroke-dasharray="4 3"/><text x="30" y="40" font-size="11" fill="var(--muted)">1</text>
+<polyline points="20,113.7 30,112.9 40,111.7 50,109.7 60,106.7 70,102.2 80,96.2 90,88.6 100,80.0 110,71.4 120,63.8 130,57.8 140,53.3 150,50.3 160,48.3 170,47.1 180,46.3" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<text x="100" y="160" font-size="11.5" fill="var(--muted)">z from −4 to 4</text>
+</g></svg><figcaption>Sigmoid: a smooth S-shaped step. Very negative z → near 0, z = 0 → 0.5, very positive z → near 1.</figcaption></figure>
+<div class="formula"><span class="lbl">Facts</span>e ≈ 2.718 · e⁰ = 1 · e<sup>x</sup> &gt; 0 always · e¹ = 2.718, e² = 7.389, e³ = 20.086, e<sup>−1</sup> = 0.368<br>sigmoid σ(z) = 1/(1 + e<sup>−z</sup>): σ(0) = 0.5, σ(1) = 0.731, σ(−1) = 0.269, σ(2) = 0.881<br>softmax pᵢ = e<sup>zᵢ</sup> / Σ e<sup>zⱼ</sup> (all positive, sum to 1)</div>
+<div class="box ok"><span class="t">Worked example</span>softmax(1, 2, 3) = (2.718, 7.389, 20.086) / 30.19 = <b>(0.090, 0.245, 0.665)</b>. Adding the same number to every score doesn't change softmax.</div>
+<div class="box idea"><span class="t">The idea</span>Sigmoid squashes any number into (0, 1): a probability for yes/no. Softmax does the same for many classes at once.</div>
+<details class="qa"><summary>Self-check: σ(0)?</summary><div><b>0.5</b> (e⁰ = 1, so 1/(1 + 1)).</div></details>
+
+<h2 id="log" data-short="Logs">ln, log₂, entropy, cross-entropy</h2>
+<div class="formula"><span class="lbl">Facts</span>ln undoes e<sup>x</sup> · ln 1 = 0 · ln p &lt; 0 for 0 &lt; p &lt; 1 · log₂ x = ln x / ln 2 · log₂ 0.5 = −1, log₂ 0.25 = −2<br>entropy H = −Σ p log₂ p &nbsp;·&nbsp; cross-entropy loss = −ln(p of the true class)</div>
+<div class="box ok"><span class="t">Worked example</span>Entropy of (0.5, 0.5) = −(0.5 × −1 + 0.5 × −1) = <b>1</b> bit. Model gives the true class p = 0.8: loss = −ln 0.8 = <b>0.223</b>; p = 0.1 → 2.303 (much worse).</div>
+<div class="box idea"><span class="t">The idea</span>Logs turn “how surprised am I?” into a number: confident and right → small loss; confident and wrong → huge loss.</div>
+<details class="qa"><summary>Self-check: entropy of a pure node (1, 0)?</summary><div><b>0</b> (no uncertainty).</div></details>
+
+<h2 id="slope" data-short="Gradient descent">Slopes and gradient descent</h2>
+<p>The <b>slope</b> (or gradient, or derivative) of a curve at a point says how steep it is there and which way it goes up. AI training wants to find the <b>lowest</b> point of an error curve. Gradient descent: look at the slope where you are and take a step downhill, i.e. in the opposite direction to the slope. Repeat. Near the bottom the slope flattens, so the steps get smaller by themselves.</p>
+<figure class="fig"><svg viewBox="0 0 500 250" style="max-width:500px;font-family:var(--font)" role="img" aria-label="The curve x squared with gradient descent steps from x = 4 to 2 to 1 to 0.5, moving down towards the minimum at 0"><defs><marker id="m0b-r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="40" y1="218.9" x2="460" y2="218.9" stroke="var(--line2)"/><polyline points="40.0,11.4 44.7,20.6 49.3,29.5 54.0,38.2 58.7,46.7 63.3,55.0 68.0,63.1 72.7,71.0 77.3,78.6 82.0,86.1 86.7,93.4 91.3,100.5 96.0,107.3 100.7,114.0 105.3,120.4 110.0,126.7 114.7,132.7 119.3,138.6 124.0,144.2 128.7,149.6 133.3,154.9 138.0,159.9 142.7,164.7 147.3,169.3 152.0,173.7 156.7,177.9 161.3,181.9 166.0,185.7 170.7,189.3 175.3,192.7 180.0,195.8 184.7,198.8 189.3,201.6 194.0,204.1 198.7,206.5 203.3,208.6 208.0,210.6 212.7,212.3 217.3,213.9 222.0,215.2 226.7,216.3 231.3,217.2 236.0,218.0 240.7,218.5 245.3,218.8 250.0,218.9 254.7,218.8 259.3,218.5 264.0,218.0 268.7,217.2 273.3,216.3 278.0,215.2 282.7,213.9 287.3,212.3 292.0,210.6 296.7,208.6 301.3,206.5 306.0,204.1 310.7,201.6 315.3,198.8 320.0,195.8 324.7,192.7 329.3,189.3 334.0,185.7 338.7,181.9 343.3,177.9 348.0,173.7 352.7,169.3 357.3,164.7 362.0,159.9 366.7,154.9 371.3,149.6 376.0,144.2 380.7,138.6 385.3,132.7 390.0,126.7 394.7,120.4 399.3,114.0 404.0,107.3 408.7,100.5 413.3,93.4 418.0,86.1 422.7,78.6 427.3,71.0 432.0,63.1 436.7,55.0 441.3,46.7 446.0,38.2 450.7,29.5 455.3,20.6 460.0,11.4" fill="none" stroke="var(--accent)" stroke-width="2.4"/><line x1="399.3" y1="120.5" x2="460.0" y2="14.0" stroke="var(--warn)" stroke-width="2"/><text x="455.33333333333337" y="19.121951219512194" font-size="12" fill="var(--warn)" text-anchor="end" font-weight="600">slope 8 at x = 4</text><circle cx="436.7" cy="55.0" r="5" fill="var(--ok)"/><text x="446.66666666666663" y="58.97560975609756" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 4</text><path d="M431.7,49.0 Q376.0,90.4 345.3,169.9" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b-r2)"/><circle cx="343.3" cy="177.9" r="5" fill="var(--ok)"/><text x="353.3333333333333" y="181.90243902439025" font-size="12" fill="var(--ok)" text-anchor="start" font-weight="600">x = 2</text><path d="M338.3,171.9 Q306.0,167.3 298.7,200.6" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b-r2)"/><circle cx="296.7" cy="208.6" r="5" fill="var(--ok)"/><path d="M291.7,202.6 Q271.0,186.5 275.3,208.3" fill="none" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m0b-r2)"/><circle cx="273.3" cy="216.3" r="5" fill="var(--ok)"/><text x="138.0" y="65.21951219512195" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">f(x) = x²</text><text x="250.0" y="236.8780487804878" font-size="11.5" fill="var(--muted)" text-anchor="middle">minimum (slope 0)</text><text x="128.66666666666669" y="157.41463414634148" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">steps: x = 4 → 2 → 1 → 0.5</text></svg><figcaption>Gradient descent on f(x) = x² with learning rate 0.25: x ← x − 0.25 × 2x. 4 → 2 → 1 → 0.5. The steps shrink as the slope flattens.</figcaption></figure>
+<div class="formula"><span class="lbl">Rules</span>slope of x² = 2x · of ax = a · of a constant = 0 &nbsp;·&nbsp; gradient descent: w ← w − η × slope (step <b>against</b> the slope)</div>
+<div class="box ok"><span class="t">Worked example</span>Minimise f(w) = w², start w = 3, η = 0.1: slope = 2 × 3 = 6 → w = 3 − 0.6 = <b>2.4</b>. Next: slope 4.8 → w = 1.92. Heading to the minimum at 0.</div>
+<div class="box idea"><span class="t">The idea</span>Positive slope → go left; negative slope → go right. η too big overshoots, too small crawls.</div>
+<details class="qa"><summary>Self-check: w = −2, f(w) = w², η = 0.25. Next w?</summary><div>Slope = −4. w = −2 − 0.25 × (−4) = <b>−1</b>.</div></details>
+
+<h2 id="chain" data-short="Chain rule">The chain rule</h2>
+<p>If turning dial A moves dial B twice as fast, and B moves C three times as fast, then A moves C 2 × 3 = 6 times as fast. That's the chain rule: when things are linked in a chain, <b>multiply the rates</b> along it. A neural network is a long chain (weight → sum → activation → loss), so this is how it works out each weight's effect on the loss.</p>
+<figure class="fig"><svg viewBox="0 0 560 182" style="max-width:560px;font-family:var(--font)" role="img" aria-label="Chain from w = 0.5 to z = 0.5 to a = 0.6225 to L = 0.143, with local slopes 1, 0.235 and minus 0.755 multiplied on the way back to give minus 0.177"><defs><marker id="m0c-r3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="10" y="40" width="120" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="70" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">w = 0.5</text><text x="70" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">weight</text><rect x="150" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">z = w·x + b</text><text x="210" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.5</text><rect x="290" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="350" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">a = σ(z)</text><text x="350" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.6225</text><rect x="430" y="40" width="120" height="48" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="490" y="61" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">L = (a − t)²</text><text x="490" y="78" font-size="11.5" fill="var(--muted)" text-anchor="middle">= 0.143</text><line x1="132" y1="64" x2="148" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c-r3)"/><text x="140" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂z/∂w = x = 1</text><line x1="272" y1="64" x2="288" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c-r3)"/><text x="280" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂a/∂z = 0.235</text><line x1="412" y1="64" x2="428" y2="64" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m0c-r3)"/><text x="420" y="30" font-size="11.5" fill="var(--accent)" text-anchor="middle">∂L/∂a = −0.755</text><path d="M490,92 C490,130 70,130 70,94" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#m0c-r3)"/><text x="280" y="146" font-size="12" fill="var(--warn)" text-anchor="middle">backprop: multiply the rates on the way back</text><text x="280" y="170" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600">∂L/∂w = −0.755 × 0.235 × 1 ≈ −0.177</text></svg><figcaption>Forward along the arrows to get the loss, then multiply the local slopes on the way back to get ∂L/∂w.</figcaption></figure>
+<div class="formula"><span class="lbl">Chain rule</span>if y depends on u and u depends on x: dy/dx = dy/du × du/dx (multiply the rates along the chain)</div>
+<div class="box ok"><span class="t">Worked example</span>y = (3x + 1)²: let u = 3x + 1. dy/du = 2u, du/dx = 3, so dy/dx = 6(3x + 1). At x = 1: 6 × 4 = <b>24</b>.</div>
+<div class="box idea"><span class="t">The idea</span>Backpropagation is just the chain rule applied layer by layer, from the loss back to each weight.</div>
+<details class="qa"><summary>Self-check: y = (2x)², dy/dx at x = 1?</summary><div>u = 2x: 2u × 2 = 8x → <b>8</b>.</div></details>
+
+<h2 id="dot" data-short="Dot product">Vectors and the dot product</h2>
+<p>A <b>vector</b> is just a list of numbers, like (2, −1) or a pixel's (R, G, B). The <b>dot product</b> of two equal-length lists: multiply them pair by pair and add. It's the Σ wᵢxᵢ from above with a new name.</p>
+<div class="formula"><span class="lbl">Dot product</span>w · x = Σ wᵢxᵢ (pair up, multiply, add) &nbsp;·&nbsp; Euclidean distance d = √Σ (aᵢ − bᵢ)²</div>
+<div class="box ok"><span class="t">Worked example</span>(1, 2, 3) · (4, 0, −1) = 4 + 0 − 3 = <b>1</b>. Distance (1, 1) to (4, 5) = √(9 + 16) = <b>5</b>.</div>
+<div class="box idea"><span class="t">The idea</span>The dot product is big when two vectors point the same way, which is how attention measures similarity and a filter detects a pattern.</div>
+<details class="qa"><summary>Self-check: (2, −1) · (3, 4)?</summary><div>6 − 4 = <b>2</b>.</div></details>
+
+<h2 id="prob" data-short="Probability">Probability and averages</h2>
+<div class="formula"><span class="lbl">Facts</span>0 ≤ P ≤ 1; probabilities of all outcomes sum to 1 &nbsp;·&nbsp; expected value E = Σ P(outcome) × value<br>mean μ = Σx / n &nbsp;·&nbsp; standard deviation σ = √(Σ(x − μ)² / n) &nbsp;·&nbsp; proportion = count / total</div>
+<div class="box ok"><span class="t">Worked example</span>A bet pays 10 with P = 0.3 and 0 otherwise: E = 0.3 × 10 = <b>3</b>. Data 2, 4, 4, 4, 5, 5, 7, 9: μ = 40/8 = 5; squared deviations add to 32; σ = √(32/8) = <b>2</b>.</div>
+<div class="box idea"><span class="t">The idea</span>Expected value is the long-run average: used for chance nodes, MDPs and ε-greedy.</div>
+<details class="qa"><summary>Self-check: 3 of 12 samples are class A. Proportion p?</summary><div><b>0.25</b>.</div></details>
+</div></main></body></html>

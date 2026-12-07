@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W5 Logic · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r05"><main><div class="wrap prose">
+<div class="kicker">Week 5 · Quick revision</div>
+<h1>Logic and knowledge representation</h1>
+<p class="lead">Writing facts down so a computer can reason with them. The marks come from CNF conversions and resolution, plus a few definitions (valid, satisfiable, entails) that are easy to mix up.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 18 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#cnf">CNF conversion</a></td><td><b>6</b></td><td>The CNF of (P ⇒ P) ⇔ Q (asked three times!), A ⇒ (B ∧ C), (P ⇔ Q) ∨ R, T ∨ ¬((P ∧ Q) ⇒ R).</td><td>4–6</td></tr>
+<tr><td><a href="#fol">First-order logic</a></td><td><b>4</b></td><td>What a Spouse(x, z) formula means (always “false” for the given English); ∃ is like ∧ of instances (false: it's ∨).</td><td>1–2</td></tr>
+<tr><td><a href="#resolution">Resolution</a></td><td><b>3</b></td><td>From three premises (e.g. ¬A ∨ B, A ∨ C, ¬B ∨ D), which conclusion can be derived?</td><td>4–6</td></tr>
+<tr><td><a href="#valid">Validity, entailment</a></td><td><b>3</b></td><td>P ∧ ¬P is not a tautology; P ∨ ¬P is valid because it's true in <b>all</b> models; the name for KB ⊨ α (entailment).</td><td>1–2</td></tr>
+<tr><td><a href="#chaining">Backward chaining</a></td><td>1</td><td>The order rules are used to prove a query from a Horn knowledge base.</td><td>4</td></tr>
+<tr><td><a href="#enum">Inference by enumeration</a></td><td>1</td><td>Its limitation: exponential time (2<sup>n</sup> rows).</td><td>2</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>CNF: always the same four steps in the same order. Resolution: cancel <b>one</b> complementary pair at a time. Learn (P ⇒ P) ⇔ Q by heart: it keeps coming back.</div>
+
+<ol class="rev-map">
+<li><a href="#kr">Knowledge bases and propositions</a></li>
+<li><a href="#implies">The ⇒ arrow</a></li>
+<li><a href="#valid">Valid, satisfiable, entails</a></li>
+<li><a href="#enum">Inference by enumeration</a></li>
+<li><a href="#equiv">Logical equivalences</a></li>
+<li><a href="#cnf">Converting to CNF</a></li>
+<li><a href="#resolution">Resolution</a></li>
+<li><a href="#chaining">Forward and backward chaining</a></li>
+<li><a href="#fol">First-order logic</a></li>
+</ol>
+
+<h2 id="kr" data-short="Knowledge bases">Knowledge bases and propositions</h2>
+<p>Search (Week 2) found routes; logic lets an agent <b>reason</b>: start from facts it knows and work out new facts that must also be true. To do that, facts have to be written in a precise language with no ambiguity. That language is logic.</p>
+<p>A <b>knowledge base</b> (KB) is a set of sentences the agent believes. A knowledge-based agent TELLs the KB what it perceives and ASKs it what to do. In <b>propositional logic</b>, each symbol (P, Q, Rain) is simply true or false; sentences are built with ¬ (not), ∧ (and), ∨ (or), ⇒ (implies), ⇔ (if and only if).</p>
+<div class="box idea"><span class="t">The idea</span>Separate the knowledge (the KB) from the reasoning (the inference procedure). A <b>model</b> is one assignment of true/false to every symbol. With n symbols there are 2<sup>n</sup> models.</div>
+<div class="box ok"><span class="t">Worked example</span>Symbols Rain, Wet. KB: Rain ⇒ Wet, Rain. Of the 4 models, only Rain = T, Wet = T makes both true, so the KB tells us Wet.</div>
+<details class="qa"><summary>Self-check: how many rows does a truth table with 4 symbols have?</summary><div>2⁴ = <b>16</b>.</div></details>
+
+<h2 id="implies" data-short="Implication">The ⇒ arrow</h2>
+<p>Most mistakes in this week come from one symbol, ⇒ (“if … then …”). Read P ⇒ Q as a promise: “if P happens, Q will happen”. The only way to break a promise is for P to happen and Q not to.</p>
+<div class="tbl-wrap"><table class="mono" style="max-width:420px">
+<tr><th>P</th><th>Q</th><th>P ⇒ Q</th><th>P ⇔ Q</th></tr>
+<tr><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td><b>F</b></td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+</table></div>
+<div class="formula"><span class="lbl">Rules</span>P ⇒ Q is false <b>only</b> when P = T and Q = F &nbsp;·&nbsp; P ⇔ Q is true when both have the same value<br>P ⇒ Q ≡ ¬P ∨ Q ≡ ¬Q ⇒ ¬P (contrapositive) &nbsp;·&nbsp; it is <b>not</b> the same as Q ⇒ P</div>
+<div class="box ok"><span class="t">Worked example</span>“If it rains, the ground is wet.” Dry day, wet ground (F ⇒ T) = <b>true</b>: the rule wasn't broken. Only rain + dry ground (T ⇒ F) breaks it.</div>
+<div class="box idea"><span class="t">The idea</span>A false premise makes an implication true automatically. ⇒ is a promise that only fails if the condition happens and the result doesn't.</div>
+<details class="qa"><summary>Self-check: P = F, Q = F. Is P ⇒ Q true?</summary><div><b>True</b> (false premise).</div></details>
+
+<h2 id="valid" data-short="Valid/satisfiable">Valid, satisfiable, entails</h2>
+<p>Every sentence falls into one of three bins, depending on how many rows of its truth table come out true: <b>all</b> of them (valid), <b>some</b> (satisfiable), or <b>none</b> (unsatisfiable). And <b>entailment</b> is the word for “if the KB is true, this must be true too”.</p>
+<div class="formula"><span class="lbl">Definitions</span><b>valid</b> (tautology) = true in <b>every</b> model, e.g. P ∨ ¬P<br><b>satisfiable</b> = true in <b>at least one</b> model, e.g. P ∧ Q<br><b>unsatisfiable</b> (contradiction) = true in <b>no</b> model, e.g. P ∧ ¬P<br><b>KB ⊨ α</b> (KB entails α) ⇔ α is true in every model where KB is true ⇔ KB ∧ ¬α is unsatisfiable</div>
+<div class="box ok"><span class="t">Worked example</span>P ∨ ¬P: P = T → T; P = F → T. True in all models → <b>valid</b>. P ∧ ¬P: false in both → <b>unsatisfiable</b> (not a tautology).</div>
+<div class="box idea"><span class="t">The idea</span>Entailment is what resolution proves: add ¬α to the KB and show that nothing can satisfy it.</div>
+<div class="asked" data-q="ICT 2023 Q4; Zoom 05/12 Q1; Zoom 05/12 Q2"></div>
+<details class="qa"><summary>Self-check: true or false? “P ∨ ¬P is valid because it is true in some, but not necessarily all, models.”</summary><div><b>False.</b> It is valid because it is true in <b>all</b> models. “Some” describes satisfiable.</div></details>
+
+<h2 id="enum" data-short="Enumeration">Inference by enumeration</h2>
+<p>Check entailment with a truth table: list every model and check that α is true wherever the KB is true.</p>
+<div class="box idea"><span class="t">The idea</span>It is <b>sound and complete</b>, but takes <b>exponential time</b>, O(2<sup>n</sup>), because the table doubles with every symbol. That's why we use resolution and chaining instead.</div>
+<div class="box ok"><span class="t">Worked example</span>30 symbols → 2³⁰ ≈ 1 billion rows. Fine for 3 symbols (8 rows), hopeless for real knowledge bases.</div>
+<div class="asked" data-q="ICT 2025 Q9"></div>
+<details class="qa"><summary>Self-check: what is the major limitation of inference by enumeration?</summary><div><b>Exponential time</b> in the number of symbols (2<sup>n</sup> models).</div></details>
+
+<h2 id="equiv" data-short="Equivalences">Logical equivalences</h2>
+<p>Two sentences are <b>equivalent</b> (≡) if they have the same truth table: you can swap one for the other, like 2 × 3 for 6. These swaps are the tools for converting to CNF.</p>
+<figure class="fig"><img src="img/logic-equivalences.png" alt="Table of standard logical equivalences: commutativity, associativity, double negation, contraposition, implication elimination, biconditional elimination, De Morgan, distributivity" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:620px"><figcaption>The standard equivalences from the lecture. The four you actually need are below.</figcaption></figure>
+<div class="formula"><span class="lbl">The ones you use</span>α ⇔ β ≡ (α ⇒ β) ∧ (β ⇒ α) &nbsp;·&nbsp; α ⇒ β ≡ ¬α ∨ β &nbsp;·&nbsp; ¬¬α ≡ α<br>De Morgan: ¬(α ∧ β) ≡ ¬α ∨ ¬β &nbsp;·&nbsp; ¬(α ∨ β) ≡ ¬α ∧ ¬β<br>Distribution: α ∨ (β ∧ γ) ≡ (α ∨ β) ∧ (α ∨ γ)</div>
+<div class="box ok"><span class="t">Worked example</span>¬(A ⇒ B) = ¬(¬A ∨ B) = <b>A ∧ ¬B</b> (De Morgan flips ∨ to ∧ and negates each part).</div>
+<div class="box idea"><span class="t">The idea</span>De Morgan: push the ¬ inside, flip ∧ ↔ ∨. Most CNF mistakes are a De Morgan step where the connective wasn't flipped.</div>
+<details class="qa"><summary>Self-check: simplify ¬(P ∧ ¬Q).</summary><div><b>¬P ∨ Q</b>.</div></details>
+
+<h2 id="cnf" data-short="CNF">Converting to CNF</h2>
+<p><b>Conjunctive normal form</b> = an AND of ORs: (A ∨ ¬B) ∧ (C ∨ D). Each bracket is a <b>clause</b>. Always four steps, in this order:</p>
+<figure class="fig" aria-label="CNF conversion steps"><svg viewBox="0 0 680 130" style="max-width:680px;font-family:var(--font)" role="img"><defs><marker id="m55-r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><rect x="8" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="83" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">1 · remove ⇔</text><text x="83" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇔ β becomes</text><text x="83" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ⇒ β) ∧ (β ⇒ α)</text><line x1="160" y1="54" x2="174" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55-r1)"/><rect x="176" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="251" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2 · remove ⇒</text><text x="251" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ⇒ β becomes</text><text x="251" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬α ∨ β</text><line x1="328" y1="54" x2="342" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55-r1)"/><rect x="344" y="14" width="150" height="80" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="419" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3 · push ¬ inwards</text><text x="419" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">De Morgan, and</text><text x="419" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">¬¬α becomes α</text><line x1="496" y1="54" x2="510" y2="54" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m55-r1)"/><rect x="512" y="14" width="150" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/><text x="587" y="38" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">4 · distribute ∨</text><text x="587" y="60" font-size="11.5" fill="var(--muted)" text-anchor="middle">α ∨ (β ∧ γ) becomes</text><text x="587" y="79" font-size="12" fill="var(--ink)" text-anchor="middle">(α ∨ β) ∧ (α ∨ γ)</text><text x="340" y="118" font-size="12.5" fill="var(--ink2)" text-anchor="middle">the result is an AND of ORs: (… ∨ …) ∧ (… ∨ …) ∧ …</text></svg><figcaption>The four CNF steps. Each step creates something the next step removes, so the order is fixed.</figcaption></figure>
+<ol class="steps">
+<li>Remove ⇔: α ⇔ β → (α ⇒ β) ∧ (β ⇒ α).</li>
+<li>Remove ⇒: α ⇒ β → ¬α ∨ β.</li>
+<li>Push ¬ inwards (De Morgan, ¬¬α = α).</li>
+<li>Distribute ∨ over ∧.</li>
+</ol>
+<div class="box ok"><span class="t">Worked example: (P ⇒ P) ⇔ Q (2024 Mock Q8, ICT 2021 B10, Mock 1 Q13)</span>
+<ol style="margin:.4em 0">
+<li>((P ⇒ P) ⇒ Q) ∧ (Q ⇒ (P ⇒ P))</li>
+<li>(¬(¬P ∨ P) ∨ Q) ∧ (¬Q ∨ ¬P ∨ P)</li>
+<li>((P ∧ ¬P) ∨ Q) ∧ (¬Q ∨ ¬P ∨ P)</li>
+<li>(P ∨ Q) ∧ (¬P ∨ Q) ∧ (¬Q ∨ ¬P ∨ P), written in the papers' order as <b>(P ∨ ¬P ∨ ¬Q) ∧ (¬P ∨ Q) ∧ (P ∨ Q)</b>: that's the keyed answer all three times.</li>
+</ol>Sanity check: P ⇒ P is always true, so the whole thing means just Q; the CNF above is equivalent to Q. Reject options shaped (… ∧ …) ∨ (… ∧ …): they aren't CNF.</div>
+<div class="box ok"><span class="t">Worked examples: three more from past papers</span>
+<ul style="margin:.3em 0">
+<li>A ⇒ (B ∧ C) → ¬A ∨ (B ∧ C) → <b>(¬A ∨ B) ∧ (¬A ∨ C)</b>.</li>
+<li>(P ⇔ Q) ∨ R → ((¬P ∨ Q) ∧ (¬Q ∨ P)) ∨ R → <b>(¬P ∨ Q ∨ R) ∧ (¬Q ∨ P ∨ R)</b>.</li>
+<li>T ∨ ¬((P ∧ Q) ⇒ R) → T ∨ ¬(¬(P ∧ Q) ∨ R) → T ∨ (P ∧ Q ∧ ¬R) → <b>(T ∨ P) ∧ (T ∨ Q) ∧ (T ∨ ¬R)</b>.</li>
+</ul></div>
+<div class="box idea"><span class="t">The idea</span>Resolution only works on clauses, so everything must be in CNF first. An option shaped (… ∧ …) ∨ (… ∧ …) is <b>not</b> CNF.</div>
+<div class="asked" data-q="ICT 2025 Q29; 2024 Mock Q8; 2024 Mock Q9; ICT 2023 Q29; ICT 2021 B10; Mock 1 Q13"></div>
+<details class="qa"><summary>Self-check: CNF of P ⇒ (Q ∨ R)?</summary><div><b>¬P ∨ Q ∨ R</b> (a single clause).</div></details>
+
+<h2 id="resolution" data-short="Resolution">Resolution</h2>
+<p>Resolution is one simple rule that does all the reasoning. Look at two clauses: “A or X” and “not-A or Y”. A is either true or false. If A is false, the first clause needs X. If A is true, the second clause needs Y. Either way, <b>X or Y</b> must be true. So you cancel A against ¬A and keep everything else.</p>
+<div class="formula"><span class="lbl">Resolution rule</span>from (A ∨ X) and (¬A ∨ Y), infer (X ∨ Y): cancel <b>one</b> complementary pair, OR what's left</div>
+<div class="box ok"><span class="t">Worked example: which conclusion follows? (Mock 1 Q14)</span>Premises: 1. ¬A ∨ B &nbsp; 2. A ∨ C &nbsp; 3. ¬B ∨ D
+<ol style="margin:.4em 0">
+<li>1 + 2 on A: <b>B ∨ C</b>.</li>
+<li>(B ∨ C) + 3 on B: <b>C ∨ D</b>. That's the derivable conclusion.</li>
+</ol></div>
+<div class="box ok"><span class="t">Worked example: premises written with ⇒ (ICT 2023 Q27, ICT 2021 B11)</span>Convert to clauses first. ICT 2023 Q27: P ⇒ R, P ⇒ Q, R ⇒ S → ¬P ∨ R, ¬P ∨ Q, ¬R ∨ S. Resolve ¬P ∨ R with ¬R ∨ S → ¬P ∨ S = <b>P ⇒ S</b> (the answer: P gives R, R gives S).<br>ICT 2021 B11: A ⇒ C, A ⇒ B, C ⇒ D, options A ∨ B, B ∨ C, ¬C ∨ B, D ∨ ¬C. The answer is <b>D ∨ ¬C</b>: it's premise 3 (C ⇒ D) rewritten, and a premise can always be proven. To check an option, add its negation and resolve to □.</div>
+<div class="box ok"><span class="t">Worked example: proof by refutation</span>KB: P ⇒ Q, P. Prove Q. Clauses: ¬P ∨ Q, P, and the <b>negated</b> query ¬Q.<br>¬P ∨ Q + ¬Q → ¬P. ¬P + P → <b>□</b> (empty clause). Contradiction, so KB ⊨ Q.</div>
+<figure class="fig" aria-label="resolution proof tree"><svg viewBox="0 0 600 286" style="max-width:600px;font-family:var(--font)" role="img"><defs><marker id="m56-r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><line x1="70" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><text x="97.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel A</text><line x1="210" y1="44" x2="140" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><line x1="370" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><text x="397.0" y="74.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="440" y2="94" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><line x1="140" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><text x="207.0" y="149.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel B</text><line x1="440" y1="124" x2="290" y2="164" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><line x1="290" y1="194" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><text x="337.0" y="216.0" font-size="11" fill="var(--accent)" text-anchor="end">cancel C</text><line x1="510" y1="44" x2="400" y2="228" stroke="var(--ink2)" stroke-width="1.4" marker-end="url(#m56-r2)"/><rect x="24" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="70" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">A ∨ B</text><rect x="164" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="210" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬A ∨ C</text><rect x="324" y="15" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="370" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B ∨ C</text><rect x="464" y="15" width="92" height="30" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1"/><text x="510" y="35" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬C</text><rect x="94" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="140" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">B ∨ C</text><rect x="394" y="95" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="440" y="115" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">¬B</text><rect x="244" y="165" width="92" height="30" rx="8" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="290" y="185" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">C</text><rect x="354" y="229" width="92" height="30" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1"/><text x="400" y="249" font-size="13.5" fill="var(--ink)" text-anchor="middle" font-weight="600">□</text><text x="560" y="54" font-size="11" fill="var(--warn)" text-anchor="middle">negated query</text><text x="400" y="276" font-size="12" fill="var(--ok)" text-anchor="middle" font-weight="600">empty clause: contradiction, so KB ⊨ C</text></svg><figcaption>A resolution proof drawn as a tree. Each step cancels exactly one pair, ending in the empty clause □. ¬C is used twice, which is allowed.</figcaption></figure>
+<div class="box idea"><span class="t">The idea</span>Add the opposite of what you want to prove; if that leads to a contradiction (□), the original must be true. Resolution is sound and complete for propositional logic. (A ∨ B) with (¬A ∨ ¬B) does <b>not</b> give □: you can only cancel one pair.</div>
+<div class="asked" data-q="ICT 2023 Q27; ICT 2021 B11; Mock 1 Q14"></div>
+<details class="qa"><summary>Self-check: resolve (P ∨ Q ∨ R) with (¬Q ∨ S).</summary><div><b>P ∨ R ∨ S</b>.</div></details>
+
+<h2 id="chaining" data-short="Chaining">Forward and backward chaining</h2>
+<p>For <b>Horn clauses</b> (at most one positive literal: facts, or “A ∧ B ⇒ C” rules) there are faster methods, both linear-time and complete for Horn KBs. <b>Forward chaining</b> is data-driven: start from facts, fire rules until the query appears. <b>Backward chaining</b> is goal-driven: start from the query and work back to facts. Prolog uses backward chaining.</p>
+<div class="box ok"><span class="t">Worked example: backward chaining (2024 Mock Q12)</span>Rules: 1. P ⇒ Q &nbsp; 2. L ∧ M ⇒ P &nbsp; 3. B ∧ L ⇒ M &nbsp; 4. A ∧ B ⇒ L &nbsp; 5. A &nbsp; 6. B. Query Q.
+<ol style="margin:.4em 0">
+<li>Q? need P (rule 1). P? need L and M (rule 2).</li>
+<li>L? need A and B (rule 4): both facts ✓, so L.</li>
+<li>M? need B and L (rule 3): B is a fact, L just proved ✓, so M.</li>
+<li>So P, so <b>Q is proved</b>.</li>
+</ol></div>
+<div class="box idea"><span class="t">The idea</span>Modus ponens: from α and α ⇒ β, infer β. Backward chaining only touches rules relevant to the question, so it's often faster.</div>
+<div class="asked" data-q="2024 Mock Q12"></div>
+<details class="qa"><summary>Self-check: is forward chaining data-driven or goal-driven?</summary><div><b>Data-driven</b> (starts from known facts). Backward chaining is goal-driven.</div></details>
+
+<h2 id="fol" data-short="First-order logic">First-order logic</h2>
+<p>Propositional logic can't say “<i>every</i> student has an ID” without a separate symbol for each student. <b>First-order logic</b> (FOL) fixes that. It adds <b>objects</b> (Ann, Bob), <b>predicates</b> that are true or false of objects (Student(Ann), Spouse(x, z)), <b>functions</b> (FatherOf(Ann)) and <b>quantifiers</b>: ∀ (“for all”) and ∃ (“there exists at least one”).</p>
+<div class="formula"><span class="lbl">Quantifiers</span>∀x P(x) ≈ P(a) ∧ P(b) ∧ … (a conjunction) &nbsp;·&nbsp; ∃x P(x) ≈ P(a) ∨ P(b) ∨ … (a <b>disjunction</b>)<br>∀ goes with ⇒: ∀x Student(x) ⇒ Smart(x) &nbsp;·&nbsp; ∃ goes with ∧: ∃x Student(x) ∧ Smart(x) &nbsp;·&nbsp; ∃x∀y ≠ ∀y∃x</div>
+<div class="box ok"><span class="t">Worked example: the Spouse questions</span>∀x, y, z Spouse(x, z) ∧ Spouse(y, z) ⇒ x = y means “if x and y are both spouses of z, they are the same person”: <b>everyone has at most one spouse</b>. So “everyone can be the spouse of any given person” is <b>false</b>. (Every version of this question so far has had the answer false.)</div>
+<div class="box idea"><span class="t">The idea</span>“Some students are smart” is ∃x Student(x) ∧ Smart(x). Writing ∃x Student(x) ⇒ Smart(x) is wrong: it's made true by anything that isn't a student.</div>
+<div class="asked" data-q="ICT 2025 Q27; 2024 Mock Q3; ICT 2021 A2; Mock 1 Q3"></div>
+<details class="qa"><summary>Self-check: true or false? “∃ is roughly equivalent to the conjunction (∧) of instantiations.”</summary><div><b>False.</b> ∃ is a <b>disjunction</b> (∨); ∀ is the conjunction.</div></details>
+</div></main></body></html>

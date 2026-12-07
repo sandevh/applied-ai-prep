@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W4 Agents · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r04"><main><div class="wrap prose">
+<div class="kicker">Week 4 · Quick revision</div>
+<h1>Agents and environments</h1>
+<p class="lead">The vocabulary for describing any AI system: what it senses, what it does, and how hard its world is. All recall, no calculation, and the same few questions come back almost word for word.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 15 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#envtypes">Environment types</a></td><td><b>4</b></td><td>“Which description best characterises a game of tennis?” (asked four times).</td><td>3–5</td></tr>
+<tr><td><a href="#agent">What an agent is</a></td><td><b>4</b></td><td>Agent = Architecture + Program (true); agents perceive with sensors, not actuators; which is <b>not</b> a characteristic of an intelligent agent.</td><td>1–3</td></tr>
+<tr><td><a href="#types">Agent types</a></td><td><b>3</b></td><td>Simple reflex agents can't learn or build world models; scoring outcomes = utility-based, not goal-based.</td><td>1–2</td></tr>
+<tr><td><a href="#rational">Rationality</a></td><td><b>3</b></td><td>“A rational agent maximises the expected performance measure given the percept sequence to date” (true, asked three times).</td><td>1</td></tr>
+<tr><td><a href="#problem">State space</a></td><td>1</td><td>The term for the set of states the environment could be in (state space).</td><td>2</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>Memorise the tennis answer and the rationality sentence. The rest is T/F traps: sensors vs actuators, goal-based vs utility-based, “simple reflex can learn” (false).</div>
+
+<ol class="rev-map">
+<li><a href="#agent">What an agent is</a></li>
+<li><a href="#rational">Rationality</a></li>
+<li><a href="#peas">PEAS</a></li>
+<li><a href="#envtypes">Environment types</a></li>
+<li><a href="#types">Five kinds of agent</a></li>
+<li><a href="#problem">Writing a problem down</a></li>
+</ol>
+
+<h2 id="agent" data-short="Agents">What an agent is</h2>
+<p>“Agent” is the AI word for anything that senses its world and does something about it: a robot vacuum, a chess program, a self-driving car, a spam filter, even you. It's a simple loop: sense, decide, act, repeat.</p>
+<p>An agent <b>perceives</b> its environment through <b>sensors</b> (cameras, microphones, keyboard input) and <b>acts</b> on it through <b>actuators</b> (wheels, motors, a screen). What it senses at one moment is a <b>percept</b>; everything it has sensed so far is its <b>percept sequence</b>. Its behaviour is the <b>agent function</b>: percept sequence → action.</p>
+<figure class="fig"><svg viewBox="0 0 640 170" style="max-width:640px;font-family:var(--font)" role="img" aria-label="The agent loop: percepts flow from the environment to the agent through sensors, actions flow back through actuators">
+ <defs><marker id="ar41-r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+ <rect x="10" y="30" width="200" height="110" rx="12" fill="var(--panel)" stroke="var(--line2)"/><text x="110" y="90" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Environment</text>
+ <rect x="430" y="30" width="200" height="110" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="530" y="80" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Agent</text><text x="530" y="102" text-anchor="middle" font-size="12" fill="var(--muted)">decides: percepts → action</text>
+ <line x1="210" y1="60" x2="425" y2="60" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar41-r1)"/><text x="318" y="52" text-anchor="middle" font-size="13" fill="var(--ink2)">percepts (through sensors)</text>
+ <line x1="430" y1="112" x2="215" y2="112" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ar41-r1)"/><text x="318" y="132" text-anchor="middle" font-size="13" fill="var(--ink2)">actions (through actuators)</text>
+</svg><figcaption>Sense (information comes in through sensors), decide, act (effects go out through actuators), and repeat.</figcaption></figure>
+<div class="formula"><span class="lbl">Definitions</span>Agent = Architecture (the hardware) + Program (the software) &nbsp;·&nbsp; agent function f : P* → A<br>Characteristics of an intelligent agent: <b>autonomy</b>, <b>reactivity</b>, <b>proactiveness</b> (goal-directed), <b>social ability</b></div>
+<div class="box ok"><span class="t">Worked example</span>Robot vacuum: sensors = dirt sensor, bump sensor, location; actuators = wheels, suction. Percept [A, Dirty] → action Suck.<br>“Which is <b>not</b> a primary characteristic?” (2024 Mock Q7, Mock 1 Q9): reactivity, proactiveness, autonomy are; <b>ability to play board games</b> is not (that's a task, not a characteristic).</div>
+<div class="box idea"><span class="t">The idea</span>Sensors = inputs, actuators = outputs. A question that swaps them (“perceives using actuators”) is false.</div>
+<div class="asked" data-q="ICT 2025 Q21; 2024 Mock Q7; Mock 1 Q9; Team 06/12 Q2"></div>
+<details class="qa"><summary>Self-check: true or false? “An AI agent perceives the environment using actuators.”</summary><div><b>False.</b> It perceives with <b>sensors</b> and acts with actuators.</div></details>
+
+<h2 id="rational" data-short="Rationality">Rationality</h2>
+<p>What makes an agent “good”? We judge it by a <b>performance measure</b>: a score for how well things turned out (for a vacuum: clean squares, minus electricity used). A <b>rational</b> agent is one that does whatever it expects will score best, based on what it has seen so far. Learn the sentence below word for word: it has been asked three times.</p>
+<div class="formula"><span class="lbl">Rational agent</span>chooses the action <b>expected</b> to maximise its performance measure, given the percept sequence to date and its built-in knowledge</div>
+<div class="box idea"><span class="t">The idea</span>Rational ≠ omniscient ≠ always successful. A rational agent does the best it can with what it knows; bad luck doesn't make it irrational. Rationality depends on four things: the performance measure, prior knowledge, available actions, and the percept sequence so far.</div>
+<div class="box ok"><span class="t">Worked example</span>You look both ways, the road is clear, you cross, and a satellite falls on you. Crossing was still <b>rational</b>: it maximised expected outcome given what you could perceive.</div>
+<div class="asked" data-q="2022 Mock Q9; ICT 2021 A1; Mock 1 Q1"></div>
+<details class="qa"><summary>Self-check: true or false? “A rational agent always succeeds.”</summary><div><b>False.</b> It maximises <b>expected</b> performance; it isn't clairvoyant.</div></details>
+
+<h2 id="peas" data-short="PEAS">PEAS</h2>
+<p>Before building an agent, you describe its job in four boxes, remembered as <b>PEAS</b>. It's a checklist: how will we score it, where does it work, what can it do, what can it sense?</p>
+<div class="formula"><span class="lbl">PEAS</span><b>P</b>erformance measure · <b>E</b>nvironment · <b>A</b>ctuators (outputs) · <b>S</b>ensors (inputs)</div>
+<div class="box ok"><span class="t">Worked example: automated taxi</span>P: safe, fast, legal, comfortable, profitable · E: roads, traffic, pedestrians, customers · A: steering, accelerator, brake, horn, display · S: cameras, GPS, speedometer, sonar, engine sensors.</div>
+<div class="box idea"><span class="t">The idea</span>PEAS is how you specify the job before designing the agent. Don't put the goal (“get to the airport”) under Environment, or a camera under Actuators.</div>
+<details class="qa"><summary>Self-check: for a medical diagnosis system, is “patient's answers” a sensor or an actuator?</summary><div>A <b>sensor</b> (input). Its actuators are things like displaying questions, tests, diagnoses.</div></details>
+
+<h2 id="envtypes" data-short="Environment types">Environment types</h2>
+<p>Some worlds are much harder for an agent than others. Six yes/no questions describe how hard an environment is. For each, the left column is the easy version and the right column the hard one. In the exam you'll be given an environment (tennis, chess, a taxi) and asked to pick the description that fits.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Easy end</th><th>Hard end</th><th>Question to ask</th></tr>
+<tr><td>Fully observable</td><td>Partially observable</td><td>Can the sensors see everything relevant?</td></tr>
+<tr><td>Deterministic</td><td>Stochastic</td><td>Is the next state fixed by the action, or uncertain?</td></tr>
+<tr><td>Episodic</td><td>Sequential</td><td>Do decisions affect later ones?</td></tr>
+<tr><td>Static</td><td>Dynamic</td><td>Does the world change while the agent thinks?</td></tr>
+<tr><td>Discrete</td><td>Continuous</td><td>Countable states/actions, or smooth values?</td></tr>
+<tr><td>Single-agent</td><td>Multi-agent</td><td>Are other agents involved?</td></tr>
+</table></div>
+<div class="box ok"><span class="t">Worked example: tennis (the exam's favourite)</span><b>Partially observable</b> (you can't see the spin or the opponent's intent) · <b>stochastic</b> · <b>sequential</b> · <b>dynamic</b> (the ball keeps moving) · <b>continuous</b> · <b>multi-agent</b>. Chess (no clock), by contrast: fully observable, deterministic, sequential, static, discrete, multi-agent.</div>
+<div class="box idea"><span class="t">The idea</span>The real world is the hard end of every row. Stochastic means actions have uncertain <b>outcomes</b>, not “the agent doesn't know the answer” (a crossword is deterministic).</div>
+<div class="asked" data-q="2022 Mock Q5; ICT 2021 B2; Mock 1 Q4; Team 06/12 Q11"></div>
+<details class="qa"><summary>Self-check: is a crossword puzzle deterministic or stochastic?</summary><div><b>Deterministic</b>: writing a letter always has the same effect. (Fully observable, sequential, static, discrete, single-agent.)</div></details>
+
+<h2 id="types" data-short="Agent types">Five kinds of agent</h2>
+<p>Agents range from very simple to clever. Picture a thermostat (“too cold → heater on”, nothing else) up to a self-driving car that remembers what it saw, plans a route, weighs speed against safety and improves with experience. The five standard types are steps along that range.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Agent</th><th>How it decides</th></tr>
+<tr><td>Simple reflex</td><td>condition–action rules on the <b>current percept only</b>; no memory, no model, can't learn</td></tr>
+<tr><td>Model-based reflex</td><td>keeps an <b>internal state</b> (a model of the world) for what it can't see</td></tr>
+<tr><td>Goal-based</td><td>searches/plans for actions that reach a <b>goal</b> (yes/no)</td></tr>
+<tr><td>Utility-based</td><td>scores outcomes with a <b>utility</b> (how good) and picks the best trade-off</td></tr>
+<tr><td>Learning</td><td>performance element + <b>critic</b> (judges) + learning element (improves) + problem generator (explores)</td></tr>
+</table></div>
+<div class="box ok"><span class="t">Worked example (Zoom Q7)</span>A self-driving car gives each outcome a numeric score for desirability (faster vs safer) and picks the highest. That's <b>utility-based</b>, so calling it goal-based is false. Rule of thumb: pick the <b>most specific</b> type that fits.</div>
+<div class="box idea"><span class="t">The idea</span>Each type adds one thing to the last: memory → goals → degrees of “how good” → the ability to improve.</div>
+<div class="asked" data-q="ICT 2024 Q4; ICT 2023 Q10; Zoom 05/12 Q7"></div>
+<details class="qa"><summary>Self-check: true or false? “A simple reflex agent can learn from its experiences.”</summary><div><b>False.</b> It only maps the current percept to an action. It can't learn or form world models.</div></details>
+
+<h2 id="problem" data-short="Problem types">Writing a problem down</h2>
+<p>A problem-solving agent formulates a goal, then a problem (initial state, actions, goal test, path cost: Week 2), then searches. The <b>state space</b> is the set of states the environment could be in, abstracted from the real world.</p>
+<div class="formula"><span class="lbl">Problem types</span>single-state (fully observable, deterministic → a fixed action sequence) · sensorless (no percepts) · contingency (partially observable/stochastic → a policy, interleave acting and sensing) · exploration (unknown state space)</div>
+<figure class="fig"><svg viewBox="0 0 340 110" style="max-width:340px;font-family:var(--font)" role="img" aria-label="Two squares, A and B; the vacuum is in A">
+ <g font-size="14" fill="var(--ink)">
+ <rect x="20" y="20" width="140" height="70" fill="var(--panel)" stroke="var(--line2)"/><text x="34" y="40" font-weight="600">A</text>
+ <rect x="160" y="20" width="140" height="70" fill="var(--panel)" stroke="var(--line2)"/><text x="174" y="40" font-weight="600">B</text>
+ <circle cx="90" cy="60" r="18" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="90" y="65" text-anchor="middle" font-size="11">vac</text>
+ <text x="250" y="72" font-size="12" fill="var(--muted)">dirt?</text>
+ </g></svg><figcaption>The two-square vacuum world. The vacuum can only sense the square it's in.</figcaption></figure>
+<div class="box ok"><span class="t">Worked example</span>Vacuum world: 2 locations × dirty/clean for each = 2 × 2 × 2 = <b>8 states</b>. Abstraction drops irrelevant details (colour of the carpet, time of day).</div>
+<div class="asked" data-q="Mock 1 Q10"></div>
+<details class="qa"><summary>Self-check: what is the term for the set of states the environment could be in, abstracted from the real world?</summary><div>The <b>state space</b>.</div></details>
+</div></main></body></html>

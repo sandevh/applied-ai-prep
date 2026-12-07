@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W8 Neural Networks · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r08"><main><div class="wrap prose">
+<div class="kicker">Week 8 · Quick revision</div>
+<h1>Neural networks</h1>
+<p class="lead">From one artificial neuron to networks that learn by themselves. The maths is only multiplying and adding: if you can do 3 × 2 + 2 × (−1), you can do every calculation on this page. Perceptron outputs and “which logic gate is this?” are the classic exam questions.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 24 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#perceptron">Perceptron</a>, <a href="#gates">logic gates</a>, <a href="#xor">limits</a></td><td><b>10</b></td><td>Output y of a perceptron for given inputs/weights/threshold; which gate (AND, OR, NOR…) a perceptron or small MLP computes; which bias makes an OR gate; T/F “a perceptron can model any logical function” (false).</td><td>5–6 (calc) · 1 (T/F)</td></tr>
+<tr><td><a href="#activation">Activation functions</a></td><td><b>4</b></td><td>Why ReLU in hidden layers; the purpose of activations; identify a function from its values; softmax (not ReLU) at the output.</td><td>3–4</td></tr>
+<tr><td><a href="#training">Training, backprop, learning rate</a></td><td><b>4</b></td><td>Learning = adjusting weights; gradient descent updates weights in backprop; too high a learning rate overshoots.</td><td>1–3</td></tr>
+<tr><td><a href="#overfit">Overfitting</a></td><td>2</td><td>Which technique does <b>not</b> reduce overfitting (both times: <b>pooling</b>).</td><td>3</td></tr>
+<tr><td><a href="#layers">Counting weights, network design</a></td><td>2</td><td>Weights in a 10 → 30 → 5 network (450); inputs/outputs for 5 classes and 3 features.</td><td>4</td></tr>
+<tr><td><a href="#neuron">What ANNs are for</a></td><td>2</td><td>They model non-linear, complex relationships and learn patterns from data.</td><td>1–2</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>Perceptron questions: compute z = Σwx + b, then apply the rule <b>exactly as printed</b> (&gt; or ≥, threshold or bias). For “which gate?”, try all four inputs (0,0), (0,1), (1,0), (1,1) and read off the truth table.</div>
+
+<ol class="rev-map">
+<li><a href="#neuron">One neuron</a></li>
+<li><a href="#perceptron">The perceptron</a></li>
+<li><a href="#gates">Perceptrons as logic gates</a></li>
+<li><a href="#learning">The perceptron learning rule</a></li>
+<li><a href="#xor">What one neuron can't do (XOR)</a></li>
+<li><a href="#layers">Layers and counting weights</a></li>
+<li><a href="#activation">Activation functions and softmax</a></li>
+<li><a href="#training">How a network learns</a></li>
+<li><a href="#overfit">Overfitting and fixes</a></li>
+</ol>
+
+<h2 id="neuron" data-short="One neuron">One neuron</h2>
+<p>A neural network is built from tiny units called <b>neurons</b>, loosely inspired by brain cells. Think of a neuron as a judge making a yes/no decision from several pieces of evidence. Each piece of evidence (an <b>input</b> x) gets a <b>weight</b> w: how much the judge trusts it. A big positive weight means “this input pushes towards yes”; a negative weight means “this pushes towards no”; near zero means “I don't care about this input”.</p>
+<p>The neuron does three things: multiply each input by its weight, add everything up (plus a <b>bias</b> b, which sets how easy it is to say yes), then pass the total through an <b>activation function</b> that turns it into the output.</p>
+<figure class="fig"><svg viewBox="0 0 620 200" style="max-width:620px;font-family:var(--font)">
+ <defs><marker id="a8-r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+ <g font-size="13" fill="var(--ink)">
+ <circle cx="60" cy="40" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="45" text-anchor="middle">x₁</text>
+ <circle cx="60" cy="100" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="105" text-anchor="middle">x₂</text>
+ <circle cx="60" cy="160" r="20" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="165" text-anchor="middle">x₃</text>
+ <line x1="80" y1="44" x2="262" y2="92" stroke="var(--ink2)" marker-end="url(#a8-r1)"/><text x="150" y="58" fill="var(--muted)">w₁</text>
+ <line x1="80" y1="100" x2="260" y2="100" stroke="var(--ink2)" marker-end="url(#a8-r1)"/><text x="150" y="94" fill="var(--muted)">w₂</text>
+ <line x1="80" y1="156" x2="262" y2="108" stroke="var(--ink2)" marker-end="url(#a8-r1)"/><text x="150" y="150" fill="var(--muted)">w₃</text>
+ <circle cx="300" cy="100" r="36" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="96" text-anchor="middle" font-weight="600">Σ + b</text><text x="300" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">gives z</text>
+ <rect x="370" y="76" width="90" height="48" rx="8" fill="var(--hl)" stroke="var(--warn)"/><text x="415" y="98" text-anchor="middle" font-weight="600">activation</text><text x="415" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">σ(z)</text>
+ <line x1="336" y1="100" x2="368" y2="100" stroke="var(--ink2)" marker-end="url(#a8-r1)"/>
+ <line x1="460" y1="100" x2="540" y2="100" stroke="var(--ink2)" marker-end="url(#a8-r1)"/><text x="565" y="105" text-anchor="middle" font-weight="600">ŷ</text>
+ </g></svg><figcaption>Inputs → multiply each by its weight → add them up plus a bias → activation function → output.</figcaption></figure>
+<div class="formula"><span class="lbl">Neuron</span>z = w₁x₁ + w₂x₂ + … + wₙxₙ + b = w · x + b &nbsp;·&nbsp; y = activation(z)</div>
+<div class="box ok"><span class="t">Worked example</span>Inputs x = (2, 1), weights w = (0.5, −1), bias b = 1.<br>z = 0.5 × 2 + (−1) × 1 + 1 = 1 − 1 + 1 = <b>1</b>. Then y = activation(1): with a step at 0 that's 1; with ReLU it's 1; with sigmoid it's 0.73.</div>
+<div class="box ok"><span class="t">Worked example: McCulloch–Pitts (Team Q18)</span>The first artificial neuron (McCulloch and Pitts, 1943) had 0/1 inputs, no weights, and fired if the sum reached a threshold. G = 1 if x₁ + x₂ ≥ 2: only (1, 1) reaches 2, so G is an <b>AND</b> gate. (With ≥ 1 it would be OR.)</div>
+<div class="box idea"><span class="t">The idea</span>One neuron is simple. The power comes from connecting many of them in layers with non-linear activations: then they can model <b>non-linear, complex relationships</b> and learn them from data. <b>Learning = adjusting the weights</b> until the outputs are right.</div>
+<div class="asked" data-q="ICT 2025 Q20; Mock 2 Q14; Team 06/12 Q18"></div>
+<details class="qa"><summary>Self-check: MP neuron, G = 1 if x₁ + x₂ ≥ 1. Which gate?</summary><div><b>OR</b>: any single 1 reaches the threshold.</div></details>
+
+<h2 id="perceptron" data-short="Perceptron">The perceptron</h2>
+<p>A <b>perceptron</b> (Rosenblatt, 1958) is one neuron with weights and a <b>step</b> activation: if the weighted sum passes the threshold, output 1; otherwise output 0. It's a yes/no classifier.</p>
+<p>Questions write the threshold in one of two ways. Either “y = 1 if z ≥ θ” (compare the sum with a threshold θ), or with a bias b included in z and “y = 1 if z ≥ 0”. They're the same thing: a bias of −5 is a threshold of 5.</p>
+<div class="formula"><span class="lbl">Perceptron</span>z = Σ wᵢxᵢ + b &nbsp;·&nbsp; y = 1 if z passes the threshold (read &gt; or ≥ from the question), else 0</div>
+<ol class="steps">
+<li>Multiply each input by its weight. Watch the minus signs.</li>
+<li>Add them up, plus the bias if there is one. That's z.</li>
+<li>Compare z with the threshold, using the exact symbol in the question. That gives y.</li>
+</ol>
+<figure class="fig"><img src="img/mock2-perceptron.png" alt="Perceptron with inputs 3 and 2, weights 2 and −1, output y = 0 if z &lt; 5 and 1 if z ≥ 5" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:480px"><figcaption>Mock 2 Q2 as printed in the paper: inputs 3 and 2, weights 2 and −1, fires if z ≥ 5.</figcaption></figure>
+<div class="box ok"><span class="t">Worked examples (past papers)</span>
+<ul style="margin:.3em 0">
+<li>The picture above: z = 2 × 3 + (−1) × 2 = 6 − 2 = <b>4</b>. Is 4 ≥ 5? No → <b>y = 0</b>. (Mock 2 Q2, 2022 Mock Q2)</li>
+<li>Inputs 5, 8, 1; weights 3, −2, 4; b = 0; y = 1 if z ≥ 0. z = 3×5 + (−2)×8 + 4×1 = 15 − 16 + 4 = <b>3</b> ≥ 0 → <b>y = 1</b>. (ICT 2025 Q22)</li>
+</ul></div>
+<div class="box idea"><span class="t">The idea</span>Is the question asking for z (the sum) or y (after the step)? And is the rule &gt; or ≥? With z exactly on the threshold, that one symbol decides the answer.</div>
+<div class="asked" data-q="ICT 2025 Q22; 2022 Mock Q2; 2022 Mock Q8; ICT 2021 A6; ICT 2021 B14; ICT 2021 B15; Mock 2 Q2"></div>
+<details class="qa"><summary>Self-check: inputs 2, 1; weights 1, 3; bias −5; y = 1 if z &gt; 0. Output?</summary><div>z = 2 + 3 − 5 = 0. 0 &gt; 0 is false → <b>y = 0</b>.</div></details>
+
+<h2 id="gates" data-short="Logic gates">Perceptrons as logic gates</h2>
+<p>When the inputs are only 0 or 1, a perceptron behaves like a <b>logic gate</b>. Quick reminder: <b>AND</b> outputs 1 only if both inputs are 1; <b>OR</b> outputs 1 if at least one is 1; <b>NOT</b> flips; <b>NOR</b> = NOT OR (1 only for (0,0)); <b>NAND</b> = NOT AND (0 only for (1,1)).</p>
+<p>To find which gate a perceptron is: compute y for all four input pairs, write the truth table, and match it.</p>
+<figure class="fig"><svg viewBox="0 0 240 200" style="max-width:260px;font-family:var(--font)" font-size="12" role="img" aria-label="AND: the point (1,1) is filled and sits above a diagonal line; the other three points are open and below it">
+<line x1="40" y1="170" x2="220" y2="170" stroke="var(--line2)"/><line x1="40" y1="170" x2="40" y2="10" stroke="var(--line2)"/>
+<line x1="89" y1="6" x2="206" y2="114" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="50" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="50" cy="30" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="30" r="9" fill="var(--ink)"/>
+<text x="46" y="190" fill="var(--muted)">0</text><text x="176" y="190" fill="var(--muted)">1</text><text x="24" y="154" fill="var(--muted)">0</text><text x="24" y="34" fill="var(--muted)">1</text>
+<text x="200" y="190" fill="var(--muted)">x₁</text><text x="8" y="18" fill="var(--muted)">x₂</text>
+</svg><figcaption>AND drawn as points: filled = output 1, open = output 0. One straight line separates the single 1 from the three 0s, so one perceptron can do it.</figcaption></figure>
+<div class="box ok"><span class="t">Worked example: weights −1, −1, fires if z &gt; −0.5</span>
+<div class="tbl-wrap"><table class="mono" style="max-width:420px">
+<tr><th>x₁, x₂</th><th>z</th><th>z &gt; −0.5?</th><th>y</th></tr>
+<tr><td>0, 0</td><td>0</td><td>yes</td><td>1</td></tr>
+<tr><td>0, 1</td><td>−1</td><td>no</td><td>0</td></tr>
+<tr><td>1, 0</td><td>−1</td><td>no</td><td>0</td></tr>
+<tr><td>1, 1</td><td>−2</td><td>no</td><td>0</td></tr>
+</table></div>Only (0,0) fires → <b>NOR</b>.</div>
+<div class="box ok"><span class="t">Worked example: which bias makes an OR gate? (w₁ = w₂ = 2, fires if z ≥ 0)</span>Need (0,0) → 0: z = b must be &lt; 0. Need (1,0) → 1: 2 + b ≥ 0, so b ≥ −2. Any −2 ≤ b &lt; 0 works; from the options, <b>b = −1.1</b>. (b = −2.1 makes it AND: then only 2 + 2 − 2.1 ≥ 0.)</div>
+<div class="box idea"><span class="t">The idea</span>AND: high threshold (both needed). OR: low threshold (one is enough). Negative weights flip things (NOT, NOR, NAND). For a small MLP, compute the hidden neurons first, then feed their outputs to the output neuron.</div>
+<div class="asked" data-q="ICT 2021 B14; ICT 2021 B15; ICT 2021 B16"></div>
+<details class="qa"><summary>Self-check: weights 1, 1, fires if z ≥ 1.5. Which gate?</summary><div>Only (1,1) gives 2 ≥ 1.5 → <b>AND</b>.</div></details>
+
+<h2 id="learning" data-short="Learning rule">The perceptron learning rule</h2>
+<p>Where do the weights come from? The perceptron <b>learns</b> them from examples. Show it an example; if it answers correctly, change nothing. If it's wrong, nudge each weight in the direction that would have made the answer more right. η (eta, the <b>learning rate</b>) controls how big the nudge is.</p>
+<div class="formula"><span class="lbl">Update (after each example)</span>w ← w + η(t − y)x &nbsp;·&nbsp; b ← b + η(t − y) &nbsp;(t = target, y = output, η = learning rate)</div>
+<div class="box ok"><span class="t">Worked example: learning AND, w = (0, 0), b = 0, η = 0.5, fire if z &gt; 0</span>
+<ol style="margin:.4em 0">
+<li>x = (1, 1), t = 1: z = 0 → y = 0. Error t − y = +1 → w = (0 + 0.5×1, 0 + 0.5×1) = (0.5, 0.5), b = 0.5.</li>
+<li>x = (0, 0), t = 0: z = 0.5 → y = 1. Error −1 → w unchanged (both x are 0), b = 0.5 − 0.5 = <b>0</b>.</li>
+</ol>Correct answer → no change. Always use the <b>new</b> weights for the next example.</div>
+<div class="box idea"><span class="t">The idea</span>Error +1 (said 0, should be 1): weights of active inputs go <b>up</b>. Error −1 (said 1, should be 0): they go <b>down</b>. An input of 0 didn't contribute, so it can't be blamed and its weight stays the same.</div>
+<details class="qa"><summary>Self-check: w = (1, 1), b = 0, η = 0.1. x = (1, 0), t = 0, but y = 1. New w and b?</summary><div>Error = −1. w = (1 − 0.1, 1 + 0) = <b>(0.9, 1)</b>, b = <b>−0.1</b>.</div></details>
+
+<h2 id="xor" data-short="XOR">What one neuron can't do (XOR)</h2>
+<p>Geometrically, a perceptron draws <b>one straight line</b> across the input space: one side is 1, the other side is 0. That's called a <b>linear boundary</b>. <b>XOR</b> (1 if the inputs differ) puts its 1s at (0,1) and (1,0), in opposite corners. Try it: no single straight line puts both 1s on one side and both 0s on the other.</p>
+<figure class="fig" style="margin:0"><svg viewBox="0 0 240 200" style="max-width:240px;font-family:var(--font)" font-size="12" role="img" aria-label="XOR: points (0,1) and (1,0) are filled, points (0,0) and (1,1) are open">
+<line x1="40" y1="170" x2="220" y2="170" stroke="var(--line2)"/><line x1="40" y1="170" x2="40" y2="10" stroke="var(--line2)"/>
+<circle cx="50" cy="150" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="180" cy="30" r="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="2"/>
+<circle cx="50" cy="30" r="9" fill="var(--ink)"/>
+<circle cx="180" cy="150" r="9" fill="var(--ink)"/>
+<text x="46" y="190" fill="var(--muted)">0</text><text x="176" y="190" fill="var(--muted)">1</text><text x="24" y="154" fill="var(--muted)">0</text><text x="24" y="34" fill="var(--muted)">1</text>
+</svg><figcaption>XOR: the filled points (output 1) sit in opposite corners. No single straight line can separate them from the open points.</figcaption></figure>
+<p>The fix is a <b>hidden layer</b>: let two neurons each draw a line, then let a third combine them.</p>
+<figure class="fig"><svg viewBox="0 0 520 210" style="max-width:520px;font-family:var(--font)" font-size="13" role="img" aria-label="Network: inputs x1 and x2 both feed an OR neuron and an AND neuron; those two feed an output neuron">
+<defs><marker id="ax-r4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+<g fill="var(--ink)">
+<circle cx="60" cy="55" r="22" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="60" text-anchor="middle">x₁</text>
+<circle cx="60" cy="155" r="22" fill="var(--panel)" stroke="var(--line2)"/><text x="60" y="160" text-anchor="middle">x₂</text>
+<circle cx="250" cy="55" r="30" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="250" y="52" text-anchor="middle" font-weight="600">OR</text><text x="250" y="68" text-anchor="middle" font-size="10" fill="var(--muted)">b = −0.5</text>
+<circle cx="250" cy="155" r="30" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="250" y="152" text-anchor="middle" font-weight="600">AND</text><text x="250" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">b = −1.5</text>
+<circle cx="430" cy="105" r="30" fill="var(--hl)" stroke="var(--warn)"/><text x="430" y="102" text-anchor="middle" font-weight="600">out</text><text x="430" y="118" text-anchor="middle" font-size="10" fill="var(--muted)">b = −0.5</text>
+<g stroke="var(--ink2)"><line x1="82" y1="55" x2="218" y2="55" marker-end="url(#ax-r4)"/><line x1="80" y1="65" x2="222" y2="143" marker-end="url(#ax-r4)"/><line x1="80" y1="145" x2="222" y2="67" marker-end="url(#ax-r4)"/><line x1="82" y1="155" x2="218" y2="155" marker-end="url(#ax-r4)"/>
+<line x1="280" y1="62" x2="400" y2="96" marker-end="url(#ax-r4)"/><line x1="280" y1="148" x2="400" y2="114" marker-end="url(#ax-r4)"/></g>
+<text x="150" y="46" fill="var(--muted)" font-size="11">all input weights = 1</text>
+<text x="335" y="68" fill="var(--muted)">+1</text><text x="335" y="152" fill="var(--muted)">−1</text>
+</g></svg><figcaption>XOR network. The OR and AND neurons sit in a hidden layer; the output neuron combines them: OR counts for, AND counts against.</figcaption></figure>
+<div class="formula"><span class="lbl">XOR with a hidden layer</span>h₁ = OR(x₁, x₂) · h₂ = AND(x₁, x₂) · y = h₁ AND NOT h₂</div>
+<div class="box ok"><span class="t">Worked example</span>x = (1, 1): h₁ = OR = 1, h₂ = AND = 1 → y = 1 AND NOT 1 = <b>0</b> ✓. x = (1, 0): h₁ = 1, h₂ = 0 → y = 1 AND NOT 0 = <b>1</b> ✓.</div>
+<div class="box idea"><span class="t">The idea</span>So “a perceptron can model any logical function” is <b>false</b> (no XOR or XNOR). This limitation (Minsky and Papert, 1969) slowed neural-network research for years; multi-layer networks are the answer.</div>
+<div class="asked" data-q="ICT 2021 A6; Mock 2 Q3"></div>
+<details class="qa"><summary>Self-check: true or false? “A perceptron can model any logical function.”</summary><div><b>False.</b> It can't do XOR (not linearly separable).</div></details>
+
+<h2 id="layers" data-short="Layers & counting">Layers and counting weights</h2>
+<p>A <b>multi-layer perceptron</b> (MLP) stacks neurons in layers: an <b>input layer</b> (one node per feature, it just passes the numbers in), one or more <b>hidden layers</b> (doing the work), and an <b>output layer</b> (one node per answer). In a <b>dense</b> (fully connected) layer, every neuron connects to every neuron in the next layer, and every connection has its own weight.</p>
+<figure class="fig"><svg viewBox="0 0 520 250" style="max-width:520px;font-family:var(--font)" font-size="12" role="img" aria-label="A 4-5-3 network: 4 input units, 5 hidden units and 3 output units, with every unit connected to every unit in the next layer">
+<g stroke="var(--line2)" stroke-width="1">
+<!-- input(4) to hidden(5) -->
+<line x1="90" y1="50" x2="260" y2="30"/><line x1="90" y1="50" x2="260" y2="80"/><line x1="90" y1="50" x2="260" y2="130"/><line x1="90" y1="50" x2="260" y2="180"/><line x1="90" y1="50" x2="260" y2="230"/>
+<line x1="90" y1="105" x2="260" y2="30"/><line x1="90" y1="105" x2="260" y2="80"/><line x1="90" y1="105" x2="260" y2="130"/><line x1="90" y1="105" x2="260" y2="180"/><line x1="90" y1="105" x2="260" y2="230"/>
+<line x1="90" y1="160" x2="260" y2="30"/><line x1="90" y1="160" x2="260" y2="80"/><line x1="90" y1="160" x2="260" y2="130"/><line x1="90" y1="160" x2="260" y2="180"/><line x1="90" y1="160" x2="260" y2="230"/>
+<line x1="90" y1="215" x2="260" y2="30"/><line x1="90" y1="215" x2="260" y2="80"/><line x1="90" y1="215" x2="260" y2="130"/><line x1="90" y1="215" x2="260" y2="180"/><line x1="90" y1="215" x2="260" y2="230"/>
+<!-- hidden(5) to output(3) -->
+<line x1="260" y1="30" x2="430" y2="70"/><line x1="260" y1="30" x2="430" y2="130"/><line x1="260" y1="30" x2="430" y2="190"/>
+<line x1="260" y1="80" x2="430" y2="70"/><line x1="260" y1="80" x2="430" y2="130"/><line x1="260" y1="80" x2="430" y2="190"/>
+<line x1="260" y1="130" x2="430" y2="70"/><line x1="260" y1="130" x2="430" y2="130"/><line x1="260" y1="130" x2="430" y2="190"/>
+<line x1="260" y1="180" x2="430" y2="70"/><line x1="260" y1="180" x2="430" y2="130"/><line x1="260" y1="180" x2="430" y2="190"/>
+<line x1="260" y1="230" x2="430" y2="70"/><line x1="260" y1="230" x2="430" y2="130"/><line x1="260" y1="230" x2="430" y2="190"/>
+</g>
+<g fill="var(--panel)" stroke="var(--ink2)">
+<circle cx="90" cy="50" r="13"/><circle cx="90" cy="105" r="13"/><circle cx="90" cy="160" r="13"/><circle cx="90" cy="215" r="13"/>
+</g>
+<g fill="var(--accent-soft)" stroke="var(--accent)">
+<circle cx="260" cy="30" r="13"/><circle cx="260" cy="80" r="13"/><circle cx="260" cy="130" r="13"/><circle cx="260" cy="180" r="13"/><circle cx="260" cy="230" r="13"/>
+</g>
+<g fill="var(--hl)" stroke="var(--warn)">
+<circle cx="430" cy="70" r="13"/><circle cx="430" cy="130" r="13"/><circle cx="430" cy="190" r="13"/>
+</g>
+<g fill="var(--muted)" font-size="11" text-anchor="middle">
+<text x="90" y="246">input (4)</text><text x="300" y="250">hidden (5)</text><text x="430" y="222">output (3)</text>
+</g>
+<g fill="var(--ink)" font-size="11">
+<text x="452" y="74">setosa</text><text x="452" y="134">versicolor</text><text x="452" y="194">virginica</text>
+</g>
+</svg><figcaption>Every unit connects to every unit in the next layer. That's a dense (fully connected) layer. Count the lines to count the weights.</figcaption></figure>
+<div class="formula"><span class="lbl">Dense layer</span>weights = inputs × outputs &nbsp;·&nbsp; parameters = inputs × outputs + outputs (one bias per neuron)</div>
+<div class="box ok"><span class="t">Worked examples</span>
+<ul style="margin:.3em 0">
+<li>10 → 30 → 5, <b>weights</b>: 10 × 30 + 30 × 5 = 300 + 150 = <b>450</b>. (ICT 2023 Q6)</li>
+<li>4 → 5 → 3, <b>parameters</b>: 4·5 + 5 + 5·3 + 3 = <b>43</b>.</li>
+<li>5 classes, 3 features: <b>3 inputs</b>, hidden layer(s), <b>5 outputs</b> (softmax). (Team Q15)</li>
+</ul></div>
+<div class="box idea"><span class="t">The idea</span>Inputs = number of features; outputs = number of classes (or 1 sigmoid unit for yes/no, 1 linear unit for regression). “Weights” usually excludes biases; “parameters” includes them. Count each gap between layers separately and add.</div>
+<div class="asked" data-q="ICT 2023 Q6; Team 06/12 Q15"></div>
+<details class="qa"><summary>Self-check: 8 → 4 → 2 with biases. Parameters?</summary><div>8·4 + 4 + 4·2 + 2 = 32 + 4 + 8 + 2 = <b>46</b>.</div></details>
+
+<h2 id="activation" data-short="Activations">Activation functions and softmax</h2>
+<p>The activation function is the last step inside each neuron: it turns z into the output. Why bother? Without it, each layer is just “multiply and add”, and stacking any number of those is still just one big “multiply and add”: a straight line. The activation adds a <b>bend</b> (non-linearity), and bends stacked together can fit any shape.</p>
+<figure class="fig"><svg viewBox="0 0 300 150" style="max-width:300px;font-family:var(--font)" font-size="11" role="img" aria-label="Sigmoid: an S-shaped curve rising smoothly from 0 to 1, passing 0.5 at z = 0">
+<line x1="20" y1="120" x2="290" y2="120" stroke="var(--line2)"/><line x1="150" y1="135" x2="150" y2="10" stroke="var(--line2)"/>
+<line x1="20" y1="30" x2="290" y2="30" stroke="var(--line)" stroke-dasharray="3 3"/>
+<path d="M20,119 C90,118 120,110 135,95 C142,86 146,80 150,75 C154,70 158,64 165,55 C180,40 210,32 290,31" stroke="var(--accent)" stroke-width="3" fill="none"/>
+<text x="280" y="135" fill="var(--muted)">z</text><text x="156" y="26" fill="var(--muted)">1</text><text x="156" y="72" fill="var(--muted)">0.5</text><text x="156" y="116" fill="var(--muted)">0</text>
+</svg><figcaption>Sigmoid squashes any z into a number between 0 and 1: very negative → near 0, zero → 0.5, very positive → near 1.</figcaption></figure>
+<div class="tbl-wrap"><table>
+<tr><th>Function</th><th>Formula</th><th>Used for</th></tr>
+<tr><td>Step</td><td>1 if z ≥ threshold, else 0</td><td>the classic perceptron</td></tr>
+<tr><td>ReLU</td><td>max(0, z): negatives become 0, positives pass through</td><td><b>hidden layers</b> (cheap, avoids vanishing gradients)</td></tr>
+<tr><td>Sigmoid</td><td>1 / (1 + e<sup>−z</sup>), σ(0) = 0.5</td><td>binary output (a probability)</td></tr>
+<tr><td>Softmax</td><td>e<sup>zᵢ</sup> / Σ e<sup>zⱼ</sup></td><td><b>multi-class output</b> (probabilities that sum to 1)</td></tr>
+</table></div>
+<div class="box ok"><span class="t">Worked example: softmax of (1, 2, 3)</span>Step 1, raise e to each score: e¹ = 2.718, e² = 7.389, e³ = 20.086. Step 2, add: 30.19. Step 3, divide each by the total → (0.090, 0.245, <b>0.665</b>). They sum to 1 and the biggest score gets the biggest share.<br>Identify-the-function: f(30) = 30, f(20) = 20, f(0) = 0, f(−20) = 0 → <b>ReLU</b> (positives unchanged, negatives become 0).</div>
+<div class="box idea"><span class="t">The idea</span>ReLU in the hidden layers; at the output, pick by task: softmax for several classes, sigmoid for yes/no. Activations add <b>non-linearity</b>; without them the network can't learn curves (or XOR).</div>
+<div class="asked" data-q="Mock 2 Q13; Mock 2 Q15; Team 06/12 Q7; Team 06/12 Q21"></div>
+<details class="qa"><summary>Self-check: why are activation functions like ReLU used in hidden layers?</summary><div>To introduce <b>non-linearity</b>, so the network can learn complex, non-linear patterns.</div></details>
+
+<h2 id="training" data-short="Training">How a network learns</h2>
+<p>A big network has thousands of weights, so we can't use the simple perceptron rule. Instead we measure how wrong the network is with one number, the <b>loss</b>, and then adjust every weight a little in the direction that makes the loss smaller. Picture standing on a hill in fog: you can't see the bottom, but you can feel which way is downhill, so you take a small step that way, again and again. That's <b>gradient descent</b>.</p>
+<figure class="fig"><svg viewBox="0 0 620 120" style="max-width:620px;font-family:var(--font)" font-size="13" role="img" aria-label="Input x = 2, multiplied by w1 = 0.5 to give z, ReLU gives h, multiplied by w2 = 1.5 to give y-hat, compared with target t = 3">
+<defs><marker id="ab-r7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
+<g fill="var(--ink)">
+<circle cx="50" cy="60" r="26" fill="var(--panel)" stroke="var(--line2)"/><text x="50" y="65" text-anchor="middle">x = 2</text>
+<line x1="76" y1="60" x2="186" y2="60" stroke="var(--ink2)" marker-end="url(#ab-r7)"/><text x="131" y="50" text-anchor="middle" fill="var(--muted)">w₁ = 0.5</text>
+<rect x="190" y="34" width="150" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="265" y="56" text-anchor="middle">z = w₁x</text><text x="265" y="74" text-anchor="middle">h = ReLU(z)</text>
+<line x1="340" y1="60" x2="450" y2="60" stroke="var(--ink2)" marker-end="url(#ab-r7)"/><text x="395" y="50" text-anchor="middle" fill="var(--muted)">w₂ = 1.5</text>
+<rect x="454" y="34" width="70" height="52" rx="10" fill="var(--hl)" stroke="var(--warn)"/><text x="489" y="65" text-anchor="middle">ŷ = w₂h</text>
+<text x="575" y="56" text-anchor="middle" fill="var(--muted)">target</text><text x="575" y="74" text-anchor="middle" font-weight="600">t = 3</text>
+</g></svg><figcaption>A tiny network as a chain: x → z = w₁x → h = ReLU(z) → ŷ = w₂h, compared with the target t by the loss L = (ŷ − t)². Backpropagation walks this chain backwards to find how much each weight affects L.</figcaption></figure>
+<ol class="steps">
+<li><b>Forward pass</b>: feed an example in and compute the outputs.</li>
+<li><b>Loss</b>: measure the error (cross-entropy −ln p<sub>true</sub> for classification; mean squared error for regression).</li>
+<li><b>Backpropagation</b>: working backwards from the output, use the chain rule to find each weight's <b>gradient</b> (how much the loss changes if that weight changes).</li>
+<li><b>Gradient descent</b>: w ← w − η × gradient. Repeat over all the data many times (each pass is an <b>epoch</b>).</li>
+</ol>
+<div class="formula"><span class="lbl">Sigmoid neuron, loss (a − t)²</span>∂L/∂w = 2(a − t) · a(1 − a) · x</div>
+<div class="box ok"><span class="t">Worked example</span>x = 1, w = 0.5, b = 0, t = 1, η = 0.5. z = 0.5 → a = σ(0.5) = 0.6225. Gradient = 2(−0.3775)(0.6225)(0.3775)(1) = <b>−0.177</b>. w ← 0.5 − 0.5 × (−0.177) = <b>0.589</b>. The gradient was negative, so the weight went <b>up</b>, pushing the output towards the target 1.</div>
+<div class="box idea"><span class="t">The idea</span>Backprop <b>computes</b> the gradients; gradient descent <b>uses</b> them to update the weights. The learning rate η is the step size: too high overshoots the minimum (loss bounces or grows); too low is very slow.</div>
+<div class="asked" data-q="ICT 2021 A7; Mock 2 Q7; Mock 2 Q11; ICT 2024 Q14"></div>
+<details class="qa"><summary>Self-check: which algorithm updates the weights during backpropagation training?</summary><div><b>Gradient descent</b>. Backprop works out the gradients it needs.</div></details>
+
+<h2 id="overfit" data-short="Overfitting">Overfitting and fixes</h2>
+<p>A network with many weights can simply <b>memorise</b> the training examples, like a student who memorises past-paper answers without understanding them: perfect on questions they've seen, poor on new ones. That's <b>overfitting</b>. You spot it by keeping some data aside (the <b>validation set</b>) and watching both scores during training.</p>
+<figure class="fig"><svg viewBox="0 0 560 230" style="max-width:560px;font-family:var(--font)" font-size="12" role="img" aria-label="Learning curves: training accuracy keeps rising; validation accuracy rises, peaks, then falls">
+<line x1="50" y1="200" x2="530" y2="200" stroke="var(--line2)"/><line x1="50" y1="200" x2="50" y2="20" stroke="var(--line2)"/>
+<path d="M50,190 C120,120 200,70 300,50 S450,32 530,25" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+<path d="M50,192 C120,130 200,85 270,75 S420,95 530,140" fill="none" stroke="var(--warn)" stroke-width="2.5"/>
+<line x1="270" y1="30" x2="270" y2="200" stroke="var(--ok)" stroke-dasharray="4 4"/>
+<text x="275" y="45" fill="var(--ok)">best: stop here</text><text x="80" y="60" fill="var(--muted)">needs more training</text><text x="400" y="185" fill="var(--muted)">overfitting</text>
+<text x="440" y="20" fill="var(--accent)">training</text><text x="440" y="130" fill="var(--warn)">validation</text>
+<text x="270" y="220" fill="var(--muted)" text-anchor="middle">epochs →</text><text x="14" y="110" fill="var(--muted)" transform="rotate(-90 14 110)">accuracy</text>
+</svg><figcaption>Training accuracy keeps rising. Validation accuracy peaks, then falls. The gap after the peak is overfitting; the peak is where early stopping would stop.</figcaption></figure>
+<div class="formula"><span class="lbl">Fixes</span>more data / data augmentation · dropout (≈ 0.5) · early stopping · L1/L2 regularisation · a smaller network &nbsp;·&nbsp; <b>not</b> pooling</div>
+<div class="box ok"><span class="t">Worked example (ICT 2024 Q7, Team Q13)</span>“Which is <b>not</b> (primarily) a way to reduce overfitting?” Options: pooling, data augmentation, dropout, L1/L2 regularisation, early stopping. Answer: <b>pooling</b>. It shrinks feature maps in a CNN (Week 9); it isn't an overfitting technique. All the others are.</div>
+<div class="box idea"><span class="t">The idea</span>Judge a model on data it hasn't seen (validation/test). Dropout randomly switches off neurons during training so the network can't rely on any one of them; early stopping stops at the validation peak. And 99% accuracy can be useless on imbalanced data (Week 7).</div>
+<div class="asked" data-q="ICT 2024 Q7; Team 06/12 Q13"></div>
+<details class="qa"><summary>Self-check: training loss falls, validation loss starts rising. What should you do?</summary><div>It's starting to overfit: <b>stop training</b> (early stopping) at the lowest validation loss, or add dropout / more data.</div></details>
+</div></main></body></html>

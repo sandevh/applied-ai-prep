@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W3 Games · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+<script src="assets/gametree.js"></script>
+</head>
+<body data-page="r03"><main><div class="wrap prose">
+<div class="kicker">Week 3 · Quick revision</div>
+<h1>Adversarial games</h1>
+<p class="lead">Search when someone is playing against you. This week gives some of the highest-mark questions in the test: a minimax tree and an alpha-beta tree come up on almost every paper. Both are mechanical once you know the rules, so do the worked examples on paper as you read.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 27 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#alphabeta">Alpha-beta</a></td><td><b>12</b></td><td>“Which branches are pruned?” on a 2–3 level tree; the α and β values at a node. True/false: same answer as minimax? does move ordering matter?</td><td>5–6 (tree) · 1 (T/F)</td></tr>
+<tr><td><a href="#minimax">Minimax</a></td><td><b>12</b></td><td>Value at the root of a 2- or 3-level tree. True/false: assumes an optimal opponent; for deterministic, perfect-information, two-player zero-sum games.</td><td>4–5 (tree) · 1 (T/F)</td></tr>
+<tr><td><a href="#eval">Evaluation functions</a></td><td>2</td><td>What Eval does when the search is cut off at a depth.</td><td>3</td></tr>
+<tr><td><a href="#types">Games vs search</a></td><td>1</td><td>A game needs a strategy, not a fixed sequence of actions.</td><td>1</td></tr>
+<tr><td><a href="#chance">Expectiminimax</a>, <a href="#cards">cards</a>, <a href="#programs">programs</a></td><td>0</td><td>Not asked yet, but in the lectures: know the chance-node rule and one fact per program.</td><td>–</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>Two tree questions (one minimax, one alpha-beta) are worth about 10 marks together. Label every level MAX/MIN before you start, and write the running α beside each node.</div>
+
+<ol class="rev-map">
+<li><a href="#types">Kinds of games</a></li>
+<li><a href="#minimax">Minimax</a></li>
+<li><a href="#deeper">Minimax on deeper trees</a></li>
+<li><a href="#alphabeta">Alpha-beta pruning</a></li>
+<li><a href="#solver">Try it: the tree solver</a></li>
+<li><a href="#ordering">Move ordering and cost</a></li>
+<li><a href="#eval">Cut-offs and evaluation functions</a></li>
+<li><a href="#chance">Expectiminimax (dice)</a></li>
+<li><a href="#cards">Hidden information (cards)</a></li>
+<li><a href="#programs">Famous game programs</a></li>
+</ol>
+
+<h2 id="types" data-short="Kinds of games">Kinds of games</h2>
+<p>In Week 2 the world sat still: you planned a route, and the roads didn't fight back. In a game there's an <b>opponent</b> who replies to every move, trying to make you lose. So you can't plan a fixed list of moves; you need a <b>strategy</b>: a rule that says what to do for <i>every</i> possible reply.</p>
+<p>Games are sorted by two questions. <b>Is there luck?</b> Deterministic (no) or chance (dice, shuffled cards). <b>Can you see everything?</b> Perfect information (yes) or imperfect (something is hidden). The games in this week are also <b>two-player</b> and <b>zero-sum</b>: whatever I win, you lose (a win for me = +1, for you = −1).</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Deterministic</th><th>Chance</th></tr>
+<tr><th>Perfect information</th><td>chess, checkers, Go, Othello</td><td>backgammon, Monopoly</td></tr>
+<tr><th>Imperfect information</th><td>Battleships, blind tic-tac-toe</td><td>bridge, poker, Scrabble</td></tr>
+</table></div>
+<div class="formula"><span class="lbl">A game is defined by six things</span>S₀ (start position) · PLAYER(s) (whose turn) · ACTIONS(s) (legal moves) · RESULT(s, a) (the position after a move) · TERMINAL-TEST(s) (is the game over?) · UTILITY(s, p) (the final score for player p)</div>
+<div class="box idea"><span class="t">The idea</span>Compare with Week 2: start state, successor function, goal test and path cost become start position, legal moves, terminal test and utility. The new ingredient is <b>PLAYER</b>: turns alternate. One move by one player is called a <b>ply</b>; a full round (both players) is two plies.</div>
+<div class="asked" data-q="Zoom 05/12 Q5"></div>
+<details class="qa"><summary>Self-check: classify Scrabble and Battleships.</summary><div>Scrabble: <b>chance</b> (random tiles) and <b>imperfect</b> (you can't see their tiles). Battleships: <b>deterministic</b> (no dice) but <b>imperfect</b> (hidden ships).</div></details>
+
+<h2 id="minimax" data-short="Minimax">Minimax</h2>
+<p>Two players: <b>MAX</b> (us) wants the final score high; <b>MIN</b> (the opponent) wants it low. We draw the game as a tree. The root is the current position with MAX to move; the next level is every position after MAX's move, where MIN is to move; and so on down to the <b>leaves</b>, the end positions, labelled with their scores for MAX.</p>
+<p>Minimax assumes the opponent plays <b>perfectly</b>. So you can't just aim for the biggest leaf: MIN will never let you reach it. Instead, work from the bottom up, asking at every node “what will the player whose turn it is choose here?”</p>
+<div class="formula"><span class="lbl">Rules</span>leaf → its score &nbsp;·&nbsp; MIN node (▼) → the <b>smallest</b> of its children &nbsp;·&nbsp; MAX node (▲) → the <b>largest</b> of its children<br>Time O(b<sup>m</sup>) · Space O(bm) (depth-first) · complete if the tree is finite · optimal against an optimal opponent</div>
+<figure class="fig"><svg viewBox="0 0 640 230" style="max-width:640px;font-family:var(--font)" font-size="13">
+<g stroke="var(--line2)" stroke-width="1.5"><line x1="320" y1="40" x2="120" y2="110"/><line x1="320" y1="40" x2="320" y2="110"/><line x1="320" y1="40" x2="520" y2="110"/>
+<line x1="120" y1="118" x2="60" y2="190"/><line x1="120" y1="118" x2="120" y2="190"/><line x1="120" y1="118" x2="180" y2="190"/>
+<line x1="320" y1="118" x2="260" y2="190"/><line x1="320" y1="118" x2="320" y2="190"/><line x1="320" y1="118" x2="380" y2="190"/>
+<line x1="520" y1="118" x2="460" y2="190"/><line x1="520" y1="118" x2="520" y2="190"/><line x1="520" y1="118" x2="580" y2="190"/></g>
+<polygon points="320,18 296,52 344,52" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="320" y="47" text-anchor="middle" font-weight="700" fill="var(--ink)">3</text>
+<g fill="var(--hl)" stroke="var(--warn)"><polygon points="120,132 96,98 144,98"/><polygon points="320,132 296,98 344,98"/><polygon points="520,132 496,98 544,98"/></g>
+<g text-anchor="middle" font-weight="700" fill="var(--ink)"><text x="120" y="113">3</text><text x="320" y="113">2</text><text x="520" y="113">2</text></g>
+<g text-anchor="middle" fill="var(--ink)"><text x="60" y="210">3</text><text x="120" y="210">12</text><text x="180" y="210">8</text><text x="260" y="210">2</text><text x="320" y="210">4</text><text x="380" y="210">6</text><text x="460" y="210">14</text><text x="520" y="210">5</text><text x="580" y="210">2</text></g>
+<g font-size="11" fill="var(--muted)"><text x="200" y="70">A1</text><text x="326" y="80">A2</text><text x="430" y="70">A3</text><text x="10" y="40">MAX ▲</text><text x="10" y="118">MIN ▼</text></g>
+</svg><figcaption>The classic 2-ply tree. ▲ = MAX to move, ▼ = MIN to move. Leaves are scores for MAX; bold numbers are the minimax values worked out bottom-up.</figcaption></figure>
+<div class="box ok"><span class="t">Worked example: the tree above</span>
+Leaves: A1 = (3, 12, 8) · A2 = (2, 4, 6) · A3 = (14, 5, 2)
+<ol style="margin:.4em 0">
+<li><b>Label the levels.</b> Root = MAX. Middle = MIN.</li>
+<li><b>MIN level.</b> MIN picks the smallest leaf under each node: A1 = min(3, 12, 8) = <b>3</b> · A2 = min(2, 4, 6) = <b>2</b> · A3 = min(14, 5, 2) = <b>2</b>.</li>
+<li><b>MAX level.</b> Root = max(3, 2, 2) = <b>3</b>, so MAX plays <b>A1</b>.</li>
+</ol>
+Why not A3, which holds the 14? Because if MAX goes there, MIN replies with the move that scores 2. A1 guarantees 3 whatever MIN does.</div>
+<div class="box idea"><span class="t">The idea</span>Pick the move whose <b>worst case</b> is best. Minimax is pessimistic on purpose: against a perfect opponent that's exactly right, and against a weaker opponent you can only do better than the value it predicts.</div>
+<div class="asked" data-q="ICT 2025 Q4; ICT 2025 Q16; ICT 2025 Q24; ICT 2024 Q8; 2024 Mock Q6; 2024 Mock Q10; ICT 2023 Q17; ICT 2021 B8; Mock 1 Q6; Mock 1 Q11; Team 06/12 Q5; Team 06/12 Q16"></div>
+<details class="qa"><summary>Self-check: MAX root over three MIN nodes with leaves A1 (5, 6, 7), A2 (4, 8, 9), A3 (3, 2, 10). Root value and move?</summary><div>MIN values 5, 4, 2. Root = max = <b>5</b>, move <b>A1</b>. Not 10: MIN would never allow it.</div></details>
+
+<h2 id="deeper" data-short="Deeper trees">Minimax on deeper trees</h2>
+<p>Exam trees often have three levels: MAX at the top, MIN in the middle, MAX again just above the leaves. Nothing new: the rule is the same, you just apply it one more time. The only way to go wrong is to <b>mislabel a level</b>, so write ▲/▼ (or MAX/MIN) next to every row before you calculate anything.</p>
+<figure class="fig"><img src="img/mock1-minimax.png" alt="Mock 1 Q11 tree" style="max-width:420px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line)"><figcaption>Three levels of decisions: MAX at the top, MIN in the middle, MAX again just above the leaves.</figcaption></figure>
+<div class="box ok"><span class="t">Worked example: three levels (Mock 1 Q11)</span>
+<figure class="fig"><img src="img/mock1-minimax.png" alt="Mock 1 Q11 game tree: MAX root, two MIN nodes, four MAX nodes, leaves 20, 4, 2, 1, 100, 8, 6, 12" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:520px"><figcaption>Mock 1 Q11 as printed in the paper.</figcaption></figure>
+MAX → two MIN nodes → four MAX nodes → leaves (20, 4) (2, 1) | (100, 8) (6, 12).
+<ol style="margin:.4em 0">
+<li>Bottom MAX nodes take the larger leaf: max(20, 4) = 20 · max(2, 1) = 2 · max(100, 8) = 100 · max(6, 12) = 12.</li>
+<li>MIN nodes take the smaller: min(20, 2) = <b>2</b> · min(100, 12) = <b>12</b>.</li>
+<li>Root MAX takes the larger: max(2, 12) = <b>12</b>.</li>
+</ol>
+The wrong options (100, 20, 8) are exactly what you get if you swap MAX and MIN on a level.</div>
+<details class="qa"><summary>Self-check: same shape, leaves (1, 9) (4, 3) | (5, 2) (8, 7). Root value?</summary><div>Bottom MAX: 9, 4, 5, 8. MIN: min(9, 4) = 4, min(5, 8) = 5. Root: max(4, 5) = <b>5</b>.</div></details>
+
+<h2 id="alphabeta" data-short="Alpha-beta">Alpha-beta pruning</h2>
+<p>Minimax looks at every leaf, which is far too slow for real games. <b>Alpha-beta pruning</b> gives <b>exactly the same answer</b> but skips branches that can't possibly change the decision. You still go depth-first, left to right; you just carry two numbers along with you.</p>
+<div class="formula"><span class="lbl">The two numbers</span>α = the best score MAX is <b>already guaranteed</b> somewhere else (starts −∞, only goes up)<br>β = the best score MIN is <b>already guaranteed</b> somewhere else (starts +∞, only goes down)<br><span class="lbl">The two rules</span><b>At a MIN node: stop as soon as its value ≤ α.</b> &nbsp; <b>At a MAX node: stop as soon as its value ≥ β.</b></div>
+<div class="box idea"><span class="t">The idea in everyday words</span>You already have a move worth 3. You start checking another move, and the opponent's first reply there leaves you with 2. Whatever the other replies are, the opponent will pick one that's 2 or worse for you, so this move is worth <b>at most 2</b>. It can't beat 3. Stop looking. That's a prune. The <b>first subtree is never pruned</b>, because before it there's no α to compare against.</div>
+<figure class="fig" aria-label="alpha-beta pruned tree"><svg viewBox="0 0 560 240" style="max-width:560px;font-family:var(--font)" role="img"><defs><marker id="m-r3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs><polygon points="280,14 296,40 264,40" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="312" y="34" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600">root = 3</text><line x1="280" y1="40" x2="100" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="84,92 116,92 100,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="124" y="108" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">A1 = 3</text><line x1="100" y1="118" x2="40" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="24" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="40" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">3</text><text x="40" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A11</text><line x1="100" y1="118" x2="100" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="84" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="100" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">12</text><text x="100" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A12</text><line x1="100" y1="118" x2="160" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="144" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="160" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">8</text><text x="160" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A13</text><line x1="280" y1="40" x2="280" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="264,92 296,92 280,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="304" y="108" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">A2 ≤ 2</text><line x1="280" y1="118" x2="220" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="204" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="220" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2</text><text x="220" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A21</text><line x1="280" y1="118" x2="280" y2="168" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="264" y="168" width="32" height="26" rx="5" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="1"/><text x="280" y="186" font-size="13" fill="var(--muted)" text-anchor="middle" font-weight="600">4</text><text x="280" y="210" font-size="10.5" fill="var(--bad)" text-anchor="middle">A22</text><line x1="280" y1="118" x2="340" y2="168" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="5 4"/><rect x="324" y="168" width="32" height="26" rx="5" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="1"/><text x="340" y="186" font-size="13" fill="var(--muted)" text-anchor="middle" font-weight="600">6</text><text x="340" y="210" font-size="10.5" fill="var(--bad)" text-anchor="middle">A23</text><line x1="280" y1="40" x2="460" y2="92" stroke="var(--ink2)" stroke-width="1.4"/><polygon points="444,92 476,92 460,118" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="484" y="108" font-size="12.5" fill="var(--ink)" text-anchor="start" font-weight="600">A3 = 2</text><line x1="460" y1="118" x2="400" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="384" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="400" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">14</text><text x="400" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A31</text><line x1="460" y1="118" x2="460" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="444" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="460" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">5</text><text x="460" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A32</text><line x1="460" y1="118" x2="520" y2="168" stroke="var(--ink2)" stroke-width="1.4"/><rect x="504" y="168" width="32" height="26" rx="5" fill="var(--panel)" stroke="var(--line2)" stroke-width="1"/><text x="520" y="186" font-size="13" fill="var(--ink)" text-anchor="middle" font-weight="600">2</text><text x="520" y="210" font-size="10.5" fill="var(--muted)" text-anchor="middle">A33</text><text x="290" y="68" font-size="11.5" fill="var(--accent)" text-anchor="start" font-weight="600">α = 3</text><text x="290" y="82" font-size="11" fill="var(--accent)" text-anchor="start">passed to A2</text><text x="310" y="230" font-size="12" fill="var(--bad)" text-anchor="middle" font-weight="600">A21 = 2 ≤ α = 3, so A22 and A23 are pruned</text></svg><figcaption>The same tree with alpha-beta. Red dashed leaves are never examined: after A21 = 2, A2 can't beat the 3 that MAX already has.</figcaption></figure>
+<div class="box ok"><span class="t">Worked example: the tree above, (3, 12, 8) (2, 4, 6) (14, 5, 2)</span>
+<ol style="margin:.4em 0">
+<li>A1 (MIN) must be evaluated fully: min(3, 12, 8) = 3. The root now has <b>α = 3</b> (MAX is guaranteed at least 3).</li>
+<li>A2 (MIN): first leaf 2, so A2 ≤ 2. Is 2 ≤ α = 3? <b>Yes → prune</b> A22 (4) and A23 (6).</li>
+<li>A3 (MIN): 14 (≤ 3? no, keep going), 5 (no), 2 → A3 = 2. Nothing to prune: the small leaf came <b>last</b>.</li>
+<li>Root = 3, same as minimax, with 7 of 9 leaves examined. Pruned: <b>A22, A23</b>.</li>
+</ol></div>
+<div class="box ok"><span class="t">Worked example: Mock 1 Q12, (13, 12, 3) (6, 2, 4) (1, 2, 9)</span>
+<figure class="fig"><img src="img/mock1-alphabeta.png" alt="Mock 1 Q12 game tree: MAX root, three MIN nodes A1, A2, A3 with leaves" style="background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);max-width:520px"><figcaption>Mock 1 Q12 as printed in the paper.</figcaption></figure>
+A1 = min(13, 12, 3) = 3, so α = 3. A2: 6 (≤ 3? no), 2 (≤ 3? yes) → prune A23. A3: 1 ≤ 3 straight away → prune A32 and A33. Answer: <b>A23, A32, A33</b>.</div>
+<div class="box ok"><span class="t">Worked example: the β rule (MAX → MIN → MAX → leaves)</span>
+Left MIN: MAX(3, 5), MAX(6, 9). The first MAX child = 5, so inside the left MIN, <b>β = 5</b> (MIN can already hold MAX to 5). The second MAX child sees 6: is 6 ≥ β = 5? Yes → <b>prune the 9</b> (MIN would never choose a node worth 6 or more). Left MIN = 5, root α = 5. Right MIN: its first child MAX(1, 2) = 2, and 2 ≤ α = 5 → <b>prune the whole MAX(0, −1)</b>. Root = 5.</div>
+<div class="box exam"><span class="t">Exam method for “which leaves are pruned?”</span>(1) Label levels. (2) Go left to right; finish the first subtree completely and write α at the root. (3) In each later MIN node, after every leaf ask “is the value so far ≤ α?”. Yes → everything to its right under that node is pruned. (4) For 3-level trees, also ask at MAX nodes “≥ β?”.</div>
+<div class="asked" data-q="ICT 2025 Q18; ICT 2024 Q1; 2024 Mock Q5; 2024 Mock Q14; ICT 2023 Q11; ICT 2023 Q20; ICT 2021 A3; ICT 2021 B9; Mock 1 Q2; Mock 1 Q12; Team 06/12 Q10; Team 06/12 Q25"></div>
+<details class="qa"><summary>Self-check: a MIN node receives α = 7 from above. Its first child returns 5. What happens?</summary><div>The MIN node is now worth ≤ 5, and 5 ≤ 7. MAX already has 7 elsewhere and will never come here, so the <b>remaining children are pruned</b>.</div></details>
+
+<h2 id="solver" class="nodone" data-short="Tree solver">Try it: the tree solver</h2>
+<p>Type in any tree from a past paper and check your minimax value and pruned leaves. Do it by hand first, then check.</p>
+<div class="widget" data-widget="gametree"><span class="wt">Minimax and alpha-beta solver</span></div>
+
+<h2 id="ordering" data-short="Ordering & cost">Move ordering and cost</h2>
+<p>How much alpha-beta prunes depends on the <b>order</b> in which moves are examined. If the best move comes first, α rises early and lots gets pruned. If the worst move comes first, nothing is pruned at all. The root value never changes; only the amount of work does.</p>
+<div class="formula"><span class="lbl">Cost</span>minimax: O(b<sup>m</sup>) &nbsp;·&nbsp; alpha-beta, perfect ordering: O(b<sup>m/2</sup>) = search <b>twice as deep</b> in the same time &nbsp;·&nbsp; worst ordering: no better than minimax</div>
+<div class="box ok"><span class="t">Worked example</span>Reorder the leaves above as (2, 4, 6) (3, 12, 8) (14, 5, 2). A1 = 2 so α = 2. A2: 3, 12, 8 are all &gt; 2, nothing pruned; A2 = 3, so α = 3. A3: 14, 5, 2: only the last leaf is ≤ 3, and nothing comes after it. <b>Nothing is pruned</b>, but the root is still 3.</div>
+<div class="box idea"><span class="t">The idea</span>Alpha-beta is <b>metareasoning</b>: thinking about which calculations are worth doing. Chess has b ≈ 35, m ≈ 100, so even 35<sup>50</sup> is impossible. That's why real programs cut off early (next topic).</div>
+<div class="asked" data-q="Mock 1 Q2"></div>
+<details class="qa"><summary>Self-check: true or false? “With a better move ordering, alpha-beta can find a better move than minimax.”</summary><div><b>False.</b> Alpha-beta always returns the minimax value. Ordering only changes how many nodes are examined.</div></details>
+
+<h2 id="eval" data-short="Evaluation functions">Cut-offs and evaluation functions</h2>
+<p>A chess game can last 100 moves, so you can never search to the real end. Instead, stop at a fixed depth (say, 8 moves ahead) and <b>estimate</b> how good each position looks. Two swaps: TERMINAL-TEST becomes a <b>CUTOFF-TEST</b>, and UTILITY (the true final score) becomes <b>EVAL</b> (an estimate). Minimax then runs exactly as before on these estimated leaves.</p>
+<div class="formula"><span class="lbl">Weighted linear evaluation</span>Eval(s) = w₁f₁(s) + w₂f₂(s) + … + wₙfₙ(s)<br>fᵢ = a feature (e.g. white queens − black queens), wᵢ = how much it matters (queen 9, rook 5, bishop/knight 3, pawn 1)</div>
+<div class="box ok"><span class="t">Worked example</span>Eval = 9·(queen diff) + 5·(rook diff) + 1·(pawn diff). White: 1 queen, 2 rooks, 6 pawns. Black: 0 queens, 2 rooks, 8 pawns.<br>9·(1 − 0) + 5·(2 − 2) + 1·(6 − 8) = 9 + 0 − 2 = <b>7</b>. Positive, so White (MAX) is ahead.</div>
+<div class="box idea"><span class="t">The idea</span>It's the same weighted sum as a neuron (Week 8). Weights can be set by experts or <b>learned</b> (Samuel's checkers, TD-Gammon). The <b>horizon problem</b>: a disaster just past the cut-off depth is invisible, so good programs search deeper in unstable positions.</div>
+<div class="asked" data-q="ICT 2025 Q17; Zoom 05/12 Q6"></div>
+<details class="qa"><summary>Self-check: what two things change when minimax is used with a depth limit?</summary><div>TERMINAL-TEST becomes a <b>CUTOFF-TEST</b> (e.g. stop at depth 8), and UTILITY becomes an <b>evaluation function</b> EVAL that estimates how good the position is.</div></details>
+
+<h2 id="chance" data-short="Expectiminimax">Expectiminimax (dice)</h2>
+<p>In backgammon you roll dice before moving, so you can't know which moves you'll have. Add a third kind of node: a <b>chance node</b> (often drawn as a circle). It doesn't choose anything; its value is the <b>expected value</b> (the probability-weighted average) of its children. MAX still takes the max and MIN the min.</p>
+<div class="formula"><span class="lbl">Chance node</span>value = Σ P(outcome) × value(child)</div>
+<div class="box ok"><span class="t">Worked example</span>Two moves, each followed by a 50/50 dice roll, then MIN chooses between two leaves.
+<ol style="margin:.4em 0">
+<li>Move 1: MIN(2, 4) = 2 and MIN(7, 4) = 4 → 0.5 × 2 + 0.5 × 4 = <b>3</b>.</li>
+<li>Move 2: MIN(6, 0) = 0 and MIN(5, −2) = −2 → 0.5 × 0 + 0.5 × (−2) = <b>−1</b>.</li>
+<li>MAX picks move 1, value <b>3</b>.</li>
+</ol>Apply MIN/MAX <b>below</b> the chance node first, then average.</div>
+<div class="box idea"><span class="t">The idea</span>In plain minimax only the <b>order</b> of values matters. With chance nodes the actual <b>sizes</b> matter (you're averaging), so rescaling the evaluation function can change the best move. TD-Gammon searched only depth 2 with a very good learned evaluation.</div>
+<details class="qa"><summary>Self-check: a chance node leads to MIN(6, 10) with P = 0.7 and MIN(0, 20) with P = 0.3. Its value?</summary><div>MIN values 6 and 0. 0.7 × 6 + 0.3 × 0 = <b>4.2</b>.</div></details>
+
+<h2 id="cards" data-short="Hidden information">Hidden information (cards)</h2>
+<p>In bridge or poker you can't see the other hands. Treat the unknown deal like one big dice roll at the start: for each possible deal, run minimax as if the cards were face up, then choose the action with the best <b>probability-weighted average</b> over the deals.</p>
+<div class="box ok"><span class="t">Worked example</span>Three possible deals with P = 0.5, 0.3, 0.2. Ace wins 3, 1, 2 tricks; king wins 2, 2, 2.<br>Ace: 0.5·3 + 0.3·1 + 0.2·2 = <b>2.2</b> · King: 0.5·2 + 0.3·2 + 0.2·2 = <b>2.0</b> → play the ace.</div>
+<div class="box idea"><span class="t">The idea</span>Bridge programs sample about <b>100 deals</b> consistent with the bidding. The weakness: “optimal decisions depend on the <b>information state</b>, not the real state”. Averaging over “what if I could see the cards” misses bluffing and playing a card just to learn something.</div>
+<details class="qa"><summary>Self-check: what does averaging over deals fail to capture?</summary><div>Actions whose value comes from the cards being <b>hidden</b>: bluffing, and playing to gather information. The right decision depends on the information state, not the real cards.</div></details>
+
+<h2 id="programs" data-short="Famous programs">Famous game programs</h2>
+<p>One fact per program is enough for a true/false question.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Game</th><th>Program</th><th>Key fact</th></tr>
+<tr><td>Checkers</td><td>Chinook (1994)</td><td>beat champion Tinsley; endgame database of every position with ≤ 8 pieces</td></tr>
+<tr><td>Chess</td><td>Deep Blue (1997)</td><td>beat Kasparov; 200 million positions per second</td></tr>
+<tr><td>Backgammon</td><td>TD-Gammon</td><td>learned evaluation function, depth-2 search</td></tr>
+<tr><td>Go</td><td>AlphaGo (2016–17)</td><td>b &gt; 300, too wide for search; needed deep learning</td></tr>
+<tr><td>Poker</td><td>Libratus, Pluribus</td><td>beat top professionals (Pluribus: five at once)</td></tr>
+</table></div>
+<details class="qa"><summary>Self-check: why was Go so much harder than chess for search?</summary><div>Its branching factor is over <b>300</b> (chess ≈ 35), and a good evaluation function is very hard to hand-craft.</div></details>
+</div></main></body></html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W7 Machine Learning · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r07"><main><div class="wrap prose">
+<div class="kicker">Week 7 · Quick revision</div>
+<h1>Machine learning</h1>
+<p class="lead">The computer works out the rules itself, from examples. Lots of short recall questions, plus a few quick calculations: Gini, a k-means step, precision/recall, a regression line.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 23 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#trees">Decision trees</a>, <a href="#gini">Gini</a>, <a href="#entropy">overfitting</a></td><td><b>7</b></td><td>Gini of a node (e.g. 6 A, 2 B); what Gini measures; valid stopping criteria; what pure leaves mean; trees do classification <i>and</i> regression.</td><td>1–3</td></tr>
+<tr><td><a href="#linreg">Linear regression</a></td><td><b>4</b></td><td>In y = mx + b + e, what are y and m? The best-fit line minimises the sum of squared errors.</td><td>3</td></tr>
+<tr><td><a href="#kmeans">k-means</a></td><td><b>4</b></td><td>What K is; the step after assigning (move centroids to the mean); it minimises within-cluster variance; it's unsupervised.</td><td>1–3</td></tr>
+<tr><td><a href="#types">Types of learning</a></td><td><b>4</b></td><td>Supervised uses labelled data; unsupervised doesn't; regression predicts numbers, not categories.</td><td>1–4</td></tr>
+<tr><td><a href="#confusion">Confusion matrix</a>, <a href="#prf">metrics</a></td><td><b>4</b></td><td>What a false positive is; accuracy on an imbalanced dataset; which metric is for classification.</td><td>1–4</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>Mostly 1–3-mark recall. Get the definitions exact (FP vs FN, what K means, what Gini measures) and be ready for one small calculation.</div>
+
+<ol class="rev-map">
+<li><a href="#types">What ML is, and its types</a></li>
+<li><a href="#pipeline">Getting the data ready</a></li>
+<li><a href="#split">Split, scale, don't leak</a></li>
+<li><a href="#linreg">Linear regression</a></li>
+<li><a href="#gd">Gradient descent</a></li>
+<li><a href="#trees">Decision trees</a></li>
+<li><a href="#gini">Gini impurity</a></li>
+<li><a href="#entropy">Entropy, and when to stop</a></li>
+<li><a href="#knn">k-nearest neighbours</a></li>
+<li><a href="#kmeans">k-means clustering</a></li>
+<li><a href="#confusion">Confusion matrix and accuracy</a></li>
+<li><a href="#prf">Precision, recall, F1</a></li>
+</ol>
+
+<h2 id="types" data-short="Types of learning">What ML is, and its types</h2>
+<p>Suppose you want a program that spots spam. You could try writing the rules yourself (“if it says FREE MONEY, it's spam”), but spammers change their wording faster than you can write rules. Machine learning flips the job around: give the computer thousands of emails already marked spam / not spam, and let it <b>work out the rules itself</b>.</p>
+<p>Traditional programming: data + rules → answers. Machine learning: data + answers → <b>rules</b>. Mitchell's definition: a program learns from experience <b>E</b> with respect to task <b>T</b> and performance measure <b>P</b> if its performance at T, measured by P, improves with E.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Type</th><th>Data</th><th>Examples</th></tr>
+<tr><td><b>Supervised</b></td><td>labelled (features + the right answer)</td><td>classification (a category: spam / not spam) · regression (a number: house price)</td></tr>
+<tr><td><b>Unsupervised</b></td><td>unlabelled</td><td>clustering (k-means), finding structure</td></tr>
+<tr><td><b>Reinforcement</b></td><td>rewards from acting</td><td>game playing, robots (Week 11)</td></tr>
+</table></div>
+<div class="box idea"><span class="t">The idea</span>The question to ask is “does the data come with answers?” Yes → supervised. No → unsupervised. Then: is the answer a category (classification) or a number (regression)?</div>
+<div class="box ok"><span class="t">Worked example</span>A spam filter trained on emails marked spam / not spam: supervised classification. T = sort emails, E = the labelled emails, P = % sorted correctly. Grouping customers with no labels: unsupervised clustering.</div>
+<div class="asked" data-q="Mock 2 Q6; Mock 2 Q8; Team 06/12 Q14; ICT 2023 Q3"></div>
+<details class="qa"><summary>Self-check: true or false? “Regression can predict both numerical and categorical outcomes.”</summary><div><b>False</b> (ICT 2023 Q3). Regression predicts a <b>number</b>; predicting a category is classification.</div></details>
+
+<h2 id="pipeline" data-short="Data prep">Getting the data ready</h2>
+<p>Real data is messy. Before training: handle missing values (drop the row or fill with mean/median/mode), deal with outliers, encode categories as numbers (one-hot), and engineer useful features.</p>
+<div class="formula"><span class="lbl">IQR outlier rule</span>IQR = Q3 − Q1 &nbsp;·&nbsp; outlier if below Q1 − 1.5·IQR or above Q3 + 1.5·IQR</div>
+<div class="box ok"><span class="t">Worked example</span>Q1 = 10, Q3 = 20 → IQR = 10 → fences 10 − 15 = <b>−5</b> and 20 + 15 = <b>35</b>. A value of 40 is an outlier; 33 is not.</div>
+<div class="box idea"><span class="t">The idea</span>Garbage in, garbage out. Most of the work in a real ML project is data preparation, not the model.</div>
+<details class="qa"><summary>Self-check: Q1 = 4, Q3 = 8. Is 15 an outlier?</summary><div>IQR = 4, upper fence = 8 + 6 = 14. 15 &gt; 14, so <b>yes</b>.</div></details>
+
+<h2 id="split" data-short="Split & scale">Split, scale, don't leak</h2>
+<p>Split into <b>train / validation / test</b> (e.g. 60/20/20; 80/10/10 for big data). Train on train, tune on validation, report on test once. Many algorithms need features on the same scale.</p>
+<div class="formula"><span class="lbl">Scaling</span>standardise: z = (x − μ) / σ &nbsp;·&nbsp; min-max: x′ = (x − min) / (max − min)</div>
+<div class="box ok"><span class="t">Worked example</span>Training data: min 10, max 50, μ = 30, σ = 10. For x = 20: min-max (20 − 10)/40 = <b>0.25</b>; z = (20 − 30)/10 = <b>−1</b>. A test value of 60 scales to 1.25: above 1 is fine, because you use the <b>training</b> min and max.</div>
+<div class="box idea"><span class="t">The idea</span><b>Data leakage</b>: letting test information into training (fitting the scaler on all the data, tuning on the test set). It makes results look better than they are. Scaling is needed for distance and gradient methods (KNN, k-means, SVM, neural nets), not for trees.</div>
+<details class="qa"><summary>Self-check: why fit the scaler on the training set only?</summary><div>Otherwise the test set's min/max/mean leak into training, so the test score no longer measures performance on <b>unseen</b> data.</div></details>
+
+<h2 id="linreg" data-short="Linear regression">Linear regression</h2>
+<p>Regression predicts a <b>number</b>: a house price from its size, an exam mark from hours studied. Linear regression draws the straight line that passes as close as possible to all the data points, then reads predictions off that line. The vertical gap between a point and the line is its <b>error</b> (residual).</p>
+<p>The exam writes the line as <b>y = mx + b + e</b>: y = the value being predicted, x = the input, m = the <b>slope</b>, b = the intercept, e = the error. The best line minimises the <b>sum of squared errors</b> (residuals).</p>
+<div class="formula"><span class="lbl">Least squares (OLS)</span>ŷ = β₀ + β₁x &nbsp;·&nbsp; β₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² &nbsp;·&nbsp; β₀ = ȳ − β₁x̄<br><span class="lbl">Metrics (e = y − ŷ)</span>MAE = Σ|e|/n · MSE = Σe²/n · RMSE = √MSE · R² = 1 − SS<sub>res</sub>/SS<sub>tot</sub></div>
+<div class="box ok"><span class="t">Worked example: x = 1, 2, 3; y = 2, 4, 5</span>
+<ol style="margin:.4em 0">
+<li>x̄ = 2, ȳ = 11/3 ≈ 3.667.</li>
+<li>Σ(x − x̄)(y − ȳ) = (−1)(−1.667) + 0 + (1)(1.333) = 3; Σ(x − x̄)² = 2 → β₁ = <b>1.5</b>.</li>
+<li>β₀ = 3.667 − 1.5 × 2 = <b>0.667</b>. Line: ŷ = 0.667 + 1.5x.</li>
+<li>Predictions 2.167, 3.667, 5.167 → MSE = 0.056, RMSE = 0.236, R² = 0.964.</li>
+</ol></div>
+<div class="box idea"><span class="t">The idea</span>Squaring the errors makes big misses count a lot and stops positive and negative errors cancelling. R² = how much of the variation the line explains (1 = perfect).</div>
+<div class="asked" data-q="ICT 2025 Q15; ICT 2024 Q11; ICT 2023 Q14; Zoom 05/12 Q11"></div>
+<details class="qa"><summary>Self-check: in y = mx + b + e, what does m represent?</summary><div>The <b>slope</b>: how much y changes when x goes up by 1. (b is the intercept, e the error.)</div></details>
+
+<h2 id="gd" data-short="Gradient descent">Gradient descent</h2>
+<p>Instead of a formula, start with any line and walk downhill on the error: move each parameter a small step <b>against</b> its gradient.</p>
+<div class="formula"><span class="lbl">One step (MSE loss)</span>∂J/∂β₀ = (2/n) Σ(ŷ − y) &nbsp;·&nbsp; ∂J/∂β₁ = (2/n) Σ(ŷ − y)x &nbsp;·&nbsp; β ← β − α · ∂J/∂β &nbsp;(α = learning rate)</div>
+<div class="box ok"><span class="t">Worked example: same data, start β₀ = β₁ = 0, α = 0.1</span>
+<ol style="margin:.4em 0">
+<li>Predictions all 0 → ŷ − y = −2, −4, −5.</li>
+<li>∂J/∂β₀ = (2/3)(−11) = −7.333 · ∂J/∂β₁ = (2/3)(−2 − 8 − 15) = −16.667.</li>
+<li>β₀ = 0 − 0.1 × (−7.333) = <b>0.733</b> · β₁ = 0 − 0.1 × (−16.667) = <b>1.667</b>.</li>
+</ol></div>
+<div class="box idea"><span class="t">The idea</span>Learning rate too big → overshoots and diverges (loss grows). Too small → painfully slow. The same idea trains neural networks in Week 8.</div>
+<details class="qa"><summary>Self-check: the gradient for a weight is +4 and α = 0.5. Does the weight go up or down, and by how much?</summary><div>w ← w − 0.5 × 4: it goes <b>down by 2</b>. Always step against the gradient.</div></details>
+
+<h2 id="trees" data-short="Decision trees">Decision trees</h2>
+<p>A decision tree is a flowchart of yes/no questions, like the game “20 questions”. To classify a flower, start at the top: “Is the petal length ≤ 2.45 cm?” Follow the yes or no branch to the next question, and keep going until you reach a <b>leaf</b>, which gives the answer.</p>
+<p>How does the computer build it? At each node it tries every possible question and picks the one that best separates the classes (the one that leaves the groups least mixed, measured by <b>Gini</b> or entropy below), then repeats on each branch. Trees work for <b>classification and regression</b>.</p>
+<figure class="fig"><svg viewBox="0 0 600 230" style="max-width:600px;font-family:var(--font)" font-size="12" role="img" aria-label="Decision tree: petal length at most 2.45 leads to Setosa; otherwise petal width at most 1.75 leads to Versicolor, else Virginica">
+<g stroke="var(--line2)" stroke-width="1.5"><line x1="300" y1="45" x2="140" y2="105"/><line x1="300" y1="45" x2="420" y2="105"/><line x1="420" y1="125" x2="330" y2="185"/><line x1="420" y1="125" x2="510" y2="185"/></g>
+<rect x="215" y="20" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="42" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal length ≤ 2.45?</text>
+<rect x="85" y="105" width="110" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="140" y="127" text-anchor="middle" fill="var(--ink)">Setosa</text>
+<rect x="335" y="105" width="170" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="420" y="127" text-anchor="middle" fill="var(--ink)" font-weight="600">Petal width ≤ 1.75?</text>
+<rect x="270" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="330" y="207" text-anchor="middle" fill="var(--ink)">Versicolor</text>
+<rect x="450" y="185" width="120" height="34" rx="17" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="510" y="207" text-anchor="middle" fill="var(--ink)">Virginica</text>
+<g fill="var(--muted)"><text x="200" y="75">yes</text><text x="370" y="75">no</text><text x="355" y="160">yes</text><text x="470" y="160">no</text></g>
+</svg><figcaption>A simplified tree learned from the Iris flowers. Blue boxes ask questions; green boxes give predictions.</figcaption></figure>
+<div class="box idea"><span class="t">The idea</span>A leaf is <b>pure</b> when all its samples have the same class. Splitting until every leaf is pure fits the training data perfectly and usually <b>overfits</b>. Stop early: maximum depth, minimum samples per node, no impurity gain, or the node is already pure.</div>
+<div class="box ok"><span class="t">Worked example</span>Iris: “petal length &lt; 2.45?” separates setosa perfectly, so it's the first question. Deeper trees fit training data better but test accuracy peaks around depth 3.</div>
+<div class="asked" data-q="ICT 2025 Q14; ICT 2023 Q24; ICT 2023 Q28; Zoom 05/12 Q10; Team 06/12 Q9"></div>
+<details class="qa"><summary>Self-check: what usually happens when a tree is grown until every leaf is pure?</summary><div>It <b>overfits</b>: 100% on the training data, worse on new data, because it has memorised noise.</div></details>
+
+<h2 id="gini" data-short="Gini">Gini impurity</h2>
+<p>Gini measures how <b>mixed</b> (impure) a node is: 0 = pure, 0.5 = a 50/50 mix of two classes. ICT 2025 Q12's wording: it is <b>the likelihood of misclassifying a randomly chosen sample</b> (disorder/impurity).</p>
+<ol class="steps">
+<li>Count each class in the node and turn the counts into proportions (divide by the total).</li>
+<li>Square each proportion and add them up.</li>
+<li>Gini = 1 minus that sum.</li>
+</ol>
+<div class="formula"><span class="lbl">Gini</span>Gini = 1 − Σ pᵢ² &nbsp;(pᵢ = proportion of class i)<br>weighted Gini of a split = Σ (nᵢ / n) · Giniᵢ &nbsp;·&nbsp; gain = parent Gini − weighted Gini &nbsp;·&nbsp; lowest weighted Gini wins</div>
+<div class="box ok"><span class="t">Worked example (Zoom Q12): node with 6 A, 2 B</span>p = 6/8 = 0.75 and 2/8 = 0.25 → Gini = 1 − (0.75² + 0.25²) = 1 − 0.625 = <b>0.375</b>.</div>
+<div class="box ok"><span class="t">Worked example: choosing a split</span>Parent: 5 A, 5 B (Gini 0.5). Split X: left (4 A, 0 B) Gini 0; right (1 A, 5 B) Gini 1 − (1/36 + 25/36) = 0.278. Weighted = 0.4 × 0 + 0.6 × 0.278 = <b>0.167</b> (gain 0.333). Split Y: (3, 2) and (2, 3) → weighted <b>0.48</b>. Choose <b>X</b>.</div>
+<div class="asked" data-q="ICT 2025 Q12; Zoom 05/12 Q12"></div>
+<details class="qa"><summary>Self-check: Gini of a node with 3 A and 1 B?</summary><div>1 − (0.75² + 0.25²) = <b>0.375</b>. Square the proportions, not the counts.</div></details>
+
+<h2 id="entropy" data-short="Entropy">Entropy, and when to stop</h2>
+<p>Entropy is the other impurity measure (used for <b>information gain</b>). Both Gini and information gain are standard split criteria.</p>
+<div class="formula"><span class="lbl">Entropy</span>H = −Σ pᵢ log₂ pᵢ &nbsp;·&nbsp; 0 = pure, 1 = 50/50 (two classes) &nbsp;·&nbsp; information gain = H(parent) − weighted H(children)</div>
+<div class="box ok"><span class="t">Worked example</span>6 A, 2 B: H = −(0.75 log₂ 0.75 + 0.25 log₂ 0.25) = −(0.75 × −0.415 + 0.25 × −2) = <b>0.811</b>.</div>
+<div class="box idea"><span class="t">The idea</span>Hyperparameters that stop a tree overfitting: max depth, min samples per split/leaf, min impurity decrease. A random forest averages many trees to reduce overfitting.</div>
+<details class="qa"><summary>Self-check: which of these is a valid reason to stop splitting? (a) the node is pure (b) the tree has reached max depth (c) both</summary><div><b>(c) both.</b> Also: too few samples, or no split improves impurity.</div></details>
+
+<h2 id="knn" data-short="KNN">k-nearest neighbours</h2>
+<p>Supervised. No training step: to classify a new point, find the <b>k closest</b> training points and take a majority vote.</p>
+<div class="formula"><span class="lbl">Euclidean distance</span>d = √Σ (xⱼ − cⱼ)²</div>
+<div class="box ok"><span class="t">Worked example</span>New point (2, 2). Neighbours: (1, 1) A, d = √2 = 1.41 · (2, 4) A, d = 2 · (4, 2) B, d = 2 · (5, 5) B, d = 4.24. With k = 3: A, A, B → <b>A</b>.</div>
+<div class="box idea"><span class="t">The idea</span>Small k → noisy, overfits; big k → too smooth. Use odd k for two classes to avoid ties. Distances need <b>scaled</b> features, or the biggest-numbered feature dominates. Don't confuse with k-means (unsupervised clustering).</div>
+<details class="qa"><summary>Self-check: is KNN supervised or unsupervised?</summary><div><b>Supervised</b>: the neighbours' labels decide the vote. k-means is the unsupervised one.</div></details>
+
+<h2 id="kmeans" data-short="k-means">k-means clustering</h2>
+<p>Now there are no labels at all: just points, and the job is to find natural <b>groups</b> (for example, customers who shop in similar ways). k-means does it by repeatedly moving K “centre points” (<b>centroids</b>) until each sits in the middle of its own group.</p>
+<p>It's unsupervised; K = the number of clusters, chosen by you. It minimises the variance within each cluster (WCSS, the within-cluster sum of squares).</p>
+<ol class="steps">
+<li>Choose K and place K initial centroids.</li>
+<li><b>Assign</b> every point to its nearest centroid.</li>
+<li><b>Update</b>: move each centroid to the mean of its points.</li>
+<li>Repeat 2–3 until nothing moves.</li>
+</ol>
+<div class="box ok"><span class="t">Worked example: points (1,1), (2,1), (4,3), (5,4); centroids C1 = (1,1), C2 = (5,4)</span>
+<ol style="margin:.4em 0">
+<li>(2,1): to C1 = 1, to C2 = 4.24 → C1. (4,3): to C1 = 3.61, to C2 = 1.41 → C2.</li>
+<li>C1 = mean of (1,1), (2,1) = <b>(1.5, 1)</b>. C2 = mean of (4,3), (5,4) = <b>(4.5, 3.5)</b>.</li>
+</ol></div>
+<div class="box idea"><span class="t">The idea</span>Pick K with the <b>elbow method</b>: plot WCSS against K and take the bend (Iris: K = 3). Results depend on the starting centroids.</div>
+<div class="asked" data-q="ICT 2025 Q13; ICT 2023 Q9; ICT 2023 Q15; Mock 2 Q10"></div>
+<details class="qa"><summary>Self-check: after assigning every point to its nearest centroid, what is the next step?</summary><div><b>Recompute each centroid</b> as the mean of the points assigned to it.</div></details>
+
+<h2 id="confusion" data-short="Confusion matrix">Confusion matrix and accuracy</h2>
+<p>A classifier can be right or wrong in two different ways, and they matter differently: a spam filter that hides a real email is worse than one that lets one spam through. A <b>confusion matrix</b> counts all four outcomes. Pick one class as “positive” (spam, has cancer); then rows = <b>actual</b>, columns = <b>predicted</b>:</p>
+<figure class="fig" aria-label="2 by 2 confusion matrix"><svg viewBox="0 0 400 190" style="max-width:420px;font-family:var(--font)" role="img"><text x="250" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600">predicted</text><text x="190" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">positive</text><text x="310" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">negative</text><text x="40" y="115" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600" transform="rotate(-90 40 115)">actual</text><text x="118" y="86" font-size="12.5" fill="var(--ink)" text-anchor="end">positive</text><text x="118" y="150" font-size="12.5" fill="var(--ink)" text-anchor="end">negative</text><rect x="130" y="50" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="190" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TP</text><text x="190" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">hit</text><rect x="250" y="50" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="310" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FN</text><text x="310" y="99" font-size="11.5" fill="var(--muted)" text-anchor="middle">miss</text><rect x="130" y="114" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FP</text><text x="190" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">false alarm</text><rect x="250" y="114" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="310" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TN</text><text x="310" y="163" font-size="11.5" fill="var(--muted)" text-anchor="middle">correct reject</text></svg><figcaption>Rows = actual, columns = predicted. The diagonal (green) is correct; the other two cells are the two kinds of mistake.</figcaption></figure>
+<div class="tbl-wrap"><table style="max-width:520px">
+<tr><th></th><th>Predicted +</th><th>Predicted −</th></tr>
+<tr><th>Actual +</th><td>TP (hit)</td><td>FN (miss)</td></tr>
+<tr><th>Actual −</th><td>FP (false alarm)</td><td>TN</td></tr>
+</table></div>
+<div class="formula"><span class="lbl">Accuracy</span>Accuracy = (TP + TN) / total</div>
+<div class="box ok"><span class="t">Worked example</span>Spam = positive. A genuine email moved to spam = <b>FP</b> (predicted spam, actually not). A spam email left in the inbox = <b>FN</b>.<br>100 emails, 1 spam, model says “never spam”: accuracy = 99%, but it catches <b>no</b> spam.</div>
+<div class="box idea"><span class="t">The idea</span>The second word is what the model <b>said</b>; the first says whether it was right. Accuracy is misleading on imbalanced data. Accuracy is a <b>classification</b> metric (RMSE, MAE, R² are for regression).</div>
+<div class="asked" data-q="ICT 2025 Q8; ICT 2025 Q26; Zoom 05/12 Q9; Mock 2 Q5"></div>
+<details class="qa"><summary>Self-check: true or false? “A false positive is when the model wrongly predicts a sample as negative.”</summary><div><b>False.</b> That's a false <b>negative</b>. A false positive is wrongly predicted as <b>positive</b>.</div></details>
+
+<h2 id="prf" data-short="Precision/recall/F1">Precision, recall, F1</h2>
+<p>Because accuracy hides the two kinds of mistake, we use two more focused scores. <b>Precision</b> asks “when the model says positive, how often is it right?”. <b>Recall</b> asks “of all the real positives, how many did it find?”. One reads down a column of the confusion matrix, the other along a row.</p>
+<figure class="fig" aria-label="precision reads down the predicted-positive column, recall reads along the actual-positive row"><svg viewBox="0 0 600 232" style="max-width:600px;font-family:var(--font)" role="img"><text x="250" y="18" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600">predicted</text><text x="190" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">positive</text><text x="310" y="40" font-size="12.5" fill="var(--ink)" text-anchor="middle">negative</text><text x="40" y="110" font-size="12.5" fill="var(--muted)" text-anchor="middle" font-weight="600" transform="rotate(-90 40 110)">actual</text><text x="118" y="82" font-size="12.5" fill="var(--ink)" text-anchor="end">positive</text><text x="118" y="152" font-size="12.5" fill="var(--ink)" text-anchor="end">negative</text><rect x="130" y="50" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="190" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TP</text><rect x="250" y="50" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="310" y="80" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FN</text><rect x="130" y="114" width="120" height="64" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="190" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">FP</text><rect x="250" y="114" width="120" height="64" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="310" y="144" font-size="16" fill="var(--ink)" text-anchor="middle" font-weight="700">TN</text><rect x="126" y="46" width="128" height="136" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><rect x="124" y="44" width="252" height="74" rx="4" fill="none" stroke="var(--purple)" stroke-width="2.5"/><text x="392" y="70" font-size="13" fill="var(--purple)" font-weight="600">recall = TP / (TP + FN)</text><text x="392" y="88" font-size="11.5" fill="var(--muted)">of all real positives,</text><text x="392" y="103" font-size="11.5" fill="var(--muted)">how many did it find?</text><text x="190" y="206" font-size="13" fill="var(--accent)" text-anchor="middle" font-weight="600">precision = TP / (TP + FP)</text><text x="190" y="222" font-size="11.5" fill="var(--muted)" text-anchor="middle">of everything it flagged, how much was right?</text></svg><figcaption>Precision reads down the predicted-positive column (dashed). Recall reads along the actual-positive row (solid).</figcaption></figure>
+<div class="formula"><span class="lbl">Metrics</span>Precision = TP / (TP + FP) &nbsp;(of everything predicted +, how much was right)<br>Recall = TP / (TP + FN) &nbsp;(of everything actually +, how much was found)<br>F1 = 2PR / (P + R)</div>
+<div class="box ok"><span class="t">Worked example: TP = 40, FP = 10, FN = 20, TN = 30</span>Accuracy = 70/100 = <b>0.70</b> · Precision = 40/50 = <b>0.80</b> · Recall = 40/60 = <b>0.667</b> · F1 = 2(0.8)(0.667)/(1.467) = <b>0.727</b>.</div>
+<div class="box idea"><span class="t">The idea</span>Precision matters when false alarms are costly (spam filter). Recall matters when misses are costly (cancer screening). F1 balances both, good for imbalanced data.</div>
+<details class="qa"><summary>Self-check: a cancer test misses many real cancers. Which metric is low?</summary><div><b>Recall</b> (many false negatives).</div></details>
+</div></main></body></html>

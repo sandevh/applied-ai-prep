@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W1 Intro & History · Quick revision · Applied AI Prep</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="r01"><main><div class="wrap prose">
+<div class="kicker">Week 1 · Quick revision</div>
+<h1>Intro and history of AI</h1>
+<p class="lead">Definitions, names, dates and the booms and winters of AI. Pure recall, all true/false or multiple choice: cheap marks if you've read this page once or twice.</p>
+
+<h2 id="exam-focus" class="nodone" data-short="Exam focus">Exam focus</h2>
+<p class="small muted">Counted across the past papers (ICT 2021–2025, 2022 and 2024 mocks), Mocks 1 and 2, and the 05/12 Zoom and 06/12 team session papers: 12 questions on this week.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Topic</th><th>Times asked</th><th>What they ask</th><th>Marks</th></tr>
+<tr><td><a href="#history">History</a></td><td><b>4</b></td><td>AI winter = less funding (not more); neural networks began in the 1940s; birthplace of AI = Dartmouth; McCarthy coined the term.</td><td>1</td></tr>
+<tr><td><a href="#ethics">Ethics</a></td><td><b>4</b></td><td>Privacy and jobs are ethical issues (true, asked three times); a biased hiring tool learned from biased historical data.</td><td>1–3</td></tr>
+<tr><td><a href="#subfields">Sub-fields</a></td><td><b>2</b></td><td>Logic, ontologies, semantic networks → knowledge representation &amp; reasoning; adversarial search is for games, not pathfinding.</td><td>1–2</td></tr>
+<tr><td><a href="#definitions">Turing test</a></td><td>1</td><td>A test of whether a machine can think like a human (true).</td><td>1</td></tr>
+<tr><td><a href="#definitions">Module aims</a></td><td>1</td><td>Skills and knowledge to use and evaluate AI techniques across many sub-fields.</td><td>2</td></tr>
+</table></div>
+<div class="box exam"><span class="t">Where the marks are</span>Distractors swap real dates around. Learn the five dates in the timeline below and the booms vs winters.</div>
+
+<ol class="rev-map">
+<li><a href="#definitions">What AI is</a></li>
+<li><a href="#history">The history, in one timeline</a></li>
+<li><a href="#subfields">The branches of AI</a></li>
+<li><a href="#now">Why AI is booming now</a></li>
+<li><a href="#ethics">Worries and benefits</a></li>
+</ol>
+
+<h2 id="definitions" data-short="What AI is">What AI is</h2>
+<p>There's no single agreed definition of artificial intelligence. Roughly: getting computers to do things that would need intelligence if a person did them, such as recognising faces, playing chess, understanding language, or learning from experience. The exam asks for three famous definitions by name, so learn who said what.</p>
+<div class="formula"><span class="lbl">Definitions to know</span><b>McCarthy</b> (1955): AI is “the science and engineering of making intelligent machines”.<br><b>Turing</b> (1950), “Computing Machinery and Intelligence”: the <b>imitation game</b> (Turing test): can a judge tell the machine from a human by conversation?<br><b>Mitchell</b> (1997): a program learns from experience <b>E</b> with respect to task <b>T</b> and performance measure <b>P</b> if its performance at T, measured by P, improves with E.</div>
+<div class="box idea"><span class="t">The idea</span><b>Weak (narrow) AI</b> does specific tasks: all AI that exists today. <b>Strong AI / AGI</b> = human-level across all tasks: hypothetical. Passing the Turing test says nothing about consciousness.</div>
+<div class="box ok"><span class="t">Worked example</span>Spam filter in Mitchell's terms: T = classify emails, E = emails labelled spam/not spam, P = % classified correctly. (The data is E, not T.)</div>
+<div class="asked" data-q="2024 Mock Q1; Mock 1 Q8"></div>
+<details class="qa"><summary>Self-check: what is the primary aim of the Applied AI module?</summary><div>To give students the <b>skills and knowledge to use and evaluate AI techniques across a wide range of AI sub-fields</b> (not just history, ethics, or ML).</div></details>
+
+<h2 id="history" data-short="History">The history, in one timeline</h2>
+<p>AI's story isn't steady progress. It goes in waves: an exciting idea, big promises, lots of money; then the promises aren't met, money dries up (an <b>AI winter</b>); then a new idea starts the next wave. Read the table as that story: neurons and Turing (the idea) → Dartmouth (the field is born) → expert systems (a boom) → winter → machine learning → deep learning → today's LLMs.</p>
+<div class="tbl-wrap"><table>
+<tr><th>When</th><th>What</th></tr>
+<tr><td><b>1943</b></td><td>McCulloch &amp; Pitts: the first artificial neuron model (neural networks begin in the <b>1940s</b>)</td></tr>
+<tr><td>1950</td><td>Turing's paper and the Turing test</td></tr>
+<tr><td><b>1956</b></td><td><b>Dartmouth</b> workshop: “artificial intelligence” adopted (term coined by <b>McCarthy</b>, 1955). The birthplace of AI.</td></tr>
+<tr><td>1956–69</td><td>Early excitement: Logic Theorist, Samuel's checkers (learned), Robinson's resolution (1965)</td></tr>
+<tr><td>1969–79</td><td>Knowledge-based systems</td></tr>
+<tr><td><b>1980–88</b></td><td><b>Boom</b>: expert systems in industry</td></tr>
+<tr><td><b>1988–93</b></td><td><b>AI winter</b>: expert systems disappoint, funding and interest collapse</td></tr>
+<tr><td>1990–2012</td><td>Statistics, probability and machine learning (“AI spring”)</td></tr>
+<tr><td>2012</td><td>Deep learning: AlexNet wins ImageNet</td></tr>
+<tr><td>2017 →</td><td>Transformers, then LLMs (ChatGPT, 2022)</td></tr>
+</table></div>
+<div class="box idea"><span class="t">The idea</span>AI moves in hype cycles: over-promising → disappointment → a <b>winter</b> of <b>reduced</b> funding and interest. Expert systems failed because the rules were hand-written (expensive), brittle, couldn't learn, and handled uncertainty badly.</div>
+<div class="asked" data-q="ICT 2024 Q5; ICT 2023 Q22; Team 06/12 Q1; Team 06/12 Q3"></div>
+<details class="qa"><summary>Self-check: true or false? “The AI winter was a period of increased funding and interest.”</summary><div><b>False.</b> It was a period of <b>reduced</b> funding and interest (1988–93 after the expert-systems boom).</div></details>
+
+<h2 id="subfields" data-short="Sub-fields">The branches of AI</h2>
+<p>AI is a family of different techniques, each good at a different kind of problem. This table is also a map of the module: each row is one or more of the weeks you're revising.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Sub-field</th><th>Techniques</th><th>Week</th></tr>
+<tr><td>Problem solving &amp; search</td><td>BFS, A*, adversarial search (games)</td><td>2–3</td></tr>
+<tr><td>Knowledge representation &amp; reasoning</td><td><b>logic, ontologies, semantic networks</b>, rules</td><td>5</td></tr>
+<tr><td>Machine learning</td><td>regression, trees, clustering, neural nets, RL</td><td>7, 8, 11</td></tr>
+<tr><td>Perception &amp; robotics</td><td>computer vision, CNNs</td><td>9</td></tr>
+<tr><td>Natural language processing</td><td>LLMs, transformers</td><td>10</td></tr>
+<tr><td>Planning &amp; decision making</td><td>agents, Markov decision processes</td><td>4, 11</td></tr>
+<tr><td>Uncertainty</td><td>Bayesian networks, Markov models</td><td>–</td></tr>
+</table></div>
+<div class="box idea"><span class="t">The idea</span>Adversarial search is for <b>games</b> against an opponent (minimax), not for pathfinding or optimisation, which use ordinary search.</div>
+<div class="asked" data-q="ICT 2025 Q7; ICT 2025 Q28"></div>
+<details class="qa"><summary>Self-check: logic, ontologies and semantic networks belong to which sub-field?</summary><div><b>Knowledge representation and reasoning</b>.</div></details>
+
+<h2 id="now" data-short="Why now">Why AI is booming now</h2>
+<div class="box idea"><span class="t">The idea</span>Three things together: <b>compute</b> (GPUs), <b>data</b> (the internet) and better <b>algorithms</b> (deep learning, transformers). Is it a lasting golden age or another hype cycle? The lecture's answer: real, useful progress, but watch for over-promising again.</div>
+<details class="qa"><summary>Self-check: name the two main drivers of today's AI progress.</summary><div><b>Compute</b> (GPUs) and <b>data</b>, plus better algorithms.</div></details>
+
+<h2 id="ethics" data-short="Ethics">Worries and benefits</h2>
+<p>AI is used for decisions that affect people (loans, jobs, medical care, policing), so it raises questions beyond “does it work?”: who is responsible when it's wrong, is it fair, what happens to people's data and jobs. In the exam these are almost always true/false statements where the sensible answer is right.</p>
+<div class="formula"><span class="lbl">Concerns</span>responsibility/accountability · jobs · <b>bias</b> · <b>privacy</b> · (for generative AI) copyright, integrity, energy, over-reliance</div>
+<div class="box ok"><span class="t">Worked example (Zoom Q17)</span>A hiring tool trained on ten years of a company's decisions ranks men above equally qualified women. Why? The <b>historical training data reflected past hiring imbalances</b>, and the model learned them. Nobody programmed it to prefer men.</div>
+<div class="box idea"><span class="t">The idea</span>AI learns whatever patterns are in its data, including unfair ones. Privacy and the impact on jobs are ethical issues (true every time it's asked).</div>
+<div class="asked" data-q="2024 Mock Q2; 2024 Mock Q4; Mock 1 Q7; Zoom 05/12 Q17"></div>
+<details class="qa"><summary>Self-check: true or false? “Ethical issues related to AI include privacy concerns and the impact on job markets.”</summary><div><b>True.</b></div></details>
+</div></main></body></html>
