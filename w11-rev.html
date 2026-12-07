@@ -73,7 +73,7 @@
 <details class="qa"><summary>Self-check: Q = 1, α = 0.5, γ = 1, r = 0, next-state Q values (3, 5). New Q?</summary><div>Target = 0 + 1 × 5 = 5 (use the <b>max</b>). New Q = 1 + 0.5 × 4 = <b>3</b>.</div></details>
 
 <h2 id="qtable" data-short="Q-table">Reading a Q-table</h2>
-<p>A Q-table has one row per state and one column per action: |S| × |A| entries. The policy is the <b>argmax</b> of each row.</p>
+<p>For small problems, Q-learning stores its scores in a table: one row per state, one column per action, so |S| × |A| entries. Once learned, using it is easy: in each state, look along that row and take the action with the biggest Q (the <b>argmax</b>). That row-by-row choice is the <b>policy</b>.</p>
 <div class="box ok"><span class="t">Worked example</span>
 <div class="tbl-wrap"><table class="mono" style="max-width:420px">
 <tr><th>State</th><th>Left</th><th>Right</th><th>Policy</th></tr>
@@ -93,6 +93,7 @@
 <details class="qa"><summary>Self-check: 4 actions, ε = 0.1. P(greedy)? P(one particular other action)?</summary><div>0.9 + 0.025 = <b>0.925</b>; 0.1/4 = <b>0.025</b>.</div></details>
 
 <h2 id="sarsa" data-short="Value iteration & SARSA">Value iteration and SARSA</h2>
+<p>Q-learning isn't the only way to learn values. If you already know the rules of the world (the probabilities P and rewards), <b>value iteration</b> just calculates the values directly, sweeping over all states again and again. If you don't, you learn from experience, and there are two flavours that differ in one detail: which next action they assume.</p>
 <div class="tbl-wrap"><table>
 <tr><th>Method</th><th>Needs a model?</th><th>Update uses</th></tr>
 <tr><td>Value iteration</td><td>yes (P and R)</td><td>V(s) ← max<sub>a</sub> Σ P [r + γ V(s′)], using the old V values each sweep</td></tr>
@@ -104,7 +105,7 @@
 <details class="qa"><summary>Self-check: which method uses the action actually taken in the next state?</summary><div><b>SARSA</b> (State, Action, Reward, State, Action).</div></details>
 
 <h2 id="rewards" data-short="Reward hacking">When rewards go wrong</h2>
-<p>The agent maximises the reward <b>as written</b>, not what you meant. That's <b>reward hacking</b>.</p>
+<p>An RL agent has no idea what you <i>want</i>; it only sees the reward number. So it maximises the reward <b>as written</b>, not what you meant, and if there's a loophole that scores higher, it will find it. That's <b>reward hacking</b>.</p>
 <div class="box ok"><span class="t">Worked example</span>A boat-racing agent rewarded for hitting targets learns to circle and hit the same targets forever instead of finishing the race. Staying for +1 per step forever is worth 1/(1 − γ) = 10 at γ = 0.9, which can beat a one-off finish bonus.</div>
 <div class="box idea"><span class="t">The idea</span>Design rewards carefully. Where RL shows up: games (AlphaGo, AlphaStar), robotics, recommendation, and RLHF for LLMs (Week 10).</div>
 <details class="qa"><summary>Self-check: what is reward hacking?</summary><div>The agent finds a way to get a high reward that doesn't achieve what the designer intended.</div></details>

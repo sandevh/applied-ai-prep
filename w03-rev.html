@@ -45,6 +45,7 @@
 </table></div>
 <div class="formula"><span class="lbl">A game is defined by six things</span>S₀ (start position) · PLAYER(s) (whose turn) · ACTIONS(s) (legal moves) · RESULT(s, a) (the position after a move) · TERMINAL-TEST(s) (is the game over?) · UTILITY(s, p) (the final score for player p)</div>
 <div class="box idea"><span class="t">The idea</span>Compare with Week 2: start state, successor function, goal test and path cost become start position, legal moves, terminal test and utility. The new ingredient is <b>PLAYER</b>: turns alternate. One move by one player is called a <b>ply</b>; a full round (both players) is two plies.</div>
+<div class="box ok"><span class="t">Worked example</span>Poker: <b>chance</b> (shuffled deck) + <b>imperfect</b> (hidden hands). Chess: <b>deterministic</b> + <b>perfect</b>. Backgammon: <b>chance</b> (dice) + <b>perfect</b> (you can see the whole board). Minimax as taught is for the deterministic, perfect-information, two-player, zero-sum box.</div>
 <div class="asked" data-q="Zoom 05/12 Q5"></div>
 <details class="qa"><summary>Self-check: classify Scrabble and Battleships.</summary><div>Scrabble: <b>chance</b> (random tiles) and <b>imperfect</b> (you can't see their tiles). Battleships: <b>deterministic</b> (no dice) but <b>imperfect</b> (hidden ships).</div></details>
 

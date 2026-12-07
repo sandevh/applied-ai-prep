@@ -64,7 +64,7 @@
 <details class="qa"><summary>Self-check: true or false? “P ∨ ¬P is valid because it is true in some, but not necessarily all, models.”</summary><div><b>False.</b> It is valid because it is true in <b>all</b> models. “Some” describes satisfiable.</div></details>
 
 <h2 id="enum" data-short="Enumeration">Inference by enumeration</h2>
-<p>Check entailment with a truth table: list every model and check that α is true wherever the KB is true.</p>
+<p>The most direct way to check whether the KB entails α: write out the full truth table. For every row (every model), see whether all the KB sentences are true. In each of those rows, check α. If α is true in every one of them, KB ⊨ α. If even one such row makes α false, it doesn't.</p>
 <div class="box idea"><span class="t">The idea</span>It is <b>sound and complete</b>, but takes <b>exponential time</b>, O(2<sup>n</sup>), because the table doubles with every symbol. That's why we use resolution and chaining instead.</div>
 <div class="box ok"><span class="t">Worked example</span>30 symbols → 2³⁰ ≈ 1 billion rows. Fine for 3 symbols (8 rows), hopeless for real knowledge bases.</div>
 <div class="asked" data-q="ICT 2025 Q9"></div>

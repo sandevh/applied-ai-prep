@@ -3,6 +3,7 @@
 <title>W2 Search · Quick revision · Applied AI Prep</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
 </head>
 <body data-page="r02"><main><div class="wrap prose">
 <div class="kicker">Week 2 · Quick revision</div>
@@ -76,6 +77,9 @@
 <div class="box idea"><span class="t">The idea</span>The algorithms only differ in step 3, <b>which node they take next</b>:
 <ul><li>BFS: the <b>oldest</b> one (a queue).</li><li>DFS: the <b>newest</b> one (a stack).</li><li>UCS: the one with the lowest cost so far, <b>g</b>.</li><li>Greedy: the one that looks closest to the goal, lowest <b>h</b>.</li><li>A*: the lowest <b>f = g + h</b>.</li></ul>
 Two words to know: <i>generating</i> a node = creating it and putting it on the fringe; <i>expanding</i> a node = taking it off and generating its children.</div>
+<div class="box ok"><span class="t">Worked example: one loop, four different choices</span>Start at Arad. Expand it: the fringe becomes [Sibiu (140 km), Timisoara (118), Zerind (75)]. Which comes off next depends only on the rule:
+<ul style="margin:.3em 0"><li><b>BFS</b>: the oldest; all three arrived together, so the first listed, <b>Sibiu</b>.</li><li><b>UCS</b>: the cheapest so far, <b>Zerind</b> (75).</li><li><b>Greedy</b>: the smallest straight-line distance to Bucharest, <b>Sibiu</b> (253 vs 329 vs 374).</li><li><b>A*</b>: the smallest g + h, <b>Sibiu</b> (393 vs 447 vs 449).</li></ul>Same loop, same fringe; only the rule for picking changed.</div>
+<div class="widget" data-widget="search"><span class="wt">Try it: search visualiser</span><p class="small muted" style="margin:.2em 0">Pick an algorithm and step through it: watch the fringe and the order nodes are expanded.</p></div>
 <details class="qa"><summary>Self-check: what is the only difference between BFS and DFS in this loop?</summary><div>Which node is removed in step 3. BFS uses a <b>FIFO queue</b> (oldest first); DFS uses a <b>LIFO stack</b> (newest first).</div></details>
 
 <h2 id="measures" data-short="Judging algorithms">Judging an algorithm</h2>
@@ -100,6 +104,7 @@ Two words to know: <i>generating</i> a node = creating it and putting it on the 
 </table></div>
 <div class="box idea"><span class="t">How to remember the table instead of memorising it</span>Picture how each one moves. BFS sweeps whole levels: thorough (complete), but it must hold a whole level in memory (exponential space). DFS dives down one path: tiny memory, but it can dive forever (not complete). IDS = DFS repeated with a growing limit, so it gets the best of both.</div>
 <div class="box exam"><span class="t">Exam answer for BFS</span>The lecture and every past paper use <b>time O(b<sup>d</sup>), space O(b<sup>d</sup>)</b> for BFS (ICT 2023 Q1, Team Q8). Some textbooks write O(b<sup>d+1</sup>) for the same thing; in this exam pick O(b<sup>d</sup>). DFS is the one with exponential time but linear space: O(b<sup>d</sup>) time, O(bd) space.</div>
+<div class="box ok"><span class="t">Worked example</span>b = 2, goal at depth d = 3, tree depth m = 3. BFS generates 1 + 2 + 4 + 8 = <b>15</b> nodes and must hold the whole bottom row (8) at once. DFS only holds one path plus the siblings beside it: about b × m = <b>6</b> nodes. Make b = 10 and d = 6: BFS needs about a million nodes in memory, DFS about 60.</div>
 <div class="asked" data-q="ICT 2024 Q12"></div>
 <details class="qa"><summary>Self-check: b = 10, goal at depth d = 3. Roughly how many nodes does BFS generate and keep?</summary><div>O(b<sup>d</sup>) = 10³ = about <b>1,000</b> (1 + 10 + 100 + 1000), and it keeps them all in memory.</div></details>
 

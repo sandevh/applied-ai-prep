@@ -3,6 +3,7 @@
 <title>W7 Machine Learning · Quick revision · Applied AI Prep</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/app.js"></script>
+<script src="assets/ml.js"></script>
 </head>
 <body data-page="r07"><main><div class="wrap prose">
 <div class="kicker">Week 7 · Quick revision</div>
@@ -80,7 +81,7 @@
 <details class="qa"><summary>Self-check: in y = mx + b + e, what does m represent?</summary><div>The <b>slope</b>: how much y changes when x goes up by 1. (b is the intercept, e the error.)</div></details>
 
 <h2 id="gd" data-short="Gradient descent">Gradient descent</h2>
-<p>Instead of a formula, start with any line and walk downhill on the error: move each parameter a small step <b>against</b> its gradient.</p>
+<p>The formula above gives the best line in one go, but it only works for straight lines. Most models (including neural networks) are found a different way: start with any line, measure how wrong it is (the loss), and nudge the intercept and slope a little in whichever direction reduces the loss. Repeat until it stops improving. That's <b>gradient descent</b>: each parameter moves a small step <b>against</b> its gradient (the slope of the loss).</p>
 <div class="formula"><span class="lbl">One step (MSE loss)</span>∂J/∂β₀ = (2/n) Σ(ŷ − y) &nbsp;·&nbsp; ∂J/∂β₁ = (2/n) Σ(ŷ − y)x &nbsp;·&nbsp; β ← β − α · ∂J/∂β &nbsp;(α = learning rate)</div>
 <div class="box ok"><span class="t">Worked example: same data, start β₀ = β₁ = 0, α = 0.1</span>
 <ol style="margin:.4em 0">
@@ -89,6 +90,7 @@
 <li>β₀ = 0 − 0.1 × (−7.333) = <b>0.733</b> · β₁ = 0 − 0.1 × (−16.667) = <b>1.667</b>.</li>
 </ol></div>
 <div class="box idea"><span class="t">The idea</span>Learning rate too big → overshoots and diverges (loss grows). Too small → painfully slow. The same idea trains neural networks in Week 8.</div>
+<div class="widget" data-widget="gd"><span class="wt">Try it: gradient descent fitting a line</span><p class="small muted" style="margin:.2em 0">Left: the line and its errors (red). Right: the loss going down. Try a big learning rate and watch it overshoot.</p></div>
 <details class="qa"><summary>Self-check: the gradient for a weight is +4 and α = 0.5. Does the weight go up or down, and by how much?</summary><div>w ← w − 0.5 × 4: it goes <b>down by 2</b>. Always step against the gradient.</div></details>
 
 <h2 id="trees" data-short="Decision trees">Decision trees</h2>
@@ -118,18 +120,19 @@
 <div class="formula"><span class="lbl">Gini</span>Gini = 1 − Σ pᵢ² &nbsp;(pᵢ = proportion of class i)<br>weighted Gini of a split = Σ (nᵢ / n) · Giniᵢ &nbsp;·&nbsp; gain = parent Gini − weighted Gini &nbsp;·&nbsp; lowest weighted Gini wins</div>
 <div class="box ok"><span class="t">Worked example (Zoom Q12): node with 6 A, 2 B</span>p = 6/8 = 0.75 and 2/8 = 0.25 → Gini = 1 − (0.75² + 0.25²) = 1 − 0.625 = <b>0.375</b>.</div>
 <div class="box ok"><span class="t">Worked example: choosing a split</span>Parent: 5 A, 5 B (Gini 0.5). Split X: left (4 A, 0 B) Gini 0; right (1 A, 5 B) Gini 1 − (1/36 + 25/36) = 0.278. Weighted = 0.4 × 0 + 0.6 × 0.278 = <b>0.167</b> (gain 0.333). Split Y: (3, 2) and (2, 3) → weighted <b>0.48</b>. Choose <b>X</b>.</div>
+<div class="widget" data-widget="gini"><span class="wt">Try it: Gini split calculator</span><p class="small muted" style="margin:.2em 0">Enter class counts for the two children; it shows all the working.</p></div>
 <div class="asked" data-q="ICT 2025 Q12; Zoom 05/12 Q12"></div>
 <details class="qa"><summary>Self-check: Gini of a node with 3 A and 1 B?</summary><div>1 − (0.75² + 0.25²) = <b>0.375</b>. Square the proportions, not the counts.</div></details>
 
 <h2 id="entropy" data-short="Entropy">Entropy, and when to stop</h2>
-<p>Entropy is the other impurity measure (used for <b>information gain</b>). Both Gini and information gain are standard split criteria.</p>
+<p>Entropy is another way to score how mixed a node is, borrowed from information theory: it measures how <b>surprised</b> you'd be by the class of a random sample. A pure node holds no surprise (0); a 50/50 node is the most uncertain (1 for two classes). A split's <b>information gain</b> is how much it lowers the entropy. Gini and information gain are the two standard ways to choose a split, and they usually agree.</p>
 <div class="formula"><span class="lbl">Entropy</span>H = −Σ pᵢ log₂ pᵢ &nbsp;·&nbsp; 0 = pure, 1 = 50/50 (two classes) &nbsp;·&nbsp; information gain = H(parent) − weighted H(children)</div>
 <div class="box ok"><span class="t">Worked example</span>6 A, 2 B: H = −(0.75 log₂ 0.75 + 0.25 log₂ 0.25) = −(0.75 × −0.415 + 0.25 × −2) = <b>0.811</b>.</div>
 <div class="box idea"><span class="t">The idea</span>Hyperparameters that stop a tree overfitting: max depth, min samples per split/leaf, min impurity decrease. A random forest averages many trees to reduce overfitting.</div>
 <details class="qa"><summary>Self-check: which of these is a valid reason to stop splitting? (a) the node is pure (b) the tree has reached max depth (c) both</summary><div><b>(c) both.</b> Also: too few samples, or no split improves impurity.</div></details>
 
 <h2 id="knn" data-short="KNN">k-nearest neighbours</h2>
-<p>Supervised. No training step: to classify a new point, find the <b>k closest</b> training points and take a majority vote.</p>
+<p>“Tell me who your neighbours are and I'll tell you who you are.” k-nearest neighbours (KNN) classifies a new point by looking at the <b>k closest</b> labelled points and taking a <b>majority vote</b>. There's no real training step: it just stores the data and does all the work when asked. It's supervised, because the neighbours' labels decide the answer.</p>
 <div class="formula"><span class="lbl">Euclidean distance</span>d = √Σ (xⱼ − cⱼ)²</div>
 <div class="box ok"><span class="t">Worked example</span>New point (2, 2). Neighbours: (1, 1) A, d = √2 = 1.41 · (2, 4) A, d = 2 · (4, 2) B, d = 2 · (5, 5) B, d = 4.24. With k = 3: A, A, B → <b>A</b>.</div>
 <div class="box idea"><span class="t">The idea</span>Small k → noisy, overfits; big k → too smooth. Use odd k for two classes to avoid ties. Distances need <b>scaled</b> features, or the biggest-numbered feature dominates. Don't confuse with k-means (unsupervised clustering).</div>
@@ -150,6 +153,7 @@
 <li>C1 = mean of (1,1), (2,1) = <b>(1.5, 1)</b>. C2 = mean of (4,3), (5,4) = <b>(4.5, 3.5)</b>.</li>
 </ol></div>
 <div class="box idea"><span class="t">The idea</span>Pick K with the <b>elbow method</b>: plot WCSS against K and take the bend (Iris: K = 3). Results depend on the starting centroids.</div>
+<div class="widget" data-widget="kmeans"><span class="wt">Try it: k-means step by step</span><p class="small muted" style="margin:.2em 0">Diamonds are centroids. Press “Next step” to alternate between assigning and updating, and watch the WCSS fall.</p></div>
 <div class="asked" data-q="ICT 2025 Q13; ICT 2023 Q9; ICT 2023 Q15; Mock 2 Q10"></div>
 <details class="qa"><summary>Self-check: after assigning every point to its nearest centroid, what is the next step?</summary><div><b>Recompute each centroid</b> as the mean of the points assigned to it.</div></details>
 
@@ -173,5 +177,6 @@
 <div class="formula"><span class="lbl">Metrics</span>Precision = TP / (TP + FP) &nbsp;(of everything predicted +, how much was right)<br>Recall = TP / (TP + FN) &nbsp;(of everything actually +, how much was found)<br>F1 = 2PR / (P + R)</div>
 <div class="box ok"><span class="t">Worked example: TP = 40, FP = 10, FN = 20, TN = 30</span>Accuracy = 70/100 = <b>0.70</b> · Precision = 40/50 = <b>0.80</b> · Recall = 40/60 = <b>0.667</b> · F1 = 2(0.8)(0.667)/(1.467) = <b>0.727</b>.</div>
 <div class="box idea"><span class="t">The idea</span>Precision matters when false alarms are costly (spam filter). Recall matters when misses are costly (cancer screening). F1 balances both, good for imbalanced data.</div>
+<div class="widget" data-widget="metrics"><span class="wt">Try it: metrics calculator</span><p class="small muted" style="margin:.2em 0">Type any confusion-matrix numbers to see accuracy, precision, recall and F1 with the working.</p></div>
 <details class="qa"><summary>Self-check: a cancer test misses many real cancers. Which metric is low?</summary><div><b>Recall</b> (many false negatives).</div></details>
 </div></main></body></html>

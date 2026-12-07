@@ -328,8 +328,7 @@ function buildNav(){
       h("button",{class:cur==="lessons"?"on":"",onclick:()=>cur!=="lessons"&&switchMode("lessons"),title:"Short step-by-step lessons with questions"},"Lessons"),
       h("button",{class:cur==="book"?"on":"",onclick:()=>cur!=="book"&&switchMode("book"),title:"Full textbook-style chapters"},"Textbook"))));
   side.append(h("div",{class:"tools"},
-    h("button",{onclick:toggleTheme,title:"Toggle dark mode"},"Theme"),
-    h("button",{onclick:()=>window.print(),title:"Print this page"},"Print")));
+    h("button",{onclick:toggleTheme,title:"Toggle dark mode"},"Theme")));
   document.body.prepend(side);
   const mb=h("button",{id:"menuBtn",onclick:()=>document.body.classList.toggle("nav-open")},"Menu");
   document.body.prepend(mb);

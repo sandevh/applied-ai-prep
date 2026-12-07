@@ -41,6 +41,7 @@
 <tr><td>Diffusion</td><td>2020</td><td>learns to remove noise step by step; image generators (DALL·E, Stable Diffusion)</td></tr>
 </table></div>
 <div class="box idea"><span class="t">The idea</span>All of them learn the patterns of the training data well enough to produce new examples. ChatGPT is <b>generative AI</b> built on a <b>transformer</b>.</div>
+<div class="box ok"><span class="t">Worked example: which family?</span>“A generator and a discriminator compete” → <b>GAN</b>. “Encoder → latent space → decoder” → <b>VAE</b>. “Learns to remove noise step by step” → <b>diffusion</b> (image generators). “ChatGPT” → <b>transformer</b>.</div>
 <div class="asked" data-q="ICT 2025 Q30; ICT 2023 Q13; Team 06/12 Q20"></div>
 <details class="qa"><summary>Self-check: in a GAN, what improves the generator?</summary><div>Feedback from the <b>discriminator</b> (how well it spotted the fakes).</div></details>
 
@@ -50,6 +51,7 @@
 <div class="formula"><span class="lbl">Pipeline</span>text → tokens → embeddings + position → transformer layers (self-attention) → scores (logits) → <b>softmax</b> → probabilities → sample a token → repeat<br>softmax: pᵢ = e<sup>zᵢ</sup> / Σ e<sup>zⱼ</sup></div>
 <div class="box ok"><span class="t">Worked example: logits [2.0, 1.0, 0.1] (Zoom Q13)</span>e<sup>2</sup> = 7.389, e<sup>1</sup> = 2.718, e<sup>0.1</sup> = 1.105; sum = 11.212 → probabilities <b>(0.659, 0.242, 0.099)</b>. They sum to 1, keep the same order, and the biggest logit gets the biggest share.</div>
 <div class="box idea"><span class="t">The idea</span>Translating “I am a student” → “Soy un estudiante” happens <b>one token at a time</b>, each chosen from a probability distribution given everything so far. Sampling (temperature) is why the same question can get different answers.</div>
+<div class="box ok"><span class="t">Same question, different answers: temperature</span>The model doesn't always take the most likely token; it <b>samples</b> from the probabilities. With (0.659, 0.242, 0.099) it picks token 1 about 66% of the time and token 3 about 10% of the time. <b>Temperature</b> controls this: near 0 it almost always takes the top token (predictable, repetitive); higher values flatten the probabilities (more varied and creative, but more likely to go off track).</div>
 <div class="asked" data-q="ICT 2025 Q25; Zoom 05/12 Q13"></div>
 <details class="qa"><summary>Self-check: logits [1, 1]. What does softmax give?</summary><div><b>(0.5, 0.5)</b>. Equal scores → equal probabilities.</div></details>
 
