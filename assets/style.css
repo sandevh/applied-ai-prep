@@ -150,6 +150,12 @@ input[type=range]{accent-color:var(--accent)}
 .quiz-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:.4em 0 1em;padding:10px 0;border-bottom:1px solid var(--line)}
 .quiz-head .score{font-size:.88rem;color:var(--muted)}
 .quiz-head .score b{color:var(--ink)}
+/* theory / calculation filter */
+.qk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:1.2em 0;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.qk-bar .qk-t{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.qk-bar label{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.qk-bar .qk-note{flex-basis:100%;font-size:.8rem;color:var(--muted)}
+body[data-qk="calc"] .q[data-kind="theory"],body[data-qk="theory"] .q[data-kind="calc"]{display:none}
 .q{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:14px 0;transition:border-color .2s,box-shadow .2s}
 .q.correct{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .q.wrong{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}

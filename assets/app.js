@@ -494,9 +494,63 @@ function qBody(q, stemHtml){
    {id:"w2-01", week:2, topic:"BFS", type:"mcq"|"tf"|"num"|"multi", diff:1|2|3,
     stem:"html", img:"img/x.png", options:[{id:"a",t:"html"}], answer:"a" | true | 236 | ["a","c"],
     tol:0.01, explain:"html", src:"Mock 1 Q5" }                                                     */
+
+/* ---------- theory / calculation filter ----------
+   "Calculation" = you have to work it out: numbers, search and game-tree traces, CNF, resolution,
+   chaining, convolution, pooling… Every numeric-entry question counts; the rest are listed by id. */
+const CALC_IDS=new Set(("h10-01 h10-05 h11-06 h2-01 h2-04 h2-05 h3-02 h3-03 h3-04 h5-01 h5-03 h5-06 h5-07 h5-09 h7-01 h7-02 h7-04 h7-05 h8-01 h8-05 h9-03 h9-05 "+
+  "m1-11 m1-12 m1-13 m1-14 m2-01 m2-09 m24-08 m24-09 m24-10 m24-12 m24-13 m24-14 "+
+  "p21-a04 p21-b04 p21-b05 p21-b06 p21-b07 p21-b08 p21-b09 p21-b10 p21-b11 p21-b12 p21-b13 p21-b14 p21-b15 p21-b16 p21-b17 p21-b18 p21-b19 p21-b20 "+
+  "p22-01 p22-03 p22-04 p22-10 p23-02 p23-06 p23-08 p23-11 p23-19 p23-27 p23-29 p23-30 p24-02 p25-01 p25-03 p25-18 p25-29 "+
+  "t1206-16 t1206-17 t1206-18 t1206-22 t1206-23 t1206-25 t1206-27 t1206-28 "+
+  "w0-11 w0-15 w0-32 w10-16 w10-18 w11-27 w11-35 w11-37 w2-03 w2-04 w2-05 w2-16 w2-22 w2-27 w3-08 w3-13 w3-14 w3-15 w3-16 w3-32 "+
+  "w5-04 w5-05 w5-09 w5-10 w5-16 w5-20 w5-21 w5-22 w5-23 w5-24 w5-25 w5-28 w5-29 w5-31 w7-16 w7-29 w7-33 w8-10 "+
+  "w9-11 w9-12 w9-17 w9-22 w9-23 w9-28 w9-36 x10-01 x10-02 x10-03 x11-01 x11-02 x11-03 x11-04 x11-05 "+
+  "x2-01 x2-02 x2-03 x2-04 x2-05 x2-06 x2-08 x2-15 x3-01 x3-02 x3-03 x3-04 x3-05 x3-06 x3-07 x3-08 x3-10 "+
+  "x5-01 x5-02 x5-03 x5-04 x5-05 x5-06 x5-07 x5-08 x5-14 x5-15 x7-01 x7-02 x7-03 x7-04 x7-05 x7-07 x7-08 x7-14 "+
+  "x8-01 x8-02 x8-04 x8-05 x8-06 x8-07 x8-12 x9-01 x9-02 x9-03 x9-04 x9-05 x9-09 z1205-03 z1205-12 z1205-13").split(" "));
+function isCalc(q){ return q.type==="num" || CALC_IDS.has(q.id); }
+const KIND_KEY="prep-qkind";
+function getKind(){ try{ return localStorage.getItem(KIND_KEY)||""; }catch(e){ return ""; } }
+function setKind(k){
+  try{ localStorage.setItem(KIND_KEY,k); }catch(e){}
+  document.body.dataset.qk=k;
+  document.querySelectorAll(".qk-bar input").forEach(i=>{ i.checked=(i.dataset.k===k); });
+  document.dispatchEvent(new Event("qkind"));
+}
+function showsKind(q){ const k=getKind(); return !k || (k==="calc")===isCalc(q); }
+window.showsKind=showsKind;
+function kindBar(){
+  const bar=h("div",{class:"qk-bar"},h("span",{class:"qk-t"},"Show"));
+  [["theory","Theory questions only"],["calc","Calculations only"]].forEach(([k,t])=>{
+    const cb=h("input",{type:"checkbox","data-k":k}); cb.checked=getKind()===k;
+    cb.addEventListener("change",()=>setKind(cb.checked?k:""));
+    bar.append(h("label",{},cb," "+t));
+  });
+  bar.append(h("span",{class:"qk-note"},"Leave both unticked to see everything. Calculations include search and game-tree traces and logic working (CNF, resolution, chaining)."));
+  return bar;
+}
+function mountKindBar(){
+  const first=document.querySelector("main .quiz, main #ictBox"); if(!first) return;
+  const lead=["past","mocks","practice"].includes(document.body.dataset.page) && document.querySelector("main .lead");
+  const bar=kindBar();
+  if(lead) lead.after(bar); else first.before(bar);
+}
+/* After the filter changes (or on first render): renumber the visible questions, update the count, and say so if none are left. */
+function wireKind(el,list,qs,upd){
+  const empty=h("p",{class:"muted qk-empty"}); el.append(empty);
+  const run=()=>{
+    let n=0; list.querySelectorAll(":scope>.q").forEach(b=>{ if(getComputedStyle(b).display!=="none"){ const t=b.querySelector(".tag.qn"); if(t) t.textContent=String(++n).padStart(2,"0"); } });
+    const k=getKind(); empty.textContent=(qs.length&&!n&&k)?(k==="calc"?"No calculation questions in this set.":"No theory questions in this set."):"";
+    empty.style.display=empty.textContent?"":"none"; upd();
+  };
+  if(el._kindRun) document.removeEventListener("qkind",el._kindRun);
+  el._kindRun=run; document.addEventListener("qkind",run); run();
+}
+
 function renderQuestion(q, n){
   const s=Store.get(); const prev=(s.q||{})[q.id];
-  const box=h("div",{class:"q", "data-id":q.id});
+  const box=h("div",{class:"q", "data-id":q.id, "data-kind":isCalc(q)?"calc":"theory"});
   const diffName={1:"core",2:"exam-level",3:"stretch"}[q.diff||2];
   box.append(h("div",{class:"meta"},
     h("span",{class:"tag qn"},String(n).padStart(2,"0")),
@@ -584,9 +638,9 @@ function renderQuizInto(el, qs, opts={}){
   const score=h("span",{class:"score"});
   const list=h("div");
   const upd=()=>{
-    const s=Store.get(); let c=0,a=0;
-    qs.forEach(q=>{ const v=s.q[q.id]; if(v){a++; if(v==="c")c++;} });
-    score.innerHTML=`<b>${c}</b> correct · ${a} of ${qs.length} attempted`;
+    const s=Store.get(); let c=0,a=0; const shown=qs.filter(showsKind);
+    shown.forEach(q=>{ const v=s.q[q.id]; if(v){a++; if(v==="c")c++;} });
+    score.innerHTML=`<b>${c}</b> correct · ${a} of ${shown.length} attempted`;
   };
   head.append(score, h("span",{},
     h("button",{onclick:()=>list.querySelectorAll(".q").forEach(b=>b.classList.add("revealed"))},"Reveal all"), " ",
@@ -595,7 +649,7 @@ function renderQuizInto(el, qs, opts={}){
   ));
   qs.forEach((q,i)=>list.append(renderQuestion(q,i+1)));
   el.append(head,list);
-  el.addEventListener("answered",upd); upd();
+  el.addEventListener("answered",upd); wireKind(el,list,qs,upd);
 }
 window.renderQuizInto=renderQuizInto;
 
@@ -609,7 +663,7 @@ function answerTextOf(q){
 }
 function renderOpen(q,n){
   const s=Store.get(); const prev=(s.q||{})[q.id];
-  const box=h("div",{class:"q open","data-id":q.id});
+  const box=h("div",{class:"q open","data-id":q.id,"data-kind":isCalc(q)?"calc":"theory"});
   const diffName={1:"core",2:"exam-level",3:"stretch"}[q.diff||2];
   box.append(h("div",{class:"meta"},
     h("span",{class:"tag qn"},String(n).padStart(2,"0")),
@@ -638,12 +692,12 @@ function renderOpen(q,n){
 function renderOpenInto(el,qs){
   el.innerHTML="";
   const score=h("span",{class:"score"}); const list=h("div");
-  const upd=()=>{ const s=Store.get(); let c=0,a=0; qs.forEach(q=>{ const v=s.q[q.id]; if(v){a++; if(v==="c")c++;} }); score.innerHTML=`<b>${c}</b> marked “got it” · ${a} of ${qs.length} self-checked`; };
+  const upd=()=>{ const s=Store.get(); let c=0,a=0; const shown=qs.filter(showsKind); shown.forEach(q=>{ const v=s.q[q.id]; if(v){a++; if(v==="c")c++;} }); score.innerHTML=`<b>${c}</b> marked “got it” · ${a} of ${shown.length} self-checked`; };
   el.append(h("div",{class:"quiz-head"},score,h("span",{},
     h("button",{onclick:()=>list.querySelectorAll(".q").forEach(b=>{ b.classList.add("revealed"); })},"Show all answers")," ",
     h("button",{onclick:()=>list.querySelectorAll(".q").forEach(b=>b._reset())},"Hide all"))),list);
   qs.forEach((q,i)=>list.append(renderOpen(q,i+1)));
-  el.addEventListener("answered",upd); upd();
+  el.addEventListener("answered",upd); wireKind(el,list,qs,upd);
 }
 window.renderOpenInto=renderOpenInto;
 
@@ -693,6 +747,8 @@ function studiedToggles(){
 document.addEventListener("DOMContentLoaded",()=>{
   ensureIds();
   renderAsked();
+  document.body.dataset.qk=getKind();
+  mountKindBar();
   mountQuizzes();
   buildNav();
   studiedToggles();

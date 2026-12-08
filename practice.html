@@ -66,18 +66,21 @@ document.addEventListener("prep-ready",()=>{
     const w=fW.value, t=document.getElementById("fType").value, s=document.getElementById("fSrc").value, missed=document.getElementById("fMissed").checked;
     const st=Store.get();
     const qs=ALL.filter(q=>(!w||q.week==w)&&(!t||q.type===t)&&(!s||q._src===s)&&(!missed||st.q[q.id]==="w")).sort((a,b)=>a.week-b.week);
-    cnt.textContent=qs.length+" questions"; renderQuizInto(bank,qs);
+    shownQs=qs; count(); renderQuizInto(bank,qs);
   }
+  let shownQs=[]; const count=()=>{ cnt.textContent=shownQs.filter(showsKind).length+" questions"; };
+  document.addEventListener("qkind",count);
   ["fWeek","fType","fSrc","fMissed"].forEach(id=>document.getElementById(id).onchange=apply); apply();
 
   // Practice ICT generator
   const WEIGHT={1:1,2:4,3:4,4:3,5:4,7:4,8:4,9:3,10:2,11:1};
   let tInt;
   const gen=(hard)=>{
-    const pool=[...exam,...calc,...tf].filter(q=>!hard||q._src==="hard"||q.diff>=3); const picked=[]; const used=new Set();
+    // A ticked "Theory only" / "Calculations only" box draws the whole test from that kind.
+    const pool=[...exam,...calc,...tf].filter(q=>(!hard||q._src==="hard"||q.diff>=3)&&showsKind(q)); const picked=[]; const used=new Set();
     const byWeek={}; pool.forEach(q=>(byWeek[q.week]=byWeek[q.week]||[]).push(q));
     Object.entries(WEIGHT).forEach(([w,n])=>{ const arr=(byWeek[w]||[]).slice().sort(()=>Math.random()-.5); arr.slice(0,n).forEach(q=>{ picked.push(q); used.add(q.id); }); });
-    while(picked.length<30){ const q=pool[Math.floor(Math.random()*pool.length)]; if(!used.has(q.id)){ used.add(q.id); picked.push(q);} }
+    while(picked.length<30 && used.size<pool.length){ const q=pool[Math.floor(Math.random()*pool.length)]; if(!used.has(q.id)){ used.add(q.id); picked.push(q);} }
     picked.sort((a,b)=>a.week-b.week);
     const box=document.getElementById("ictBox"); renderQuizInto(box,picked.slice(0,30));
     box.querySelectorAll(".quiz-head button").forEach(b=>{ if(b.textContent==="Reveal all") b.textContent="Finish & reveal all"; });
