@@ -115,6 +115,24 @@ details.qa>summary::-webkit-details-marker{display:none}
 details.qa>summary::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
 details.qa[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
 details.qa>div{padding:2px 16px 14px;color:var(--ink2)}
+
+/* ---------- revision: worked exam-style question card (amber, set apart from the chapter text) ---------- */
+.xq{margin:2em 0 2.4em;padding:16px 20px 18px;background:var(--warn-soft);border:1.5px solid color-mix(in srgb,var(--warn) 55%,transparent);border-radius:14px;box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 8%,transparent)}
+.xq-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.xq-tag{display:inline-flex;align-items:center;gap:7px;background:var(--warn);color:var(--warn-soft);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px 4px 10px;border-radius:999px}
+.xq-tag::before{content:"✎";font-size:.95rem;line-height:1;text-transform:none}
+.xq-note{font-size:.84rem;color:var(--muted)}
+.xq-title{font-size:1.06rem;font-weight:600;color:var(--ink);margin:.2em 0 .5em}
+.xq>p:first-of-type{margin-top:.2em}
+.xq ol[type="a"]>li{margin:.15em 0}
+.xq .tbl-wrap{width:fit-content;max-width:100%}
+.xq .tbl-wrap,.xq .fig svg{background:var(--panel);border-radius:8px}
+details.qa.xq-sol{margin:14px 0 0;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+details.qa.xq-sol:hover{border-color:var(--warn)}
+details.qa.xq-sol>summary{color:var(--warn);font-weight:600}
+details.qa.xq-sol>summary::after{border-color:var(--warn)}
+details.qa.xq-sol[open]>summary{border-bottom:1px solid var(--line)}
+details.qa.xq-sol>div{padding-top:10px}
 details.worked>summary{color:var(--accent)}
 
 /* ---------- buttons / inputs ---------- */
