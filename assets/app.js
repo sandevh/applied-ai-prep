@@ -508,7 +508,8 @@ const CALC_IDS=new Set(("h10-01 h10-05 h11-06 h2-01 h2-04 h2-05 h3-02 h3-03 h3-0
   "w9-11 w9-12 w9-17 w9-22 w9-23 w9-28 w9-36 x10-01 x10-02 x10-03 x11-01 x11-02 x11-03 x11-04 x11-05 "+
   "x2-01 x2-02 x2-03 x2-04 x2-05 x2-06 x2-08 x2-15 x3-01 x3-02 x3-03 x3-04 x3-05 x3-06 x3-07 x3-08 x3-10 "+
   "x5-01 x5-02 x5-03 x5-04 x5-05 x5-06 x5-07 x5-08 x5-14 x5-15 x7-01 x7-02 x7-03 x7-04 x7-05 x7-07 x7-08 x7-14 "+
-  "x8-01 x8-02 x8-04 x8-05 x8-06 x8-07 x8-12 x9-01 x9-02 x9-03 x9-04 x9-05 x9-09 z1205-03 z1205-12 z1205-13").split(" "));
+  "x8-01 x8-02 x8-04 x8-05 x8-06 x8-07 x8-12 x9-01 x9-02 x9-03 x9-04 x9-05 x9-06 x9-09 z1205-03 z1205-12 z1205-13 "+
+  "x3-14 t1206-21 w2-23 w5-15 w5-17").split(" "));
 function isCalc(q){ return q.type==="num" || CALC_IDS.has(q.id); }
 const KIND_KEY="prep-qkind";
 function getKind(){ try{ return localStorage.getItem(KIND_KEY)||""; }catch(e){ return ""; } }
